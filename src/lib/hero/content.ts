@@ -20,10 +20,7 @@ export const HERO_STATS = [
 ] as const;
 
 export const HERO_LAYOUT = {
-	titleSize: 'clamp(3rem, 13.5vw, 9rem)',
 	imageMaxWidth: 'min(52vw, 34rem)',
 	imageMaxWidthMobile: 'min(88vw, 22rem)',
-	credentialsTop: '48%',
-	credentialsRight: 'clamp(1.25rem, 9vw, 7rem)',
 	titleTop: '36%',
 } as const;

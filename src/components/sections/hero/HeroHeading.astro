@@ -1,0 +1,123 @@
+---
+/**
+ * "Meet Dr. Thomas" uses full site Container width (90rem / 1440px).
+ * Credentials stay under "Thomas" inside that same width.
+ */
+import Container from '../../layout/Container.astro';
+import { HERO_CREDENTIALS, HERO_LAYOUT, HERO_TITLE } from '../../../lib/hero/content';
+
+interface Props {
+	id?: string;
+}
+
+const { id = 'hero-heading' } = Astro.props;
+---
+
+<div class="hero-heading">
+	<Container class="hero-heading__container">
+		<div class="hero-heading__block">
+			<h1 id={id} class="hero-heading__title">
+				<span class="hero-heading__title-text">{HERO_TITLE}</span>
+			</h1>
+			<p class="hero-heading__credentials">{HERO_CREDENTIALS}</p>
+		</div>
+	</Container>
+</div>
+
+<style define:vars={{
+	heroTitleTop: HERO_LAYOUT.titleTop,
+}}>
+	.hero-heading {
+		position: absolute;
+		inset-inline: 0;
+		top: var(--heroTitleTop);
+		z-index: 1;
+		width: 100%;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+
+	.hero-heading__block {
+		position: relative;
+		display: block;
+		width: 100%;
+		container-type: inline-size;
+		container-name: hero-title;
+		text-align: center;
+	}
+
+	.hero-heading__title {
+		margin: 0;
+		width: 100%;
+	}
+
+	.hero-heading__title-text {
+		display: block;
+		width: 100%;
+		font-family: var(--font-display);
+		/* Scale to fill the 90rem container width */
+		font-size: clamp(2.75rem, 11.5cqi, 9.25rem);
+		font-weight: 700;
+		line-height: 0.88;
+		letter-spacing: -0.04em;
+		background: linear-gradient(
+			180deg,
+			#5f737b 0%,
+			#8a9ea6 42%,
+			#c2d0d4 78%,
+			rgb(226 240 240 / 0.25) 100%
+		);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		white-space: nowrap;
+		text-align: center;
+	}
+
+	.hero-heading__credentials {
+		position: absolute;
+		left: 70%;
+		top: 90%;
+		z-index: 26;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: clamp(0.95rem, 1.8cqi, 1.15rem);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: 0.01em;
+		color: var(--color-brand-soft);
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 1020px) {
+		.hero-heading__credentials {
+			left: 66%;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.hero-heading {
+			position: relative;
+			top: auto;
+			order: 1;
+			transform: none;
+			margin-bottom: 0.75rem;
+		}
+
+		.hero-heading__title-text {
+			white-space: normal;
+			line-height: 1;
+			font-size: clamp(2.25rem, 12cqi, 4rem);
+		}
+
+		.hero-heading__credentials {
+			position: relative;
+			left: auto;
+			top: auto;
+			margin-top: 0.65rem;
+			text-align: center;
+			white-space: normal;
+		}
+	}
+</style>
