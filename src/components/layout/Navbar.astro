@@ -1,28 +1,86 @@
 ---
-const links = [
-	{ href: '/', label: 'Home' },
-	{ href: '/#about', label: 'About' },
-	{ href: '/#contact', label: 'Contact' },
-];
+import Container from './Container.astro';
+import ButtonLink from '../ui/ButtonLink.astro';
+import { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } from '../../lib/site/nav';
+
+interface Props {
+	placement?: 'page' | 'overlay';
+}
+
+const { placement = 'page' } = Astro.props;
+const isOverlay = placement === 'overlay';
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
-	<div class="mx-auto flex h-16 w-[min(100%-2rem,72rem)] items-center justify-between gap-4">
-		<a href="/" class="font-display text-lg font-bold tracking-tight text-ink no-underline" data-astro-prefetch>
-			Doctor
-		</a>
-		<nav class="flex items-center gap-1" aria-label="Primary">
-			{
-				links.map((link) => (
-					<a
-						href={link.href}
-						class="rounded-md px-3 py-2 text-sm font-semibold text-muted no-underline transition hover:bg-brand-soft/15 hover:text-ink"
-						data-astro-prefetch
-					>
-						{link.label}
-					</a>
-				))
-			}
-		</nav>
-	</div>
+<header
+	data-placement={placement}
+	class:list={[
+		'z-30 w-full',
+		isOverlay ? 'absolute inset-x-0 top-0 pt-[clamp(0.85rem,2.2vw,1.35rem)]' : 'sticky top-0',
+	]}
+>
+	<Container>
+		<div
+			class:list={[
+				'flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/75 px-3 py-2 shadow-[0_10px_30px_rgb(20_20_20/0.06)] backdrop-blur-md min-[768px]:px-4',
+				isOverlay ? '' : 'my-3',
+			]}
+		>
+			<a
+				href="/"
+				class="shrink-0 px-2 font-display text-[0.95rem] font-bold tracking-tight text-ink no-underline min-[375px]:text-base"
+				data-astro-prefetch
+			>
+				{SITE_BRAND}
+			</a>
+
+			<nav
+				class="hidden items-center gap-1 min-[768px]:flex min-[1020px]:gap-2"
+				aria-label="Primary"
+			>
+				{
+					SITE_NAV_LINKS.map((link) => (
+						<a
+							href={link.href}
+							class="rounded-full px-3 py-2 text-sm font-medium text-ink-deep no-underline transition hover:bg-brand-soft/10 hover:text-ink"
+							data-astro-prefetch
+						>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<details class="relative min-[768px]:hidden">
+				<summary
+					class="list-none rounded-full border border-ink/15 px-3 py-2 text-sm font-semibold text-ink marker:content-none [&::-webkit-details-marker]:hidden"
+				>
+					Menu
+				</summary>
+				<nav
+					class="absolute right-0 top-[calc(100%+0.5rem)] z-50 flex min-w-44 flex-col gap-1 rounded-2xl border border-line bg-white p-2 shadow-lg"
+					aria-label="Mobile"
+				>
+					{
+						SITE_NAV_LINKS.map((link) => (
+							<a
+								href={link.href}
+								class="rounded-xl px-3 py-2 text-sm font-medium text-ink-deep no-underline hover:bg-surface"
+								data-astro-prefetch
+							>
+								{link.label}
+							</a>
+						))
+					}
+				</nav>
+			</details>
+
+			<ButtonLink
+				href={SITE_CONTACT_CTA.href}
+				label={SITE_CONTACT_CTA.label}
+				shortLabel={SITE_CONTACT_CTA.shortLabel}
+				variant="outline"
+				class="shrink-0"
+			/>
+		</div>
+	</Container>
 </header>

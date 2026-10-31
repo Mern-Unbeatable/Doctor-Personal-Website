@@ -1,0 +1,37 @@
+---
+/**
+ * Hero content container: keeps CTA + stats aligned to the site container width.
+ */
+import Container from '../../layout/Container.astro';
+import HeroActions from './HeroActions.astro';
+---
+
+<div class="hero-content">
+	<Container class="hero-content__inner">
+		<HeroActions />
+	</Container>
+</div>
+
+<style>
+	.hero-content {
+		position: absolute;
+		inset-inline: 0;
+		bottom: clamp(1.1rem, 3vw, 2rem);
+		z-index: 25;
+		width: 100%;
+	}
+
+	.hero-content__inner {
+		display: block;
+	}
+
+	@media (max-width: 768px) {
+		.hero-content {
+			position: relative;
+			inset: auto;
+			bottom: auto;
+			order: 4;
+			padding-top: 0.75rem;
+		}
+	}
+</style>

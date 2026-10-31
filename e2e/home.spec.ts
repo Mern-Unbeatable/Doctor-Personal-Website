@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Home page', () => {
-	test('shows navbar, placeholder section, and footer', async ({ page }) => {
+	test('shows hero composition, navbar, and footer', async ({ page }) => {
 		await page.goto('/');
 
 		await expect(page).toHaveTitle(/Doctor Personal Website/);
 		await expect(page.getByRole('banner')).toBeVisible();
-		await expect(page.getByRole('heading', { name: /Your content goes here/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Meet Dr\. Thomas/i })).toBeVisible();
+		await expect(page.getByRole('link', { name: /Book Appointment/i })).toBeVisible();
+		await expect(page.getByText('10k+')).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });

@@ -4,15 +4,19 @@ import '@fontsource-variable/figtree';
 import '@fontsource/syne/700.css';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/layout/Navbar.astro';
+import Footer from '../components/layout/Footer.astro';
 
 interface Props {
 	title?: string;
 	description?: string;
+	/** Set false when a page embeds the navbar (e.g. Hero overlay). */
+	withNavbar?: boolean;
 }
 
 const {
 	title = 'Doctor Personal Website',
 	description = 'Personal website for a medical professional.',
+	withNavbar = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
@@ -23,7 +27,7 @@ const siteName = 'Doctor Personal Website';
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
@@ -46,7 +50,12 @@ const siteName = 'Doctor Personal Website';
 		>
 			Skip to content
 		</a>
-		<Navbar />
-		<slot />
+		<div class="site-shell">
+			{withNavbar ? <Navbar /> : null}
+			<main id="main" class="site-main">
+				<slot />
+			</main>
+			<Footer />
+		</div>
 	</body>
 </html>

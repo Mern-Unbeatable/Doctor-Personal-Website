@@ -1,12 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Placeholder from '../components/sections/Placeholder.astro';
-import Footer from '../components/layout/Footer.astro';
+import Hero from '../components/sections/Hero.astro';
 ---
 
-<Layout title="Doctor Personal Website">
-	<main id="main">
-		<Placeholder />
-	</main>
-	<Footer />
+<Layout title="Doctor Personal Website" withNavbar={false}>
+	<Hero />
 </Layout>

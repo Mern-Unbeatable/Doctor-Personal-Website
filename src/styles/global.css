@@ -12,11 +12,16 @@
 	--color-ink-deep: #2b2b2b;
 	--color-muted: #6b7c84;
 	--color-line: rgb(20 20 20 / 0.12);
+
+	/* Full website container */
+	--spacing-site: 72rem;
+	--spacing-site-gutter: clamp(1rem, 4vw, 2rem);
 }
 
 @layer base {
 	html {
 		scroll-behavior: smooth;
+		height: 100%;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -27,15 +32,13 @@
 
 	body {
 		min-height: 100%;
+		min-height: 100dvh;
+		margin: 0;
 		font-family: var(--font-body);
 		font-size: 1.0625rem;
 		line-height: 1.6;
 		color: var(--color-ink);
-		background:
-			radial-gradient(120% 80% at 100% 0%, rgb(54 86 95 / 0.14), transparent 55%),
-			radial-gradient(90% 60% at 0% 40%, rgb(95 129 144 / 0.12), transparent 50%),
-			linear-gradient(180deg, var(--color-surface) 0%, #f4fafa 45%, #dceaea 100%);
-		background-attachment: fixed;
+		background: #d5e4e4;
 	}
 
 	img {
@@ -45,5 +48,92 @@
 
 	a {
 		color: inherit;
+	}
+}
+
+@layer components {
+	.site-shell {
+		display: flex;
+		min-height: 100dvh;
+		width: 100%;
+		flex-direction: column;
+	}
+
+	.site-main {
+		flex: 1 1 auto;
+		width: 100%;
+	}
+
+	.site-container {
+		width: min(100% - (var(--spacing-site-gutter) * 2), var(--spacing-site));
+		margin-inline: auto;
+	}
+
+	.site-section {
+		width: 100%;
+		padding: clamp(0.5rem, 1.4vw, 0.85rem);
+	}
+
+	.hero-section {
+		box-sizing: border-box;
+		height: 100vh;
+		height: 100dvh;
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
+
+	.section-frame {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		width: 100%;
+		overflow: hidden;
+		border-radius: 1.75rem;
+		background-color: var(--color-surface);
+		background-image: repeating-linear-gradient(
+			90deg,
+			transparent 0,
+			transparent 12px,
+			rgb(54 86 95 / 0.05) 12px,
+			rgb(54 86 95 / 0.05) 13px
+		);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+	}
+
+	.section-frame--screen {
+		height: 100%;
+		min-height: 100%;
+	}
+
+	@media (max-width: 768px) {
+		.hero-section {
+			height: auto;
+			min-height: 100vh;
+			min-height: 100dvh;
+		}
+
+		.section-frame {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.section-frame--screen {
+			min-height: 100%;
+			padding: 5.5rem 1rem 1.25rem;
+		}
+	}
+
+	@media (max-width: 425px) {
+		.site-section {
+			padding: 0.5rem;
+		}
+
+		.section-frame {
+			border-radius: 1.25rem;
+		}
+
+		.section-frame--screen {
+			padding-top: 5rem;
+		}
 	}
 }

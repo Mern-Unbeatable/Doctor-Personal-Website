@@ -1,0 +1,52 @@
+---
+import { HERO_IMAGE, HERO_LAYOUT } from '../../../lib/hero/content';
+---
+
+<div class="hero-portrait">
+	<img
+		src={HERO_IMAGE.src}
+		alt={HERO_IMAGE.alt}
+		width={HERO_IMAGE.width}
+		height={HERO_IMAGE.height}
+		class="hero-portrait__img"
+		decoding="async"
+		fetchpriority="high"
+	/>
+</div>
+
+<style define:vars={{
+	heroImageMax: HERO_LAYOUT.imageMaxWidth,
+	heroImageMaxMobile: HERO_LAYOUT.imageMaxWidthMobile,
+}}>
+	.hero-portrait {
+		position: absolute;
+		left: 50%;
+		bottom: -2%;
+		z-index: 20;
+		width: var(--heroImageMax);
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+
+	.hero-portrait__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: contain;
+		object-position: bottom center;
+		mix-blend-mode: screen;
+		user-select: none;
+	}
+
+	@media (max-width: 768px) {
+		.hero-portrait {
+			position: relative;
+			left: auto;
+			bottom: auto;
+			order: 3;
+			width: var(--heroImageMaxMobile);
+			margin-inline: auto;
+			transform: none;
+		}
+	}
+</style>

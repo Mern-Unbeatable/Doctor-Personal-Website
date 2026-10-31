@@ -1,0 +1,42 @@
+---
+import ButtonLink from '../../ui/ButtonLink.astro';
+import StatGroup from '../../ui/StatGroup.astro';
+import { HERO_PRIMARY_CTA, HERO_STATS } from '../../../lib/hero/content';
+---
+
+<div class="hero-actions">
+	<ButtonLink
+		href={HERO_PRIMARY_CTA.href}
+		label={HERO_PRIMARY_CTA.label}
+		variant="solid"
+		class="hero-actions__cta"
+	/>
+	<StatGroup items={HERO_STATS} />
+</div>
+
+<style>
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.25rem 1.5rem;
+	}
+
+	@media (max-width: 768px) {
+		.hero-actions {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.hero-actions :global(.hero-actions__cta) {
+			width: 100%;
+		}
+	}
+
+	@media (max-width: 320px) {
+		.hero-actions :global(.hero-actions__cta) {
+			padding-inline: 1rem;
+		}
+	}
+</style>
