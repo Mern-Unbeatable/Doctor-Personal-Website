@@ -8,12 +8,13 @@ export const WHY_CHOOSE_CAPTION = {
 	line2: 'compassion, and long-term health.',
 } as const;
 
-export type WhyChooseIconId = 'heart-hand' | 'shield-user' | 'guidance' | 'care-cross';
+/** Lucide icon names used by WhyChooseIcon.svelte */
+export type WhyChooseIconId = 'hand-heart' | 'shield-user' | 'navigation-2' | 'handshake';
 
 export const WHY_CHOOSE_FEATURES = [
 	{
 		id: 'patient-focused',
-		icon: 'heart-hand' as WhyChooseIconId,
+		icon: 'hand-heart' as WhyChooseIconId,
 		title: 'Patient-Focused Care',
 		body: 'Every patient receives personalized attention with treatment plans tailored to their specific health needs.',
 	},
@@ -25,13 +26,13 @@ export const WHY_CHOOSE_FEATURES = [
 	},
 	{
 		id: 'clear-guidance',
-		icon: 'guidance' as WhyChooseIconId,
+		icon: 'navigation-2' as WhyChooseIconId,
 		title: 'Clear Guidance',
 		body: 'Medical conditions and treatment options are explained in a simple, clear, and understandable way.',
 	},
 	{
 		id: 'compassionate-care',
-		icon: 'care-cross' as WhyChooseIconId,
+		icon: 'handshake' as WhyChooseIconId,
 		title: 'Compassionate Care',
 		body: 'Patients are treated with respect, empathy, and genuine concern for their long-term well-being.',
 	},

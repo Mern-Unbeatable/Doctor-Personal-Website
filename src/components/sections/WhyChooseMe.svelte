@@ -41,10 +41,10 @@
 					class="flex min-h-0 flex-col rounded-[1.5rem] bg-feature p-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:p-7 min-[1020px]:p-8"
 				>
 					<span
-						class="mb-6 inline-flex size-11 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature min-[375px]:mb-7 min-[375px]:size-12 min-[375px]:rounded-[0.75rem]"
+						class="mb-6 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature min-[375px]:mb-7 min-[375px]:size-[3.25rem] min-[375px]:rounded-[0.75rem]"
 						aria-hidden="true"
 					>
-						<WhyChooseIcon name={feature.icon} class="size-[1.35rem] min-[375px]:size-6" />
+						<WhyChooseIcon name={feature.icon} class="size-6 min-[375px]:size-7" />
 					</span>
 
 					<h3
