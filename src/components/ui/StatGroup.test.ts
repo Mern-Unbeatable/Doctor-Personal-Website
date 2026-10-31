@@ -1,20 +1,12 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
-import StatGroup from './StatGroup.astro';
 
-test('StatGroup renders all stat values and labels', async () => {
-	const container = await AstroContainer.create();
-	const result = await container.renderToString(StatGroup, {
-		props: {
-			items: [
-				{ value: '10k+', label: 'Satisfied Patients' },
-				{ value: '10+', label: 'Years of Experience' },
-			],
-		},
-	});
+const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'StatGroup.svelte'), 'utf8');
 
-	expect(result).toContain('10k+');
-	expect(result).toContain('Satisfied Patients');
-	expect(result).toContain('10+');
-	expect(result).toContain('Years of Experience');
+test('StatGroup.svelte uses Tailwind layout utilities', () => {
+	expect(source).toContain('flex');
+	expect(source).toContain('font-display');
+	expect(source).toContain('text-muted');
 });

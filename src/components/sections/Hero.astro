@@ -1,17 +1,5 @@
 ---
-import Section from '../layout/Section.astro';
-import SectionFrame from '../layout/SectionFrame.astro';
-import Navbar from '../layout/Navbar.astro';
-import HeroHeading from './hero/HeroHeading.astro';
-import HeroPortrait from './hero/HeroPortrait.astro';
-import HeroContent from './hero/HeroContent.astro';
+import Hero from './Hero.svelte';
 ---
 
-<Section id="hero" labelledBy="hero-heading" class="hero-section">
-	<SectionFrame fullScreen class="hero-section__frame">
-		<Navbar placement="overlay" />
-		<HeroHeading id="hero-heading" />
-		<HeroPortrait />
-		<HeroContent />
-	</SectionFrame>
-</Section>
+<Hero client:load />

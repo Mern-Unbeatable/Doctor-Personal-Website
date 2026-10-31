@@ -22,5 +22,4 @@ export const HERO_STATS = [
 export const HERO_LAYOUT = {
 	imageMaxWidth: 'min(52vw, 34rem)',
 	imageMaxWidthMobile: 'min(88vw, 22rem)',
-	titleTop: '36%',
 } as const;

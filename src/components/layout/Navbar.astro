@@ -1,6 +1,6 @@
 ---
 import Container from './Container.astro';
-import ButtonLink from '../ui/ButtonLink.astro';
+import ButtonLink from '../ui/ButtonLink.svelte';
 import { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } from '../../lib/site/nav';
 
 interface Props {
@@ -15,13 +15,13 @@ const isOverlay = placement === 'overlay';
 	data-placement={placement}
 	class:list={[
 		'z-30 w-full',
-		isOverlay ? 'absolute inset-x-0 top-0 pt-[clamp(0.85rem,2.2vw,1.35rem)]' : 'sticky top-0',
+		isOverlay ? 'absolute inset-x-0 top-0 pt-4 md:pt-5' : 'sticky top-0',
 	]}
 >
 	<Container>
 		<div
 			class:list={[
-				'flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/75 px-3 py-2 shadow-[0_10px_30px_rgb(20_20_20/0.06)] backdrop-blur-md min-[768px]:px-4',
+				'flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/75 px-3 py-2 shadow-[0_10px_30px_rgb(20_20_20/0.06)] backdrop-blur-md md:px-4',
 				isOverlay ? '' : 'my-3',
 			]}
 		>
@@ -33,10 +33,7 @@ const isOverlay = placement === 'overlay';
 				{SITE_BRAND}
 			</a>
 
-			<nav
-				class="hidden items-center gap-1 min-[768px]:flex min-[1020px]:gap-2"
-				aria-label="Primary"
-			>
+			<nav class="hidden items-center gap-1 md:flex min-[1020px]:gap-2" aria-label="Primary">
 				{
 					SITE_NAV_LINKS.map((link) => (
 						<a
@@ -50,7 +47,7 @@ const isOverlay = placement === 'overlay';
 				}
 			</nav>
 
-			<details class="relative min-[768px]:hidden">
+			<details class="relative md:hidden">
 				<summary
 					class="list-none rounded-full border border-ink/15 px-3 py-2 text-sm font-semibold text-ink marker:content-none [&::-webkit-details-marker]:hidden"
 				>

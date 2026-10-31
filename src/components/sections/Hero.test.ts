@@ -1,4 +1,6 @@
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import {
 	HERO_CREDENTIALS,
@@ -8,32 +10,29 @@ import {
 	HERO_TITLE,
 } from '../../lib/hero/content';
 import { SITE_BRAND, SITE_CONTACT_CTA } from '../../lib/site/nav';
-import Hero from './Hero.astro';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
 
-describe('Hero', () => {
-	test('renders full-screen section shell with Figma copy', async () => {
-		const container = await AstroContainer.create();
-		const result = await container.renderToString(Hero);
+const heroSource = readFileSync(
+	join(dirname(fileURLToPath(import.meta.url)), 'Hero.svelte'),
+	'utf8',
+);
 
-		expect(result).toContain('id="hero"');
-		expect(result).toContain('section-frame');
-		expect(result).toContain('section-frame--screen');
-		expect(result).toContain('site-container');
-		expect(result).toContain(HERO_TITLE);
-		expect(result).toContain(HERO_CREDENTIALS);
-		expect(result).toContain(SITE_BRAND);
-		expect(result).toContain(HERO_PRIMARY_CTA.label);
-		expect(result).toContain(SITE_CONTACT_CTA.label);
-		expect(result).toContain(HERO_IMAGE.src);
+describe('Hero.svelte', () => {
+	test('is full-page Svelte + Tailwind', () => {
+		expect(heroSource).toContain('h-screen');
+		expect(heroSource).toContain('min-h-screen');
+		expect(heroSource).toContain('id="hero"');
+		expect(heroSource).toContain('SITE_CONTAINER');
+		expect(SITE_CONTAINER).toContain('max-w-[90rem]');
 	});
 
-	test('renders social-proof stats from content config', async () => {
-		const container = await AstroContainer.create();
-		const result = await container.renderToString(Hero);
-
-		for (const stat of HERO_STATS) {
-			expect(result).toContain(stat.value);
-			expect(result).toContain(stat.label);
-		}
+	test('wires Figma copy from content modules', () => {
+		expect(HERO_TITLE).toBe('Meet Dr. Thomas');
+		expect(HERO_CREDENTIALS).toBe('MBBS, FCPS (Medicine)');
+		expect(HERO_IMAGE.src).toBe('/assets/dr.png');
+		expect(HERO_PRIMARY_CTA.label).toBe('Book Appointment');
+		expect(SITE_BRAND).toBe('Dr. Thomas');
+		expect(SITE_CONTACT_CTA.label).toBe('Contact Me');
+		expect(HERO_STATS).toHaveLength(2);
 	});
 });

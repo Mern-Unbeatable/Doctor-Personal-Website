@@ -1,10 +1,10 @@
----
-interface Props {
-	class?: string;
-}
+<script lang="ts">
+	interface Props {
+		class?: string;
+	}
 
-const { class: className = 'size-4' } = Astro.props;
----
+	let { class: className = 'size-4' }: Props = $props();
+</script>
 
 <svg
 	class={className}

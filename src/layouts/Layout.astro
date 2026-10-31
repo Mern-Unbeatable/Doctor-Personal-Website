@@ -7,7 +7,6 @@ import Footer from '../components/layout/Footer.astro';
 interface Props {
 	title?: string;
 	description?: string;
-	/** Set false when a page embeds the navbar (e.g. Hero overlay). */
 	withNavbar?: boolean;
 }
 
@@ -22,7 +21,7 @@ const siteName = 'Doctor Personal Website';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full scroll-smooth">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,16 +40,16 @@ const siteName = 'Doctor Personal Website';
 		<title>{title}</title>
 		<ClientRouter />
 	</head>
-	<body>
+	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink">
 		<a
 			href="#main"
 			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-surface"
 		>
 			Skip to content
 		</a>
-		<div class="site-shell">
+		<div class="flex min-h-dvh w-full flex-col">
 			{withNavbar ? <Navbar /> : null}
-			<main id="main" class="site-main">
+			<main id="main" class="w-full flex-1">
 				<slot />
 			</main>
 			<Footer />

@@ -1,4 +1,6 @@
 ---
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+
 interface Props {
 	class?: string;
 	as?: 'div' | 'section' | 'main' | 'header' | 'footer' | 'nav';
@@ -7,6 +9,6 @@ interface Props {
 const { class: className = '', as: Tag = 'div' } = Astro.props;
 ---
 
-<Tag class:list={['site-container', className]}>
+<Tag class:list={[SITE_CONTAINER, className]}>
 	<slot />
 </Tag>
