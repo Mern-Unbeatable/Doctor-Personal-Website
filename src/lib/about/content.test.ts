@@ -12,12 +12,11 @@ describe('about content', () => {
 		expect(ABOUT_HEADING).toBe('About');
 	});
 
-	test('matches Figma body copy with Internal Medicine emphasis', () => {
-		expect(ABOUT_DESCRIPTION.prefix).toBe('Dr. Thomas is an ');
+	test('matches Figma three-line body with Internal Medicine emphasis', () => {
+		expect(ABOUT_DESCRIPTION.line1Prefix).toBe('Dr. Thomas is an ');
 		expect(ABOUT_DESCRIPTION.emphasis).toBe('Internal Medicine');
-		expect(ABOUT_DESCRIPTION.suffix).toBe(
-			' specialist skilled in diagnosing, treating, and preventing chronic diseases.',
-		);
+		expect(ABOUT_DESCRIPTION.line2).toBe('specialist skilled in diagnosing, treating,');
+		expect(ABOUT_DESCRIPTION.line3).toBe('and preventing chronic diseases.');
 	});
 
 	test('points the care photo to the public about asset', () => {

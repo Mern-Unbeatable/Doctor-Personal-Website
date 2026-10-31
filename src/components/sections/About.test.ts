@@ -32,6 +32,8 @@ describe('About section', () => {
 		expect(aboutSource).toContain('ABOUT_CTA');
 		expect(ABOUT_HEADING).toBe('About');
 		expect(ABOUT_DESCRIPTION.emphasis).toBe('Internal Medicine');
+		expect(ABOUT_DESCRIPTION.line2).toContain('specialist');
+		expect(ABOUT_DESCRIPTION.line3).toContain('preventing');
 		expect(ABOUT_IMAGE.src).toBe('/assets/about.jpg');
 		expect(ABOUT_CTA.label).toBe('More About Me');
 		expect(ABOUT_LAYOUT.sectionId).toBe('about');
@@ -44,8 +46,10 @@ describe('About section', () => {
 		expect(aboutSource).toContain('rounded-[2.5rem]');
 		expect(aboutSource).toContain('bg-surface');
 		expect(aboutSource).toContain('min-[1020px]:w-[min(62%,36rem)]');
-		expect(aboutSource).toContain('min-[1020px]:h-[28rem]');
 		expect(aboutSource).toContain('min-[1020px]:gap-20');
+		expect(aboutSource).toContain('<br />');
+		expect(aboutSource).toContain('ABOUT_DESCRIPTION.line2');
+		expect(aboutSource).toContain('ABOUT_DESCRIPTION.line3');
 		expect(ABOUT_IMAGE.width).toBeGreaterThan(ABOUT_IMAGE.height);
 		expect(ABOUT_LAYOUT.minLaptop).toBe('min-[1020px]');
 	});

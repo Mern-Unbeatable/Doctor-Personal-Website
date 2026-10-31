@@ -21,21 +21,21 @@
 			class="flex flex-col items-stretch gap-8 min-[768px]:gap-12 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-20"
 		>
 			<figure
-				class="m-0 w-full min-[1020px]:h-[28rem] min-[1020px]:w-[min(62%,36rem)] min-[1020px]:shrink-0"
+				class="m-0 w-full min-[1020px]:h-112 min-[1020px]:w-[min(62%,36rem)] min-[1020px]:shrink-0"
 			>
 				<img
 					src={ABOUT_IMAGE.src}
 					alt={ABOUT_IMAGE.alt}
 					width={ABOUT_IMAGE.width}
 					height={ABOUT_IMAGE.height}
-					class="h-auto w-full rounded-[1.75rem] object-cover object-center min-[375px]:rounded-[2rem] min-[768px]:rounded-[2.5rem] min-[1020px]:h-full min-[1020px]:w-full"
+					class="h-auto w-full rounded-[1.75rem] object-cover object-center min-[375px]:rounded-4xl min-[768px]:rounded-[2.5rem] min-[1020px]:h-full min-[1020px]:w-full"
 					loading="lazy"
 					decoding="async"
 				/>
 			</figure>
 
 			<div
-				class="flex w-full flex-col items-start justify-center gap-5 text-left min-[375px]:gap-6 min-[1020px]:max-w-lg min-[1020px]:flex-1 min-[1020px]:gap-8"
+				class="flex w-full flex-col items-start justify-center gap-5 text-left min-[375px]:gap-6 min-[1020px]:flex-1 min-[1020px]:gap-8"
 			>
 				<h2
 					id={ABOUT_LAYOUT.headingId}
@@ -45,9 +45,11 @@
 				</h2>
 
 				<p
-					class="m-0 font-body text-[clamp(1.5rem,3vw,1.875rem)] font-medium leading-[1.75] text-ink"
+					class="m-0 max-w-[22em] font-body text-[clamp(1.5rem,3vw,1.875rem)] font-normal leading-[1.333] text-ink"
 				>
-					{ABOUT_DESCRIPTION.prefix}<strong class="font-bold">{ABOUT_DESCRIPTION.emphasis}</strong>{ABOUT_DESCRIPTION.suffix}
+					{ABOUT_DESCRIPTION.line1Prefix}<strong class="font-semibold">{ABOUT_DESCRIPTION.emphasis}</strong><br />
+					{ABOUT_DESCRIPTION.line2}<br />
+					{ABOUT_DESCRIPTION.line3}
 				</p>
 
 				<ButtonLink href={ABOUT_CTA.href} label={ABOUT_CTA.label} variant="solid" />
