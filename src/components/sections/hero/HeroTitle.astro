@@ -12,11 +12,14 @@ const { id = 'hero-heading' } = Astro.props;
 	<span class="hero-title__text">{HERO_TITLE}</span>
 </h1>
 
-<style define:vars={{ heroTitleSize: HERO_LAYOUT.titleSize }}>
+<style define:vars={{
+	heroTitleSize: HERO_LAYOUT.titleSize,
+	heroTitleTop: HERO_LAYOUT.titleTop,
+}}>
 	.hero-title {
 		position: absolute;
-		inset-inline: clamp(0.5rem, 2.5vw, 1.5rem);
-		top: 40%;
+		inset-inline: 0;
+		top: var(--heroTitleTop);
 		z-index: 1;
 		margin: 0;
 		transform: translateY(-50%);
@@ -25,13 +28,20 @@ const { id = 'hero-heading' } = Astro.props;
 	}
 
 	.hero-title__text {
-		display: block;
+		display: inline-block;
+		padding-inline: clamp(0.5rem, 2vw, 1.5rem);
 		font-family: var(--font-display);
 		font-size: var(--heroTitleSize);
-		font-weight: 800;
-		line-height: 0.92;
+		font-weight: 700;
+		line-height: 0.88;
 		letter-spacing: -0.04em;
-		background: linear-gradient(180deg, #c9d7db 0%, #8fa0a7 52%, #6a7d85 100%);
+		background: linear-gradient(
+			180deg,
+			#5f737b 0%,
+			#8a9ea6 42%,
+			#c2d0d4 78%,
+			rgb(226 240 240 / 0.25) 100%
+		);
 		-webkit-background-clip: text;
 		background-clip: text;
 		color: transparent;
@@ -41,15 +51,15 @@ const { id = 'hero-heading' } = Astro.props;
 	@media (max-width: 768px) {
 		.hero-title {
 			position: relative;
-			inset: auto;
 			top: auto;
 			order: 1;
 			transform: none;
-			margin-bottom: 0.75rem;
+			margin-bottom: 0.5rem;
 		}
 
 		.hero-title__text {
 			white-space: normal;
+			line-height: 1;
 		}
 	}
 </style>

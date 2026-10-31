@@ -21,7 +21,7 @@ import { HERO_IMAGE, HERO_LAYOUT } from '../../../lib/hero/content';
 	.hero-portrait {
 		position: absolute;
 		left: 50%;
-		bottom: -2%;
+		bottom: 0;
 		z-index: 20;
 		width: var(--heroImageMax);
 		transform: translateX(-50%);
@@ -36,6 +36,20 @@ import { HERO_IMAGE, HERO_LAYOUT } from '../../../lib/hero/content';
 		object-position: bottom center;
 		mix-blend-mode: screen;
 		user-select: none;
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			#000 0%,
+			#000 62%,
+			rgb(0 0 0 / 0.85) 78%,
+			transparent 100%
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			#000 0%,
+			#000 62%,
+			rgb(0 0 0 / 0.85) 78%,
+			transparent 100%
+		);
 	}
 
 	@media (max-width: 768px) {
