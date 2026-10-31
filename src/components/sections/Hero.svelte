@@ -90,19 +90,19 @@
 	</header>
 
 	<div
-		class="pointer-events-none absolute inset-x-0 top-[36%] z-[1] w-full -translate-y-1/2 max-md:relative max-md:top-auto max-md:pt-24 max-md:translate-y-0"
+		class="pointer-events-none absolute inset-x-0 top-[36%] z-1 w-full -translate-y-1/2 max-md:relative max-md:top-auto max-md:pt-24 max-md:translate-y-0"
 	>
 		<div class={SITE_CONTAINER}>
 			<div class="@container relative w-full pl-5 pr-3 md:pl-6 md:pr-4">
 				<h1 id="hero-heading" class="m-0 w-full">
 					<span
-						class="block w-full whitespace-nowrap bg-gradient-to-b from-[#5f737b] via-[#8a9ea6] to-[rgb(226_240_240/0.25)] bg-clip-text text-left font-display text-[clamp(2.75rem,11.5cqi,9.25rem)] font-bold leading-[0.88] tracking-[-0.04em] text-transparent max-md:whitespace-normal max-md:text-[clamp(2.25rem,12vw,4rem)] max-md:leading-none"
+						class="block w-full whitespace-nowrap bg-linear-to-b from-[#5f737b] via-[#8a9ea6] to-[rgb(226_240_240/0.25)] bg-clip-text text-left font-display text-[clamp(2.75rem,11.5cqi,9.25rem)] font-bold leading-[0.88] tracking-[-0.04em] text-transparent max-md:whitespace-normal max-md:text-[clamp(2.25rem,12vw,4rem)] max-md:leading-none"
 					>
 						{HERO_TITLE}
 					</span>
 				</h1>
 				<p
-					class="absolute top-[90%] right-3 z-[26] m-0 whitespace-nowrap text-right font-body text-[clamp(0.95rem,1.8cqi,1.15rem)] font-medium leading-tight tracking-[0.01em] text-brand-soft md:right-4 max-md:relative max-md:top-auto max-md:right-auto max-md:mt-2.5 max-md:text-center"
+					class="absolute top-[90%] right-3 z-26 m-0 whitespace-nowrap text-right font-body text-[clamp(0.95rem,1.8cqi,1.15rem)] font-medium leading-tight tracking-[0.01em] text-brand-soft md:right-4 max-md:relative max-md:top-auto max-md:right-auto max-md:mt-2.5 max-md:text-center"
 				>
 					{HERO_CREDENTIALS}
 				</p>
@@ -118,7 +118,7 @@
 			alt={HERO_IMAGE.alt}
 			width={HERO_IMAGE.width}
 			height={HERO_IMAGE.height}
-			class="block h-auto w-full object-contain object-bottom mix-blend-screen [mask-image:linear-gradient(to_bottom,#000_0%,#000_62%,rgb(0_0_0/0.85)_78%,transparent_100%)]"
+			class="block h-auto w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_62%,rgb(0_0_0/0.85)_78%,transparent_100%)]"
 			decoding="async"
 			fetchpriority="high"
 		/>
