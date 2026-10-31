@@ -7,9 +7,10 @@ import {
 } from './content';
 
 describe('why-choose content', () => {
-	test('exposes Figma heading and caption', () => {
+	test('exposes Figma heading and two-line caption', () => {
 		expect(WHY_CHOOSE_HEADING).toBe('Why Choose Me');
-		expect(WHY_CHOOSE_CAPTION).toContain('Trusted medical care');
+		expect(WHY_CHOOSE_CAPTION.line1).toBe('Trusted medical care focused on accuracy,');
+		expect(WHY_CHOOSE_CAPTION.line2).toBe('compassion, and long-term health.');
 	});
 
 	test('defines four Figma feature cards', () => {

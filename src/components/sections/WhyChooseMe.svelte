@@ -25,9 +25,11 @@
 				{WHY_CHOOSE_HEADING}
 			</h2>
 			<p
-				class="m-0 max-w-[22rem] font-body text-[clamp(1rem,1.8vw,1.125rem)] font-bold leading-snug text-ink min-[768px]:pt-2 min-[768px]:text-right"
+				class="m-0 font-body text-[clamp(1rem,1.8vw,1.125rem)] font-bold leading-snug text-ink min-[768px]:ml-auto min-[768px]:pt-2 min-[768px]:text-left"
 			>
-				<strong class="font-bold">{WHY_CHOOSE_CAPTION}</strong>
+				<strong class="font-bold"
+					>{WHY_CHOOSE_CAPTION.line1}<br />{WHY_CHOOSE_CAPTION.line2}</strong
+				>
 			</p>
 		</header>
 
