@@ -9,6 +9,9 @@ test.describe('Home page', () => {
 		await expect(page.getByRole('heading', { name: /Meet Dr\. Thomas/i })).toBeVisible();
 		await expect(page.getByRole('link', { name: /Book Appointment/i })).toBeVisible();
 		await expect(page.getByText('10k+')).toBeVisible();
+		await expect(page.getByRole('heading', { name: /^About$/i })).toBeVisible();
+		await expect(page.getByText(/Internal Medicine/i)).toBeVisible();
+		await expect(page.getByRole('link', { name: /More About Me/i })).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
