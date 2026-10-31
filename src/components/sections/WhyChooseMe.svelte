@@ -32,14 +32,14 @@
 		</header>
 
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-3.5 p-0 min-[375px]:gap-4 min-[768px]:grid-cols-2 min-[1020px]:grid-cols-4 min-[1020px]:gap-[1.125rem]"
+			class="m-0 grid list-none grid-cols-1 gap-3.5 p-0 min-[375px]:gap-4 min-[768px]:grid-cols-2 min-[1020px]:grid-cols-4 min-[1020px]:gap-4.5"
 		>
 			{#each WHY_CHOOSE_FEATURES as feature (feature.id)}
 				<li
-					class="flex min-h-0 flex-col rounded-[1.5rem] bg-feature p-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:p-7 min-[1020px]:p-8"
+					class="flex min-h-0 flex-col rounded-3xl bg-feature p-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:p-7 min-[1020px]:p-8"
 				>
 					<span
-						class="mb-6 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature min-[375px]:mb-7 min-[375px]:size-[3.25rem] min-[375px]:rounded-[0.75rem]"
+						class="mb-6 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature min-[375px]:mb-7 min-[375px]:size-13 min-[375px]:rounded-xl"
 						aria-hidden="true"
 					>
 						<WhyChooseIcon name={feature.icon} class="size-6 min-[375px]:size-7" />
@@ -52,7 +52,7 @@
 					</h3>
 
 					<p
-						class="mt-3.5 mb-0 font-body text-[clamp(0.875rem,1.35vw,0.9375rem)] font-normal leading-[1.5] text-white/90"
+						class="mt-3.5 mb-0 font-body text-[clamp(0.875rem,1.35vw,0.9375rem)] font-normal leading-normal text-white/90"
 					>
 						{feature.body}
 					</p>
