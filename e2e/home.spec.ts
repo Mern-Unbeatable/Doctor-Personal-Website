@@ -12,6 +12,8 @@ test.describe('Home page', () => {
 		await expect(page.getByRole('heading', { name: /^About$/i })).toBeVisible();
 		await expect(page.getByText(/Internal Medicine/i)).toBeVisible();
 		await expect(page.getByRole('link', { name: /More About Me/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Why Choose Me/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Patient-Focused Care/i })).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
