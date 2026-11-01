@@ -27,6 +27,8 @@ test.describe('Home page', () => {
 		await expect(page.getByText(/Comprehensive Diabetes Management/i)).toBeVisible();
 		await expect(page.getByRole('heading', { name: /Any Question\?/i })).toBeVisible();
 		await expect(page.getByText(/Do I need an appointment before visiting/i)).toBeVisible();
+		await expect(page.getByRole('heading', { name: /My Patient/i })).toBeVisible();
+		await expect(page.getByText(/Michael R\./i)).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
