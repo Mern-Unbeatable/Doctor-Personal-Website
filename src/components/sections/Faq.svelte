@@ -38,27 +38,28 @@
 				</a>
 			</div>
 
-			<div class="relative min-w-0 pl-4 min-[375px]:pl-5">
+			<div class="relative min-w-0">
+				<!-- Continuous rail — same x as card left edge / marker center -->
 				<div
-					class="pointer-events-none absolute bottom-4 left-[0.4375rem] top-4 w-px bg-card-border/80 min-[375px]:left-[0.5rem]"
+					class="pointer-events-none absolute bottom-3 left-2 top-3 z-0 w-px bg-ink/25"
 					aria-hidden="true"
 				></div>
 
-				<ul class="m-0 flex list-none flex-col gap-3 p-0 min-[375px]:gap-3.5">
+				<ul class="relative z-10 m-0 flex list-none flex-col gap-3 p-0 min-[375px]:gap-3.5">
 					{#each FAQ_ITEMS as item (item.id)}
-						<li class="relative pl-5 min-[375px]:pl-6">
+						<li>
 							<details
 								id={`faq-item-${item.id}`}
-								class="group rounded-[1.25rem] text-ink open:bg-feature open:text-white open:shadow-[0_12px_28px_rgb(20_20_20/0.12)] min-[375px]:rounded-[1.5rem]"
+								class="group relative ml-2 rounded-[1.25rem] text-ink open:bg-feature open:text-white open:shadow-[0_12px_28px_rgb(20_20_20/0.12)] min-[375px]:rounded-[1.5rem]"
 							>
-								<!-- Timeline tab: dark closed, white when open -->
+								<!-- Pill centered on rail / open-card left edge -->
 								<span
-									class="pointer-events-none absolute left-0 top-5 z-10 h-3.5 w-1.5 -translate-x-1/2 rounded-[0.2rem] bg-ink/60 group-open:bg-white min-[375px]:top-[1.35rem] min-[375px]:h-4"
+									class="pointer-events-none absolute left-0 top-[1.15rem] z-20 h-3.5 w-1.5 -translate-x-1/2 rounded-[0.2rem] bg-ink/55 group-open:bg-white min-[375px]:top-[1.35rem] min-[375px]:h-4"
 									aria-hidden="true"
 								></span>
 
 								<summary
-									class="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 text-left marker:content-none [&::-webkit-details-marker]:hidden min-[375px]:px-6 min-[375px]:py-5"
+									class="flex cursor-pointer list-none items-start justify-between gap-4 py-4 pl-5 pr-4 text-left marker:content-none [&::-webkit-details-marker]:hidden min-[375px]:py-5 min-[375px]:pl-6 min-[375px]:pr-5"
 								>
 									<span
 										class="min-w-0 flex-1 font-display text-[clamp(1.05rem,2vw,1.25rem)] font-bold leading-snug tracking-[-0.02em]"
@@ -75,7 +76,7 @@
 								</summary>
 
 								<p
-									class="m-0 px-5 pb-4 font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 min-[375px]:px-6 min-[375px]:pb-5 min-[375px]:text-[1rem]"
+									class="m-0 pb-4 pl-5 pr-4 font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 min-[375px]:pb-5 min-[375px]:pl-6 min-[375px]:pr-5 min-[375px]:text-[1rem]"
 								>
 									{item.answer}
 								</p>
