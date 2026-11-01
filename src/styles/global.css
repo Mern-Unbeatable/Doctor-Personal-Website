@@ -1,13 +1,15 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree/wght.css";
 
 @theme {
-	--font-sans: acumin-pro, "Acumin Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-display: acumin-pro, "Acumin Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-body: acumin-pro, "Acumin Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	/* Acumin when Adobe kit is added; Figtree Variable loads now so text matches Figma weight/size */
+	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-body: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 
 	--color-brand: #36565f;
 	--color-brand-soft: #5f8190;
-	--color-feature: #668494;
+	--color-feature: #607d8b;
 	--color-surface: #e2f0f0;
 	--color-ink: #141414;
 	--color-ink-deep: #2b2b2b;
