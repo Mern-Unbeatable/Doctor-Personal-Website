@@ -16,7 +16,10 @@ describe('contact content', () => {
 	});
 
 	test('defines clinic details, services, and socials', () => {
-		expect(CONTACT_HOURS.lines).toHaveLength(2);
+		expect(CONTACT_HOURS.entries).toEqual([
+			{ days: 'Monday-Friday', hours: '11AM-7PM' },
+			{ days: 'Sunday', hours: '11AM-2PM' },
+		]);
 		expect(CONTACT_SERVICE_OPTIONS.length).toBeGreaterThan(3);
 		expect(CONTACT_SOCIALS.map((s) => s.id)).toEqual(['x', 'facebook', 'instagram', 'youtube']);
 		expect(CONTACT_FORM.submitLabel).toBe('Book Appointment');

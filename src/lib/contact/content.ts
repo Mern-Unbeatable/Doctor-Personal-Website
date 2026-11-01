@@ -13,7 +13,10 @@ export const CONTACT_IMAGE = {
 
 export const CONTACT_HOURS = {
 	title: 'Work Hours',
-	lines: ['Monday-Friday: 11AM-7PM', 'Sunday: 11AM-2PM'] as const,
+	entries: [
+		{ days: 'Monday-Friday', hours: '11AM-7PM' },
+		{ days: 'Sunday', hours: '11AM-2PM' },
+	] as const,
 } as const;
 
 export const CONTACT_LOCATION = {

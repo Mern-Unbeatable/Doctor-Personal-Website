@@ -55,10 +55,17 @@
 							<h3 class="m-0 font-display text-[1rem] font-bold leading-snug tracking-[-0.02em]">
 								{CONTACT_HOURS.title}
 							</h3>
-							<ul class="m-0 mt-3 list-none space-y-1.5 p-0">
-								{#each CONTACT_HOURS.lines as line}
-									<li class="font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
-										{line}
+							<ul class="m-0 mt-3 list-none space-y-4 p-0">
+								{#each CONTACT_HOURS.entries as entry}
+									<li class="m-0">
+										<p class="m-0 font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
+											{entry.days}
+										</p>
+										<p
+											class="m-0 mt-0.5 font-display text-[1.05rem] font-bold leading-none tracking-[-0.02em] text-white min-[375px]:text-[1.125rem]"
+										>
+											{entry.hours}
+										</p>
 									</li>
 								{/each}
 							</ul>
