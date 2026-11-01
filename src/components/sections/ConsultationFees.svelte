@@ -111,14 +111,14 @@
 								: 'border border-card-border bg-transparent text-ink hover:bg-white/50',
 						].join(' ')}
 					>
-						<span class="font-body text-[1.0625rem] font-medium leading-normal min-[375px]:text-[1.125rem]">
+						<span class="font-body text-[1.125rem] font-medium leading-normal min-[375px]:text-[1.25rem]">
 							{plan.cta.label}
 						</span>
 						<span
-							class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white min-[375px]:size-11"
+							class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white min-[375px]:size-12"
 							aria-hidden="true"
 						>
-							<ArrowUpRight class="size-5" />
+							<ArrowUpRight class="size-8 min-[375px]:size-9" />
 						</span>
 					</a>
 				</li>
