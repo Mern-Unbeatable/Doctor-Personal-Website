@@ -23,6 +23,8 @@ test.describe('Home page', () => {
 		await expect(page.getByText(/Standard Care Plan/i })).toBeVisible();
 		await expect(page.getByRole('heading', { name: /Contact Info/i })).toBeVisible();
 		await expect(page.getByRole('button', { name: /Book Appointment/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /^Case Study$/i })).toBeVisible();
+		await expect(page.getByText(/Comprehensive Diabetes Management/i)).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
