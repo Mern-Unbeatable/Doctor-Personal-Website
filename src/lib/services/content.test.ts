@@ -8,7 +8,8 @@ import {
 
 describe('services content', () => {
 	test('exposes Figma heading and description', () => {
-		expect(SERVICES_HEADING).toBe('My Services');
+		expect(SERVICES_HEADING.line1).toBe('My');
+		expect(SERVICES_HEADING.line2).toBe('Services');
 		expect(SERVICES_DESCRIPTION).toContain('Personalized medical services');
 	});
 

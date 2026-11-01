@@ -28,7 +28,8 @@ describe('MyServices section', () => {
 		expect(source).toContain('SERVICES_HEADING');
 		expect(source).toContain('SERVICES_CARDS');
 		expect(source).toContain('bg-feature');
-		expect(SERVICES_HEADING).toBe('My Services');
+		expect(SERVICES_HEADING.line1).toBe('My');
+		expect(SERVICES_HEADING.line2).toBe('Services');
 		expect(SERVICES_CARDS.length).toBeGreaterThanOrEqual(2);
 		expect(SERVICES_LAYOUT.sectionId).toBe('services');
 	});

@@ -39,12 +39,12 @@
 					<div>
 						<h2
 							id={SERVICES_LAYOUT.headingId}
-							class="m-0 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
+							class="m-0 font-display text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
 						>
-							{SERVICES_HEADING}
+							{SERVICES_HEADING.line1}<br />{SERVICES_HEADING.line2}
 						</h2>
 						<p
-							class="mt-4 mb-0 max-w-[18rem] font-body text-[clamp(0.9375rem,1.6vw,1.0625rem)] font-normal leading-relaxed text-white/90"
+							class="mt-4 mb-0 max-w-[20rem] font-body text-[clamp(1.125rem,2vw,1.375rem)] font-normal leading-relaxed text-white/90"
 						>
 							{SERVICES_DESCRIPTION}
 						</p>
@@ -53,11 +53,11 @@
 					<div class="flex items-center gap-3" role="group" aria-label="Services carousel">
 						<button
 							type="button"
-							class="inline-flex size-11 items-center justify-center rounded-xl border border-white/80 bg-transparent text-white transition hover:bg-white/10 min-[375px]:size-12"
+							class="inline-flex size-14 items-center justify-center rounded-xl border-2 border-white/80 bg-transparent text-white transition hover:bg-white/10 min-[375px]:size-16"
 							aria-label="Previous services"
 							onclick={() => scrollByCard(-1)}
 						>
-							<svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="M15 6 9 12l6 6"
 									stroke="currentColor"
@@ -69,11 +69,11 @@
 						</button>
 						<button
 							type="button"
-							class="inline-flex size-11 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-ink-deep min-[375px]:size-12"
+							class="inline-flex size-14 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-ink-deep min-[375px]:size-16"
 							aria-label="Next services"
 							onclick={() => scrollByCard(1)}
 						>
-							<svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="m9 6 6 6-6 6"
 									stroke="currentColor"
@@ -95,10 +95,10 @@
 						{#each SERVICES_CARDS as card (card.id)}
 							<article
 								data-service-card
-								class="w-[min(78vw,17.5rem)] shrink-0 snap-start overflow-hidden rounded-[1.35rem] bg-white min-[375px]:w-[18.5rem] min-[1020px]:w-[19.5rem]"
+								class="w-[min(85vw,22rem)] shrink-0 snap-start overflow-hidden rounded-[1.35rem] bg-white min-[375px]:w-[24rem] min-[768px]:w-[26rem] min-[1020px]:w-[28rem]"
 							>
 								<a href={card.href} class="group flex h-full flex-col no-underline">
-									<figure class="relative m-0 aspect-[4/5] overflow-hidden">
+									<figure class="relative m-0 aspect-[5/4] overflow-hidden min-[768px]:aspect-[4/3]">
 										<img
 											src={card.image.src}
 											alt={card.image.alt}
