@@ -23,7 +23,7 @@ describe('ConsultationFees section', () => {
 		expect(source).toContain('FEE_PLANS');
 		expect(source).toContain('min-[1020px]:grid-cols-3');
 		expect(source).toContain('bg-surface');
-		expect(source).toContain('border-ink/85');
+		expect(source).toContain('border-card-border');
 		expect(FEES_HEADING).toBe('Consultation Fees');
 		expect(FEE_PLANS).toHaveLength(3);
 		expect(FEE_PLANS[1].featured).toBe(true);

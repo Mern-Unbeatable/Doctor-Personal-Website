@@ -38,7 +38,7 @@
 						'flex flex-col rounded-[1.75rem] p-7 min-[375px]:rounded-[2rem] min-[375px]:p-8 min-[1020px]:p-9',
 						plan.featured
 							? 'bg-feature text-white shadow-[0_18px_40px_rgb(20_20_20/0.18)] min-[768px]:max-[1019px]:col-span-2 min-[1020px]:col-span-1 min-[1020px]:-translate-y-2'
-							: 'border border-ink/85 bg-surface text-ink',
+							: 'border border-card-border bg-surface text-ink',
 					].join(' ')}
 				>
 					<h3
@@ -108,7 +108,7 @@
 							'mt-9 inline-flex w-full items-center justify-between gap-3 rounded-2xl py-2.5 pl-5 pr-2 no-underline transition min-[375px]:rounded-[1.15rem] min-[375px]:py-3 min-[375px]:pl-6 min-[375px]:pr-2.5',
 							plan.featured
 								? 'border border-white/80 bg-transparent text-white hover:bg-white/10'
-								: 'border border-brand-soft/55 bg-transparent text-ink hover:bg-white/50',
+								: 'border border-card-border bg-transparent text-ink hover:bg-white/50',
 						].join(' ')}
 					>
 						<span class="font-body text-[0.9375rem] font-medium leading-normal">
