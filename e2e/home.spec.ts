@@ -17,6 +17,8 @@ test.describe('Home page', () => {
 		await expect(page.getByRole('heading', { name: /Areas of Expertise/i })).toBeVisible();
 		await expect(page.getByRole('link', { name: /See More/i })).toBeVisible();
 		await expect(page.getByText(/Hypertension Management/i)).toBeVisible();
+		await expect(page.getByRole('heading', { name: /My Services/i })).toBeVisible();
+		await expect(page.getByText(/General Medicine Consultation/i)).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
