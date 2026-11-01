@@ -52,17 +52,17 @@
 						class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 min-[1020px]:gap-5"
 					>
 						<div>
-							<h3 class="m-0 font-display text-[1rem] font-bold leading-snug tracking-[-0.02em]">
+							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] min-[375px]:text-[1.25rem]">
 								{CONTACT_HOURS.title}
 							</h3>
-							<ul class="m-0 mt-3 list-none space-y-4 p-0">
+							<ul class="m-0 mt-3.5 flex list-none flex-col gap-5 p-0">
 								{#each CONTACT_HOURS.entries as entry}
 									<li class="m-0">
-										<p class="m-0 font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
+										<p class="m-0 font-body text-[0.9375rem] font-normal leading-snug text-white/90 min-[375px]:text-[1rem]">
 											{entry.days}
 										</p>
 										<p
-											class="m-0 mt-0.5 font-display text-[1.05rem] font-bold leading-none tracking-[-0.02em] text-white min-[375px]:text-[1.125rem]"
+											class="m-0 mt-1 font-display text-[1.2rem] font-bold leading-none tracking-[-0.02em] text-white min-[375px]:text-[1.35rem]"
 										>
 											{entry.hours}
 										</p>
@@ -72,12 +72,12 @@
 						</div>
 
 						<div>
-							<h3 class="m-0 font-display text-[1rem] font-bold leading-snug tracking-[-0.02em]">
+							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] min-[375px]:text-[1.25rem]">
 								{CONTACT_LOCATION.title}
 							</h3>
-							<ul class="m-0 mt-3 list-none space-y-1.5 p-0">
+							<ul class="m-0 mt-3.5 list-none space-y-1.5 p-0">
 								{#each CONTACT_LOCATION.lines as line}
-									<li class="font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
+									<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 min-[375px]:text-[1rem]">
 										{line}
 									</li>
 								{/each}
@@ -85,11 +85,11 @@
 						</div>
 
 						<div>
-							<h3 class="m-0 font-display text-[1rem] font-bold leading-snug tracking-[-0.02em]">
+							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] min-[375px]:text-[1.25rem]">
 								{CONTACT_SUPPORT.title}
 							</h3>
-							<ul class="m-0 mt-3 list-none space-y-1.5 p-0">
-								<li class="font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
+							<ul class="m-0 mt-3.5 list-none space-y-1.5 p-0">
+								<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 min-[375px]:text-[1rem]">
 									{CONTACT_SUPPORT.email.label}
 									<a
 										href={CONTACT_SUPPORT.email.href}
@@ -98,7 +98,7 @@
 										{CONTACT_SUPPORT.email.value}
 									</a>
 								</li>
-								<li class="font-body text-[0.8125rem] font-normal leading-snug text-white/90 min-[375px]:text-[0.875rem]">
+								<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 min-[375px]:text-[1rem]">
 									{CONTACT_SUPPORT.phone.label}
 									<a
 										href={CONTACT_SUPPORT.phone.href}
@@ -109,17 +109,17 @@
 								</li>
 							</ul>
 
-							<ul class="m-0 mt-4 flex list-none items-center gap-3 p-0" aria-label="Social links">
+							<ul class="m-0 mt-5 flex list-none items-center gap-3.5 p-0" aria-label="Social links">
 								{#each CONTACT_SOCIALS as social}
 									<li>
 										<a
 											href={social.href}
-											class="inline-flex size-5 items-center justify-center text-white transition hover:text-white/80"
+											class="inline-flex size-6 items-center justify-center text-white transition hover:text-white/80"
 											aria-label={social.label}
 											target="_blank"
 											rel="noopener noreferrer"
 										>
-											<SocialIcon name={social.id} class="size-4" />
+											<SocialIcon name={social.id} class="size-5" />
 										</a>
 									</li>
 								{/each}
