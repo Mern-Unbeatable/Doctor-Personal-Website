@@ -129,11 +129,11 @@
 				</div>
 			</div>
 
-			<!-- Right: contact form -->
+			<!-- Right: contact form — height matches left column; message grows to fill bottom gap -->
 			<div
-				class="flex flex-col rounded-[1.5rem] bg-feature p-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:p-7 min-[768px]:p-8 min-[1020px]:rounded-[2rem] min-[1020px]:p-9"
+				class="flex h-full flex-col rounded-[1.5rem] bg-feature px-4 py-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:px-5 min-[375px]:py-7 min-[768px]:px-6 min-[768px]:py-8 min-[1020px]:rounded-[2rem] min-[1020px]:px-7 min-[1020px]:py-8"
 			>
-				<header class="mb-6 min-[375px]:mb-7">
+				<header class="mb-5 shrink-0 min-[375px]:mb-6">
 					<h2
 						id={CONTACT_LAYOUT.headingId}
 						class="m-0 font-display text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"
@@ -145,7 +145,7 @@
 					</p>
 				</header>
 
-				<form class="flex flex-1 flex-col gap-3.5 min-[375px]:gap-4" action="#contact" method="get">
+				<form class="flex min-h-0 flex-1 flex-col gap-3.5 min-[375px]:gap-4" action="#contact" method="get">
 					<label class="sr-only" for="contact-name">{CONTACT_FORM.namePlaceholder}</label>
 					<input
 						id="contact-name"
@@ -166,7 +166,7 @@
 						class={fieldClass}
 					/>
 
-					<div class="relative">
+					<div class="relative shrink-0">
 						<label class="sr-only" for="contact-date">{CONTACT_FORM.datePlaceholder}</label>
 						<input
 							id="contact-date"
@@ -187,7 +187,7 @@
 						</span>
 					</div>
 
-					<div class="relative">
+					<div class="relative shrink-0">
 						<label class="sr-only" for="contact-service">{CONTACT_FORM.servicePlaceholder}</label>
 						<select
 							id="contact-service"
@@ -215,12 +215,12 @@
 						name="message"
 						rows="4"
 						placeholder={CONTACT_FORM.messagePlaceholder}
-						class="{fieldClass} min-h-[7.5rem] resize-y"
+						class="{fieldClass} min-h-[7.5rem] flex-1 resize-none"
 					></textarea>
 
 					<button
 						type="submit"
-						class="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-brand px-5 py-3.5 font-body text-[1.0625rem] font-medium text-white transition hover:bg-ink-deep min-[375px]:gap-3.5 min-[375px]:rounded-[0.9rem] min-[375px]:py-4 min-[375px]:text-[1.125rem]"
+						class="mt-1 inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-brand px-5 py-3.5 font-body text-[1.0625rem] font-medium text-white transition hover:bg-ink-deep min-[375px]:gap-3.5 min-[375px]:rounded-[0.9rem] min-[375px]:py-4 min-[375px]:text-[1.125rem]"
 					>
 						{CONTACT_FORM.submitLabel}
 						<ArrowUpRight class="size-6 min-[375px]:size-7" />
