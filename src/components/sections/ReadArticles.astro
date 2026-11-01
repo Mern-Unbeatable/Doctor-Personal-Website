@@ -60,7 +60,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 							href={article.href}
 							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-3.5 min-[1020px]:gap-4"
 						>
-							<figure class="relative m-0 min-h-[12rem] overflow-hidden rounded-[1.35rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-0 min-[1020px]:rounded-[1.75rem]">
+							<figure class="relative m-0 min-h-[14rem] overflow-hidden rounded-[1.35rem] min-[375px]:min-h-[15rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:rounded-[1.75rem]">
 								<img
 									src={article.image.src}
 									alt={article.image.alt}
@@ -72,8 +72,8 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 								/>
 							</figure>
 
-							<div class="flex min-h-[12rem] flex-col gap-3 min-[375px]:min-h-[13rem] min-[375px]:gap-3.5 min-[1020px]:gap-4">
-								<div class="flex flex-1 flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
+							<div class="flex min-h-[14rem] flex-col gap-3 min-[375px]:min-h-[15rem] min-[375px]:gap-3.5 min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:gap-4">
+								<div class="flex flex-1 flex-col justify-between gap-8 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:gap-10 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
 									<h3 class="m-0 font-display text-[clamp(1rem,1.8vw,1.25rem)] leading-snug tracking-[-0.02em]">
 										<span class="font-bold">{article.titleLead}</span>{' '}
 										<span class="font-normal">{article.titleRest}</span>
