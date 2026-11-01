@@ -131,7 +131,7 @@
 
 			<!-- Right: contact form — height matches left column; message grows to fill bottom gap -->
 			<div
-				class="flex h-full flex-col rounded-[1.5rem] bg-feature px-4 py-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:px-5 min-[375px]:py-7 min-[768px]:px-6 min-[768px]:py-8 min-[1020px]:rounded-[2rem] min-[1020px]:px-7 min-[1020px]:py-8"
+				class="flex h-full flex-col rounded-[1.5rem] bg-feature px-7 py-6 text-white min-[375px]:rounded-[1.75rem] min-[375px]:px-10 min-[375px]:py-7 min-[768px]:px-14 min-[768px]:py-8 min-[1020px]:rounded-[2rem] min-[1020px]:px-16 min-[1020px]:py-8"
 			>
 				<header class="mb-5 shrink-0 min-[375px]:mb-6">
 					<h2
