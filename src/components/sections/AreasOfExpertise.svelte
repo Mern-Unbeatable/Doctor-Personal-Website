@@ -13,11 +13,11 @@
 <section
 	id={EXPERTISE_LAYOUT.sectionId}
 	aria-labelledby={EXPERTISE_LAYOUT.headingId}
-	class="flex h-screen min-h-screen w-full flex-col bg-surface"
+	class="flex h-screen min-h-screen w-full flex-col justify-center bg-surface"
 >
-	<div class="{SITE_CONTAINER} flex min-h-0 flex-1 flex-col py-[clamp(2.25rem,5.5vh,3.75rem)]">
+	<div class="{SITE_CONTAINER} w-full py-[clamp(2rem,4vh,3rem)]">
 		<header
-			class="mb-6 flex shrink-0 flex-wrap items-center justify-between gap-4 min-[768px]:mb-8 min-[1020px]:mb-10"
+			class="mb-6 flex flex-wrap items-center justify-between gap-4 min-[768px]:mb-8"
 		>
 			<h2
 				id={EXPERTISE_LAYOUT.headingId}
@@ -29,21 +29,23 @@
 		</header>
 
 		<ul
-			class="m-0 grid min-h-0 flex-1 list-none grid-cols-1 gap-4 p-0 min-[768px]:grid-cols-2 min-[768px]:gap-5 min-[1020px]:grid-cols-3 min-[1020px]:gap-6"
+			class="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[768px]:grid-cols-2 min-[768px]:gap-5 min-[1020px]:grid-cols-3 min-[1020px]:gap-6"
 		>
 			{#each EXPERTISE_CARDS as card (card.id)}
-				<li class="min-h-0">
+				<li>
 					<a
 						href={card.href}
-						class="group flex h-full min-h-72 flex-col overflow-hidden rounded-[1.25rem] bg-feature no-underline shadow-none min-[375px]:rounded-3xl min-[1020px]:min-h-0"
+						class="group flex flex-col overflow-hidden rounded-[1.25rem] bg-feature no-underline shadow-none min-[375px]:rounded-3xl"
 					>
-						<figure class="relative m-0 min-h-0 flex-1 overflow-hidden">
+						<figure
+							class="relative m-0 h-[min(42vh,20rem)] w-full overflow-hidden min-[768px]:h-[min(46vh,22rem)] min-[1020px]:h-[min(50vh,24rem)]"
+						>
 							<img
 								src={card.image.src}
 								alt={card.image.alt}
 								width={card.image.width}
 								height={card.image.height}
-								class="absolute inset-0 h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.025]"
+								class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.025]"
 								loading="lazy"
 								decoding="async"
 							/>
