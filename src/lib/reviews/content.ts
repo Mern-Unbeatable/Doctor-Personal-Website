@@ -46,6 +46,30 @@ export const PATIENT_REVIEWS: readonly PatientReview[] = [
 		role: 'Patient',
 		rating: '4.9',
 	},
+	{
+		id: 'emily-s',
+		quote:
+			'My blood pressure is finally stable. Dr. Thomas adjusted my plan carefully and never made me feel rushed.',
+		name: 'Emily S.',
+		role: 'Patient',
+		rating: '5.0',
+	},
+	{
+		id: 'david-m',
+		quote:
+			'Honest answers, practical advice, and real follow-through. I trust him with my family’s care.',
+		name: 'David M.',
+		role: 'Patient',
+		rating: '4.9',
+	},
+	{
+		id: 'priya-n',
+		quote:
+			'He caught issues early during my checkup and explained every next step. I left feeling informed and calm.',
+		name: 'Priya N.',
+		role: 'Patient',
+		rating: '4.8',
+	},
 ] as const;
 
 export const REVIEWS_LAYOUT = {
