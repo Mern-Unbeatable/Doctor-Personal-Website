@@ -16,11 +16,12 @@ describe('articles content', () => {
 
 	test('defines two article cards with meta', () => {
 		expect(ARTICLES).toHaveLength(2);
-		expect(ARTICLES.map((a) => a.title)).toEqual([
+		expect(ARTICLES.map((a) => `${a.titleLead} ${a.titleRest}`)).toEqual([
 			'Understanding Diabetes: Early Signs and Prevention',
 			'Managing High Blood Pressure: Long-Term Heart Health',
 		]);
 		for (const article of ARTICLES) {
+			expect(article.titleRest.length).toBeGreaterThan(0);
 			expect(article.meta).toMatch(/min read/);
 			expect(article.image.src).toMatch(/^\/assets\//);
 		}

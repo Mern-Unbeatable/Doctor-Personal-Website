@@ -11,7 +11,10 @@ export const ARTICLES_CARD_CTA = 'Read More';
 
 export type Article = {
 	id: string;
-	title: string;
+	/** Bold lead, e.g. "Understanding Diabetes:" */
+	titleLead: string;
+	/** Normal-weight rest, e.g. "Early Signs and Prevention" */
+	titleRest: string;
 	href: string;
 	meta: string;
 	image: {
@@ -25,7 +28,8 @@ export type Article = {
 export const ARTICLES: readonly Article[] = [
 	{
 		id: 'diabetes-prevention',
-		title: 'Understanding Diabetes: Early Signs and Prevention',
+		titleLead: 'Understanding Diabetes:',
+		titleRest: 'Early Signs and Prevention',
 		href: '#articles',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
@@ -37,7 +41,8 @@ export const ARTICLES: readonly Article[] = [
 	},
 	{
 		id: 'blood-pressure',
-		title: 'Managing High Blood Pressure: Long-Term Heart Health',
+		titleLead: 'Managing High Blood Pressure:',
+		titleRest: 'Long-Term Heart Health',
 		href: '#articles',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {

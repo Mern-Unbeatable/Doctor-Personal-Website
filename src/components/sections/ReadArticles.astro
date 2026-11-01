@@ -74,8 +74,9 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 							<div class="flex min-h-[12rem] flex-col gap-3 min-[375px]:min-h-[13rem] min-[375px]:gap-3.5 min-[1020px]:gap-4">
 								<div class="flex flex-1 flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
-									<h3 class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]">
-										{article.title}
+									<h3 class="m-0 font-display text-[clamp(1rem,1.8vw,1.25rem)] leading-snug tracking-[-0.02em]">
+										<span class="font-bold">{article.titleLead}</span>{' '}
+										<span class="font-normal">{article.titleRest}</span>
 									</h3>
 									<p class="m-0 font-body text-[0.875rem] font-normal leading-normal text-white/90 min-[375px]:text-[0.9375rem]">
 										{article.meta}

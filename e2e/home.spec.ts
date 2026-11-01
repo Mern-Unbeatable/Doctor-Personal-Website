@@ -30,7 +30,7 @@ test.describe('Home page', () => {
 		await expect(page.getByRole('heading', { name: /My Patient/i })).toBeVisible();
 		await expect(page.getByText(/Michael R\./i)).toBeVisible();
 		await expect(page.getByRole('heading', { name: /Read Articles/i })).toBeVisible();
-		await expect(page.getByText(/Understanding Diabetes/i)).toBeVisible();
+		await expect(page.getByText(/Early Signs and Prevention/i)).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
 	});
 });
