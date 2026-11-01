@@ -13,7 +13,9 @@
 	function scrollByCard(direction: -1 | 1) {
 		if (!trackEl) return;
 		const card = trackEl.querySelector<HTMLElement>('[data-service-card]');
-		const step = card ? card.offsetWidth + 20 : 280;
+		const styles = getComputedStyle(trackEl);
+		const gap = Number.parseFloat(styles.columnGap || styles.gap || '20') || 20;
+		const step = card ? card.offsetWidth + gap : 300;
 		trackEl.scrollBy({ left: direction * step, behavior: 'smooth' });
 	}
 </script>
@@ -85,10 +87,10 @@
 				</div>
 
 				<!-- Right: horizontal cards -->
-				<div class="min-w-0 flex-1">
+				<div class="min-w-0 flex-1 overflow-hidden">
 					<div
 						bind:this={trackEl}
-						class="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 					>
 						{#each SERVICES_CARDS as card (card.id)}
 							<article
