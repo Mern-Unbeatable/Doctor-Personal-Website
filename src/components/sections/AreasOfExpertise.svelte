@@ -17,7 +17,7 @@
 >
 	<div class="{SITE_CONTAINER} w-full py-[clamp(2rem,4vh,3rem)]">
 		<header
-			class="mb-6 flex flex-wrap items-center justify-between gap-4 min-[768px]:mb-8"
+			class="mb-10 flex flex-wrap items-end justify-between gap-4 min-[768px]:mb-12 min-[1020px]:mb-14"
 		>
 			<h2
 				id={EXPERTISE_LAYOUT.headingId}
@@ -25,7 +25,12 @@
 			>
 				{EXPERTISE_HEADING}
 			</h2>
-			<ButtonLink href={EXPERTISE_CTA.href} label={EXPERTISE_CTA.label} variant="solid" />
+			<ButtonLink
+				href={EXPERTISE_CTA.href}
+				label={EXPERTISE_CTA.label}
+				variant="solid"
+				class="mt-1"
+			/>
 		</header>
 
 		<ul
@@ -38,7 +43,7 @@
 						class="group flex flex-col overflow-hidden rounded-[1.25rem] bg-feature no-underline shadow-none min-[375px]:rounded-3xl"
 					>
 						<figure
-							class="relative m-0 h-[min(42vh,20rem)] w-full overflow-hidden min-[768px]:h-[min(46vh,22rem)] min-[1020px]:h-[min(50vh,24rem)]"
+							class="relative m-0 h-[min(46vh,22rem)] w-full overflow-hidden min-[768px]:h-[min(50vh,24rem)] min-[1020px]:h-[min(54vh,27rem)]"
 						>
 							<img
 								src={card.image.src}
