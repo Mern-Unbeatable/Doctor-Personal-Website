@@ -111,18 +111,18 @@
 									</figure>
 
 									<div
-										class="flex items-center justify-between gap-3 bg-surface px-4 py-3.5 min-[375px]:px-5 min-[375px]:py-4"
+										class="flex items-center justify-between gap-3.5 bg-surface px-5 py-4.5 min-[375px]:gap-4 min-[375px]:px-5 min-[375px]:py-5"
 									>
 										<span
-											class="min-w-0 font-body text-[15px] font-normal leading-normal tracking-normal text-ink min-[375px]:text-[16px]"
+											class="min-w-0 font-body text-[19px] font-normal leading-normal tracking-normal text-ink min-[375px]:text-[20px]"
 										>
 											{card.title}
 										</span>
 										<span
-											class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-10 min-[375px]:rounded-xl"
+											class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-[3.25rem]"
 											aria-hidden="true"
 										>
-											<ArrowUpRight class="size-3.5 min-[375px]:size-4" />
+											<ArrowUpRight class="size-5" />
 										</span>
 									</div>
 								</a>
