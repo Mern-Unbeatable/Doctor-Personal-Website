@@ -85,9 +85,9 @@ const year = new Date().getFullYear();
 				</div>
 			</div>
 
-			<!-- Light inset panel (side + bottom gutters = dark shell) -->
+			<!-- Light inset panel (equal side + bottom gutters on dark shell) -->
 			<div
-				class="mx-3 mb-3 rounded-[1.35rem] bg-[#e8f1f2] px-5 py-9 min-[375px]:mx-4 min-[375px]:mb-4 min-[375px]:rounded-[1.5rem] min-[375px]:px-7 min-[375px]:py-11 min-[768px]:mx-5 min-[768px]:mb-5 min-[768px]:px-9 min-[1020px]:mx-6 min-[1020px]:mb-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:px-11 min-[1020px]:py-12"
+				class="mx-3 mb-3 rounded-[1.35rem] bg-[#e8f1f2] px-5 pt-9 pb-5 min-[375px]:mx-4 min-[375px]:mb-4 min-[375px]:rounded-[1.5rem] min-[375px]:px-7 min-[375px]:pt-11 min-[375px]:pb-7 min-[768px]:mx-5 min-[768px]:mb-5 min-[768px]:px-9 min-[1020px]:mx-6 min-[1020px]:mb-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:px-11 min-[1020px]:pt-12 min-[1020px]:pb-11"
 			>
 				<div
 					class="grid grid-cols-1 gap-10 min-[700px]:grid-cols-[minmax(12rem,1.15fr)_repeat(3,minmax(0,1fr))] min-[700px]:gap-8 min-[1020px]:gap-12"
@@ -180,14 +180,13 @@ const year = new Date().getFullYear();
 						))
 					}
 				</div>
-			</div>
 
-			<!-- Copyright sits in dark bottom gutter -->
-			<p
-				class="m-0 px-4 pb-5 pt-1 text-center font-body text-[0.8125rem] font-normal text-white/70 min-[375px]:pb-6 min-[375px]:text-[0.875rem] min-[1020px]:pb-7"
-			>
-				© {year} {FOOTER_COPYRIGHT_SUFFIX}
-			</p>
+				<p
+					class="mb-0 mt-10 text-center font-body text-[0.8125rem] font-normal text-muted min-[375px]:mt-12 min-[375px]:text-[0.875rem]"
+				>
+					© {year} {FOOTER_COPYRIGHT_SUFFIX}
+				</p>
+			</div>
 		</div>
 	</div>
 </footer>
