@@ -24,55 +24,54 @@ const year = new Date().getFullYear();
 		>
 			<!-- Connect strip -->
 			<div
-				class="relative overflow-hidden bg-feature px-6 py-10 text-white min-[375px]:px-8 min-[375px]:py-12 min-[768px]:px-10 min-[1020px]:px-12 min-[1020px]:py-14"
+				class="relative overflow-hidden bg-feature px-6 py-12 text-white min-[375px]:px-8 min-[375px]:py-14 min-[768px]:px-10 min-[768px]:py-16 min-[1020px]:px-14 min-[1020px]:py-[4.5rem]"
 			>
 				<svg
-					class="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-[min(70%,36rem)] text-white/15"
-					viewBox="0 0 640 180"
+					class="pointer-events-none absolute top-1/2 right-[-2%] z-0 h-[72%] w-[min(78%,48rem)] -translate-y-1/2 text-white/25 min-[768px]:right-0 min-[768px]:w-[62%]"
+					viewBox="0 0 720 180"
 					fill="none"
 					aria-hidden="true"
 					preserveAspectRatio="none"
 				>
 					<path
-						d="M0 95 H95 L112 95 L128 78 L142 112 L158 40 L178 150 L198 95 H268 L286 95 L302 72 L318 118 L338 28 L360 155 L382 95 H455 L472 95 L488 70 L504 120 L524 38 L546 148 L568 95 H720"
+						d="M0 95 H70 L88 95 L104 72 L120 118 L138 32 L160 158 L182 95 H250 L268 95 L284 70 L300 120 L320 28 L342 155 L364 95 H430 L448 95 L464 68 L480 122 L500 36 L522 150 L544 95 H720"
 						stroke="currentColor"
-						stroke-width="2.5"
+						stroke-width="3"
 						stroke-linecap="round"
 						stroke-linejoin="round"></path>
 				</svg>
 
 				<div
-					class="relative z-10 flex flex-col gap-8 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-12"
+					class="relative z-10 flex flex-col gap-10 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-16"
 				>
 					<h2
 						id={FOOTER_LAYOUT.headingId}
-						class="m-0 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+						class="m-0 shrink-0 font-display text-[clamp(2.6rem,5.5vw,4rem)] font-bold leading-[1.02] tracking-[-0.035em]"
 					>
-						{FOOTER_CONNECT.line1}<br />{FOOTER_CONNECT.line2}
+						<span class="block whitespace-nowrap">{FOOTER_CONNECT.line1}</span>
+						<span class="block whitespace-nowrap">{FOOTER_CONNECT.line2}</span>
 					</h2>
 
 					<form
-						class="flex w-full max-w-[28rem] items-end gap-3 min-[900px]:max-w-[32rem]"
+						class="flex w-full min-w-0 flex-1 items-center border-b border-white pb-3 min-[900px]:max-w-[min(52%,36rem)] min-[1020px]:pb-3.5"
 						action={`#${FOOTER_LAYOUT.sectionId}`}
 						method="get"
 					>
 						<label class="sr-only" for="footer-email">{FOOTER_EMAIL.label}</label>
-						<div class="min-w-0 flex-1 border-b border-white/80 pb-2.5">
-							<input
-								id="footer-email"
-								type="email"
-								name={FOOTER_EMAIL.name}
-								placeholder={FOOTER_EMAIL.placeholder}
-								autocomplete="email"
-								class="w-full border-0 bg-transparent font-body text-[1rem] font-normal text-white outline-none placeholder:text-white/75 min-[375px]:text-[1.0625rem]"
-							/>
-						</div>
+						<input
+							id="footer-email"
+							type="email"
+							name={FOOTER_EMAIL.name}
+							placeholder={FOOTER_EMAIL.placeholder}
+							autocomplete="email"
+							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1.0625rem] font-normal text-white outline-none placeholder:text-white/70 min-[375px]:text-[1.125rem] min-[1020px]:text-[1.1875rem]"
+						/>
 						<button
 							type="submit"
-							class="mb-1 inline-flex size-10 shrink-0 items-center justify-center text-white transition hover:opacity-80 min-[375px]:size-11"
+							class="ml-3 inline-flex shrink-0 items-center justify-center text-white transition hover:opacity-80"
 							aria-label="Submit email"
 						>
-							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-5 min-[375px]:size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="M7 17L17 7M17 7H9M17 7V15"
 									stroke="currentColor"
