@@ -19,12 +19,13 @@ const year = new Date().getFullYear();
 	class="w-full bg-surface pb-[clamp(2rem,5vw,3.5rem)] pt-[clamp(4rem,9vw,7rem)]"
 >
 	<div class={SITE_CONTAINER}>
+		<!-- Dark outer shell (Figma): connect + inset light panel + copyright gutter -->
 		<div
-			class="overflow-hidden rounded-[1.75rem] border border-[#c5d3d6] min-[375px]:rounded-[2rem] min-[1020px]:rounded-[2.5rem]"
+			class="overflow-hidden rounded-[1.75rem] bg-feature min-[375px]:rounded-[2rem] min-[1020px]:rounded-[2.5rem]"
 		>
 			<!-- Connect strip -->
 			<div
-				class="relative overflow-hidden bg-feature px-6 py-12 text-white min-[375px]:px-8 min-[375px]:py-14 min-[768px]:px-10 min-[768px]:py-16 min-[1020px]:px-14 min-[1020px]:py-[4.5rem]"
+				class="relative overflow-hidden px-6 py-12 text-white min-[375px]:px-8 min-[375px]:py-14 min-[768px]:px-10 min-[768px]:py-16 min-[1020px]:px-14 min-[1020px]:py-[4.5rem]"
 			>
 				<svg
 					class="pointer-events-none absolute top-1/2 right-[-2%] z-0 h-[72%] w-[min(78%,48rem)] -translate-y-1/2 text-white/25 min-[768px]:right-0 min-[768px]:w-[62%]"
@@ -84,12 +85,12 @@ const year = new Date().getFullYear();
 				</div>
 			</div>
 
-			<!-- Links + profile -->
+			<!-- Light inset panel (side + bottom gutters = dark shell) -->
 			<div
-				class="bg-[#eef5f5] px-6 pb-8 pt-10 min-[375px]:px-8 min-[375px]:pb-9 min-[375px]:pt-12 min-[768px]:px-10 min-[1020px]:px-12 min-[1020px]:pb-10 min-[1020px]:pt-14"
+				class="mx-3 mb-3 rounded-[1.35rem] bg-[#e8f1f2] px-5 py-9 min-[375px]:mx-4 min-[375px]:mb-4 min-[375px]:rounded-[1.5rem] min-[375px]:px-7 min-[375px]:py-11 min-[768px]:mx-5 min-[768px]:mb-5 min-[768px]:px-9 min-[1020px]:mx-6 min-[1020px]:mb-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:px-11 min-[1020px]:py-12"
 			>
 				<div
-					class="grid grid-cols-1 gap-10 min-[700px]:grid-cols-[minmax(12rem,1.1fr)_repeat(3,minmax(0,1fr))] min-[700px]:gap-8 min-[1020px]:gap-12"
+					class="grid grid-cols-1 gap-10 min-[700px]:grid-cols-[minmax(12rem,1.15fr)_repeat(3,minmax(0,1fr))] min-[700px]:gap-8 min-[1020px]:gap-12"
 				>
 					<div>
 						<div class="flex items-center gap-3.5">
@@ -103,16 +104,22 @@ const year = new Date().getFullYear();
 								decoding="async"
 							/>
 							<div>
-								<p class="m-0 font-display text-[1.15rem] font-bold leading-snug text-ink min-[375px]:text-[1.25rem]">
+								<p
+									class="m-0 font-display text-[1.15rem] font-bold leading-snug text-ink min-[375px]:text-[1.25rem]"
+								>
 									{FOOTER_PROFILE.name}
 								</p>
-								<p class="m-0 mt-0.5 font-body text-[0.9rem] font-normal text-muted min-[375px]:text-[0.95rem]">
+								<p
+									class="m-0 mt-0.5 font-body text-[0.9rem] font-normal text-muted min-[375px]:text-[0.95rem]"
+								>
 									{FOOTER_PROFILE.role}
 								</p>
 							</div>
 						</div>
 
-						<ul class="m-0 mt-6 flex list-none items-center gap-3 p-0 min-[375px]:mt-7 min-[375px]:gap-3.5">
+						<ul
+							class="m-0 mt-6 flex list-none items-center gap-3 p-0 min-[375px]:mt-7 min-[375px]:gap-3.5"
+						>
 							{
 								FOOTER_SOCIALS.map((social) => (
 									<li>
@@ -121,7 +128,7 @@ const year = new Date().getFullYear();
 											target="_blank"
 											rel="noopener noreferrer"
 											aria-label={social.label}
-											class="inline-flex size-11 items-center justify-center rounded-xl border border-ink/25 bg-transparent text-ink transition hover:border-ink/50 hover:bg-white/50 min-[375px]:size-12"
+											class="inline-flex size-11 items-center justify-center rounded-xl border border-ink/20 bg-[#f3f8f8] text-ink transition hover:border-ink/40 hover:bg-white min-[375px]:size-12"
 										>
 											{social.id === 'x' && (
 												<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -173,13 +180,14 @@ const year = new Date().getFullYear();
 						))
 					}
 				</div>
-
-				<p
-					class="mb-0 mt-10 text-center font-body text-[0.8125rem] font-normal text-muted min-[375px]:mt-12 min-[375px]:text-[0.875rem]"
-				>
-					© {year} {FOOTER_COPYRIGHT_SUFFIX}
-				</p>
 			</div>
+
+			<!-- Copyright sits in dark bottom gutter -->
+			<p
+				class="m-0 px-4 pb-5 pt-1 text-center font-body text-[0.8125rem] font-normal text-white/70 min-[375px]:pb-6 min-[375px]:text-[0.875rem] min-[1020px]:pb-7"
+			>
+				© {year} {FOOTER_COPYRIGHT_SUFFIX}
+			</p>
 		</div>
 	</div>
 </footer>
