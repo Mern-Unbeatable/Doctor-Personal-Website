@@ -12,16 +12,17 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 const dir = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(dir, 'GetInTouch.astro'), 'utf8');
 
-describe('GetInTouch section', () => {
-	test('is Astro + Tailwind with SITE_CONTAINER', () => {
+describe('GetInTouch shared layout component', () => {
+	test('is Astro + Tailwind with SITE_CONTAINER and optional props', () => {
 		expect(source).toContain('SITE_CONTAINER');
 		expect(SITE_CONTAINER).toContain('max-w-[90rem]');
+		expect(source).toContain('interface Props');
 		expect(source).not.toContain('<style');
 		expect(source).not.toContain('client:load');
 	});
 
-	test('renders Figma strip with phone field and Send', () => {
-		expect(source).toContain('GET_IN_TOUCH_LAYOUT.sectionId');
+	test('renders appointment strip with phone field and Send', () => {
+		expect(source).toContain('headingLine1');
 		expect(source).toContain('GET_IN_TOUCH_HEADING');
 		expect(source).toContain('GET_IN_TOUCH_FORM');
 		expect(source).toContain('#C0D4D6');

@@ -1,0 +1,120 @@
+---
+/**
+ * Shared “Get in touch” strip — used site-wide via Layout.
+ * Optional props override defaults from content module.
+ */
+import {
+	GET_IN_TOUCH_FORM,
+	GET_IN_TOUCH_HEADING,
+	GET_IN_TOUCH_LAYOUT,
+} from '../../lib/get-in-touch/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+
+interface Props {
+	headingLine1?: string;
+	headingLine2?: string;
+	phonePlaceholder?: string;
+	submitLabel?: string;
+	sectionId?: string;
+	headingId?: string;
+	inputId?: string;
+}
+
+const {
+	headingLine1 = GET_IN_TOUCH_HEADING.line1,
+	headingLine2 = GET_IN_TOUCH_HEADING.line2,
+	phonePlaceholder = GET_IN_TOUCH_FORM.phonePlaceholder,
+	submitLabel = GET_IN_TOUCH_FORM.submitLabel,
+	sectionId = GET_IN_TOUCH_LAYOUT.sectionId,
+	headingId = GET_IN_TOUCH_LAYOUT.headingId,
+	inputId = 'get-in-touch-phone',
+} = Astro.props;
+---
+
+<section
+	id={sectionId}
+	aria-labelledby={headingId}
+	class="w-full bg-surface pt-[clamp(3rem,8vw,5rem)] pb-[clamp(3rem,7vw,5rem)]"
+>
+	<div class={SITE_CONTAINER}>
+		<div
+			class="group/banner relative flex min-h-[19rem] items-center overflow-hidden rounded-t-[1.75rem] bg-[#B5C9CC] px-6 pt-16 pb-20 min-[375px]:min-h-[21rem] min-[375px]:rounded-t-[2rem] min-[375px]:px-8 min-[375px]:pt-[4.75rem] min-[375px]:pb-24 min-[768px]:min-h-[23rem] min-[768px]:px-11 min-[768px]:pt-20 min-[768px]:pb-24 min-[1020px]:min-h-[25rem] min-[1020px]:rounded-t-[2.25rem] min-[1020px]:px-14 min-[1020px]:pt-24 min-[1020px]:pb-28"
+		>
+			<!-- Same BG stack as Hero -->
+			<div
+				class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+				aria-hidden="true"
+			>
+			</div>
+			<div
+				class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+				aria-hidden="true"
+			>
+			</div>
+			<div
+				class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+				aria-hidden="true"
+			>
+			</div>
+			<!-- Bottom fade into #E2F0F0 -->
+			<div
+				class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.18)_28%,rgb(226_240_240/0.55)_58%,rgb(226_240_240/0.88)_82%,#E2F0F0_100%)]"
+				aria-hidden="true"
+			>
+			</div>
+
+			<div
+				class="relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-12 min-[1020px]:gap-16"
+			>
+				<h2
+					id={headingId}
+					class="m-0 shrink-0 font-display text-[clamp(2.25rem,4.6vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.035em] text-ink"
+				>
+					<span class="block whitespace-nowrap">{headingLine1}</span>
+					<span class="block whitespace-nowrap">{headingLine2}</span>
+				</h2>
+
+				<div
+					class="relative w-full max-w-[19rem] min-[375px]:max-w-[22rem] min-[900px]:max-w-[25rem] min-[1020px]:max-w-[27rem]"
+				>
+					<div
+						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 min-[375px]:inset-x-2 min-[375px]:-bottom-5 min-[375px]:h-11"
+						aria-hidden="true"
+					>
+					</div>
+					<form
+						class="relative z-10 flex h-[3.4rem] w-full items-center rounded-[1.15rem] border border-white/70 bg-white/55 pl-4 pr-1.5 shadow-[0_16px_36px_-14px_rgb(54_86_95/0.4)] backdrop-blur-md transition duration-300 focus-within:border-brand/35 focus-within:bg-white/75 focus-within:shadow-[0_18px_40px_-12px_rgb(54_86_95/0.45)] min-[375px]:h-[3.65rem] min-[375px]:rounded-[1.25rem] min-[375px]:pl-5 min-[375px]:pr-2 min-[1020px]:h-[3.9rem]"
+						action={`#${sectionId}`}
+						method="get"
+					>
+						<label class="sr-only" for={inputId}>
+							{GET_IN_TOUCH_FORM.phoneLabel}
+						</label>
+						<input
+							id={inputId}
+							type="tel"
+							name={GET_IN_TOUCH_FORM.phoneName}
+							placeholder={phonePlaceholder}
+							autocomplete="tel"
+							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] min-[375px]:text-[1.0625rem] min-[1020px]:text-[1.125rem]"
+						/>
+						<button
+							type="submit"
+							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] bg-brand px-4 font-body text-[0.8125rem] font-semibold leading-none text-white transition motion-safe:hover:-translate-y-px hover:bg-ink-deep min-[375px]:rounded-[0.95rem] min-[375px]:px-5 min-[375px]:text-[0.875rem] min-[1020px]:px-6"
+						>
+							{submitLabel}
+							<svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+								<path
+									d="M7 17L17 7M17 7H9M17 7V15"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"></path>
+							</svg>
+						</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

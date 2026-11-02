@@ -3,18 +3,21 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/layout/Navbar.astro';
 import Footer from '../components/layout/Footer.astro';
+import GetInTouch from '../components/layout/GetInTouch.astro';
 import BackToTop from '../components/layout/BackToTop.astro';
 
 interface Props {
 	title?: string;
 	description?: string;
 	withNavbar?: boolean;
+	withGetInTouch?: boolean;
 }
 
 const {
 	title = 'Doctor Personal Website',
 	description = 'Personal website for a medical professional.',
 	withNavbar = true,
+	withGetInTouch = true,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
@@ -53,6 +56,7 @@ const siteName = 'Doctor Personal Website';
 			<main id="main" class="w-full flex-1">
 				<slot />
 			</main>
+			{withGetInTouch ? <GetInTouch /> : null}
 			<Footer />
 			<BackToTop />
 		</div>
