@@ -1,4 +1,4 @@
-export const HERO_TITLE = 'Meet Dr. Thomas';
+export const HERO_TITLE = 'Meet Dr. Kamrul';
 
 export const HERO_CREDENTIALS = 'MBBS, FCPS (Medicine)';
 

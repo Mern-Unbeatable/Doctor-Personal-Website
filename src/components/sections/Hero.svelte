@@ -102,7 +102,7 @@
 					</span>
 				</h1>
 				<p
-					class="absolute top-[90%] right-3 z-26 m-0 whitespace-nowrap text-right font-body text-[clamp(0.95rem,1.8cqi,1.15rem)] font-medium leading-tight tracking-[0.01em] text-brand-soft md:right-4 max-md:relative max-md:top-auto max-md:right-auto max-md:mt-2.5 max-md:text-center"
+					class="absolute top-[calc(100%+0.85rem)] right-3 z-26 m-0 whitespace-nowrap text-right font-body text-[clamp(0.95rem,1.8cqi,1.15rem)] font-medium leading-tight tracking-[0.01em] text-brand-soft md:right-4 md:top-[calc(100%+1.15rem)] max-md:relative max-md:top-auto max-md:right-auto max-md:mt-3.5 max-md:text-center"
 				>
 					{HERO_CREDENTIALS}
 				</p>

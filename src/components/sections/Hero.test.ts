@@ -27,7 +27,7 @@ describe('Hero.svelte', () => {
 	});
 
 	test('wires Figma copy from content modules', () => {
-		expect(HERO_TITLE).toBe('Meet Dr. Thomas');
+		expect(HERO_TITLE).toBe('Meet Dr. Kamrul');
 		expect(HERO_CREDENTIALS).toBe('MBBS, FCPS (Medicine)');
 		expect(HERO_IMAGE.src).toBe('/assets/dr.png');
 		expect(HERO_PRIMARY_CTA.label).toBe('Book Appointment');

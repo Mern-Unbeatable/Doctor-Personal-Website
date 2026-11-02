@@ -9,7 +9,7 @@ import {
 
 describe('hero content', () => {
 	test('exposes Figma title and credentials', () => {
-		expect(HERO_TITLE).toBe('Meet Dr. Thomas');
+		expect(HERO_TITLE).toBe('Meet Dr. Kamrul');
 		expect(HERO_CREDENTIALS).toBe('MBBS, FCPS (Medicine)');
 	});
 
