@@ -25,8 +25,26 @@
 <section
 	id="hero"
 	aria-labelledby="hero-heading"
-	class="relative isolate h-screen min-h-screen w-full overflow-hidden bg-surface bg-[repeating-linear-gradient(90deg,transparent_0,transparent_18px,rgb(54_86_95/0.045)_18px,rgb(54_86_95/0.045)_19px)]"
+	class="relative isolate h-screen min-h-screen w-full overflow-hidden bg-[#B5C9CC]"
 >
+	<!-- Figma hero BG: slightly deeper #C0D4D6 + soft white center + bottom fade to white -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+	></div>
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+	></div>
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+	></div>
+	<!-- Bottom: bg fades softly into #E2F0F0 (Figma mist blend) -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.18)_28%,rgb(226_240_240/0.55)_58%,rgb(226_240_240/0.88)_82%,#E2F0F0_100%)]"
+	></div>
 	<header class="absolute inset-x-0 top-0 z-40 w-full pt-4 md:pt-5">
 		<div class={SITE_CONTAINER}>
 			<div
@@ -118,7 +136,7 @@
 			alt={HERO_IMAGE.alt}
 			width={HERO_IMAGE.width}
 			height={HERO_IMAGE.height}
-			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_62%,rgb(0_0_0/0.85)_78%,transparent_100%)]"
+			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_55%,rgb(0_0_0/0.75)_70%,rgb(0_0_0/0.35)_85%,transparent_100%)]"
 			decoding="async"
 			fetchpriority="high"
 		/>
