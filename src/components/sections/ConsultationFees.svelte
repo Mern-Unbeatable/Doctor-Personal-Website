@@ -22,9 +22,7 @@
 			>
 				{FEES_HEADING}
 			</h2>
-			<p
-				class="mt-3 mb-0 font-body text-[clamp(0.9375rem,1.6vw,1.0625rem)] font-normal leading-relaxed text-muted"
-			>
+			<p class="mt-3 mb-0 font-body text-base font-normal leading-relaxed text-muted">
 				{FEES_SUBTITLE}
 			</p>
 		</header>
@@ -71,7 +69,7 @@
 
 					<p
 						class={[
-							'mt-7 mb-4 font-body text-[0.95rem] font-medium',
+							'mt-7 mb-4 font-body text-base font-medium',
 							plan.featured ? 'text-white' : 'text-ink',
 						].join(' ')}
 					>
@@ -83,7 +81,7 @@
 							<li class="flex items-start gap-3">
 								<span
 									class={[
-										'mt-px inline-flex size-5 shrink-0 items-center justify-center font-body text-[1.05rem] font-normal leading-none',
+										'mt-px inline-flex size-7 shrink-0 items-center justify-center font-body text-[1.35rem] font-normal leading-none min-[375px]:size-8 min-[375px]:text-[1.5rem]',
 										plan.featured ? 'text-white/85' : 'text-muted',
 									].join(' ')}
 									aria-hidden="true"
@@ -92,7 +90,7 @@
 								</span>
 								<span
 									class={[
-										'font-body text-[0.9375rem] font-normal leading-snug',
+										'font-body text-base font-normal leading-snug',
 										plan.featured ? 'text-white/95' : 'text-muted',
 									].join(' ')}
 								>
@@ -111,7 +109,7 @@
 								: 'border border-card-border bg-transparent text-ink hover:bg-white/50',
 						].join(' ')}
 					>
-						<span class="font-body text-[1.125rem] font-medium leading-normal min-[375px]:text-[1.25rem]">
+						<span class="font-body text-base font-medium leading-normal">
 							{plan.cta.label}
 						</span>
 						<span
