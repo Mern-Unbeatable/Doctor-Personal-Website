@@ -111,7 +111,7 @@
 	</div>
 
 	<div
-		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(78vh,46rem)] w-[min(68vw,46rem)] -translate-x-1/2 items-end justify-center max-md:relative max-md:left-auto max-md:mx-auto max-md:h-[min(62vh,30rem)] max-md:w-[min(92vw,28rem)] max-md:translate-x-0"
+		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(86vh,52rem)] w-[min(72vw,50rem)] -translate-x-1/2 items-end justify-center max-md:relative max-md:left-auto max-md:mx-auto max-md:h-[min(68vh,33rem)] max-md:w-[min(94vw,30rem)] max-md:translate-x-0"
 	>
 		<img
 			src={HERO_IMAGE.src}
