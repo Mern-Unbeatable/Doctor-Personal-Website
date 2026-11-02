@@ -31,7 +31,7 @@ describe('Hero.svelte', () => {
 		expect(HERO_CREDENTIALS).toBe('MBBS, FCPS (Medicine)');
 		expect(HERO_IMAGE.src).toBe('/assets/dr.png');
 		expect(HERO_PRIMARY_CTA.label).toBe('Book Appointment');
-		expect(SITE_BRAND).toBe('Dr. Thomas');
+		expect(SITE_BRAND).toBe('Dr. Kamrul');
 		expect(SITE_CONTACT_CTA.label).toBe('Contact Me');
 		expect(HERO_STATS).toHaveLength(2);
 	});
