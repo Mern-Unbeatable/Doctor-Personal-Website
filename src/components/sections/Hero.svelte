@@ -136,7 +136,7 @@
 			alt={HERO_IMAGE.alt}
 			width={HERO_IMAGE.width}
 			height={HERO_IMAGE.height}
-			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_55%,rgb(0_0_0/0.75)_70%,rgb(0_0_0/0.35)_85%,transparent_100%)]"
+			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_78%,rgb(0_0_0/0.9)_88%,rgb(0_0_0/0.55)_95%,transparent_100%)]"
 			decoding="async"
 			fetchpriority="high"
 		/>
