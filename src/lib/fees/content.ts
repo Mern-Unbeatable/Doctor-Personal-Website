@@ -49,7 +49,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 	{
 		id: 'comprehensive',
 		name: 'Comprehensive Care',
-		price: '$100',
+		price: '$120',
 		period: '/visit',
 		featured: false,
 		includesLabel: "What's included:",
