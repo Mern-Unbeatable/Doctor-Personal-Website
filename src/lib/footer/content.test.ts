@@ -16,7 +16,7 @@ describe('footer content', () => {
 	});
 
 	test('defines profile, socials, and link columns', () => {
-		expect(FOOTER_PROFILE.name).toBe('Dr. Thomas');
+		expect(FOOTER_PROFILE.name).toBe('Dr. Kamrul');
 		expect(FOOTER_SOCIALS).toHaveLength(4);
 		expect(FOOTER_COLUMNS.map((c) => c.title)).toEqual([
 			'Explore',

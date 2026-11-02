@@ -7,7 +7,7 @@ test('Footer renders Figma connect strip, profile, and copyright', async () => {
 	const result = await container.renderToString(Footer);
 	expect(result.includes("Let's Connect") || result.includes('Let&#39;s Connect')).toBe(true);
 	expect(result).toContain('With Me');
-	expect(result).toContain('Dr. Thomas');
+	expect(result).toContain('Dr. Kamrul');
 	expect(result).toContain('Enter Your Email');
 	expect(result).toContain('2026');
 	expect(result).toContain('aria-label="Site"');

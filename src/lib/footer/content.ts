@@ -12,11 +12,11 @@ export const FOOTER_EMAIL = {
 } as const;
 
 export const FOOTER_PROFILE = {
-	name: 'Dr. Thomas',
+	name: 'Dr. Kamrul',
 	role: 'Medicine Specialist',
 	image: {
 		src: '/assets/dr.png',
-		alt: 'Portrait of Dr. Thomas',
+		alt: 'Portrait of Dr. Kamrul',
 		width: 96,
 		height: 96,
 	},
@@ -55,7 +55,7 @@ export const FOOTER_COLUMNS = [
 	},
 ] as const;
 
-export const FOOTER_COPYRIGHT_SUFFIX = 'Dr. Thomas. All Rights Reserved.';
+export const FOOTER_COPYRIGHT_SUFFIX = 'Dr. Kamrul. All Rights Reserved.';
 
 export const FOOTER_LAYOUT = {
 	sectionId: 'site-footer',
