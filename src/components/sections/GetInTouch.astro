@@ -14,8 +14,15 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="relative flex min-h-[14rem] items-center overflow-hidden rounded-[1.75rem] bg-[#dbebeb] bg-[url('/assets/get-in-touch-stripes.png')] bg-cover bg-center px-6 py-12 min-[375px]:min-h-[16rem] min-[375px]:rounded-[2rem] min-[375px]:px-8 min-[375px]:py-14 min-[768px]:min-h-[17.5rem] min-[768px]:px-11 min-[768px]:py-16 min-[1020px]:min-h-[19rem] min-[1020px]:rounded-[2.25rem] min-[1020px]:px-14 min-[1020px]:py-[4.5rem]"
+			class="relative flex min-h-[18rem] items-center overflow-hidden rounded-[1.75rem] bg-[#dbebeb] bg-[url('/assets/get-in-touch-stripes.png')] bg-cover bg-center px-6 py-16 min-[375px]:min-h-[20rem] min-[375px]:rounded-[2rem] min-[375px]:px-8 min-[375px]:py-[4.5rem] min-[768px]:min-h-[22rem] min-[768px]:px-11 min-[768px]:py-20 min-[1020px]:min-h-[24rem] min-[1020px]:rounded-[2.25rem] min-[1020px]:px-14 min-[1020px]:py-24"
 		>
+			<!-- Soft fade into page surface at bottom -->
+			<div
+				class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-20 bg-gradient-to-b from-transparent via-surface/55 to-surface min-[375px]:h-24 min-[1020px]:h-28"
+				aria-hidden="true"
+			>
+			</div>
+
 			<div
 				class="relative z-10 flex w-full flex-col items-stretch gap-8 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-12 min-[1020px]:gap-16"
 			>
@@ -27,29 +34,39 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 					<span class="block whitespace-nowrap">{GET_IN_TOUCH_HEADING.line2}</span>
 				</h2>
 
-				<form
-					class="flex h-[5rem] w-full max-w-[16rem] min-w-0 items-center self-stretch rounded-[1.35rem] border border-ink/70 bg-transparent pl-4 pr-1.5 shadow-[0_18px_28px_-10px_rgb(54_86_95/0.45)] min-[375px]:h-[5.5rem] min-[375px]:max-w-[18rem] min-[375px]:rounded-[1.5rem] min-[375px]:pl-5 min-[375px]:pr-2 min-[900px]:max-w-[20rem] min-[1020px]:h-[6rem] min-[1020px]:max-w-[22rem] min-[1020px]:rounded-[1.65rem]"
-					action={`#${GET_IN_TOUCH_LAYOUT.sectionId}`}
-					method="get"
+				<div
+					class="relative w-full max-w-[18rem] min-[375px]:max-w-[21rem] min-[900px]:max-w-[24rem] min-[1020px]:max-w-[26rem]"
 				>
-					<label class="sr-only" for="get-in-touch-phone">
-						{GET_IN_TOUCH_FORM.phoneLabel}
-					</label>
-					<input
-						id="get-in-touch-phone"
-						type="tel"
-						name={GET_IN_TOUCH_FORM.phoneName}
-						placeholder={GET_IN_TOUCH_FORM.phonePlaceholder}
-						autocomplete="tel"
-						class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] min-[375px]:text-[1.0625rem] min-[1020px]:text-[1.125rem]"
-					/>
-					<button
-						type="submit"
-						class="inline-flex h-[calc(100%-0.85rem)] shrink-0 items-center justify-center rounded-[1rem] bg-brand px-6 font-body text-[0.9375rem] font-medium leading-none text-white transition hover:bg-ink-deep min-[375px]:rounded-[1.1rem] min-[375px]:px-7 min-[375px]:text-[1rem] min-[1020px]:px-8"
+					<!-- Soft bottom blur blending into banner bg -->
+					<div
+						class="pointer-events-none absolute inset-x-2 -bottom-3 h-8 rounded-[100%] bg-[#7f9498]/25 blur-xl min-[375px]:inset-x-3 min-[375px]:-bottom-3.5 min-[375px]:h-9"
+						aria-hidden="true"
 					>
-						{GET_IN_TOUCH_FORM.submitLabel}
-					</button>
-				</form>
+					</div>
+					<form
+						class="relative z-10 flex h-[3.25rem] w-full items-center rounded-[1.1rem] border border-ink/70 bg-[#e7f1f1]/70 pl-4 pr-1.5 shadow-[0_14px_30px_-12px_rgb(96_125_139/0.45)] min-[375px]:h-[3.5rem] min-[375px]:rounded-[1.2rem] min-[375px]:pl-5 min-[375px]:pr-2 min-[1020px]:h-[3.75rem] min-[1020px]:rounded-[1.25rem]"
+						action={`#${GET_IN_TOUCH_LAYOUT.sectionId}`}
+						method="get"
+					>
+						<label class="sr-only" for="get-in-touch-phone">
+							{GET_IN_TOUCH_FORM.phoneLabel}
+						</label>
+						<input
+							id="get-in-touch-phone"
+							type="tel"
+							name={GET_IN_TOUCH_FORM.phoneName}
+							placeholder={GET_IN_TOUCH_FORM.phonePlaceholder}
+							autocomplete="tel"
+							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] min-[375px]:text-[1.0625rem] min-[1020px]:text-[1.125rem]"
+						/>
+						<button
+							type="submit"
+							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center rounded-[0.85rem] bg-brand px-4 font-body text-[0.8125rem] font-medium leading-none text-white transition hover:bg-ink-deep min-[375px]:rounded-[0.9rem] min-[375px]:px-5 min-[375px]:text-[0.875rem] min-[1020px]:px-5"
+						>
+							{GET_IN_TOUCH_FORM.submitLabel}
+						</button>
+					</form>
+				</div>
 			</div>
 		</div>
 	</div>
