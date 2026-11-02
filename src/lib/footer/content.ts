@@ -1,0 +1,63 @@
+/** Figma site footer — connect strip + link columns. */
+
+export const FOOTER_CONNECT = {
+	line1: "Let's Connect",
+	line2: 'With Me',
+} as const;
+
+export const FOOTER_EMAIL = {
+	label: 'Email',
+	name: 'email',
+	placeholder: 'Enter Your Email',
+} as const;
+
+export const FOOTER_PROFILE = {
+	name: 'Dr. Thomas',
+	role: 'Medicine Specialist',
+	image: {
+		src: '/assets/dr.png',
+		alt: 'Portrait of Dr. Thomas',
+		width: 96,
+		height: 96,
+	},
+} as const;
+
+export const FOOTER_SOCIALS = [
+	{ id: 'x', label: 'X', href: 'https://x.com' },
+	{ id: 'facebook', label: 'Facebook', href: 'https://facebook.com' },
+	{ id: 'instagram', label: 'Instagram', href: 'https://instagram.com' },
+	{ id: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com' },
+] as const;
+
+export const FOOTER_COLUMNS = [
+	{
+		title: 'Explore',
+		links: [
+			{ label: 'Case Studies', href: '#case-studies' },
+			{ label: 'Blog & Insights', href: '#articles' },
+			{ label: 'Resources', href: '#articles' },
+			{ label: 'FAQs', href: '#faq' },
+		],
+	},
+	{
+		title: 'Quick Links',
+		links: [
+			{ label: 'Home', href: '#' },
+			{ label: 'About', href: '#about' },
+			{ label: 'Service', href: '#services' },
+			{ label: 'Testimonials', href: '#reviews' },
+			{ label: 'Pricing', href: '#fees' },
+		],
+	},
+	{
+		title: 'Legal Links',
+		links: [{ label: 'Privacy Policy', href: '#privacy' }],
+	},
+] as const;
+
+export const FOOTER_COPYRIGHT_SUFFIX = 'Dr. Thomas. All Rights Reserved.';
+
+export const FOOTER_LAYOUT = {
+	sectionId: 'site-footer',
+	headingId: 'footer-connect-heading',
+} as const;

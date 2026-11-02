@@ -2,12 +2,17 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
 import Footer from './Footer.astro';
 
-test('Footer renders site name and copyright year', async () => {
-  const container = await AstroContainer.create();
-  const result = await container.renderToString(Footer);
-  const year = String(new Date().getFullYear());
+test('Footer renders Figma connect strip, profile, and copyright', async () => {
+	const container = await AstroContainer.create();
+	const result = await container.renderToString(Footer);
+	const year = String(new Date().getFullYear());
 
-  expect(result).toContain('Doctor Personal Website');
-  expect(result).toContain(year);
-  expect(result).toContain('aria-label="Site"');
+	expect(result.includes("Let's Connect") || result.includes('Let&#39;s Connect')).toBe(true);
+	expect(result).toContain('With Me');
+	expect(result).toContain('Dr. Thomas');
+	expect(result).toContain('Enter Your Email');
+	expect(result).toContain(year);
+	expect(result).toContain('aria-label="Site"');
+	expect(result).toContain('Explore');
+	expect(result).toContain('Privacy Policy');
 });

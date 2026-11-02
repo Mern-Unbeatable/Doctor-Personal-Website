@@ -34,5 +34,8 @@ test.describe('Home page', () => {
 		await expect(page.getByRole('heading', { name: /Get in touch with me/i })).toBeVisible();
 		await expect(page.getByPlaceholder(/Phone Number/i)).toBeVisible();
 		await expect(page.getByRole('contentinfo')).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Let's Connect/i })).toBeVisible();
+		await expect(page.getByPlaceholder(/Enter Your Email/i)).toBeVisible();
 	});
 });
+

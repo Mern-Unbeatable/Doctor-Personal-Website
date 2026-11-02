@@ -1,14 +1,186 @@
 ---
-import Container from './Container.astro';
+import {
+	FOOTER_COLUMNS,
+	FOOTER_CONNECT,
+	FOOTER_COPYRIGHT_SUFFIX,
+	FOOTER_EMAIL,
+	FOOTER_LAYOUT,
+	FOOTER_PROFILE,
+	FOOTER_SOCIALS,
+} from '../../lib/footer/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 const year = new Date().getFullYear();
 ---
 
-<footer id="contact" class="w-full border-t border-line bg-surface" aria-label="Site">
-	<Container
-		class="flex flex-col gap-2 py-8 text-sm text-muted min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between"
-	>
-		<p class="m-0 font-display font-bold text-ink">Doctor Personal Website</p>
-		<p class="m-0">© {year} All rights reserved.</p>
-	</Container>
+<footer
+	id={FOOTER_LAYOUT.sectionId}
+	aria-label="Site"
+	class="w-full bg-surface pb-[clamp(2rem,5vw,3.5rem)] pt-[clamp(1rem,3vw,1.5rem)]"
+>
+	<div class={SITE_CONTAINER}>
+		<div
+			class="overflow-hidden rounded-[1.75rem] border border-[#c5d3d6] min-[375px]:rounded-[2rem] min-[1020px]:rounded-[2.5rem]"
+		>
+			<!-- Connect strip -->
+			<div
+				class="relative overflow-hidden bg-feature px-6 py-10 text-white min-[375px]:px-8 min-[375px]:py-12 min-[768px]:px-10 min-[1020px]:px-12 min-[1020px]:py-14"
+			>
+				<svg
+					class="pointer-events-none absolute inset-y-0 right-0 z-0 h-full w-[min(70%,36rem)] text-white/15"
+					viewBox="0 0 640 180"
+					fill="none"
+					aria-hidden="true"
+					preserveAspectRatio="none"
+				>
+					<path
+						d="M0 95 H95 L112 95 L128 78 L142 112 L158 40 L178 150 L198 95 H268 L286 95 L302 72 L318 118 L338 28 L360 155 L382 95 H455 L472 95 L488 70 L504 120 L524 38 L546 148 L568 95 H720"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+
+				<div
+					class="relative z-10 flex flex-col gap-8 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-12"
+				>
+					<h2
+						id={FOOTER_LAYOUT.headingId}
+						class="m-0 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]"
+					>
+						{FOOTER_CONNECT.line1}<br />{FOOTER_CONNECT.line2}
+					</h2>
+
+					<form
+						class="flex w-full max-w-[28rem] items-end gap-3 min-[900px]:max-w-[32rem]"
+						action={`#${FOOTER_LAYOUT.sectionId}`}
+						method="get"
+					>
+						<label class="sr-only" for="footer-email">{FOOTER_EMAIL.label}</label>
+						<div class="min-w-0 flex-1 border-b border-white/80 pb-2.5">
+							<input
+								id="footer-email"
+								type="email"
+								name={FOOTER_EMAIL.name}
+								placeholder={FOOTER_EMAIL.placeholder}
+								autocomplete="email"
+								class="w-full border-0 bg-transparent font-body text-[1rem] font-normal text-white outline-none placeholder:text-white/75 min-[375px]:text-[1.0625rem]"
+							/>
+						</div>
+						<button
+							type="submit"
+							class="mb-1 inline-flex size-10 shrink-0 items-center justify-center text-white transition hover:opacity-80 min-[375px]:size-11"
+							aria-label="Submit email"
+						>
+							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+								<path
+									d="M7 17L17 7M17 7H9M17 7V15"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"></path>
+							</svg>
+						</button>
+					</form>
+				</div>
+			</div>
+
+			<!-- Links + profile -->
+			<div
+				class="bg-[#eef5f5] px-6 pb-8 pt-10 min-[375px]:px-8 min-[375px]:pb-9 min-[375px]:pt-12 min-[768px]:px-10 min-[1020px]:px-12 min-[1020px]:pb-10 min-[1020px]:pt-14"
+			>
+				<div
+					class="grid grid-cols-1 gap-10 min-[700px]:grid-cols-[minmax(12rem,1.1fr)_repeat(3,minmax(0,1fr))] min-[700px]:gap-8 min-[1020px]:gap-12"
+				>
+					<div>
+						<div class="flex items-center gap-3.5">
+							<img
+								src={FOOTER_PROFILE.image.src}
+								alt={FOOTER_PROFILE.image.alt}
+								width={FOOTER_PROFILE.image.width}
+								height={FOOTER_PROFILE.image.height}
+								class="size-14 rounded-2xl object-cover object-top min-[375px]:size-16"
+								loading="lazy"
+								decoding="async"
+							/>
+							<div>
+								<p class="m-0 font-display text-[1.15rem] font-bold leading-snug text-ink min-[375px]:text-[1.25rem]">
+									{FOOTER_PROFILE.name}
+								</p>
+								<p class="m-0 mt-0.5 font-body text-[0.9rem] font-normal text-muted min-[375px]:text-[0.95rem]">
+									{FOOTER_PROFILE.role}
+								</p>
+							</div>
+						</div>
+
+						<ul class="m-0 mt-6 flex list-none items-center gap-3 p-0 min-[375px]:mt-7 min-[375px]:gap-3.5">
+							{
+								FOOTER_SOCIALS.map((social) => (
+									<li>
+										<a
+											href={social.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={social.label}
+											class="inline-flex size-11 items-center justify-center rounded-xl border border-ink/25 bg-transparent text-ink transition hover:border-ink/50 hover:bg-white/50 min-[375px]:size-12"
+										>
+											{social.id === 'x' && (
+												<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+													<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
+												</svg>
+											)}
+											{social.id === 'facebook' && (
+												<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+													<path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14C17.174 2.097 15.943 2 14.643 2 11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+												</svg>
+											)}
+											{social.id === 'instagram' && (
+												<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+													<path d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.92a3.12 3.12 0 1 1 0-6.24 3.12 3.12 0 0 1 0 6.24zM17.76 6.96a1.12 1.12 0 1 1-2.24 0 1.12 1.12 0 0 1 2.24 0z" />
+													<path d="M12 2.4c-2.61 0-2.94.01-3.97.06-1.02.05-1.72.21-2.33.45a4.7 4.7 0 0 0-1.7 1.1 4.7 4.7 0 0 0-1.1 1.7c-.24.61-.4 1.31-.45 2.33C2.41 9.06 2.4 9.39 2.4 12s.01 2.94.06 3.97c.05 1.02.21 1.72.45 2.33a4.7 4.7 0 0 0 1.1 1.7 4.7 4.7 0 0 0 1.7 1.1c.61.24 1.31.4 2.33.45 1.03.05 1.36.06 3.97.06s2.94-.01 3.97-.06c1.02-.05 1.72-.21 2.33-.45a4.7 4.7 0 0 0 1.7-1.1 4.7 4.7 0 0 0 1.1-1.7c.24-.61.4-1.31.45-2.33.05-1.03.06-1.36.06-3.97s-.01-2.94-.06-3.97c-.05-1.02-.21-1.72-.45-2.33a4.7 4.7 0 0 0-1.1-1.7 4.7 4.7 0 0 0-1.7-1.1c-.61-.24-1.31-.4-2.33-.45C14.94 2.41 14.61 2.4 12 2.4zm0 1.68c2.56 0 2.86.01 3.87.06.93.04 1.44.2 1.78.33.45.17.77.38 1.1.72.34.33.55.65.72 1.1.13.34.29.85.33 1.78.05 1.01.06 1.31.06 3.87s-.01 2.86-.06 3.87c-.04.93-.2 1.44-.33 1.78-.17.45-.38.77-.72 1.1-.33.34-.65.55-1.1.72-.34.13-.85.29-1.78.33-1.01.05-1.31.06-3.87.06s-2.86-.01-3.87-.06c-.93-.04-1.44-.2-1.78-.33a2.96 2.96 0 0 1-1.1-.72 2.96 2.96 0 0 1-.72-1.1c-.13-.34-.29-.85-.33-1.78-.05-1.01-.06-1.31-.06-3.87s.01-2.86.06-3.87c.04-.93.2-1.44.33-1.78.17-.45.38-.77.72-1.1.33-.34.65-.55 1.1-.72.34-.13.85-.29 1.78-.33 1.01-.05 1.31-.06 3.87-.06z" />
+												</svg>
+											)}
+											{social.id === 'linkedin' && (
+												<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+													<path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S.02 4.88.02 3.5 1.14 1 2.5 1s2.48 1.12 2.48 2.5zM.2 8.5h4.6V23H.2V8.5zM8.34 8.5h4.41v1.98h.06c.61-1.16 2.12-2.38 4.36-2.38 4.66 0 5.52 3.07 5.52 7.06V23h-4.6v-6.63c0-1.58-.03-3.61-2.2-3.61-2.2 0-2.54 1.72-2.54 3.5V23h-4.61V8.5z" />
+												</svg>
+											)}
+										</a>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+
+					{
+						FOOTER_COLUMNS.map((column) => (
+							<div>
+								<h3 class="m-0 font-display text-[1.05rem] font-bold leading-snug text-ink min-[375px]:text-[1.125rem]">
+									{column.title}
+								</h3>
+								<ul class="m-0 mt-4 flex list-none flex-col gap-2.5 p-0 min-[375px]:mt-5 min-[375px]:gap-3">
+									{column.links.map((link) => (
+										<li>
+											<a
+												href={link.href}
+												class="font-body text-[0.9375rem] font-normal text-muted no-underline transition hover:text-ink min-[375px]:text-[1rem]"
+											>
+												{link.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))
+					}
+				</div>
+
+				<p
+					class="mb-0 mt-10 text-center font-body text-[0.8125rem] font-normal text-muted min-[375px]:mt-12 min-[375px]:text-[0.875rem]"
+				>
+					© {year} {FOOTER_COPYRIGHT_SUFFIX}
+				</p>
+			</div>
+		</div>
+	</div>
 </footer>
