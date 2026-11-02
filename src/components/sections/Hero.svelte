@@ -96,7 +96,7 @@
 			<div class="@container relative w-full pl-5 pr-3 md:pl-6 md:pr-4">
 				<h1 id="hero-heading" class="m-0 w-full">
 					<span
-						class="block w-full whitespace-nowrap bg-linear-to-b from-[#5f737b] via-[#8a9ea6] to-[rgb(226_240_240/0.25)] bg-clip-text text-left font-display text-[clamp(2.75rem,11.5cqi,9.25rem)] font-bold leading-[0.88] tracking-[-0.04em] text-transparent max-md:whitespace-normal max-md:text-[clamp(2.25rem,12vw,4rem)] max-md:leading-none"
+						class="block w-full whitespace-nowrap bg-linear-to-b from-[#5f737b] via-[#8a9ea6] to-[rgb(226_240_240/0.25)] bg-clip-text text-left font-display text-[clamp(3.25rem,15cqi,12.5rem)] font-bold leading-[0.84] tracking-[-0.045em] text-transparent max-md:whitespace-normal max-md:text-[clamp(2.5rem,13vw,4.5rem)] max-md:leading-none"
 					>
 						{HERO_TITLE}
 					</span>
@@ -111,14 +111,14 @@
 	</div>
 
 	<div
-		class="pointer-events-none absolute bottom-0 left-1/2 z-20 w-[min(52vw,34rem)] -translate-x-1/2 max-md:relative max-md:left-auto max-md:mx-auto max-md:w-[min(88vw,22rem)] max-md:translate-x-0"
+		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(78vh,46rem)] w-[min(68vw,46rem)] -translate-x-1/2 items-end justify-center max-md:relative max-md:left-auto max-md:mx-auto max-md:h-[min(62vh,30rem)] max-md:w-[min(92vw,28rem)] max-md:translate-x-0"
 	>
 		<img
 			src={HERO_IMAGE.src}
 			alt={HERO_IMAGE.alt}
 			width={HERO_IMAGE.width}
 			height={HERO_IMAGE.height}
-			class="block h-auto w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_62%,rgb(0_0_0/0.85)_78%,transparent_100%)]"
+			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_62%,rgb(0_0_0/0.85)_78%,transparent_100%)]"
 			decoding="async"
 			fetchpriority="high"
 		/>
