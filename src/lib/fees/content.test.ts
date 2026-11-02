@@ -14,7 +14,7 @@ describe('fees content', () => {
 			'Standard Care Plan',
 			'Comprehensive Care',
 		]);
-		expect(FEE_PLANS.map((p) => p.price)).toEqual(['$30', '$60', '$100']);
+		expect(FEE_PLANS.map((p) => p.price)).toEqual(['$70', '$100', '$120']);
 		expect(FEE_PLANS[1].featured).toBe(true);
 		for (const plan of FEE_PLANS) {
 			expect(plan.features).toHaveLength(4);

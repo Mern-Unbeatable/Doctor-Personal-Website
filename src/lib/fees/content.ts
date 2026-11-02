@@ -19,7 +19,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 	{
 		id: 'basic',
 		name: 'Basic Consultation',
-		price: '$30',
+		price: '$70',
 		period: '/visit',
 		featured: false,
 		includesLabel: "What's included:",
@@ -34,7 +34,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 	{
 		id: 'standard',
 		name: 'Standard Care Plan',
-		price: '$60',
+		price: '$100',
 		period: '/visit',
 		featured: true,
 		includesLabel: "What's included:",
