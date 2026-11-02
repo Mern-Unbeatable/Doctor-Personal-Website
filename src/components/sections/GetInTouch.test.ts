@@ -24,7 +24,8 @@ describe('GetInTouch section', () => {
 		expect(source).toContain('GET_IN_TOUCH_LAYOUT.sectionId');
 		expect(source).toContain('GET_IN_TOUCH_HEADING');
 		expect(source).toContain('GET_IN_TOUCH_FORM');
-		expect(source).toContain('get-in-touch-stripes.png');
+		expect(source).toContain('#C0D4D6');
+		expect(source).toContain('#E2F0F0');
 		expect(source).toContain('type="tel"');
 		expect(GET_IN_TOUCH_HEADING.line1).toBe('Get in touch with me');
 		expect(GET_IN_TOUCH_FORM.submitLabel).toBe('Send');
