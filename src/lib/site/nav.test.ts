@@ -16,4 +16,8 @@ describe('site nav content', () => {
 			'Services',
 		]);
 	});
+
+	test('About navigates to the dedicated about page', () => {
+		expect(SITE_NAV_LINKS.find((link) => link.label === 'About')?.href).toBe('/about');
+	});
 });

@@ -19,7 +19,7 @@ export const ABOUT_IMAGE = {
 
 export const ABOUT_CTA = {
 	label: 'More About Me',
-	href: '#contact',
+	href: '/about',
 } as const;
 
 /** Landmark ids + documented Figma layout tokens (classes stay literal in the view for Tailwind). */

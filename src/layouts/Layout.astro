@@ -10,6 +10,7 @@ interface Props {
 	title?: string;
 	description?: string;
 	withNavbar?: boolean;
+	navbarPlacement?: 'page' | 'overlay';
 	withGetInTouch?: boolean;
 }
 
@@ -17,6 +18,7 @@ const {
 	title = 'Doctor Personal Website',
 	description = 'Personal website for a medical professional.',
 	withNavbar = true,
+	navbarPlacement = 'page',
 	withGetInTouch = true,
 } = Astro.props;
 
@@ -51,8 +53,8 @@ const siteName = 'Doctor Personal Website';
 		>
 			Skip to content
 		</a>
-		<div class="flex min-h-dvh w-full flex-col">
-			{withNavbar ? <Navbar /> : null}
+		<div class="relative flex min-h-dvh w-full flex-col">
+			{withNavbar ? <Navbar placement={navbarPlacement} /> : null}
 			<main id="main" class="w-full flex-1">
 				<slot />
 			</main>
