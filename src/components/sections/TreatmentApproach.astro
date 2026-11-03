@@ -1,0 +1,38 @@
+---
+/**
+ * About page — Treatment Approach (Figma: heading + two paragraphs).
+ */
+import {
+	TREATMENT_APPROACH_HEADING,
+	TREATMENT_APPROACH_LAYOUT,
+	TREATMENT_APPROACH_PARAGRAPHS,
+} from '../../lib/treatment-approach/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+---
+
+<section
+	id={TREATMENT_APPROACH_LAYOUT.sectionId}
+	aria-labelledby={TREATMENT_APPROACH_LAYOUT.headingId}
+	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(2.5rem,6vw,4.5rem)]"
+>
+	<div class={SITE_CONTAINER}>
+		<div class="w-full">
+			<h2
+				id={TREATMENT_APPROACH_LAYOUT.headingId}
+				class="m-0 font-display text-[clamp(2.25rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink"
+			>
+				{TREATMENT_APPROACH_HEADING}
+			</h2>
+
+			<div class="mt-7 flex flex-col gap-6 min-[375px]:mt-8 min-[375px]:gap-7 min-[1020px]:mt-9">
+				{
+					TREATMENT_APPROACH_PARAGRAPHS.map((paragraph) => (
+						<p class="m-0 font-body text-[clamp(1.1875rem,2vw,1.5rem)] font-normal leading-[1.65] tracking-[-0.01em] text-ink">
+							{paragraph}
+						</p>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</section>
