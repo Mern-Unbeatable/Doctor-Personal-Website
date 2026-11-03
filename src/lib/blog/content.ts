@@ -276,7 +276,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			},
 			{
 				heading: 'When to See a Doctor',
-				body: 'If you live with a long-term condition or notice new symptoms, medication side effects, or worsening control schedule a visit. Early adjustments protect organs and keep your care plan working for you.',
+				body: 'If you live with a long-term condition, or notice new symptoms, medication side effects, or worsening control, schedule a visit. Early adjustments protect organs and keep your care plan working for you.',
 			},
 		],
 		splitSections: [
@@ -357,11 +357,11 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			height: 720,
 		},
 		intro:
-			'Preventive care helps detect health issues early often before symptoms appear. For adults, routine screenings, vaccines, and lifestyle counseling are among the most effective ways to protect long-term wellness and reduce future treatment burden.',
+			'Preventive care helps detect health issues early, often before symptoms appear. For adults, routine screenings, vaccines, and lifestyle counseling are among the most effective ways to protect long-term wellness and reduce future treatment burden.',
 		sections: [
 			{
 				heading: 'What Is Preventive Care?',
-				body: 'Preventive care includes checkups, screenings, immunizations, and guidance that reduce the chance of illness or catch disease in an early, treatable stage. It focuses on staying healthy not only reacting when problems arise.',
+				body: 'Preventive care includes checkups, screenings, immunizations, and guidance that reduce the chance of illness or catch disease in an early, treatable stage. It focuses on staying healthy, not only reacting when problems arise.',
 			},
 			{
 				heading: 'Why Prevention Matters',
@@ -409,7 +409,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 					'Want a clear plan for healthy aging',
 				],
 				closing:
-					'Anyone can benefit prevention is most powerful when it starts before illness.',
+					'Anyone can benefit. Prevention is most powerful when it starts before illness.',
 				image: {
 					src: '/assets/services4.jpg',
 					alt: 'Adult patient receiving preventive care guidance',
@@ -431,7 +431,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 					'Follow through on referrals and lab work',
 				],
 				closing:
-					'Prevention works best as a habit small visits and screenings protect years of health.',
+					'Prevention works best as a habit. Small visits and screenings protect years of health.',
 			},
 		],
 	},
