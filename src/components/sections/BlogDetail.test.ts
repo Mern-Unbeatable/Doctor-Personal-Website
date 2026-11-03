@@ -21,6 +21,7 @@ describe('BlogDetail', () => {
 		expect(source).toContain('#B5C9CC');
 		expect(source).toContain('#E2F0F0');
 		expect(source).toContain('pt-[clamp(9rem,15vw,11rem)]');
+		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
 		expect(source).toContain('aspect-[2.05/1]');
 		expect(source).toContain('rounded-[');
 		expect(BLOG_POSTS[0].sections[0].heading).toBe('What Is Diabetes?');
