@@ -12,6 +12,7 @@ interface Props {
 	withNavbar?: boolean;
 	navbarPlacement?: 'page' | 'overlay';
 	withGetInTouch?: boolean;
+	getInTouchVariant?: 'default' | 'about';
 }
 
 const {
@@ -20,6 +21,7 @@ const {
 	withNavbar = true,
 	navbarPlacement = 'page',
 	withGetInTouch = true,
+	getInTouchVariant = 'default',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
@@ -58,7 +60,7 @@ const siteName = 'Doctor Personal Website';
 			<main id="main" class="w-full flex-1">
 				<slot />
 			</main>
-			{withGetInTouch ? <GetInTouch /> : null}
+			{withGetInTouch ? <GetInTouch variant={getInTouchVariant} /> : null}
 			<Footer />
 			<BackToTop />
 		</div>

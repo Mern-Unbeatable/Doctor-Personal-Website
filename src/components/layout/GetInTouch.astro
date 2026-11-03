@@ -4,6 +4,7 @@
  * Optional props override defaults from content module.
  */
 import {
+	GET_IN_TOUCH_ABOUT_HEADING,
 	GET_IN_TOUCH_FORM,
 	GET_IN_TOUCH_HEADING,
 	GET_IN_TOUCH_LAYOUT,
@@ -11,6 +12,7 @@ import {
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 interface Props {
+	variant?: 'default' | 'about';
 	headingLine1?: string;
 	headingLine2?: string;
 	phonePlaceholder?: string;
@@ -21,14 +23,20 @@ interface Props {
 }
 
 const {
-	headingLine1 = GET_IN_TOUCH_HEADING.line1,
-	headingLine2 = GET_IN_TOUCH_HEADING.line2,
+	variant = 'default',
+	headingLine1: headingLine1Prop,
+	headingLine2: headingLine2Prop,
 	phonePlaceholder = GET_IN_TOUCH_FORM.phonePlaceholder,
 	submitLabel = GET_IN_TOUCH_FORM.submitLabel,
 	sectionId = GET_IN_TOUCH_LAYOUT.sectionId,
 	headingId = GET_IN_TOUCH_LAYOUT.headingId,
 	inputId = 'get-in-touch-phone',
 } = Astro.props;
+
+const isAbout = variant === 'about';
+const headingDefaults = isAbout ? GET_IN_TOUCH_ABOUT_HEADING : GET_IN_TOUCH_HEADING;
+const headingLine1 = headingLine1Prop ?? headingDefaults.line1;
+const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 ---
 
 <section
@@ -68,10 +76,22 @@ const {
 			>
 				<h2
 					id={headingId}
-					class="m-0 shrink-0 font-display text-[clamp(2.25rem,4.6vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.035em] text-ink"
+					class:list={[
+						'm-0 font-display text-ink',
+						isAbout
+							? 'max-w-[44rem] text-[clamp(1.4375rem,2.4vw,1.8125rem)] font-semibold leading-[1.45] tracking-[-0.015em] min-[900px]:max-w-[40rem] min-[1020px]:max-w-[46rem]'
+							: 'shrink-0 text-[clamp(2.25rem,4.6vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.035em]',
+					]}
 				>
-					<span class="block whitespace-nowrap">{headingLine1}</span>
-					<span class="block whitespace-nowrap">{headingLine2}</span>
+					<span class:list={['block', !isAbout && 'whitespace-nowrap']}>{headingLine1}</span>
+					<span
+						class:list={[
+							'block',
+							isAbout ? 'mt-4 min-[375px]:mt-5' : 'whitespace-nowrap',
+						]}
+					>
+						{headingLine2}
+					</span>
 				</h2>
 
 				<div
