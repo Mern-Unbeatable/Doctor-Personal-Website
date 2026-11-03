@@ -389,10 +389,10 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Your doctor will tailor this list to your age, sex, history, and risk factors.',
 				image: {
-					src: '/assets/services2.jpg',
-					alt: 'Preventive health screening discussion in a clinic',
-					width: 1440,
-					height: 810,
+					src: '/assets/article-preventive-visits.jpg',
+					alt: 'Clinician in a white coat holding a red stethoscope',
+					width: 3500,
+					height: 2333,
 				},
 			},
 			{
@@ -411,10 +411,10 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Anyone can benefit. Prevention is most powerful when it starts before illness.',
 				image: {
-					src: '/assets/services4.jpg',
-					alt: 'Adult patient receiving preventive care guidance',
-					width: 1440,
-					height: 810,
+					src: '/assets/article-prevention-benefits.jpg',
+					alt: 'Black and white photo of a stethoscope on a clinic surface',
+					width: 3543,
+					height: 2362,
 				},
 			},
 		],
