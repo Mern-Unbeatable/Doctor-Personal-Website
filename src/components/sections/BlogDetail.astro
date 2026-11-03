@@ -69,20 +69,20 @@ const headingId = `${post.id}-heading`;
 			/>
 		</figure>
 
-		<div class="mt-5 max-w-[54rem] min-[375px]:mt-6 min-[1020px]:mt-7">
+		<div class="mt-5 w-full min-[375px]:mt-6 min-[1020px]:mt-7">
 			<p
-				class="m-0 font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink"
+				class="m-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink"
 			>
 				{post.intro}
 			</p>
 
 			{
 				post.sections.map((section) => (
-					<section class="mt-6 min-[375px]:mt-7 min-[1020px]:mt-8">
+					<section class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full">
 						<h2 class="m-0 font-display text-[clamp(1.25rem,2.2vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink">
 							{section.heading}
 						</h2>
-						<p class="m-0 mt-3 font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink min-[375px]:mt-3.5">
+						<p class="m-0 mt-3 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink min-[375px]:mt-3.5">
 							{section.body}
 						</p>
 					</section>

@@ -49,11 +49,11 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			height: 720,
 		},
 		intro:
-			'Diabetes is one of the most common chronic conditions affecting adults worldwide. Early awareness and lifestyle changes can significantly reduce the risk of long-term complications.',
+			'Diabetes is a chronic condition that affects how the body regulates blood sugar (glucose). When left undiagnosed or unmanaged, it can lead to serious health complications. Understanding the early warning signs and focusing on prevention are key steps toward long-term health.',
 		sections: [
 			{
 				heading: 'What Is Diabetes?',
-				body: 'Diabetes occurs when the body cannot properly regulate blood sugar levels due to insufficient insulin production or insulin resistance. Over time, elevated blood sugar can damage the heart, kidneys, nerves, and eyes.',
+				body: 'Diabetes occurs when the body either does not produce enough insulin or cannot effectively use the insulin it produces. Insulin is essential for allowing glucose to enter cells and provide energy. When this process is disrupted, blood sugar levels rise, increasing the risk of long-term damage to vital organs.',
 			},
 		],
 	},
