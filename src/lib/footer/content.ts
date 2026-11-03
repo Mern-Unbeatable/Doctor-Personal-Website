@@ -34,8 +34,8 @@ export const FOOTER_COLUMNS = [
 		title: 'Explore',
 		links: [
 			{ label: 'Case Studies', href: '#case-studies' },
-			{ label: 'Blog & Insights', href: '#articles' },
-			{ label: 'Resources', href: '#articles' },
+			{ label: 'Blog & Insights', href: '/blog' },
+			{ label: 'Resources', href: '/blog' },
 			{ label: 'FAQs', href: '/#faq' },
 		],
 	},

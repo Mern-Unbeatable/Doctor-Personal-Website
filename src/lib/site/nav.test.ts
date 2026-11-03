@@ -20,4 +20,8 @@ describe('site nav content', () => {
 	test('About navigates to the dedicated about page', () => {
 		expect(SITE_NAV_LINKS.find((link) => link.label === 'About')?.href).toBe('/about');
 	});
+
+	test('Blog navigates to the dedicated blog page', () => {
+		expect(SITE_NAV_LINKS.find((link) => link.label === 'Blog')?.href).toBe('/blog');
+	});
 });

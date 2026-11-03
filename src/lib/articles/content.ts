@@ -4,7 +4,7 @@ export const ARTICLES_HEADING = 'Read Articles';
 
 export const ARTICLES_CTA = {
 	label: 'Read More',
-	href: '#articles',
+	href: '/blog',
 } as const;
 
 export const ARTICLES_CARD_CTA = 'Read More';

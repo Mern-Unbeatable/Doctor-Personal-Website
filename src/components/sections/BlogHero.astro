@@ -1,0 +1,47 @@
+---
+/**
+ * Blog page hero — mist BG band + centered “Blog” title (Figma).
+ */
+import { BLOG_LAYOUT, BLOG_PAGE_TITLE } from '../../lib/blog/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+---
+
+<section
+	id={BLOG_LAYOUT.heroSectionId}
+	aria-labelledby={BLOG_LAYOUT.heroHeadingId}
+	class="relative w-full bg-surface"
+>
+	<div
+		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(8rem,14vw,10.5rem)] pb-[clamp(4rem,9vw,6.5rem)]"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+
+		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<h1
+				id={BLOG_LAYOUT.heroHeadingId}
+				class="m-0 text-center font-display text-[clamp(2.75rem,7vw,4.75rem)] font-bold leading-none tracking-[-0.04em] text-ink"
+			>
+				{BLOG_PAGE_TITLE}
+			</h1>
+		</div>
+	</div>
+</section>

@@ -3,7 +3,7 @@ export const SITE_BRAND = 'Dr. Kamrul';
 export const SITE_NAV_LINKS = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about', label: 'About' },
-	{ href: '/#blog', label: 'Blog' },
+	{ href: '/blog', label: 'Blog' },
 	{ href: '/#services', label: 'Services' },
 ] as const;
 

@@ -1,0 +1,103 @@
+---
+/**
+ * Blog page grid — Figma 2×2 cards (image | copy panel + Read More) + Show More.
+ */
+import {
+	BLOG_CARD_CTA,
+	BLOG_LAYOUT,
+	BLOG_POSTS,
+	BLOG_SHOW_MORE,
+} from '../../lib/blog/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+---
+
+<section
+	id={BLOG_LAYOUT.gridSectionId}
+	aria-label="Blog articles"
+	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.5rem,4vw,2.75rem)]"
+>
+	<div class={SITE_CONTAINER}>
+		<ul
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[900px]:grid-cols-2 min-[900px]:gap-6 min-[1020px]:gap-7"
+		>
+			{
+				BLOG_POSTS.map((post) => (
+					<li>
+						<a
+							href={post.href}
+							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-3.5 min-[1020px]:gap-4"
+						>
+							<figure class="relative m-0 min-h-[14rem] overflow-hidden rounded-[1.35rem] min-[375px]:min-h-[15rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:rounded-[1.75rem]">
+								<img
+									src={post.image.src}
+									alt={post.image.alt}
+									width={post.image.width}
+									height={post.image.height}
+									class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.03]"
+									loading="lazy"
+									decoding="async"
+								/>
+							</figure>
+
+							<div class="flex min-h-[14rem] flex-col gap-3 min-[375px]:min-h-[15rem] min-[375px]:gap-3.5 min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:gap-4">
+								<div class="flex flex-1 flex-col justify-between gap-8 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:gap-10 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
+									<h2 class="m-0 font-display text-[clamp(1rem,1.8vw,1.25rem)] leading-snug tracking-[-0.02em]">
+										<span class="font-bold">{post.titleLead}</span>{' '}
+										<span class="font-normal">{post.titleRest}</span>
+									</h2>
+									<p class="m-0 font-body text-[0.875rem] font-normal leading-normal text-white/90 min-[375px]:text-[0.9375rem]">
+										{post.meta}
+									</p>
+								</div>
+
+								<div class="flex items-center justify-between gap-3 rounded-[1.35rem] bg-feature py-2.5 pl-4 pr-2 text-white min-[375px]:rounded-[1.5rem] min-[375px]:py-3 min-[375px]:pl-5 min-[375px]:pr-2.5 min-[1020px]:rounded-[1.75rem]">
+									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal min-[375px]:text-[1rem]">
+										{BLOG_CARD_CTA}
+									</span>
+									<span
+										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-10 min-[375px]:rounded-xl"
+										aria-hidden="true"
+									>
+										<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+											<path
+												d="M7 17L17 7M17 7H9M17 7V15"
+												stroke="currentColor"
+												stroke-width="2"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+											/>
+										</svg>
+									</span>
+								</div>
+							</div>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="mt-10 flex justify-center min-[375px]:mt-11 min-[1020px]:mt-12">
+			<a
+				href={BLOG_SHOW_MORE.href}
+				class="inline-flex items-center gap-3 rounded-2xl bg-feature py-3 pl-5 pr-2 no-underline transition hover:bg-brand min-[375px]:gap-4 min-[375px]:rounded-[1.15rem] min-[375px]:py-3.5 min-[375px]:pl-6 min-[375px]:pr-2.5"
+			>
+				<span class="font-body text-[0.9375rem] font-medium leading-normal text-white min-[375px]:text-[1rem]">
+					{BLOG_SHOW_MORE.label}
+				</span>
+				<span
+					class="inline-flex size-9 items-center justify-center rounded-[0.7rem] bg-brand text-white min-[375px]:size-10 min-[375px]:rounded-xl"
+					aria-hidden="true"
+				>
+					<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+						<path
+							d="M7 17L17 7M17 7H9M17 7V15"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+					</svg>
+				</span>
+			</a>
+		</div>
+	</div>
+</section>
