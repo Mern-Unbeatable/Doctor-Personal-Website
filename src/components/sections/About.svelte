@@ -16,7 +16,7 @@
 	class="w-full bg-surface"
 >
 	<div class="{SITE_CONTAINER} pb-[clamp(3.75rem,8vw,6.25rem)] pt-[clamp(7.5rem,16vw,12.5rem)]">
-		<!-- Literal Tailwind classes only — dynamic class strings are not detected by the scanner -->
+		<!-- Literal Tailwind classes only - dynamic class strings are not detected by the scanner -->
 		<div
 			class="flex flex-col items-stretch gap-8 min-[768px]:gap-12 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-20"
 		>

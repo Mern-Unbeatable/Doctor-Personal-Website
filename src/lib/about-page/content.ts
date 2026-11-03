@@ -1,4 +1,4 @@
-/** About page hero — Figma page header strip (title + photo + intro). */
+/** About page hero - Figma page header strip (title + photo + intro). */
 
 export const ABOUT_PAGE_TITLE = 'About';
 

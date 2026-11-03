@@ -1,4 +1,4 @@
-/** About page — Areas of Expertise list + photo (Figma). */
+/** About page - Areas of Expertise list + photo (Figma). */
 
 export const ABOUT_EXPERTISE_HEADING = 'Areas of Expertise';
 

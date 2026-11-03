@@ -1,4 +1,4 @@
-/** Figma “Read Articles” section — copy + cards. */
+/** Figma “Read Articles” section - copy + cards. */
 
 export const ARTICLES_HEADING = 'Read Articles';
 

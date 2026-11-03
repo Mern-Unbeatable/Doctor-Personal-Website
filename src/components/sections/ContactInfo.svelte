@@ -129,7 +129,7 @@
 				</div>
 			</div>
 
-			<!-- Right: contact form — height matches left column; message grows to fill bottom gap -->
+			<!-- Right: contact form - height matches left column; message grows to fill bottom gap -->
 			<div
 				class="flex h-full flex-col rounded-[1.5rem] bg-feature px-7 py-8 text-white min-[375px]:rounded-[1.75rem] min-[375px]:px-10 min-[375px]:py-11 min-[768px]:px-14 min-[768px]:py-13 min-[1020px]:rounded-[2rem] min-[1020px]:px-16 min-[1020px]:py-14"
 			>

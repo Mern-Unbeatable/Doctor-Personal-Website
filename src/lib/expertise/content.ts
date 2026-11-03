@@ -1,4 +1,4 @@
-/** Figma “Areas of Expertise” section — copy + cards. */
+/** Figma “Areas of Expertise” section - copy + cards. */
 
 export const EXPERTISE_HEADING = 'Areas of Expertise';
 

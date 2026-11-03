@@ -1,4 +1,4 @@
-/** Figma “Education & Credentials” — about page section. */
+/** Figma “Education & Credentials” - about page section. */
 
 export const EDUCATION_CREDENTIALS_HEADING = 'Education & Credentials';
 

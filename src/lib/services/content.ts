@@ -1,4 +1,4 @@
-/** Figma “My Services” carousel — copy + cards. */
+/** Figma “My Services” carousel - copy + cards. */
 
 export const SERVICES_HEADING = {
 	line1: 'My',

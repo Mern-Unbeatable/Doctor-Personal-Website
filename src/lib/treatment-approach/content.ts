@@ -1,4 +1,4 @@
-/** About page — Treatment Approach (Figma text block). */
+/** About page - Treatment Approach (Figma text block). */
 
 export const TREATMENT_APPROACH_HEADING = 'Treatment Approach';
 

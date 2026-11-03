@@ -39,7 +39,7 @@
 			</div>
 
 			<div class="relative min-w-0">
-				<!-- Continuous rail — same x as card left edge / marker center -->
+				<!-- Continuous rail - same x as card left edge / marker center -->
 				<div
 					class="pointer-events-none absolute bottom-3 left-2 top-3 z-0 w-px bg-ink/25"
 					aria-hidden="true"

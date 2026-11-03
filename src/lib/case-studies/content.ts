@@ -1,4 +1,4 @@
-/** Figma “Case Study” section — copy + cards. */
+/** Figma “Case Study” section - copy + cards. */
 
 export const CASE_STUDIES_HEADING = 'Case Study';
 

@@ -1,4 +1,4 @@
-/** Figma “Contact Info” — form + clinic details. */
+/** Figma “Contact Info” - form + clinic details. */
 
 export const CONTACT_HEADING = 'Contact Info';
 

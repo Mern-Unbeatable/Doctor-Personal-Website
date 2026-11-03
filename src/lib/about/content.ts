@@ -1,4 +1,4 @@
-/** Figma About section copy and media — single source for UI + tests. */
+/** Figma About section copy and media - single source for UI + tests. */
 
 export const ABOUT_HEADING = 'About';
 

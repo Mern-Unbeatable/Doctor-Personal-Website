@@ -1,4 +1,4 @@
-/** Figma “Why Choose Me” section — copy + feature cards. */
+/** Figma “Why Choose Me” section - copy + feature cards. */
 
 export const WHY_CHOOSE_HEADING = 'Why Choose Me';
 

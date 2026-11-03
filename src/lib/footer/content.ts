@@ -1,4 +1,4 @@
-/** Figma site footer — connect strip + link columns. */
+/** Figma site footer - connect strip + link columns. */
 
 export const FOOTER_CONNECT = {
 	line1: "Let's Connect",
