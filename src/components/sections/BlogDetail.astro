@@ -108,21 +108,17 @@ const sectionHeadingClass =
 											{split.items.map((item) => (
 												<li class="flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2">
 													<span
-														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center text-ink/45 min-[375px]:mt-2 min-[375px]:size-4"
+														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4"
 														aria-hidden="true"
 													>
-														<svg
+														<img
+															src="/assets/icon-shopping-bag.png"
+															alt=""
+															width="16"
+															height="16"
 															class="size-full"
-															viewBox="0 0 16 16"
-															fill="none"
-														>
-															<path
-																d="M8 2.5v11M2.5 8h11"
-																stroke="currentColor"
-																stroke-width="1.6"
-																stroke-linecap="round"
-															/>
-														</svg>
+															decoding="async"
+														/>
 													</span>
 													<span class={bodyClass}>{item}</span>
 												</li>
