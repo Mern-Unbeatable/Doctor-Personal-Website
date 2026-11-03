@@ -33,7 +33,7 @@ describe('AboutHero', () => {
 		expect(source).toContain('#B5C9CC');
 		expect(source).toContain('#E2F0F0');
 		expect(source).toContain('bg-surface');
-		expect(source).toContain('pt-[clamp(2.25rem,5.5vw,4rem)]');
+		expect(source).toContain('pt-[clamp(1.25rem,3vw,2.25rem)]');
 		expect(source).toContain('leading-[1.55]');
 		expect(source).toContain('text-[1.125rem]');
 	});
