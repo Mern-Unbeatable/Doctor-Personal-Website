@@ -14,6 +14,21 @@ export type BlogSection = {
 	body: string;
 };
 
+export type BlogSplitSection = {
+	heading: string;
+	lead: string;
+	items: readonly string[];
+	closing: string;
+	image: {
+		src: string;
+		alt: string;
+		width: number;
+		height: number;
+	};
+	/** Insert after this many text sections (0 = before first). */
+	afterSectionIndex: number;
+};
+
 export type BlogPost = {
 	id: string;
 	slug: string;
@@ -31,6 +46,7 @@ export type BlogPost = {
 	};
 	intro: string;
 	sections: readonly BlogSection[];
+	splitSection?: BlogSplitSection;
 };
 
 export const BLOG_POSTS: readonly BlogPost[] = [
@@ -55,7 +71,32 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				heading: 'What Is Diabetes?',
 				body: 'Diabetes occurs when the body either does not produce enough insulin or cannot effectively use the insulin it produces. Insulin is essential for allowing glucose to enter cells and provide energy. When this process is disrupted, blood sugar levels rise, increasing the risk of long-term damage to vital organs.',
 			},
+			{
+				heading: 'Why Early Detection Matters',
+				body: 'Early diagnosis allows for timely treatment, helping to control blood sugar levels and reduce the risk of complications such as heart disease, kidney damage, nerve problems, and vision loss. Routine checkups and screenings play a crucial role in early detection.',
+			},
 		],
+		splitSection: {
+			afterSectionIndex: 0,
+			heading: 'Common Early Signs of Diabetes',
+			lead: 'Common early signs include:',
+			items: [
+				'Frequent urination',
+				'Increased thirst and hunger',
+				'Unexplained weight loss',
+				'Persistent fatigue',
+				'Blurred vision',
+				'Slow-healing wounds or frequent infections',
+			],
+			closing:
+				'If these symptoms persist, it is important to seek medical evaluation promptly.',
+			image: {
+				src: '/assets/article-diabetes-glucose.jpg',
+				alt: 'Hands holding a blue glucose meter showing high blood sugar',
+				width: 1280,
+				height: 720,
+			},
+		},
 	},
 	{
 		id: 'blood-pressure',

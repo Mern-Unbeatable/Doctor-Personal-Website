@@ -33,8 +33,12 @@ describe('blog page content', () => {
 		const post = getBlogPostBySlug('understanding-diabetes-early-signs-and-prevention');
 		expect(post?.title).toContain('Diabetes');
 		expect(post?.sections[0]?.heading).toBe('What Is Diabetes?');
+		expect(post?.sections[1]?.heading).toBe('Why Early Detection Matters');
+		expect(post?.splitSection?.heading).toBe('Common Early Signs of Diabetes');
+		expect(post?.splitSection?.items).toHaveLength(6);
 		expect(getBlogPostBySlug('missing')).toBeUndefined();
 	});
+
 
 	test('exposes Show More and Read More CTAs', () => {
 		expect(BLOG_SHOW_MORE.label).toBe('Show More');

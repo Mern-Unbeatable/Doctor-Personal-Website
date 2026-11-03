@@ -24,6 +24,9 @@ describe('BlogDetail', () => {
 		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
 		expect(source).toContain('aspect-[2.05/1]');
 		expect(source).toContain('rounded-[');
+		expect(source).toContain('split.items');
 		expect(BLOG_POSTS[0].sections[0].heading).toBe('What Is Diabetes?');
+		expect(BLOG_POSTS[0].splitSection?.heading).toBe('Common Early Signs of Diabetes');
 	});
 });
+
