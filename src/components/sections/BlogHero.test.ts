@@ -18,4 +18,11 @@ describe('BlogHero', () => {
 		expect(BLOG_PAGE_TITLE).toBe('Blog');
 		expect(BLOG_LAYOUT.heroSectionId).toBe('blog-hero');
 	});
+
+	test('starts grid at the same offset as About hero image', () => {
+		expect(source).toContain('pt-[clamp(1.25rem,3vw,2.25rem)]');
+		expect(source).toContain('BlogGrid');
+		expect(source).toContain('pt-[clamp(9rem,15vw,11rem)]');
+		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
+	});
 });

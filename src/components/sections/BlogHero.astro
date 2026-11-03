@@ -1,16 +1,19 @@
 ---
 /**
- * Blog page hero — mist BG band + centered “Blog” title (Figma).
+ * Blog page hero — same mist band + title position as About;
+ * grid starts where About hero image starts.
  */
 import { BLOG_LAYOUT, BLOG_PAGE_TITLE } from '../../lib/blog/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import BlogGrid from './BlogGrid.astro';
 ---
 
 <section
 	id={BLOG_LAYOUT.heroSectionId}
 	aria-labelledby={BLOG_LAYOUT.heroHeadingId}
-	class="relative w-full bg-surface"
+	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
+	<!-- Same mist band as About (title position matched) -->
 	<div
 		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
@@ -43,5 +46,10 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				{BLOG_PAGE_TITLE}
 			</h1>
 		</div>
+	</div>
+
+	<!-- Same top offset as About hero image -->
+	<div class="pt-[clamp(1.25rem,3vw,2.25rem)]">
+		<BlogGrid embedded />
 	</div>
 </section>

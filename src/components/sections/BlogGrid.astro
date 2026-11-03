@@ -1,6 +1,7 @@
 ---
 /**
  * Blog page grid — Figma 2×2 cards (image | copy panel + Read More) + Show More.
+ * When embedded in BlogHero, spacing matches About hero image start.
  */
 import {
 	BLOG_CARD_CTA,
@@ -9,23 +10,29 @@ import {
 	BLOG_SHOW_MORE,
 } from '../../lib/blog/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+
+interface Props {
+	embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
 ---
 
 <section
 	id={BLOG_LAYOUT.gridSectionId}
 	aria-label="Blog articles"
-	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.5rem,4vw,2.75rem)]"
+	class:list={['w-full bg-surface', !embedded && 'pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
 >
 	<div class={SITE_CONTAINER}>
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[900px]:grid-cols-2 min-[900px]:gap-6 min-[1020px]:gap-7"
+			class="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[900px]:grid-cols-2 min-[900px]:gap-3.5 min-[1020px]:gap-4"
 		>
 			{
 				BLOG_POSTS.map((post) => (
 					<li>
 						<a
 							href={post.href}
-							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-3.5 min-[1020px]:gap-4"
+							class="group grid h-full grid-cols-1 gap-2 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-2.5 min-[1020px]:gap-3"
 						>
 							<figure class="relative m-0 min-h-[14rem] overflow-hidden rounded-[1.35rem] min-[375px]:min-h-[15rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:rounded-[1.75rem]">
 								<img
@@ -39,7 +46,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 								/>
 							</figure>
 
-							<div class="flex min-h-[14rem] flex-col gap-3 min-[375px]:min-h-[15rem] min-[375px]:gap-3.5 min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:gap-4">
+							<div class="flex min-h-[14rem] flex-col gap-1.5 min-[375px]:min-h-[15rem] min-[375px]:gap-2 min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem]">
 								<div class="flex flex-1 flex-col justify-between gap-8 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:gap-10 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
 									<h2 class="m-0 font-display text-[clamp(1rem,1.8vw,1.25rem)] leading-snug tracking-[-0.02em]">
 										<span class="font-bold">{post.titleLead}</span>{' '}
