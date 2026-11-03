@@ -25,9 +25,12 @@ describe('blog page content', () => {
 		for (const post of BLOG_POSTS) {
 			expect(post.href).toBe(`/blog/${post.slug}`);
 			expect(post.intro.length).toBeGreaterThan(40);
-			expect(post.sections.length).toBeGreaterThan(0);
+			expect(post.sections.length).toBeGreaterThanOrEqual(3);
+			expect(post.splitSections?.length).toBeGreaterThanOrEqual(2);
+			expect(post.listSections?.length).toBeGreaterThanOrEqual(1);
 		}
 	});
+
 
 	test('resolves posts by slug', () => {
 		const post = getBlogPostBySlug('understanding-diabetes-early-signs-and-prevention');

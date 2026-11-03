@@ -171,11 +171,81 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			height: 720,
 		},
 		intro:
-			'High blood pressure often develops quietly, yet it remains one of the strongest risk factors for heart disease and stroke. Consistent monitoring and simple daily habits can protect long-term heart health.',
+			'High blood pressure often develops quietly, yet it remains one of the strongest risk factors for heart disease and stroke. Consistent monitoring and simple daily habits can protect long-term heart health and help you stay in control of your numbers.',
 		sections: [
 			{
-				heading: 'Why Blood Pressure Matters',
-				body: 'When blood pressure stays elevated, arteries harden and the heart works harder than it should. Over years, this increases the chance of heart attack, kidney disease, and vision problems — even without obvious symptoms.',
+				heading: 'What Is High Blood Pressure?',
+				body: 'Blood pressure measures the force of blood against artery walls. Hypertension occurs when that force stays elevated over time. Many people feel no symptoms, which is why regular checks are essential — silent damage can build for years before a major event.',
+			},
+			{
+				heading: 'Why Early Detection Matters',
+				body: 'Catching high blood pressure early allows treatment before arteries stiffen and the heart is strained. Timely care lowers the risk of heart attack, stroke, kidney disease, and vision loss, and makes lifestyle changes more effective.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'High blood pressure is highly manageable with the right plan. If readings are repeatedly elevated, or you have dizziness, chest discomfort, or a family history of heart disease, schedule an evaluation so care can begin before complications develop.',
+			},
+		],
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Common Warning Signs to Watch',
+				lead: 'Many people have no symptoms, but some notice:',
+				items: [
+					'Frequent headaches',
+					'Shortness of breath',
+					'Nosebleeds',
+					'Chest discomfort or palpitations',
+					'Vision changes',
+					'Persistent fatigue or confusion',
+				],
+				closing:
+					'These signs are not specific to hypertension alone — seek medical advice if they appear or worsen.',
+				image: {
+					src: '/assets/expertise-hypertension.jpg',
+					alt: 'Clinician monitoring blood pressure in a care setting',
+					width: 1440,
+					height: 1080,
+				},
+			},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'Risk Factors for Hypertension',
+				lead: 'Several factors can increase the risk:',
+				items: [
+					'Family history of high blood pressure',
+					'Excess body weight',
+					'High-salt diet',
+					'Physical inactivity',
+					'Smoking or heavy alcohol use',
+					'Chronic stress and poor sleep',
+				],
+				closing:
+					'Knowing your risk helps you and your doctor build a prevention plan that fits your life.',
+				image: {
+					src: '/assets/article-hypertension-risk.jpg',
+					alt: 'Clinician measuring a patient’s blood pressure with a cuff and gauge',
+					width: 6000,
+					height: 4000,
+				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Protecting Heart Health Through Daily Habits',
+				lead: 'Many lifestyle steps meaningfully lower blood pressure:',
+				items: [
+					'Reduce sodium and processed foods',
+					'Stay active most days of the week',
+					'Maintain a healthy weight',
+					'Take prescribed medicines consistently',
+					'Limit alcohol and avoid tobacco',
+				],
+				closing:
+					'Small, steady changes — paired with regular monitoring — support long-term heart health.',
 			},
 		],
 	},
@@ -194,11 +264,81 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			height: 720,
 		},
 		intro:
-			'Chronic conditions such as diabetes, hypertension, and heart disease require ongoing care — not one-time treatment. A structured management plan helps patients stay stable and improve quality of life.',
+			'Chronic conditions such as diabetes, hypertension, and heart disease require ongoing care — not one-time treatment. A structured management plan helps patients stay stable, prevent flare-ups, and improve everyday quality of life.',
 		sections: [
 			{
-				heading: 'A Long-Term Care Approach',
-				body: 'Effective chronic disease management combines regular check-ups, medication review, lifestyle guidance, and clear communication. Patients who understand their condition are better equipped to prevent complications.',
+				heading: 'What Is Chronic Disease Management?',
+				body: 'Chronic disease management is a long-term partnership between patient and clinician. It combines regular monitoring, medication review, lifestyle coaching, and clear goals so conditions stay controlled and complications are caught early.',
+			},
+			{
+				heading: 'Why Ongoing Care Matters',
+				body: 'Without follow-up, chronic illnesses can progress quietly. Consistent care reduces hospital visits, keeps symptoms manageable, and helps patients understand when to adjust habits or seek urgent help.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'If you live with a long-term condition — or notice new symptoms, medication side effects, or worsening control — schedule a visit. Early adjustments protect organs and keep your care plan working for you.',
+			},
+		],
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Key Parts of a Care Plan',
+				lead: 'A strong management plan usually includes:',
+				items: [
+					'Regular check-ups and lab monitoring',
+					'Medication review and adherence support',
+					'Personalized nutrition guidance',
+					'Activity goals suited to your ability',
+					'Clear warning signs to watch for',
+					'Coordinated follow-up with specialists when needed',
+				],
+				closing:
+					'Ask your doctor which elements matter most for your specific diagnosis.',
+				image: {
+					src: '/assets/education-credentials.jpg',
+					alt: 'Doctor reviewing a care plan with a patient',
+					width: 1440,
+					height: 1200,
+				},
+			},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'Challenges Patients Often Face',
+				lead: 'Common barriers to staying on track include:',
+				items: [
+					'Missed appointments or delayed labs',
+					'Confusion about medications',
+					'Difficulty changing daily habits',
+					'Cost or access to care',
+					'Stress, fatigue, or low motivation',
+					'Unclear goals or next steps',
+				],
+				closing:
+					'Naming these challenges makes it easier to solve them with your care team.',
+				image: {
+					src: '/assets/about-expertise.jpg',
+					alt: 'Physician discussing chronic care options in clinic',
+					width: 1440,
+					height: 1200,
+				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Staying Well With Long-Term Conditions',
+				lead: 'Practical habits that support chronic disease control:',
+				items: [
+					'Keep a simple symptom and reading log',
+					'Take medicines at the same times daily',
+					'Prepare questions before each visit',
+					'Build movement into your weekly routine',
+					'Share lifestyle changes honestly with your doctor',
+				],
+				closing:
+					'Steady routines turn complex care into steps you can maintain day after day.',
 			},
 		],
 	},
@@ -217,11 +357,81 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			height: 720,
 		},
 		intro:
-			'Preventive care helps detect health issues early — often before symptoms appear. For adults, routine screenings and lifestyle counseling are among the most effective ways to protect long-term wellness.',
+			'Preventive care helps detect health issues early — often before symptoms appear. For adults, routine screenings, vaccines, and lifestyle counseling are among the most effective ways to protect long-term wellness and reduce future treatment burden.',
 		sections: [
 			{
-				heading: 'Prevention Before Treatment',
-				body: 'Annual exams, blood work, blood pressure checks, and personalized risk assessment allow doctors to intervene early. Small preventive steps today can reduce the need for complex treatment later.',
+				heading: 'What Is Preventive Care?',
+				body: 'Preventive care includes checkups, screenings, immunizations, and guidance that reduce the chance of illness or catch disease in an early, treatable stage. It focuses on staying healthy — not only reacting when problems arise.',
+			},
+			{
+				heading: 'Why Prevention Matters',
+				body: 'Early detection of high blood pressure, diabetes risk, cholesterol issues, and cancers improves outcomes and often shortens recovery. Prevention also lowers healthcare costs by avoiding advanced disease and emergency care.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'Even if you feel well, schedule recommended adult checkups and age-based screenings. If you have new symptoms, a family history of disease, or long gaps since your last exam, book a visit so your plan stays current.',
+			},
+		],
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Core Preventive Visits and Tests',
+				lead: 'Adult preventive care often includes:',
+				items: [
+					'Annual physical exams',
+					'Blood pressure and cholesterol checks',
+					'Blood sugar and metabolic screening',
+					'Cancer screenings based on age and risk',
+					'Vaccinations and booster updates',
+					'Mental health and lifestyle counseling',
+				],
+				closing:
+					'Your doctor will tailor this list to your age, sex, history, and risk factors.',
+				image: {
+					src: '/assets/services2.jpg',
+					alt: 'Preventive health screening discussion in a clinic',
+					width: 1440,
+					height: 810,
+				},
+			},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'Who Benefits Most From Prevention',
+				lead: 'Preventive care is especially valuable if you:',
+				items: [
+					'Are age 40 or older',
+					'Have a family history of chronic disease',
+					'Live with overweight or obesity',
+					'Smoke or formerly smoked',
+					'Have limited recent medical follow-up',
+					'Want a clear plan for healthy aging',
+				],
+				closing:
+					'Anyone can benefit — prevention is most powerful when it starts before illness.',
+				image: {
+					src: '/assets/services4.jpg',
+					alt: 'Adult patient receiving preventive care guidance',
+					width: 1440,
+					height: 810,
+				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Building a Personal Prevention Plan',
+				lead: 'Simple steps help make prevention part of everyday life:',
+				items: [
+					'Schedule checkups before you feel unwell',
+					'Keep an updated list of medicines and allergies',
+					'Track screenings you are due for',
+					'Ask about diet, sleep, and activity goals',
+					'Follow through on referrals and lab work',
+				],
+				closing:
+					'Prevention works best as a habit — small visits and screenings protect years of health.',
 			},
 		],
 	},
