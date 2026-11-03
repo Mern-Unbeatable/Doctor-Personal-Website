@@ -28,6 +28,10 @@ describe('AboutExpertise', () => {
 		expect(ABOUT_EXPERTISE_LAYOUT.sectionId).toBe('about-expertise');
 		expect(source).toContain('min-[1020px]:flex-row');
 		expect(source).toContain('flex-col-reverse');
+		expect(source).toContain('min-[1020px]:gap-16');
+		expect(source).toContain('min-[1020px]:gap-x-[clamp(3rem,6vw,5.5rem)]');
+		expect(source).toContain('min-[1020px]:w-[min(52%,34rem)]');
+		expect(source).toContain('aspect-[6/5]');
 		expect(source).toContain('bg-surface');
 		expect(source).toContain('rounded-[');
 	});

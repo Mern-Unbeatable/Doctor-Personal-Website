@@ -1,6 +1,7 @@
 ---
 /**
- * About page — Areas of Expertise (Figma: list left, photo right).
+ * About page — Areas of Expertise.
+ * Same layout rhythm as Education & Credentials; image on the right.
  */
 import {
 	ABOUT_EXPERTISE_HEADING,
@@ -14,11 +15,11 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 <section
 	id={ABOUT_EXPERTISE_LAYOUT.sectionId}
 	aria-labelledby={ABOUT_EXPERTISE_LAYOUT.headingId}
-	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)]"
+	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(2.5rem,6vw,4.5rem)]"
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="flex flex-col-reverse items-stretch gap-8 min-[768px]:gap-12 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(3rem,6vw,5.5rem)]"
+			class="flex flex-col-reverse items-stretch gap-8 min-[768px]:gap-12 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-16 min-[1020px]:gap-x-[clamp(3rem,6vw,5.5rem)]"
 		>
 			<div class="flex w-full flex-col justify-center min-[1020px]:flex-1">
 				<h2
@@ -48,7 +49,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 										decoding="async"
 									/>
 								</span>
-								<span class="max-w-[28rem] font-body text-[clamp(1.0625rem,1.7vw,1.25rem)] font-normal leading-snug tracking-[-0.01em] text-ink">
+								<span class="font-body text-[clamp(1.0625rem,1.7vw,1.25rem)] font-normal leading-snug tracking-[-0.01em] text-ink">
 									{item}
 								</span>
 							</li>
