@@ -12,8 +12,8 @@ export const EDUCATION_CREDENTIALS_ITEMS = [
 export const EDUCATION_CREDENTIALS_IMAGE = {
 	src: '/assets/education-credentials.jpg',
 	alt: 'Dr. Kamrul in graduation attire holding a diploma with an MD stole and stethoscope',
-	width: 680,
-	height: 720,
+	width: 900,
+	height: 900,
 } as const;
 
 export const EDUCATION_CREDENTIALS_LAYOUT = {
