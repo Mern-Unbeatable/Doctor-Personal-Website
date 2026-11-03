@@ -1,0 +1,75 @@
+---
+/**
+ * About page — Areas of Expertise (Figma: list left, photo right).
+ */
+import {
+	ABOUT_EXPERTISE_HEADING,
+	ABOUT_EXPERTISE_IMAGE,
+	ABOUT_EXPERTISE_ITEMS,
+	ABOUT_EXPERTISE_LAYOUT,
+} from '../../lib/about-expertise/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+---
+
+<section
+	id={ABOUT_EXPERTISE_LAYOUT.sectionId}
+	aria-labelledby={ABOUT_EXPERTISE_LAYOUT.headingId}
+	class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.5rem,4vw,3rem)]"
+>
+	<div class={SITE_CONTAINER}>
+		<div
+			class="flex flex-col-reverse items-stretch gap-8 min-[768px]:gap-12 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(3rem,6vw,5.5rem)]"
+		>
+			<div class="flex w-full flex-col justify-center min-[1020px]:flex-1">
+				<h2
+					id={ABOUT_EXPERTISE_LAYOUT.headingId}
+					class="m-0 font-display text-[clamp(1.85rem,3.8vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink"
+				>
+					{ABOUT_EXPERTISE_HEADING}
+				</h2>
+
+				<ul
+					class="m-0 mt-6 list-none p-0 min-[375px]:mt-7 min-[1020px]:mt-8"
+					role="list"
+				>
+					{
+						ABOUT_EXPERTISE_ITEMS.map((item) => (
+							<li class="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-3">
+								<span
+									class="mt-1 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-1.5 min-[375px]:size-4"
+									aria-hidden="true"
+								>
+									<img
+										src="/assets/icon-shopping-bag.png"
+										alt=""
+										width="16"
+										height="16"
+										class="size-full"
+										decoding="async"
+									/>
+								</span>
+								<span class="max-w-[28rem] font-body text-[clamp(1.0625rem,1.7vw,1.25rem)] font-normal leading-snug tracking-[-0.01em] text-ink">
+									{item}
+								</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<figure
+				class="m-0 mx-auto w-full max-w-[36rem] min-[1020px]:mx-0 min-[1020px]:w-[min(52%,34rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0"
+			>
+				<img
+					src={ABOUT_EXPERTISE_IMAGE.src}
+					alt={ABOUT_EXPERTISE_IMAGE.alt}
+					width={ABOUT_EXPERTISE_IMAGE.width}
+					height={ABOUT_EXPERTISE_IMAGE.height}
+					class="aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+					loading="lazy"
+					decoding="async"
+				/>
+			</figure>
+		</div>
+	</div>
+</section>
