@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BlogDetail from '../../components/sections/BlogDetail.astro';
+import { BLOG_POSTS, getBlogPostBySlug } from '../../lib/blog/content';
+
+export function getStaticPaths() {
+	return BLOG_POSTS.map((post) => ({
+		params: { slug: post.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const post = getBlogPostBySlug(slug ?? '');
+
+if (!post) {
+	return Astro.redirect('/blog');
+}
+---
+
+<Layout
+	title={`${post.titleLead} ${post.titleRest} | Dr. Kamrul`}
+	description={post.intro}
+	navbarPlacement="overlay"
+>
+	<BlogDetail post={post} />
+</Layout>

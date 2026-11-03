@@ -5,6 +5,7 @@ import {
 	BLOG_PAGE_TITLE,
 	BLOG_POSTS,
 	BLOG_SHOW_MORE,
+	getBlogPostBySlug,
 } from './content';
 
 describe('blog page content', () => {
@@ -20,6 +21,21 @@ describe('blog page content', () => {
 		expect(BLOG_POSTS[3].titleRest).toContain('Care for Adults');
 	});
 
+	test('each post links to its detail slug', () => {
+		for (const post of BLOG_POSTS) {
+			expect(post.href).toBe(`/blog/${post.slug}`);
+			expect(post.intro.length).toBeGreaterThan(40);
+			expect(post.sections.length).toBeGreaterThan(0);
+		}
+	});
+
+	test('resolves posts by slug', () => {
+		const post = getBlogPostBySlug('understanding-diabetes-early-signs-and-prevention');
+		expect(post?.title).toContain('Diabetes');
+		expect(post?.sections[0]?.heading).toBe('What Is Diabetes?');
+		expect(getBlogPostBySlug('missing')).toBeUndefined();
+	});
+
 	test('exposes Show More and Read More CTAs', () => {
 		expect(BLOG_SHOW_MORE.label).toBe('Show More');
 		expect(BLOG_CARD_CTA).toBe('Read More');
@@ -28,5 +44,6 @@ describe('blog page content', () => {
 	test('exposes landmark ids', () => {
 		expect(BLOG_LAYOUT.heroSectionId).toBe('blog-hero');
 		expect(BLOG_LAYOUT.gridSectionId).toBe('blog-grid');
+		expect(BLOG_LAYOUT.detailSectionId).toBe('blog-detail');
 	});
 });
