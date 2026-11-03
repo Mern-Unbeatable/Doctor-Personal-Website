@@ -296,10 +296,10 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Ask your doctor which elements matter most for your specific diagnosis.',
 				image: {
-					src: '/assets/education-credentials.jpg',
-					alt: 'Doctor reviewing a care plan with a patient',
-					width: 1440,
-					height: 1200,
+					src: '/assets/article-care-plan.jpg',
+					alt: 'Laptop, stethoscope, and medical notes on a desk',
+					width: 5400,
+					height: 3600,
 				},
 			},
 			{
