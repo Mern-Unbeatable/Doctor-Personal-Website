@@ -29,7 +29,10 @@ describe('BlogDetail', () => {
 		expect(BLOG_POSTS[0].sections[0].heading).toBe('What Is Diabetes?');
 		expect(BLOG_POSTS[0].splitSections?.[0]?.heading).toBe('Common Early Signs of Diabetes');
 		expect(BLOG_POSTS[0].splitSections?.[1]?.heading).toBe('Risk Factors for Diabetes');
+		expect(BLOG_POSTS[0].listSections?.[0]?.heading).toContain('Lifestyle Choices');
+		expect(BLOG_POSTS[0].sections[2]?.heading).toBe('When to See a Doctor');
 	});
 });
+
 
 

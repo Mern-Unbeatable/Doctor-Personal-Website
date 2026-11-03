@@ -31,6 +31,16 @@ export type BlogSplitSection = {
 	imageSide?: 'left' | 'right';
 };
 
+/** Full-width heading + lead + list + closing (no image). */
+export type BlogListSection = {
+	heading: string;
+	lead: string;
+	items: readonly string[];
+	closing: string;
+	/** Insert after this text section index (after any splits for that index). */
+	afterSectionIndex: number;
+};
+
 export type BlogPost = {
 	id: string;
 	slug: string;
@@ -49,6 +59,7 @@ export type BlogPost = {
 	intro: string;
 	sections: readonly BlogSection[];
 	splitSections?: readonly BlogSplitSection[];
+	listSections?: readonly BlogListSection[];
 };
 
 export const BLOG_POSTS: readonly BlogPost[] = [
@@ -76,6 +87,10 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 			{
 				heading: 'Why Early Detection Matters',
 				body: 'Early diagnosis allows for timely treatment, helping to control blood sugar levels and reduce the risk of complications such as heart disease, kidney damage, nerve problems, and vision loss. Routine checkups and screenings play a crucial role in early detection.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'Diabetes is a manageable condition when detected early and treated properly. By staying informed, adopting healthy habits, and scheduling regular medical checkups, individuals can take control of their health and reduce the risk of serious complications.',
 			},
 		],
 		splitSections: [
@@ -122,6 +137,22 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 					width: 1280,
 					height: 720,
 				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Preventing Diabetes Through Lifestyle Choices',
+				lead: 'While some risk factors cannot be changed, many preventive measures are within your control:',
+				items: [
+					'Maintain a balanced, nutritious diet',
+					'Engage in regular physical activity',
+					'Maintain a healthy weight',
+					'Monitor blood sugar levels if advised by a doctor',
+					'Manage stress and get adequate sleep',
+				],
+				closing:
+					'Small, consistent lifestyle changes can significantly lower the risk of developing diabetes.',
 			},
 		],
 	},

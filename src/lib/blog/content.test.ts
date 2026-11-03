@@ -38,6 +38,10 @@ describe('blog page content', () => {
 		expect(post?.splitSections?.[0]?.items).toHaveLength(6);
 		expect(post?.splitSections?.[1]?.heading).toBe('Risk Factors for Diabetes');
 		expect(post?.splitSections?.[1]?.imageSide).toBe('left');
+		expect(post?.listSections?.[0]?.heading).toBe(
+			'Preventing Diabetes Through Lifestyle Choices',
+		);
+		expect(post?.sections[2]?.heading).toBe('When to See a Doctor');
 		expect(getBlogPostBySlug('missing')).toBeUndefined();
 	});
 
