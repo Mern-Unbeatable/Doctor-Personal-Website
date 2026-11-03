@@ -34,8 +34,10 @@ describe('blog page content', () => {
 		expect(post?.title).toContain('Diabetes');
 		expect(post?.sections[0]?.heading).toBe('What Is Diabetes?');
 		expect(post?.sections[1]?.heading).toBe('Why Early Detection Matters');
-		expect(post?.splitSection?.heading).toBe('Common Early Signs of Diabetes');
-		expect(post?.splitSection?.items).toHaveLength(6);
+		expect(post?.splitSections?.[0]?.heading).toBe('Common Early Signs of Diabetes');
+		expect(post?.splitSections?.[0]?.items).toHaveLength(6);
+		expect(post?.splitSections?.[1]?.heading).toBe('Risk Factors for Diabetes');
+		expect(post?.splitSections?.[1]?.imageSide).toBe('left');
 		expect(getBlogPostBySlug('missing')).toBeUndefined();
 	});
 

@@ -25,8 +25,10 @@ export type BlogSplitSection = {
 		width: number;
 		height: number;
 	};
-	/** Insert after this many text sections (0 = before first). */
+	/** Insert after this text section index (0 = after first section). */
 	afterSectionIndex: number;
+	/** Image column side on desktop. */
+	imageSide?: 'left' | 'right';
 };
 
 export type BlogPost = {
@@ -46,7 +48,7 @@ export type BlogPost = {
 	};
 	intro: string;
 	sections: readonly BlogSection[];
-	splitSection?: BlogSplitSection;
+	splitSections?: readonly BlogSplitSection[];
 };
 
 export const BLOG_POSTS: readonly BlogPost[] = [
@@ -76,27 +78,52 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				body: 'Early diagnosis allows for timely treatment, helping to control blood sugar levels and reduce the risk of complications such as heart disease, kidney damage, nerve problems, and vision loss. Routine checkups and screenings play a crucial role in early detection.',
 			},
 		],
-		splitSection: {
-			afterSectionIndex: 0,
-			heading: 'Common Early Signs of Diabetes',
-			lead: 'Common early signs include:',
-			items: [
-				'Frequent urination',
-				'Increased thirst and hunger',
-				'Unexplained weight loss',
-				'Persistent fatigue',
-				'Blurred vision',
-				'Slow-healing wounds or frequent infections',
-			],
-			closing:
-				'If these symptoms persist, it is important to seek medical evaluation promptly.',
-			image: {
-				src: '/assets/article-diabetes-glucose.jpg',
-				alt: 'Hands holding a blue glucose meter showing high blood sugar',
-				width: 1280,
-				height: 720,
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Common Early Signs of Diabetes',
+				lead: 'Common early signs include:',
+				items: [
+					'Frequent urination',
+					'Increased thirst and hunger',
+					'Unexplained weight loss',
+					'Persistent fatigue',
+					'Blurred vision',
+					'Slow-healing wounds or frequent infections',
+				],
+				closing:
+					'If these symptoms persist, it is important to seek medical evaluation promptly.',
+				image: {
+					src: '/assets/article-diabetes-glucose.jpg',
+					alt: 'Hands holding a blue glucose meter showing high blood sugar',
+					width: 1280,
+					height: 720,
+				},
 			},
-		},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'Risk Factors for Diabetes',
+				lead: 'Several factors can increase the risk:',
+				items: [
+					'Family history of diabetes',
+					'Overweight or obesity',
+					'Sedentary lifestyle',
+					'Poor dietary habits',
+					'High blood pressure or cholesterol',
+					'Increasing age',
+				],
+				closing:
+					'Understanding these risks can help individuals take proactive steps toward prevention.',
+				image: {
+					src: '/assets/article-diabetes-risk.jpg',
+					alt: 'Arm with blood pressure cuff beside a monitor and a notepad labeled Diabetes',
+					width: 1280,
+					height: 720,
+				},
+			},
+		],
 	},
 	{
 		id: 'blood-pressure',

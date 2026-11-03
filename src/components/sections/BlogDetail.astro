@@ -1,7 +1,7 @@
 ---
 /**
  * Blog detail page — Figma: title, featured image, intro + body sections.
- * Optional splitSection: list + image (e.g. Common Early Signs).
+ * Optional splitSections: list + image blocks (early signs, risk factors…).
  */
 import type { BlogPost } from '../../lib/blog/content';
 import { BLOG_LAYOUT } from '../../lib/blog/content';
@@ -13,7 +13,7 @@ interface Props {
 
 const { post } = Astro.props;
 const headingId = `${post.id}-heading`;
-const split = post.splitSection;
+const splits = post.splitSections ?? [];
 const bodyClass =
 	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
 const sectionHeadingClass =
@@ -87,17 +87,14 @@ const sectionHeadingClass =
 							<p class={`${bodyClass} mt-3 min-[375px]:mt-3.5`}>{section.body}</p>
 						</section>
 
-						{split && index === split.afterSectionIndex && (
-							<section
-								class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full"
-								aria-labelledby={`${post.id}-split-heading`}
-							>
-								<div class="flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]">
+						{splits
+							.filter((split) => split.afterSectionIndex === index)
+							.map((split, splitIndex) => {
+								const imageLeft = (split.imageSide ?? 'right') === 'left';
+								const splitHeadingId = `${post.id}-split-${index}-${splitIndex}`;
+								const copy = (
 									<div class="flex w-full flex-col justify-center min-[1020px]:flex-1">
-										<h2
-											id={`${post.id}-split-heading`}
-											class={sectionHeadingClass}
-										>
+										<h2 id={splitHeadingId} class={sectionHeadingClass}>
 											{split.heading}
 										</h2>
 										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.lead}</p>
@@ -126,7 +123,8 @@ const sectionHeadingClass =
 										</ul>
 										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.closing}</p>
 									</div>
-
+								);
+								const media = (
 									<figure class="m-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0">
 										<img
 											src={split.image.src}
@@ -138,9 +136,29 @@ const sectionHeadingClass =
 											decoding="async"
 										/>
 									</figure>
-								</div>
-							</section>
-						)}
+								);
+
+								return (
+									<section
+										class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full"
+										aria-labelledby={splitHeadingId}
+									>
+										<div class="flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]">
+											{imageLeft ? (
+												<>
+													{media}
+													{copy}
+												</>
+											) : (
+												<>
+													{copy}
+													{media}
+												</>
+											)}
+										</div>
+									</section>
+								);
+							})}
 					</>
 				))
 			}
