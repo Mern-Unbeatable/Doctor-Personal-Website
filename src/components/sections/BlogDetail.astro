@@ -19,6 +19,17 @@ const bodyClass =
 	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
 const sectionHeadingClass =
 	'm-0 font-display text-[clamp(1.25rem,2.2vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink';
+
+/** Same split rhythm as ServiceDetail - section gap + image/text gutter */
+const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
+const splitRowClass =
+	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:justify-between min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+const splitCopyClass =
+	'flex w-full flex-col justify-center min-[1020px]:w-fit min-[1020px]:max-w-[36rem] min-[1020px]:shrink-0';
+const splitMediaClass =
+	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
+const splitImageClass =
+	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]';
 ---
 
 <article
@@ -83,7 +94,7 @@ const sectionHeadingClass =
 			{
 				post.sections.map((section, index) => (
 					<>
-						<section class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full">
+						<section class={sectionBlockClass}>
 							<h2 class={sectionHeadingClass}>{section.heading}</h2>
 							<p class={`${bodyClass} mt-3 min-[375px]:mt-3.5`}>{section.body}</p>
 						</section>
@@ -94,7 +105,7 @@ const sectionHeadingClass =
 								const imageLeft = (split.imageSide ?? 'right') === 'left';
 								const splitHeadingId = `${post.id}-split-${index}-${splitIndex}`;
 								const copy = (
-									<div class="flex w-full flex-col justify-center min-[1020px]:flex-1">
+									<div class={splitCopyClass}>
 										<h2 id={splitHeadingId} class={sectionHeadingClass}>
 											{split.heading}
 										</h2>
@@ -126,13 +137,13 @@ const sectionHeadingClass =
 									</div>
 								);
 								const media = (
-									<figure class="m-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0">
+									<figure class={splitMediaClass}>
 										<img
 											src={split.image.src}
 											alt={split.image.alt}
 											width={split.image.width}
 											height={split.image.height}
-											class="aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+											class={splitImageClass}
 											loading="lazy"
 											decoding="async"
 										/>
@@ -140,11 +151,8 @@ const sectionHeadingClass =
 								);
 
 								return (
-									<section
-										class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full"
-										aria-labelledby={splitHeadingId}
-									>
-										<div class="flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]">
+									<section class={sectionBlockClass} aria-labelledby={splitHeadingId}>
+										<div class={splitRowClass}>
 											{imageLeft ? (
 												<>
 													{media}
@@ -166,10 +174,7 @@ const sectionHeadingClass =
 							.map((block, blockIndex) => {
 								const listHeadingId = `${post.id}-list-${index}-${blockIndex}`;
 								return (
-									<section
-										class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full"
-										aria-labelledby={listHeadingId}
-									>
+									<section class={sectionBlockClass} aria-labelledby={listHeadingId}>
 										<h2 id={listHeadingId} class={sectionHeadingClass}>
 											{block.heading}
 										</h2>
