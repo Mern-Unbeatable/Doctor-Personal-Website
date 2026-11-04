@@ -45,28 +45,16 @@ function iconPath(icon: ContactPageCard['icon']): string {
 				CONTACT_PAGE_CARDS.map((card) => (
 					<li class="min-w-0">
 						<article class="relative flex h-full min-h-[14.5rem] flex-col overflow-hidden rounded-[1.75rem] bg-feature p-6 text-white min-[375px]:min-h-[15.5rem] min-[375px]:rounded-[2rem] min-[375px]:p-7 min-[1020px]:min-h-[16.5rem] min-[1020px]:rounded-[2.25rem] min-[1020px]:p-8">
-							<svg
-								class="pointer-events-none absolute -right-2 top-2 size-[9.5rem] opacity-[0.14] min-[375px]:size-[10.5rem] min-[1020px]:size-[11.5rem]"
-								viewBox="0 0 120 120"
-								fill="none"
+							{/* Exact stethoscope + heartbeat asset (white bg blends out) */}
+							<img
+								src="/assets/icon-stethoscope-heartbeat.png"
+								alt=""
+								width="220"
+								height="220"
+								decoding="async"
 								aria-hidden="true"
-							>
-								<path
-									d="M38 18v28c0 12.15 9.85 22 22 22s22-9.85 22-22V18"
-									stroke="white"
-									stroke-width="5"
-									stroke-linecap="round"
-								/>
-								<circle cx="38" cy="18" r="7" stroke="white" stroke-width="5" />
-								<circle cx="82" cy="18" r="7" stroke="white" stroke-width="5" />
-								<path
-									d="M60 68v10c0 8.28 6.72 15 15 15s15-6.72 15-15-6.72-15-15-15"
-									stroke="white"
-									stroke-width="5"
-									stroke-linecap="round"
-								/>
-								<circle cx="75" cy="93" r="8" stroke="white" stroke-width="5" />
-							</svg>
+								class="pointer-events-none absolute -right-1 -top-1 h-[12.5rem] w-auto max-w-[10rem] object-contain object-top opacity-95 min-[375px]:right-0 min-[375px]:h-[13.5rem] min-[375px]:max-w-[11rem] min-[1020px]:h-[14.5rem] min-[1020px]:max-w-[12rem]"
+							/>
 
 							<div class="relative z-10 flex size-11 items-center justify-center rounded-[0.85rem] bg-white text-brand min-[375px]:size-12 min-[375px]:rounded-[0.95rem]">
 								<svg
