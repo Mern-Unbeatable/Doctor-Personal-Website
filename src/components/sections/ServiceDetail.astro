@@ -27,11 +27,12 @@ const iconWrapClass =
 const listItemClass =
 	'flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2';
 
-/** Same rhythm as BlogDetail splits */
+/** Split rows: both columns hug; leftover space sits BETWEEN them (same gap either side). */
 const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
 const splitRowClass =
-	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
-const splitCopyClass = 'flex w-full flex-col justify-center min-[1020px]:flex-1';
+	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:justify-between min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+const splitCopyClass =
+	'flex w-full flex-col justify-center min-[1020px]:w-fit min-[1020px]:max-w-[36rem] min-[1020px]:shrink-0';
 const splitMediaClass =
 	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
 const splitImageClass =
