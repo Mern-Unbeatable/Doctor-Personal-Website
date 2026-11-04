@@ -28,7 +28,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 	},
 	{
 		id: 'chronic-conditions',
-		question: 'Does Dr. Thomas treat chronic conditions?',
+		question: 'Does Dr. Kamrul treat chronic conditions?',
 		answer:
 			'Yes. Care includes hypertension, diabetes, heart and thyroid concerns, and other long-term conditions.',
 	},
