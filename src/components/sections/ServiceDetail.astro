@@ -1,7 +1,10 @@
 ---
 /**
  * Service detail page - Figma layout shared by every service.
- * Title mist → hero image → intros → includes → audience → approach → why choose.
+ *
+ * Split sections share the SAME image width + SAME gap-x.
+ * Image-right looks wider only when flex-1 text sits left-aligned in a
+ * huge column - so that copy is pinned to the gutter (items-end).
  */
 import type { ServicesPageCard } from '../../lib/services-page/content';
 import {
@@ -26,6 +29,15 @@ const iconWrapClass =
 	'mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4';
 const listItemClass =
 	'flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2';
+
+const splitGap =
+	'gap-8 min-[768px]:gap-10 min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+const splitRowLeft = `flex flex-col items-stretch ${splitGap} min-[1020px]:flex-row min-[1020px]:items-center`;
+const splitRowRight = `flex flex-col-reverse items-stretch ${splitGap} min-[1020px]:flex-row min-[1020px]:items-center`;
+const splitMedia =
+	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
+const splitImage =
+	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]';
 ---
 
 <article
@@ -33,7 +45,6 @@ const listItemClass =
 	aria-labelledby={headingId}
 	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
-	<!-- Mist band - same height as About / Blog / Services listing -->
 	<div
 		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
@@ -112,22 +123,19 @@ const listItemClass =
 				</ul>
 			</section>
 
+			<!-- 1) Image LEFT - gap after image (reference) -->
 			<section
 				class="mt-[clamp(3.5rem,7vw,5.5rem)] w-full"
 				aria-labelledby={`${service.id}-audience-heading`}
 			>
-				<div
-					class="flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]"
-				>
-					<figure
-						class="m-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0"
-					>
+				<div class={splitRowLeft}>
+					<figure class={splitMedia}>
 						<img
 							src={service.audience.image.src}
 							alt={service.audience.image.alt}
 							width={service.audience.image.width}
 							height={service.audience.image.height}
-							class="aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+							class={splitImage}
 							loading="lazy"
 							decoding="async"
 						/>
@@ -164,46 +172,47 @@ const listItemClass =
 				<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{service.approach}</p>
 			</section>
 
+			<!-- 2) Image RIGHT - same gap as #1 (text pinned to gutter, not left of flex-1) -->
 			<section
 				class="mt-[clamp(3.5rem,7vw,5.5rem)] w-full"
 				aria-labelledby={`${service.id}-why-heading`}
 			>
-				<div
-					class="flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]"
-				>
-					<div class="flex w-full flex-col justify-center min-[1020px]:flex-1">
-						<h2 id={`${service.id}-why-heading`} class={sectionHeadingClass}>
-							{service.whyChoose.heading}
-						</h2>
-						<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
-							{
-								service.whyChoose.items.map((item) => (
-									<li class={listItemClass}>
-										<span class={iconWrapClass} aria-hidden="true">
-											<img
-												src="/assets/icon-shopping-bag.png"
-												alt=""
-												width="16"
-												height="16"
-												class="size-full"
-												decoding="async"
-											/>
-										</span>
-										<span class={bodyClass}>{item}</span>
-									</li>
-								))
-							}
-						</ul>
-					</div>
-					<figure
-						class="m-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0"
+				<div class={splitRowRight}>
+					<div
+						class="flex w-full flex-col justify-center min-[1020px]:flex-1 min-[1020px]:items-end"
 					>
+						<div class="w-full min-[1020px]:max-w-[36rem]">
+							<h2 id={`${service.id}-why-heading`} class={sectionHeadingClass}>
+								{service.whyChoose.heading}
+							</h2>
+							<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
+								{
+									service.whyChoose.items.map((item) => (
+										<li class={listItemClass}>
+											<span class={iconWrapClass} aria-hidden="true">
+												<img
+													src="/assets/icon-shopping-bag.png"
+													alt=""
+													width="16"
+													height="16"
+													class="size-full"
+													decoding="async"
+												/>
+											</span>
+											<span class={bodyClass}>{item}</span>
+										</li>
+									))
+								}
+							</ul>
+						</div>
+					</div>
+					<figure class={splitMedia}>
 						<img
 							src={service.whyChoose.image.src}
 							alt={service.whyChoose.image.alt}
 							width={service.whyChoose.image.width}
 							height={service.whyChoose.image.height}
-							class="aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+							class={splitImage}
 							loading="lazy"
 							decoding="async"
 						/>
