@@ -24,4 +24,9 @@ describe('site nav content', () => {
 	test('Blog navigates to the dedicated blog page', () => {
 		expect(SITE_NAV_LINKS.find((link) => link.label === 'Blog')?.href).toBe('/blog');
 	});
+
+	test('Services navigates to the dedicated services page', () => {
+		expect(SITE_NAV_LINKS.find((link) => link.label === 'Services')?.href).toBe('/services');
+	});
 });
+

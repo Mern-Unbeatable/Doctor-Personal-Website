@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ServiceDetail from '../../components/sections/ServiceDetail.astro';
+import { SERVICES_PAGE_CARDS, getServiceBySlug } from '../../lib/services-page/content';
+
+export function getStaticPaths() {
+	return SERVICES_PAGE_CARDS.map((service) => ({
+		params: { slug: service.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const service = getServiceBySlug(slug ?? '');
+
+if (!service) {
+	return Astro.redirect('/services');
+}
+---
+
+<Layout
+	title={`${service.title} | Dr. Kamrul`}
+	description={service.paragraphs[0]}
+	navbarPlacement="overlay"
+>
+	<ServiceDetail service={service} />
+</Layout>
