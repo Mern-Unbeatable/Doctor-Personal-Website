@@ -5,7 +5,7 @@ describe('site nav content', () => {
 	test('exposes brand and contact CTA', () => {
 		expect(SITE_BRAND).toBe('Dr. Kamrul');
 		expect(SITE_CONTACT_CTA.label).toBe('Contact Me');
-		expect(SITE_CONTACT_CTA.href).toBe('#contact');
+		expect(SITE_CONTACT_CTA.href).toBe('/contact');
 	});
 
 	test('lists primary navigation labels', () => {
@@ -27,6 +27,10 @@ describe('site nav content', () => {
 
 	test('Services navigates to the dedicated services page', () => {
 		expect(SITE_NAV_LINKS.find((link) => link.label === 'Services')?.href).toBe('/services');
+	});
+
+	test('Contact Me CTA opens the dedicated contact page', () => {
+		expect(SITE_CONTACT_CTA.href).toBe('/contact');
 	});
 });
 

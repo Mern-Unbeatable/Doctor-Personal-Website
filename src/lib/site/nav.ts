@@ -9,6 +9,6 @@ export const SITE_NAV_LINKS = [
 
 export const SITE_CONTACT_CTA = {
 	label: 'Contact Me',
-	href: '#contact',
+	href: '/contact',
 	shortLabel: 'Contact',
 } as const;
