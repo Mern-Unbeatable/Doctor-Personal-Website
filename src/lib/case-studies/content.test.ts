@@ -34,13 +34,25 @@ describe('case studies content', () => {
 			'Preventive Care for Long-Term Wellness',
 		]);
 		for (const study of CASE_STUDIES_PAGE) {
-			expect(study.href).toBe(`${CASE_STUDIES_PAGE_PATH}#${study.id}`);
+			expect(study.href).toBe(`${CASE_STUDIES_PAGE_PATH}/${study.slug}`);
+			expect(study.sections.map((section) => section.heading)).toEqual([
+				'Patient Background',
+				'Challenge',
+			]);
+			expect(study.plan.heading).toBe('Treatment Plan');
+			expect(study.plan.items.length).toBeGreaterThanOrEqual(4);
+			expect(study.closing.map((section) => section.heading)).toEqual(['Outcome', 'Conclusion']);
 		}
+		expect(CASE_STUDIES_PAGE[1]?.slug).toBe('managing-type-2-diabetes-effectively');
+		expect(CASE_STUDIES_PAGE[1]?.sections[0]?.body).toContain('ongoing fatigue');
+		expect(CASE_STUDIES_PAGE[1]?.closing[0]?.body).toContain('improved blood sugar control');
+		expect(CASE_STUDIES_PAGE[1]?.closing[1]?.body).toContain('early intervention');
 	});
 
 	test('exposes section landmarks', () => {
 		expect(CASE_STUDIES_LAYOUT.sectionId).toBe('case-studies');
 		expect(CASE_STUDIES_LAYOUT.headingId).toBe('case-studies-heading');
 		expect(CASE_STUDIES_LAYOUT.pageSectionId).toBe('case-study-page');
+		expect(CASE_STUDIES_LAYOUT.detailSectionId).toBe('case-study-detail');
 	});
 });

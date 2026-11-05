@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CaseStudyDetail from '../../components/sections/CaseStudyDetail.astro';
+import { CASE_STUDIES_PAGE, CASE_STUDIES_PAGE_PATH, getCaseStudyBySlug } from '../../lib/case-studies/content';
+
+export function getStaticPaths() {
+	return CASE_STUDIES_PAGE.map((study) => ({
+		params: { slug: study.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const study = getCaseStudyBySlug(slug ?? '');
+
+if (!study) {
+	return Astro.redirect(CASE_STUDIES_PAGE_PATH);
+}
+---
+
+<Layout
+	title={`${study.title} | Dr. Kamrul`}
+	description={study.sections[0]?.body ?? study.title}
+	navbarPlacement="overlay"
+>
+	<CaseStudyDetail study={study} />
+</Layout>

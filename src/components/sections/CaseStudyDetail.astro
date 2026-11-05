@@ -1,0 +1,159 @@
+---
+/**
+ * Case study detail - mist title, hero, background, challenge, treatment plan.
+ */
+import type { CaseStudy } from '../../lib/case-studies/content';
+import { CASE_STUDIES_LAYOUT, CASE_STUDIES_PAGE_PATH } from '../../lib/case-studies/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+
+interface Props {
+	study: CaseStudy;
+}
+
+const { study } = Astro.props;
+const headingId = `${study.id}-heading`;
+const bodyClass =
+	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
+const sectionHeadingClass =
+	'm-0 font-display text-[clamp(1.25rem,2.2vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink';
+const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
+const splitRowClass =
+	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:justify-between min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+const splitCopyClass =
+	'flex w-full flex-col justify-center min-[1020px]:w-[min(36rem,50%)] min-[1020px]:max-w-[36rem] min-[1020px]:shrink-0';
+const splitMediaClass =
+	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
+const splitImageClass =
+	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]';
+const iconWrapClass =
+	'mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4';
+const listItemClass =
+	'flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2';
+---
+
+<article
+	id={CASE_STUDIES_LAYOUT.detailSectionId}
+	aria-labelledby={headingId}
+	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
+>
+	<div
+		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+
+		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<a
+				href={CASE_STUDIES_PAGE_PATH}
+				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand min-[375px]:mb-5 min-[375px]:text-base"
+			>
+				<svg
+					viewBox="0 0 20 20"
+					class="size-4 shrink-0"
+					aria-hidden="true"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+				>
+					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+				Back to Case Study
+			</a>
+			<h1
+				id={headingId}
+				class="m-0 max-w-[40rem] font-display text-[clamp(1.85rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
+			>
+				{study.title}
+			</h1>
+		</div>
+	</div>
+
+	<div class={SITE_CONTAINER}>
+		<figure class="m-0 w-full pt-[clamp(1.25rem,3vw,2.25rem)]">
+			<img
+				src={study.image.src}
+				alt={study.image.alt}
+				width={study.image.width}
+				height={study.image.height}
+				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+				loading="eager"
+				decoding="async"
+				fetchpriority="high"
+			/>
+		</figure>
+
+		{
+			study.sections.map((section) => (
+				<section class={sectionBlockClass}>
+					<h2 class={sectionHeadingClass}>{section.heading}</h2>
+					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.body}</p>
+				</section>
+			))
+		}
+
+		<section class={sectionBlockClass}>
+			<div class={splitRowClass}>
+				<div class={splitCopyClass}>
+					<h2 class={sectionHeadingClass}>{study.plan.heading}</h2>
+					<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
+						{
+							study.plan.items.map((line) => (
+								<li class={listItemClass}>
+									<span class={iconWrapClass} aria-hidden="true">
+										<img
+											src="/assets/icon-shopping-bag.png"
+											alt=""
+											width="16"
+											height="16"
+											class="size-full"
+											decoding="async"
+										/>
+									</span>
+									<span class={bodyClass}>{line}</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+				<figure class={splitMediaClass}>
+					<img
+						src={study.plan.image.src}
+						alt={study.plan.image.alt}
+						width={study.plan.image.width}
+						height={study.plan.image.height}
+						class={splitImageClass}
+						loading="lazy"
+						decoding="async"
+					/>
+				</figure>
+			</div>
+		</section>
+
+		{
+			study.closing.map((section) => (
+				<section class={sectionBlockClass}>
+					<h2 class={sectionHeadingClass}>{section.heading}</h2>
+					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.body}</p>
+				</section>
+			))
+		}
+	</div>
+</article>
