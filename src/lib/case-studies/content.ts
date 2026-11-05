@@ -93,7 +93,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			},
 		],
 		{
-			heading: 'Treatment Plan',
+			heading: 'Diabetes Management Plan',
 			lead: 'The visit turned separate diabetes advice into one program: what to measure, what to change this month, and which body checks belong with the glucose review.',
 			items: [
 				'Review of glucose history, medicines, and recent lab results',
@@ -105,10 +105,10 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up date to adjust the plan from real home logs',
 			],
 			image: photo(
-				'/assets/diabetes-hypertension-treatment.jpg',
-				'Glucose meter, test strips, and supplies used in diabetes care',
-				5472,
-				3648,
+				'/assets/treatment-plan.jpg',
+				'Doctor reviewing papers with a patient during a treatment plan visit',
+				6000,
+				3910,
 			),
 		},
 		[
@@ -147,7 +147,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			},
 		],
 		{
-			heading: 'Treatment Plan',
+			heading: 'Type 2 Treatment Plan',
 			lead: 'Care began by confirming how this type 2 diabetes was behaving, then set a routine the patient could keep on ordinary days and bring back to the next visit.',
 			items: [
 				'Detailed medical history assessment',
@@ -158,10 +158,10 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up visit to read the home log and adjust care',
 			],
 			image: photo(
-				'/assets/article-diabetes-glucose.jpg',
-				'Close view of a glucose check used in a diabetes treatment plan',
-				1280,
-				720,
+				'/assets/type-2-treatment-plan.jpg',
+				'Clinician standing with a patient on a treatment table beside a medical scanner',
+				9504,
+				6336,
 			),
 		},
 		[
@@ -200,7 +200,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			},
 		],
 		{
-			heading: 'Treatment Plan',
+			heading: 'Chronic Care Plan',
 			lead: 'Every long-term condition was put on one page, so a change for blood pressure, glucose, or cholesterol was checked against the others before the patient went home.',
 			items: [
 				'A single list of conditions, medicines, and recent results',
@@ -212,10 +212,10 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up schedule so each condition is checked on purpose',
 			],
 			image: photo(
-				'/assets/education-credentials.jpg',
-				'Doctor reviewing a long-term care plan with a patient',
-				1440,
-				1200,
+				'/assets/chronic-care-plan.jpg',
+				'Black stethoscope on a light blue background',
+				5108,
+				3405,
 			),
 		},
 		[
@@ -254,7 +254,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			},
 		],
 		{
-			heading: 'Treatment Plan',
+			heading: 'Prevention Plan',
 			lead: 'Prevention was narrowed to the checks due now. Each result was then turned into a next step the patient could finish, including vaccines and the habits tied to family history.',
 			items: [
 				'A screening list based on age, history, and time since the last exam',
@@ -266,10 +266,10 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A date for the following checkup so prevention stays on schedule',
 			],
 			image: photo(
-				'/assets/prevention-plan.jpg',
-				'Clinician giving a vaccination as part of preventive care',
-				1920,
-				1280,
+				'/assets/preventive-care-plan.jpg',
+				'Gloved hands reviewing an ECG printout beside medicine bottles and a stethoscope',
+				6240,
+				4160,
 			),
 		},
 		[

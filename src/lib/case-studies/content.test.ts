@@ -39,7 +39,6 @@ describe('case studies content', () => {
 				'Patient Background',
 				'Challenge',
 			]);
-			expect(study.plan.heading).toBe('Treatment Plan');
 			expect(study.plan.lead.length).toBeGreaterThan(80);
 			expect(study.plan.items.length).toBeGreaterThanOrEqual(6);
 			expect(study.closing.map((section) => section.heading)).toEqual(['Outcome', 'Conclusion']);
@@ -48,6 +47,13 @@ describe('case studies content', () => {
 				expect(section.more.length).toBeGreaterThan(80);
 			}
 		}
+		expect(CASE_STUDIES_PAGE.map((study) => study.plan.heading)).toEqual([
+			'Diabetes Management Plan',
+			'Type 2 Treatment Plan',
+			'Chronic Care Plan',
+			'Prevention Plan',
+		]);
+		expect(new Set(CASE_STUDIES_PAGE.map((study) => study.plan.heading)).size).toBe(4);
 		expect(CASE_STUDIES_PAGE[1]?.slug).toBe('managing-type-2-diabetes-effectively');
 		expect(CASE_STUDIES_PAGE[1]?.sections[0]?.body).toContain('ongoing fatigue');
 		expect(CASE_STUDIES_PAGE[1]?.closing[0]?.body).toContain('improved blood sugar control');
