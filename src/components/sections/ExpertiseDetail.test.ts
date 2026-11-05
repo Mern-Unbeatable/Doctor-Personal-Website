@@ -1,0 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import { EXPERTISE_LAYOUT } from '../../lib/expertise/content';
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(join(dir, 'ExpertiseDetail.astro'), 'utf8');
+
+describe('ExpertiseDetail', () => {
+	test('renders mist title, hero image, intro, and sections', () => {
+		expect(source).toContain('id={EXPERTISE_LAYOUT.detailSectionId}');
+		expect(source).toContain('#B5C9CC');
+		expect(source).toContain('pt-[clamp(9rem,15vw,11rem)]');
+		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
+		expect(source).toContain('item.intro');
+		expect(source).toContain('item.sections');
+		expect(EXPERTISE_LAYOUT.detailSectionId).toBe('expertise-detail');
+	});
+});

@@ -33,8 +33,11 @@ describe('expertise content', () => {
 			'Gastrointestinal Health Care',
 		]);
 		for (const item of EXPERTISE_PAGE_CARDS) {
-			expect(item.href).toBe(`${EXPERTISE_PAGE_PATH}#${item.id}`);
+			expect(item.href).toBe(`${EXPERTISE_PAGE_PATH}/${item.slug}`);
+			expect(item.intro.length).toBeGreaterThan(0);
+			expect(item.sections[0]?.heading).toBe('Symptoms & Risks');
 		}
+		expect(EXPERTISE_PAGE_CARDS[0]?.slug).toBe('hypertension-management');
 	});
 
 	test('exposes section landmarks', () => {
