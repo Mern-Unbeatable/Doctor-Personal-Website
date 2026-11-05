@@ -272,10 +272,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'You should leave knowing what the exam showed, which tests are still needed, and what to watch until the next visit.',
 				image: photo(
-					'/assets/services3.jpg',
-					'Doctor checking a patient’s oxygen during a respiratory visit',
-					3840,
-					2160,
+					'/assets/respiratory-evaluation.jpg',
+					'Chest X-ray used during a respiratory evaluation',
+					2775,
+					3367,
 				),
 			},
 			{
@@ -292,10 +292,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Better days come from both the right medicine and a plan you can use when symptoms flare at home.',
 				image: photo(
-					'/assets/education-credentials.jpg',
-					'Doctor reviewing a respiratory care plan with a patient',
-					1440,
-					1200,
+					'/assets/respiratory-treatment.jpg',
+					'Clinician holding a nebulizer during respiratory treatment',
+					5760,
+					3840,
 				),
 			},
 			'Arrange a visit for a cough that lingers, wheezing, chest tightness, or breathlessness that limits usual activity. Seek urgent care if you are struggling to speak in full sentences, lips or fingertips look blue, or breathing is getting worse quickly. Those signs should not wait for a routine appointment.',
