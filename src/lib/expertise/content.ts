@@ -58,13 +58,14 @@ const photo = (
 ): ExpertiseSplit['image'] => ({ src, alt, width, height });
 
 type SplitCopy = {
+	heading: string;
 	lead: string;
 	items: readonly string[];
 	closing: string;
 	image: ExpertiseSplit['image'];
 };
 
-/** Diagnosis (image left), Treatment (image right), and When to Seek Care. */
+/** Image-left evaluation, image-right treatment, then When to Seek Care. Headings are per category. */
 const care = (
 	diagnosis: SplitCopy,
 	treatment: SplitCopy,
@@ -72,12 +73,10 @@ const care = (
 ): Pick<ExpertiseCard, 'splits' | 'note'> => ({
 	splits: [
 		{
-			heading: 'Diagnosis & Evaluation',
 			imageSide: 'left',
 			...diagnosis,
 		},
 		{
-			heading: 'Treatment Approach',
 			imageSide: 'right',
 			...treatment,
 		},
@@ -134,6 +133,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Hypertension Evaluation',
 				lead: 'An evaluation looks at the readings themselves and at what may be pushing them up:',
 				items: [
 					'Repeated blood pressure checks, including a home log when that will help',
@@ -153,6 +153,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Hypertension Treatment',
 				lead: 'Treatment is matched to your readings, other health conditions, and the routine you can actually keep:',
 				items: [
 					'Blood pressure medicine chosen for your health profile, when medicine is needed',
@@ -195,6 +196,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Heart & Thyroid Evaluation',
 				lead: 'Evaluation separates heart symptoms from thyroid symptoms, then checks where they overlap:',
 				items: [
 					'Pulse, rhythm, and blood pressure check during the visit',
@@ -214,6 +216,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Heart & Thyroid Treatment',
 				lead: 'Treatment follows the test results and the symptoms that bother you most:',
 				items: [
 					'Thyroid treatment matched to whether the gland is overactive or underactive',
@@ -256,6 +259,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Respiratory Evaluation',
 				lead: 'Evaluation builds a picture of your breathing, not only a single symptom:',
 				items: [
 					'Listening to the lungs and checking oxygen during the visit',
@@ -275,6 +279,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Respiratory Treatment',
 				lead: 'Treatment is aimed at the type of breathing problem and at the triggers you can change:',
 				items: [
 					'A plan matched to infection, flare-ups, or longer-term lung disease',
@@ -317,6 +322,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Diabetes & Hypertension Evaluation',
 				lead: 'Evaluation checks sugar and pressure in the same visit, then looks for early effects on the rest of the body:',
 				items: [
 					'Blood sugar checks and longer-term glucose tests when they are due',
@@ -336,6 +342,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Diabetes & Hypertension Treatment',
 				lead: 'Treatment holds both conditions in one plan instead of two separate lists:',
 				items: [
 					'Medicines for glucose and blood pressure when they are needed',
@@ -378,6 +385,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Screening Evaluation',
 				lead: 'The evaluation is built around what is due for you, not every test available:',
 				items: [
 					'A screening plan based on age, sex, history, and your last results',
@@ -397,6 +405,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Prevention Plan',
 				lead: 'After the results, prevention becomes a plan you can act on:',
 				items: [
 					'Priorities for the next few months, not a long list you cannot start',
@@ -439,6 +448,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		],
 		care(
 			{
+				heading: 'Digestive Evaluation',
 				lead: 'Evaluation starts with the pattern of symptoms, then adds only the checks that will change the plan:',
 				items: [
 					'A detailed history of pain, reflux, nausea, bloating, and bowel habits',
@@ -458,6 +468,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				),
 			},
 			{
+				heading: 'Digestive Treatment',
 				lead: 'Treatment follows the cause we can identify and the symptoms you live with day to day:',
 				items: [
 					'Diet changes matched to reflux, bloating, constipation, or diarrhea',
