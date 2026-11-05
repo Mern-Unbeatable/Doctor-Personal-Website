@@ -1,0 +1,131 @@
+---
+/**
+ * Case Study listing - mist title, 2×2 cards, Show More (Figma).
+ */
+import {
+	CASE_STUDIES_CARD_CTA,
+	CASE_STUDIES_HEADING,
+	CASE_STUDIES_LAYOUT,
+	CASE_STUDIES_PAGE,
+	CASE_STUDIES_SHOW_MORE,
+} from '../../lib/case-studies/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+---
+
+<section
+	id={CASE_STUDIES_LAYOUT.pageSectionId}
+	aria-labelledby={CASE_STUDIES_LAYOUT.pageHeadingId}
+	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
+>
+	<div
+		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+
+		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<h1
+				id={CASE_STUDIES_LAYOUT.pageHeadingId}
+				class="m-0 text-center font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+			>
+				{CASE_STUDIES_HEADING}
+			</h1>
+		</div>
+	</div>
+
+	<div class={`${SITE_CONTAINER} pt-[clamp(1.25rem,3vw,2.25rem)]`}>
+		<ul
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[768px]:grid-cols-2 min-[768px]:gap-6"
+		>
+			{
+				CASE_STUDIES_PAGE.map((study) => (
+					<li id={study.id}>
+						<a
+							href={study.href}
+							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-4"
+						>
+							<figure class="relative m-0 min-h-[12rem] overflow-hidden rounded-[1.35rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-0 min-[1020px]:rounded-[1.75rem]">
+								<img
+									src={study.image.src}
+									alt={study.image.alt}
+									width={study.image.width}
+									height={study.image.height}
+									class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.03]"
+									loading="lazy"
+									decoding="async"
+								/>
+							</figure>
+							<div class="flex min-h-[12rem] flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:min-h-[13rem] min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
+								<h2 class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]">
+									{study.title}
+								</h2>
+								<div class="flex items-center justify-between gap-3 rounded-2xl bg-surface py-2.5 pl-4 pr-2 min-[375px]:rounded-[1.15rem] min-[375px]:py-3 min-[375px]:pl-5 min-[375px]:pr-2.5">
+									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal text-ink min-[375px]:text-[1rem]">
+										{CASE_STUDIES_CARD_CTA}
+									</span>
+									<span
+										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-10 min-[375px]:rounded-xl"
+										aria-hidden="true"
+									>
+										<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+											<path
+												d="M7 17L17 7M17 7H9M17 7V15"
+												stroke="currentColor"
+												stroke-width="2"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+											/>
+										</svg>
+									</span>
+								</div>
+							</div>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="mt-10 flex justify-center min-[768px]:mt-12">
+			<button
+				type="button"
+				class="inline-flex items-center gap-2.5 rounded-xl bg-brand py-2.5 pl-4 pr-2 text-white no-underline transition hover:bg-ink-deep min-[375px]:gap-3 min-[375px]:rounded-[0.9rem] min-[375px]:py-3 min-[375px]:pl-5"
+			>
+				<span class="font-body text-[0.9375rem] font-medium leading-normal">
+					{CASE_STUDIES_SHOW_MORE}
+				</span>
+				<span
+					class="inline-flex size-8 items-center justify-center rounded-lg bg-feature text-white min-[375px]:size-9"
+					aria-hidden="true"
+				>
+					<svg class="size-3.5" viewBox="0 0 24 24" fill="none">
+						<path
+							d="M7 17L17 7M17 7H9M17 7V15"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</span>
+			</button>
+		</div>
+	</div>
+</section>
