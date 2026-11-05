@@ -3,7 +3,7 @@
  * Expertise detail - shared layout: mist title, hero image, intro, sections.
  */
 import type { ExpertiseCard } from '../../lib/expertise/content';
-import { EXPERTISE_LAYOUT } from '../../lib/expertise/content';
+import { EXPERTISE_LAYOUT, EXPERTISE_PAGE_PATH } from '../../lib/expertise/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 interface Props {
@@ -62,6 +62,22 @@ const listItemClass =
 		</div>
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<a
+				href={EXPERTISE_PAGE_PATH}
+				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand min-[375px]:mb-5 min-[375px]:text-base"
+			>
+				<svg
+					viewBox="0 0 20 20"
+					class="size-4 shrink-0"
+					aria-hidden="true"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+				>
+					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+				Back to Areas of Expertise
+			</a>
 			<h1
 				id={headingId}
 				class="m-0 max-w-[48rem] font-display text-[clamp(1.85rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
