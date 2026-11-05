@@ -102,6 +102,7 @@ const listItemClass =
 					const copy = (
 						<div class={splitCopyClass}>
 							<h2 class={sectionHeadingClass}>{split.heading}</h2>
+							<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.lead}</p>
 							<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
 								{split.items.map((line) => (
 									<li class={listItemClass}>
@@ -119,6 +120,7 @@ const listItemClass =
 									</li>
 								))}
 							</ul>
+							<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.closing}</p>
 						</div>
 					);
 					const media = (

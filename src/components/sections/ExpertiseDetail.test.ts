@@ -16,6 +16,8 @@ describe('ExpertiseDetail', () => {
 		expect(source).toContain('item.intro');
 		expect(source).toContain('item.sections');
 		expect(source).toContain('item.splits');
+		expect(source).toContain('split.lead');
+		expect(source).toContain('split.closing');
 		expect(source).toContain('min-[1020px]:justify-between');
 		expect(source).toContain('min-[1020px]:max-w-[36rem]');
 		expect(source).toContain('aspect-[6/5]');
