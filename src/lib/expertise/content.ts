@@ -48,6 +48,41 @@ export type ExpertiseCard = {
 	};
 };
 
+const photo = (
+	src: string,
+	alt: string,
+	width: number,
+	height: number,
+): ExpertiseSplit['image'] => ({ src, alt, width, height });
+
+/** Diagnosis (image left), Treatment (image right), and When to Seek Care. Same on every detail page. */
+const care = (
+	diagnosisItems: readonly string[],
+	diagnosisImage: ExpertiseSplit['image'],
+	treatmentItems: readonly string[],
+	treatmentImage: ExpertiseSplit['image'],
+	noteBody: string,
+): Pick<ExpertiseCard, 'splits' | 'note'> => ({
+	splits: [
+		{
+			heading: 'Diagnosis & Evaluation',
+			imageSide: 'left',
+			items: diagnosisItems,
+			image: diagnosisImage,
+		},
+		{
+			heading: 'Treatment Approach',
+			imageSide: 'right',
+			items: treatmentItems,
+			image: treatmentImage,
+		},
+	],
+	note: {
+		heading: 'When to Seek Care',
+		body: noteBody,
+	},
+});
+
 const card = (
 	id: string,
 	slug: string,
@@ -89,44 +124,36 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'High blood pressure often develops without clear warning signs. When it stays high, it raises the risk of heart disease, stroke, kidney damage, and vision problems. Regular checks and a clear treatment plan help catch changes early and keep those risks lower.',
 			},
 		],
-		[
-			{
-				heading: 'Diagnosis & Evaluation',
-				imageSide: 'left',
-				items: [
+		...(() => {
+			const block = care(
+				[
 					'Blood pressure monitoring',
 					'Medical history review',
 					'Lifestyle and risk assessment',
 					'Laboratory tests when necessary',
 				],
-				image: {
-					src: '/assets/services1.jpg',
-					alt: 'Doctor reviewing a patient’s chart during a consultation',
-					width: 3840,
-					height: 2160,
-				},
-			},
-			{
-				heading: 'Treatment Approach',
-				imageSide: 'right',
-				items: [
+				photo(
+					'/assets/services1.jpg',
+					'Doctor reviewing a patient’s chart during a consultation',
+					3840,
+					2160,
+				),
+				[
 					'Personalized medication plans',
 					'Lifestyle and dietary recommendations',
 					'Regular monitoring and follow-ups',
 					'Patient education for long-term control',
 				],
-				image: {
-					src: '/assets/contact.jpg',
-					alt: 'Clinicians reviewing a care plan together',
-					width: 460,
-					height: 340,
-				},
-			},
-		],
-		{
-			heading: 'When to Seek Care',
-			body: 'If you have consistently elevated blood pressure readings or a family history of hypertension, consulting an internal medicine specialist is recommended.',
-		},
+				photo(
+					'/assets/contact.jpg',
+					'Doctor consulting with a patient across a clinic desk',
+					1440,
+					960,
+				),
+				'If you have consistently elevated blood pressure readings or a family history of hypertension, consulting an internal medicine specialist is recommended.',
+			);
+			return [block.splits, block.note] as const;
+		})(),
 	),
 	card(
 		'heart-thyroid',
