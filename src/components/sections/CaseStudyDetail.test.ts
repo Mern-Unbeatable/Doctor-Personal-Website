@@ -15,6 +15,8 @@ describe('CaseStudyDetail', () => {
 		expect(source).toContain('Back to Case Study');
 		expect(source).toContain('study.sections');
 		expect(source).toContain('study.plan');
+		expect(source).toContain('study.plan.lead');
+		expect(source).toContain('section.more');
 		expect(source).toContain('study.closing');
 		expect(source).toContain('aspect-[2.05/1]');
 		expect(source).toContain('aspect-[6/5]');

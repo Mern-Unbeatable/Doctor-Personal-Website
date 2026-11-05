@@ -23,6 +23,7 @@ export type CaseStudyImage = {
 export type CaseStudySection = {
 	heading: string;
 	body: string;
+	more: string;
 };
 
 export type CaseStudy = {
@@ -34,6 +35,7 @@ export type CaseStudy = {
 	sections: readonly CaseStudySection[];
 	plan: {
 		heading: string;
+		lead: string;
 		items: readonly string[];
 		image: CaseStudyImage;
 	};
@@ -82,19 +84,24 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Patient Background',
 				body: 'The patient came in with rising home glucose readings, fatigue, and uncertainty about which daily habits were driving the numbers. Records showed diabetes that had been treated in pieces: medicines adjusted at one visit, meals discussed at another, and long gaps between checks.',
+				more: 'The latest HbA1c had climbed, and eye, kidney, and foot checks were overdue. The patient knew the sugar was high, but not which home reading should prompt a call, or how meals and walking were supposed to fit with the current medicine.',
 			},
 			{
 				heading: 'Challenge',
 				body: 'The main challenge was building one plan that covered glucose, meals, activity, and follow-up, instead of changing one part while the others stayed the same.',
+				more: 'A dose change without a meal pattern, or a diet note without a date to recheck the labs, left the patient guessing. Comprehensive diabetes care needed those pieces on one program, with complication checks included rather than saved for a later problem.',
 			},
 		],
 		{
 			heading: 'Treatment Plan',
+			lead: 'The visit turned separate diabetes advice into one program: what to measure, what to change this month, and which body checks belong with the glucose review.',
 			items: [
 				'Review of glucose history, medicines, and recent lab results',
 				'Targets for daily readings and the next blood test',
 				'A meal pattern the patient could keep during a normal week',
 				'Activity goals matched to fitness and any foot concerns',
+				'Eye, kidney, and foot checks booked with the same diabetes plan',
+				'A short guide for reading the home log before the next visit',
 				'A follow-up date to adjust the plan from real home logs',
 			],
 			image: photo(
@@ -108,10 +115,12 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Outcome',
 				body: 'Over the following months, home readings settled into the agreed range and the patient kept the meal pattern through a normal work week. Follow-up labs matched the daily logs, so later changes were based on a full picture.',
+				more: 'The patient could name the glucose target, the next lab, and the eye, kidney, and foot checks still on the schedule. Later visits opened that same diabetes program instead of starting again from the newest symptom.',
 			},
 			{
 				heading: 'Conclusion',
 				body: 'Diabetes care holds when glucose, meals, activity, and the next check are planned together. A single plan the patient can repeat is more useful than a series of separate adjustments.',
+				more: 'Comprehensive management means the medicine, the week of meals, the walking goal, and the organ checks stay on one page. When the next step is chosen before the patient leaves, the gap between visits stops undoing the work.',
 			},
 		],
 	),
@@ -129,19 +138,24 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Patient Background',
 				body: 'The patient presented with ongoing fatigue, frequent thirst, and fluctuating blood sugar levels. A review of medical history revealed poor glycemic control and inconsistent lifestyle habits.',
+				more: 'Type 2 diabetes was already on the record. The missing piece was a clear link between those symptoms, the swings on the home meter, and days built around large meals, long sitting, and visits spaced too far apart to catch the pattern.',
 			},
 			{
 				heading: 'Challenge',
 				body: 'The primary challenge was achieving stable blood glucose levels while addressing dietary patterns, physical inactivity, and irregular follow-up care.',
+				more: 'Changing the medicine alone could not hold the glucose while meals, inactivity, and missed checks pulled in different directions. The daily pattern had to be treated with the same care as the prescription.',
 			},
 		],
 		{
 			heading: 'Treatment Plan',
+			lead: 'Care began by confirming how this type 2 diabetes was behaving, then set a routine the patient could keep on ordinary days and bring back to the next visit.',
 			items: [
 				'Detailed medical history assessment',
 				'Fasting blood glucose and HbA1c testing',
 				'Evaluation of lifestyle and dietary habits',
 				'Risk factor analysis for diabetes-related complications',
+				'A meal and walking routine matched to workdays',
+				'A follow-up visit to read the home log and adjust care',
 			],
 			image: photo(
 				'/assets/article-diabetes-glucose.jpg',
@@ -154,10 +168,12 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Outcome',
 				body: 'Within several months, the patient achieved improved blood sugar control and reported increased energy levels, better focus, and overall improvement in daily functioning.',
+				more: 'Thirst eased and the afternoon slump was less severe once readings stopped swinging as widely. Follow-up used the home log, so the next change was based on the month, not a single clinic number.',
 			},
 			{
 				heading: 'Conclusion',
 				body: 'Effective management of Type 2 Diabetes requires early intervention, personalized care, and consistent monitoring. With the right treatment strategy, patients can maintain healthy blood sugar levels and lead active, fulfilling lives.',
+				more: 'For this patient, that meant acting on the pattern early, fitting meals and walking to a real week, and checking often enough to keep the gain. Those habits are what hold type 2 diabetes steady after the first improvement.',
 			},
 		],
 	),
@@ -175,19 +191,24 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Patient Background',
 				body: 'The patient was living with more than one long-term condition, including high blood pressure and diabetes, and was taking several medicines. Visits had focused on whichever problem felt urgent that day, so the full picture was hard to see.',
+				more: 'Cholesterol was also above target, and home blood pressure stayed high on days when the clinic reading looked acceptable. Notes from different visits listed different tablets, so the patient was no longer sure which medicine was for sugar, which was for pressure, and which could be questioned.',
 			},
 			{
 				heading: 'Challenge',
 				body: 'The challenge was keeping blood pressure, glucose, and daily medicines aligned, without a plan so crowded that follow-up and side effects were missed.',
+				more: 'A higher dose for blood pressure could unsettle glucose, and a change for diabetes could affect how the other medicines felt. Without one list, side effects were blamed on the wrong tablet, and the quiet condition was the one that went unchecked.',
 			},
 		],
 		{
 			heading: 'Treatment Plan',
+			lead: 'Every long-term condition was put on one page, so a change for blood pressure, glucose, or cholesterol was checked against the others before the patient went home.',
 			items: [
 				'A single list of conditions, medicines, and recent results',
 				'Priority targets for blood pressure and blood sugar',
+				'Cholesterol and kidney results read beside those targets',
 				'A review of medicines that overlap or cause side effects',
 				'Meal and activity steps that support more than one condition',
+				'A written list of what to take, when, and what to report next time',
 				'A follow-up schedule so each condition is checked on purpose',
 			],
 			image: photo(
@@ -201,10 +222,12 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Outcome',
 				body: 'Blood pressure and glucose both moved toward the agreed targets, and the medicine list was shorter and easier to follow. The patient knew which result belonged to which visit, so follow-up stopped jumping between problems.',
+				more: 'Home pressure and glucose were written in the same log, and cholesterol was reviewed on the planned date rather than when someone remembered. The patient arrived knowing which tablet had changed and which symptom belonged to it.',
 			},
 			{
 				heading: 'Conclusion',
 				body: 'Several long-term conditions can share one plan when targets, medicines, and the next visit are written down together. Checking each condition on purpose keeps side effects and missed follow-up from slipping through.',
+				more: 'The useful result is not a longer list of problems. It is one visit that owns how blood pressure, diabetes, and cholesterol affect each other, with a shorter medicine list and a date for every condition.',
 			},
 		],
 	),
@@ -222,19 +245,24 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Patient Background',
 				body: 'The patient felt well and had not had a full checkup in several years. Family history included heart disease and diabetes, and it was unclear which screenings were due now and which could wait.',
+				more: 'Sleep, weight, and that family history had never been written in the same note. The patient wanted a plan for this year, not a general list of tests that might matter someday.',
 			},
 			{
 				heading: 'Challenge',
 				body: 'The challenge was turning a long list of possible tests into a prevention plan the patient would actually complete, then acting on the results instead of filing them away.',
+				more: 'A long menu of screenings is easy to postpone. The harder work was choosing the checks that matched this age and history, explaining each result in plain language, and leaving with one action rather than a folder of numbers.',
 			},
 		],
 		{
 			heading: 'Treatment Plan',
+			lead: 'Prevention was narrowed to the checks due now. Each result was then turned into a next step the patient could finish, including vaccines and the habits tied to family history.',
 			items: [
 				'A screening list based on age, history, and time since the last exam',
 				'Blood pressure, glucose, and cholesterol checks',
+				'Sleep, weight, and family-history risks written into the same note',
 				'Review of vaccines and lifestyle risks',
 				'Plain explanation of any result that needs a next step',
+				'A short list of what is fine, what to repeat, and what needs another visit',
 				'A date for the following checkup so prevention stays on schedule',
 			],
 			image: photo(
@@ -248,10 +276,12 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 			{
 				heading: 'Outcome',
 				body: 'The patient completed the screenings that were due, understood which results needed a next step, and left with a date for the following checkup. Family-history risks were written into the plan so they would not be forgotten.',
+				more: 'Blood pressure, glucose, and cholesterol were read against that family history, and vaccines that were due were given or booked. The patient knew the next checkup date and which result, if any, needed an earlier visit.',
 			},
 			{
 				heading: 'Conclusion',
 				body: 'Preventive care works when the right tests are chosen, explained, and followed. A dated next visit keeps wellness care from waiting until something feels wrong.',
+				more: 'Long-term wellness is a schedule, not a single exam. When screenings, vaccines, and everyday risks share one plan, prevention continues after the visit instead of starting again only when symptoms appear.',
 			},
 		],
 	),

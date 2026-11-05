@@ -105,6 +105,7 @@ const listItemClass =
 				<section class={sectionBlockClass}>
 					<h2 class={sectionHeadingClass}>{section.heading}</h2>
 					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.body}</p>
+					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.more}</p>
 				</section>
 			))
 		}
@@ -113,6 +114,7 @@ const listItemClass =
 			<div class={splitRowClass}>
 				<div class={splitCopyClass}>
 					<h2 class={sectionHeadingClass}>{study.plan.heading}</h2>
+					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{study.plan.lead}</p>
 					<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
 						{
 							study.plan.items.map((line) => (
@@ -152,6 +154,7 @@ const listItemClass =
 				<section class={sectionBlockClass}>
 					<h2 class={sectionHeadingClass}>{section.heading}</h2>
 					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.body}</p>
+					<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.more}</p>
 				</section>
 			))
 		}

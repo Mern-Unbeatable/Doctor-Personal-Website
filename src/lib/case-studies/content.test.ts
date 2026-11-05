@@ -40,8 +40,13 @@ describe('case studies content', () => {
 				'Challenge',
 			]);
 			expect(study.plan.heading).toBe('Treatment Plan');
-			expect(study.plan.items.length).toBeGreaterThanOrEqual(4);
+			expect(study.plan.lead.length).toBeGreaterThan(80);
+			expect(study.plan.items.length).toBeGreaterThanOrEqual(6);
 			expect(study.closing.map((section) => section.heading)).toEqual(['Outcome', 'Conclusion']);
+			for (const section of [...study.sections, ...study.closing]) {
+				expect(section.body.length).toBeGreaterThan(80);
+				expect(section.more.length).toBeGreaterThan(80);
+			}
 		}
 		expect(CASE_STUDIES_PAGE[1]?.slug).toBe('managing-type-2-diabetes-effectively');
 		expect(CASE_STUDIES_PAGE[1]?.sections[0]?.body).toContain('ongoing fatigue');
