@@ -16,6 +16,18 @@ const bodyClass =
 	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
 const sectionHeadingClass =
 	'm-0 font-display text-[clamp(1.25rem,2.2vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink';
+const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
+const splitRowClass =
+	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+const splitCopyClass = 'flex w-full flex-col justify-center min-[1020px]:flex-1';
+const splitMediaClass =
+	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
+const splitImageClass =
+	'aspect-[16/10] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]';
+const iconWrapClass =
+	'mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4';
+const listItemClass =
+	'flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2';
 ---
 
 <article
@@ -76,11 +88,77 @@ const sectionHeadingClass =
 
 			{
 				item.sections.map((section) => (
-					<section class="mt-[clamp(2.75rem,5.5vw,4rem)] w-full">
+					<section class={sectionBlockClass}>
 						<h2 class={sectionHeadingClass}>{section.heading}</h2>
 						<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{section.body}</p>
 					</section>
 				))
+			}
+
+			{
+				item.splits.map((split) => {
+					const copy = (
+						<div class={splitCopyClass}>
+							<h2 class={sectionHeadingClass}>{split.heading}</h2>
+							<ul class="m-0 mt-4 list-none p-0 min-[375px]:mt-5" role="list">
+								{split.items.map((line) => (
+									<li class={listItemClass}>
+										<span class={iconWrapClass} aria-hidden="true">
+											<img
+												src="/assets/icon-shopping-bag.png"
+												alt=""
+												width="16"
+												height="16"
+												class="size-full"
+												decoding="async"
+											/>
+										</span>
+										<span class={bodyClass}>{line}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					);
+					const media = (
+						<figure class={splitMediaClass}>
+							<img
+								src={split.image.src}
+								alt={split.image.alt}
+								width={split.image.width}
+								height={split.image.height}
+								class={splitImageClass}
+								loading="lazy"
+								decoding="async"
+							/>
+						</figure>
+					);
+					return (
+						<section class={sectionBlockClass}>
+							<div class={splitRowClass}>
+								{split.imageSide === 'left' ? (
+									<>
+										{media}
+										{copy}
+									</>
+								) : (
+									<>
+										{copy}
+										{media}
+									</>
+								)}
+							</div>
+						</section>
+					);
+				})
+			}
+
+			{
+				item.note && (
+					<section class={sectionBlockClass}>
+						<h2 class={sectionHeadingClass}>{item.note.heading}</h2>
+						<p class={`${bodyClass} mt-3 min-[375px]:mt-4`}>{item.note.body}</p>
+					</section>
+				)
 			}
 		</div>
 	</div>

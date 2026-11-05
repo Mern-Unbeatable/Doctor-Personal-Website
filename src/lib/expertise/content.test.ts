@@ -38,6 +38,13 @@ describe('expertise content', () => {
 			expect(item.sections[0]?.heading).toBe('Symptoms & Risks');
 		}
 		expect(EXPERTISE_PAGE_CARDS[0]?.slug).toBe('hypertension-management');
+		expect(EXPERTISE_PAGE_CARDS[0]?.splits.map((split) => split.heading)).toEqual([
+			'Diagnosis & Evaluation',
+			'Treatment Approach',
+		]);
+		expect(EXPERTISE_PAGE_CARDS[0]?.splits[0]?.imageSide).toBe('left');
+		expect(EXPERTISE_PAGE_CARDS[0]?.splits[1]?.imageSide).toBe('right');
+		expect(EXPERTISE_PAGE_CARDS[0]?.note?.heading).toBe('When to Seek Care');
 	});
 
 	test('exposes section landmarks', () => {
