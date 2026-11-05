@@ -335,10 +335,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The visit should end with which numbers to track, which tests are next, and when results will be reviewed.',
 				image: photo(
-					'/assets/services6.jpg',
-					'Clinician supporting a patient during diabetes and blood pressure care',
-					3840,
-					2160,
+					'/assets/diabetes-hypertension-evaluation.jpg',
+					'Clinician checking blood pressure during a diabetes and hypertension visit',
+					6506,
+					4337,
 				),
 			},
 			{
@@ -355,10 +355,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Control improves when the same habits support both conditions. Follow-up is part of treatment, not an extra step after it.',
 				image: photo(
-					'/assets/article-diabetes-glucose.jpg',
-					'Glucose meter used to check blood sugar during diabetes care',
-					1280,
-					720,
+					'/assets/diabetes-hypertension-treatment.jpg',
+					'Glucose meter, test strips, and insulin supplies for diabetes treatment',
+					5472,
+					3648,
 				),
 			},
 			'Book care if thirst, urination, fatigue, or home glucose readings are rising, or if blood pressure stays high. A family history of diabetes or hypertension is a good reason to be checked even if you feel well. Seek urgent care for chest pain, confusion, vomiting with very high glucose, sudden weakness, or trouble speaking.',
@@ -398,10 +398,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Abnormal results are explained with a next step. A number on a page is not the end of the visit.',
 				image: photo(
-					'/assets/article-preventive-visits.jpg',
-					'Clinician prepared for preventive screening and counseling',
-					3500,
-					2333,
+					'/assets/screening-evaluation.jpg',
+					'Clinician checking a patient’s arm during a screening visit',
+					1920,
+					1282,
 				),
 			},
 			{
@@ -418,10 +418,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The best screening visit changes what you do next. It is not only a record that you were seen.',
 				image: photo(
-					'/assets/article-prevention-benefits.jpg',
-					'Stethoscope representing preventive medical care',
-					3543,
-					2362,
+					'/assets/prevention-plan.jpg',
+					'Clinician giving a vaccination as part of a prevention plan',
+					1920,
+					1280,
 				),
 			},
 			'Schedule a screening if you are overdue, starting a new stage of adult care, or have a family history of heart disease, diabetes, or cancer. Do not wait for the next annual visit if you develop chest pain, unexplained weight loss, bleeding, a new lump, or symptoms that are getting worse. Those need a sooner appointment.',
@@ -461,10 +461,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'You should know which findings are reassuring, which need follow-up, and which symptoms mean you should call sooner.',
 				image: photo(
-					'/assets/services4.jpg',
-					'Doctor monitoring a patient during a digestive health visit',
-					3840,
-					2160,
+					'/assets/digestive-evaluation.jpg',
+					'Doctor explaining a medical diagram to a patient during an evaluation',
+					6144,
+					3456,
 				),
 			},
 			{
@@ -481,10 +481,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Digestive care works best when the plan is specific. A general instruction to eat better is not a treatment plan.',
 				image: photo(
-					'/assets/services2.jpg',
-					'Clinician reviewing gastrointestinal symptoms with a patient',
-					3072,
-					1728,
+					'/assets/digestive-treatment.jpg',
+					'Clinician in mask and gloves performing a procedure during treatment',
+					4840,
+					2723,
 				),
 			},
 			'Make an appointment for reflux, abdominal pain, bloating, or a bowel pattern that is new and not settling. Seek prompt care for vomiting blood, black or bloody stools, severe abdominal pain, trouble swallowing, fainting, or weight loss you cannot explain. Those symptoms should not wait for a routine opening.',
