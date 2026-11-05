@@ -4,23 +4,36 @@ import {
 	EXPERTISE_CTA,
 	EXPERTISE_HEADING,
 	EXPERTISE_LAYOUT,
+	EXPERTISE_PAGE_CARDS,
+	EXPERTISE_PAGE_PATH,
 } from './content';
 
 describe('expertise content', () => {
 	test('exposes Figma heading and See More CTA', () => {
 		expect(EXPERTISE_HEADING).toBe('Areas of Expertise');
 		expect(EXPERTISE_CTA.label).toBe('See More');
+		expect(EXPERTISE_CTA.href).toBe(EXPERTISE_PAGE_PATH);
+		expect(EXPERTISE_PAGE_PATH).toBe('/areas-of-expertise');
 	});
 
-	test('defines three expertise cards', () => {
+	test('defines three home cards and six page cards', () => {
 		expect(EXPERTISE_CARDS).toHaveLength(3);
 		expect(EXPERTISE_CARDS.map((c) => c.title)).toEqual([
 			'Hypertension Management',
 			'Heart & Thyroid Care',
 			'Respiratory Conditions',
 		]);
-		for (const card of EXPERTISE_CARDS) {
-			expect(card.image.src.startsWith('/assets/expertise-')).toBe(true);
+		expect(EXPERTISE_PAGE_CARDS).toHaveLength(6);
+		expect(EXPERTISE_PAGE_CARDS.map((c) => c.title)).toEqual([
+			'Hypertension Management',
+			'Heart & Thyroid Care',
+			'Respiratory Conditions',
+			'Diabetes & Hypertension',
+			'Preventive Health Screenings',
+			'Gastrointestinal Health Care',
+		]);
+		for (const item of EXPERTISE_PAGE_CARDS) {
+			expect(item.href).toBe(`${EXPERTISE_PAGE_PATH}#${item.id}`);
 		}
 	});
 

@@ -33,6 +33,7 @@ describe('AreasOfExpertise section', () => {
 		expect(source).toContain('bg-feature');
 		expect(EXPERTISE_HEADING).toBe('Areas of Expertise');
 		expect(EXPERTISE_CTA.label).toBe('See More');
+		expect(EXPERTISE_CTA.href).toBe('/areas-of-expertise');
 		expect(EXPERTISE_CARDS).toHaveLength(3);
 		expect(EXPERTISE_LAYOUT.sectionId).toBe('expertise');
 	});
