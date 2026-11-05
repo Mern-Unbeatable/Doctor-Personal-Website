@@ -131,10 +131,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				'Laboratory tests when necessary',
 			],
 			photo(
-				'/assets/services1.jpg',
-				'Doctor reviewing a patient’s chart during a consultation',
+				'/assets/diagnosis-evaluation.jpg',
+				'Doctor checking a patient’s pulse during an evaluation',
+				5760,
 				3840,
-				2160,
 			),
 			[
 				'Personalized medication plans',
@@ -143,10 +143,10 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				'Patient education for long-term control',
 			],
 			photo(
-				'/assets/contact.jpg',
-				'Doctor consulting with a patient across a clinic desk',
-				1440,
-				960,
+				'/assets/treatment-approach.jpg',
+				'Surgical team working together under operating room lights',
+				5000,
+				3607,
 			),
 			'If you have consistently elevated blood pressure readings or a family history of hypertension, consulting an internal medicine specialist is recommended.',
 		),
