@@ -36,15 +36,15 @@ describe('expertise content', () => {
 			expect(item.href).toBe(`${EXPERTISE_PAGE_PATH}/${item.slug}`);
 			expect(item.intro.length).toBeGreaterThan(0);
 			expect(item.sections[0]?.heading).toBe('Symptoms & Risks');
+			expect(item.splits.map((split) => split.heading)).toEqual([
+				'Diagnosis & Evaluation',
+				'Treatment Approach',
+			]);
+			expect(item.splits[0]?.imageSide).toBe('left');
+			expect(item.splits[1]?.imageSide).toBe('right');
+			expect(item.note?.heading).toBe('When to Seek Care');
 		}
 		expect(EXPERTISE_PAGE_CARDS[0]?.slug).toBe('hypertension-management');
-		expect(EXPERTISE_PAGE_CARDS[0]?.splits.map((split) => split.heading)).toEqual([
-			'Diagnosis & Evaluation',
-			'Treatment Approach',
-		]);
-		expect(EXPERTISE_PAGE_CARDS[0]?.splits[0]?.imageSide).toBe('left');
-		expect(EXPERTISE_PAGE_CARDS[0]?.splits[1]?.imageSide).toBe('right');
-		expect(EXPERTISE_PAGE_CARDS[0]?.note?.heading).toBe('When to Seek Care');
 	});
 
 	test('exposes section landmarks', () => {

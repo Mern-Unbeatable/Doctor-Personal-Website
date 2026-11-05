@@ -93,8 +93,7 @@ const card = (
 	height: number,
 	intro: string,
 	sections: readonly ExpertiseDetailSection[],
-	splits: readonly ExpertiseSplit[] = [],
-	note?: ExpertiseNote,
+	details?: Pick<ExpertiseCard, 'splits' | 'note'>,
 ): ExpertiseCard => ({
 	id,
 	slug,
@@ -102,8 +101,8 @@ const card = (
 	href: `${EXPERTISE_PAGE_PATH}/${slug}`,
 	intro,
 	sections,
-	splits,
-	note,
+	splits: details?.splits ?? [],
+	note: details?.note,
 	image: { src, alt, width, height },
 });
 
@@ -124,36 +123,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'High blood pressure often develops without clear warning signs. When it stays high, it raises the risk of heart disease, stroke, kidney damage, and vision problems. Regular checks and a clear treatment plan help catch changes early and keep those risks lower.',
 			},
 		],
-		...(() => {
-			const block = care(
-				[
-					'Blood pressure monitoring',
-					'Medical history review',
-					'Lifestyle and risk assessment',
-					'Laboratory tests when necessary',
-				],
-				photo(
-					'/assets/services1.jpg',
-					'Doctor reviewing a patient’s chart during a consultation',
-					3840,
-					2160,
-				),
-				[
-					'Personalized medication plans',
-					'Lifestyle and dietary recommendations',
-					'Regular monitoring and follow-ups',
-					'Patient education for long-term control',
-				],
-				photo(
-					'/assets/contact.jpg',
-					'Doctor consulting with a patient across a clinic desk',
-					1440,
-					960,
-				),
-				'If you have consistently elevated blood pressure readings or a family history of hypertension, consulting an internal medicine specialist is recommended.',
-			);
-			return [block.splits, block.note] as const;
-		})(),
+		care(
+			[
+				'Blood pressure monitoring',
+				'Medical history review',
+				'Lifestyle and risk assessment',
+				'Laboratory tests when necessary',
+			],
+			photo(
+				'/assets/services1.jpg',
+				'Doctor reviewing a patient’s chart during a consultation',
+				3840,
+				2160,
+			),
+			[
+				'Personalized medication plans',
+				'Lifestyle and dietary recommendations',
+				'Regular monitoring and follow-ups',
+				'Patient education for long-term control',
+			],
+			photo(
+				'/assets/contact.jpg',
+				'Doctor consulting with a patient across a clinic desk',
+				1440,
+				960,
+			),
+			'If you have consistently elevated blood pressure readings or a family history of hypertension, consulting an internal medicine specialist is recommended.',
+		),
 	),
 	card(
 		'heart-thyroid',
@@ -170,6 +166,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'Chest discomfort, irregular heartbeat, fatigue, and unexplained weight change can point to heart or thyroid concerns. Left unaddressed, these conditions can raise the risk of heart disease and other complications. Timely evaluation helps guide treatment before problems grow.',
 			},
 		],
+		care(
+			[
+				'Heart rhythm and blood pressure checks',
+				'Thyroid function blood tests',
+				'Medical history and symptom review',
+				'Imaging or further labs when necessary',
+			],
+			photo(
+				'/assets/services5.jpg',
+				'Doctor discussing a heart and thyroid care plan with a patient',
+				3840,
+				2160,
+			),
+			[
+				'Personalized medication plans',
+				'Lifestyle guidance for heart and thyroid health',
+				'Regular monitoring and follow-ups',
+				'Patient education for long-term control',
+			],
+			photo(
+				'/assets/about-expertise.jpg',
+				'Doctor reviewing heart and thyroid results with a patient',
+				1440,
+				1200,
+			),
+			'If you notice chest discomfort, a racing heartbeat, unexplained fatigue, or sudden weight change, consulting an internal medicine specialist is recommended.',
+		),
 	),
 	card(
 		'respiratory',
@@ -186,6 +209,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'Ongoing cough, shortness of breath, wheezing, and chest tightness should not be ignored. Untreated lung problems can limit activity and lead to infections or flare-ups. Early care helps protect breathing and reduce repeat illness.',
 			},
 		],
+		care(
+			[
+				'Breathing and lung examination',
+				'Medical history and trigger review',
+				'Oxygen and symptom assessment',
+				'Imaging or lung tests when necessary',
+			],
+			photo(
+				'/assets/services3.jpg',
+				'Doctor checking a patient’s oxygen during a respiratory visit',
+				3840,
+				2160,
+			),
+			[
+				'Personalized treatment plans',
+				'Lifestyle guidance to reduce flare-ups',
+				'Regular monitoring and follow-ups',
+				'Patient education for long-term control',
+			],
+			photo(
+				'/assets/education-credentials.jpg',
+				'Doctor reviewing a respiratory care plan with a patient',
+				1440,
+				1200,
+			),
+			'If you have an ongoing cough, shortness of breath, or wheezing that is not improving, consulting an internal medicine specialist is recommended.',
+		),
 	),
 	card(
 		'diabetes-hypertension',
@@ -202,6 +252,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'Increased thirst, fatigue, frequent urination, and rising blood pressure can signal that glucose and blood pressure need closer follow-up. Together they increase the chance of heart disease, kidney damage, and vision loss. A coordinated plan helps patients stay ahead of those risks.',
 			},
 		],
+		care(
+			[
+				'Blood sugar and blood pressure monitoring',
+				'Medical history review',
+				'Lifestyle and risk assessment',
+				'Laboratory tests when necessary',
+			],
+			photo(
+				'/assets/services6.jpg',
+				'Clinician supporting a patient during diabetes and blood pressure care',
+				3840,
+				2160,
+			),
+			[
+				'Personalized medication plans',
+				'Lifestyle and dietary recommendations',
+				'Regular monitoring and follow-ups',
+				'Patient education for long-term control',
+			],
+			photo(
+				'/assets/article-diabetes-glucose.jpg',
+				'Glucose meter used to check blood sugar during diabetes care',
+				1280,
+				720,
+			),
+			'If you have rising blood sugar, consistently high blood pressure, or a family history of either condition, consulting an internal medicine specialist is recommended.',
+		),
 	),
 	card(
 		'preventive-screenings',
@@ -218,6 +295,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'Many serious conditions stay quiet until they are advanced. Skipping routine checks can delay diagnosis of high blood pressure, diabetes, and other chronic disease. Screenings matched to age and history help reduce that delay.',
 			},
 		],
+		care(
+			[
+				'Age-based health screening review',
+				'Medical and family history review',
+				'Lifestyle and risk assessment',
+				'Laboratory tests when necessary',
+			],
+			photo(
+				'/assets/article-preventive-visits.jpg',
+				'Clinician prepared for preventive screening and counseling',
+				3500,
+				2333,
+			),
+			[
+				'Personalized prevention plans',
+				'Lifestyle and dietary recommendations',
+				'Regular screening follow-ups',
+				'Patient education for long-term wellness',
+			],
+			photo(
+				'/assets/article-prevention-benefits.jpg',
+				'Stethoscope representing preventive medical care',
+				3543,
+				2362,
+			),
+			'If you are overdue for routine screenings or have a family history of chronic disease, consulting an internal medicine specialist is recommended.',
+		),
 	),
 	card(
 		'gastrointestinal',
@@ -234,6 +338,33 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				body: 'Persistent abdominal pain, reflux, bloating, and changes in bowel habits deserve a proper review. Ignored symptoms can hide inflammation, ulcers, or other treatable problems. Early assessment helps protect digestive health and guide the right tests.',
 			},
 		],
+		care(
+			[
+				'Symptom and dietary history review',
+				'Abdominal examination',
+				'Lifestyle and risk assessment',
+				'Laboratory or imaging tests when necessary',
+			],
+			photo(
+				'/assets/services4.jpg',
+				'Doctor monitoring a patient during a digestive health visit',
+				3840,
+				2160,
+			),
+			[
+				'Personalized treatment plans',
+				'Dietary and lifestyle recommendations',
+				'Regular monitoring and follow-ups',
+				'Patient education for long-term digestive health',
+			],
+			photo(
+				'/assets/services2.jpg',
+				'Clinician reviewing gastrointestinal symptoms with a patient',
+				3072,
+				1728,
+			),
+			'If you have persistent abdominal pain, reflux, or a change in bowel habits, consulting an internal medicine specialist is recommended.',
+		),
 	),
 ];
 

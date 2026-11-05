@@ -15,6 +15,10 @@ describe('ExpertiseDetail', () => {
 		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
 		expect(source).toContain('item.intro');
 		expect(source).toContain('item.sections');
+		expect(source).toContain('item.splits');
+		expect(source).toContain('min-[1020px]:justify-between');
+		expect(source).toContain('min-[1020px]:max-w-[36rem]');
+		expect(source).toContain('aspect-[6/5]');
 		expect(EXPERTISE_LAYOUT.detailSectionId).toBe('expertise-detail');
 	});
 });
