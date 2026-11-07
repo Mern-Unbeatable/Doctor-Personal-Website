@@ -12,5 +12,7 @@ test('Footer renders Figma connect strip, profile, and copyright', async () => {
 	expect(result).toContain('2026');
 	expect(result).toContain('aria-label="Site"');
 	expect(result).toContain('Explore');
+	expect(result).toContain('Terms &amp; Conditions');
+	expect(result).toContain('/terms');
 	expect(result).toContain('Privacy Policy');
 });
