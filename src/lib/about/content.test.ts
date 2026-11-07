@@ -13,7 +13,7 @@ describe('about content', () => {
 	});
 
 	test('matches Figma three-line body with Internal Medicine emphasis', () => {
-		expect(ABOUT_DESCRIPTION.line1Prefix).toBe('Dr. Thomas is an ');
+		expect(ABOUT_DESCRIPTION.line1Prefix).toBe('Dr. Kamrul is an ');
 		expect(ABOUT_DESCRIPTION.emphasis).toBe('Internal Medicine');
 		expect(ABOUT_DESCRIPTION.line2).toBe('specialist skilled in diagnosing, treating,');
 		expect(ABOUT_DESCRIPTION.line3).toBe('and preventing chronic diseases.');

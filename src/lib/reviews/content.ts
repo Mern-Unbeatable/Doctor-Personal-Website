@@ -17,7 +17,7 @@ export const PATIENT_REVIEWS: readonly PatientReview[] = [
 	{
 		id: 'michael-r',
 		quote:
-			'Dr. Thomas took the time to listen and explain my condition clearly. I felt confident and well cared for throughout my treatment.',
+			'Dr. Kamrul took the time to listen and explain my condition clearly. I felt confident and well cared for throughout my treatment.',
 		name: 'Michael R.',
 		role: 'Patient',
 		rating: '4.9',
@@ -49,7 +49,7 @@ export const PATIENT_REVIEWS: readonly PatientReview[] = [
 	{
 		id: 'emily-s',
 		quote:
-			'My blood pressure is finally stable. Dr. Thomas adjusted my plan carefully and never made me feel rushed.',
+			'My blood pressure is finally stable. Dr. Kamrul adjusted my plan carefully and never made me feel rushed.',
 		name: 'Emily S.',
 		role: 'Patient',
 		rating: '5.0',

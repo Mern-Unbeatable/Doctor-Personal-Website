@@ -15,21 +15,25 @@ interface Props {
 	getInTouchVariant?: 'default' | 'about';
 	withFooter?: boolean;
 	withBackToTop?: boolean;
+	ogImage?: string;
 }
 
 const {
-	title = 'Doctor Personal Website',
-	description = 'Personal website for a medical professional.',
+	title = 'Dr. Kamrul | Medicine Specialist',
+	description = 'Internal medicine care with Dr. Kamrul — consultations, chronic disease management, and preventive health.',
 	withNavbar = true,
 	navbarPlacement = 'page',
 	withGetInTouch = true,
 	getInTouchVariant = 'default',
 	withFooter = true,
 	withBackToTop = true,
+	ogImage = '/assets/dr.png',
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
-const siteName = 'Doctor Personal Website';
+const siteOrigin = Astro.site ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, siteOrigin).href;
+const ogImageUrl = new URL(ogImage, siteOrigin).href;
+const siteName = 'Dr. Kamrul';
 ---
 
 <!doctype html>
@@ -46,9 +50,11 @@ const siteName = 'Doctor Personal Website';
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
 		<title>{title}</title>
 		<ClientRouter />
 	</head>

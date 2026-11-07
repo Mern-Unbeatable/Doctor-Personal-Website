@@ -121,11 +121,11 @@ Doctor-Personal-Website/
 
 ## Customization
 
-1. Replace `src/components/sections/Placeholder.astro` with your homepage sections.
-2. Update brand copy in `Navbar.astro` and `Footer.astro`.
-3. Adjust colors and fonts in `src/styles/global.css` (`@theme`).
-4. Set `site` in `astro.config.mjs` to your production URL.
-5. Add Svelte islands under `src/components/` only where client interactivity is needed.
+1. Update page copy in `src/lib/**/content.ts` modules.
+2. Adjust colors and fonts in `src/styles/global.css` (`@theme`).
+3. Set `PUBLIC_SITE_URL` (or `site` in `astro.config.mjs`) to your production domain.
+4. Replace placeholder contact phone, social profile URLs, and clinic address with real details.
+5. Wire contact / booking forms to a real email or form provider before launch.
 
 ---
 

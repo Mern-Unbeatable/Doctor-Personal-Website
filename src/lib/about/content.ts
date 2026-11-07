@@ -4,7 +4,7 @@ export const ABOUT_HEADING = 'About';
 
 /** Three-line Figma body; line 1 carries Internal Medicine emphasis. */
 export const ABOUT_DESCRIPTION = {
-	line1Prefix: 'Dr. Thomas is an ',
+	line1Prefix: 'Dr. Kamrul is an ',
 	emphasis: 'Internal Medicine',
 	line2: 'specialist skilled in diagnosing, treating,',
 	line3: 'and preventing chronic diseases.',
@@ -12,7 +12,7 @@ export const ABOUT_DESCRIPTION = {
 
 export const ABOUT_IMAGE = {
 	src: '/assets/about.jpg',
-	alt: 'Dr. Thomas smiling while checking a patient with a portable monitor in a hospital room',
+	alt: 'Dr. Kamrul smiling while checking a patient with a portable monitor in a hospital room',
 	width: 1080,
 	height: 840,
 } as const;
