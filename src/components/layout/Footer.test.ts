@@ -15,4 +15,10 @@ test('Footer renders Figma connect strip, profile, and copyright', async () => {
 	expect(result).toContain('Terms &amp; Conditions');
 	expect(result).toContain('/terms');
 	expect(result).toContain('Privacy Policy');
+	expect(result).toContain('/privacy');
+	expect(result).toContain('/case-study');
+	expect(result).toContain('/faq');
+	expect(result).toContain('/book-appointment');
+	expect(result).toContain('/#reviews');
+	expect(result).toContain('/#fees');
 });

@@ -30,7 +30,7 @@ export const ARTICLES: readonly Article[] = [
 		id: 'diabetes-prevention',
 		titleLead: 'Understanding Diabetes:',
 		titleRest: 'Early Signs and Prevention',
-		href: '#articles',
+		href: '/blog/understanding-diabetes-early-signs-and-prevention',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
 			src: '/assets/article-diabetes.jpg',
@@ -43,7 +43,7 @@ export const ARTICLES: readonly Article[] = [
 		id: 'blood-pressure',
 		titleLead: 'Managing High Blood Pressure:',
 		titleRest: 'Long-Term Heart Health',
-		href: '#articles',
+		href: '/blog/managing-high-blood-pressure-long-term-heart-health',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
 			src: '/assets/article-blood-pressure.jpg',

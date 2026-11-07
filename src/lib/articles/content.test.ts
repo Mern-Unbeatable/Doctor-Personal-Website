@@ -20,10 +20,12 @@ describe('articles content', () => {
 			'Understanding Diabetes: Early Signs and Prevention',
 			'Managing High Blood Pressure: Long-Term Heart Health',
 		]);
+		expect(ARTICLES_CTA.href).toBe('/blog');
 		for (const article of ARTICLES) {
 			expect(article.titleRest.length).toBeGreaterThan(0);
 			expect(article.meta).toMatch(/min read/);
 			expect(article.image.src).toMatch(/^\/assets\//);
+			expect(article.href).toMatch(/^\/blog\//);
 		}
 	});
 

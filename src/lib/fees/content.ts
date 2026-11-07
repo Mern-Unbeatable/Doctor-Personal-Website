@@ -29,7 +29,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 			'Diagnosis & medical advice',
 			'Prescription (if required)',
 		],
-		cta: { label: 'Get Started', href: '#contact' },
+		cta: { label: 'Get Started', href: '/book-appointment' },
 	},
 	{
 		id: 'standard',
@@ -44,7 +44,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 			'Personalized treatment plan',
 			'Lifestyle & preventive guidance',
 		],
-		cta: { label: 'Get Started', href: '#contact' },
+		cta: { label: 'Get Started', href: '/book-appointment' },
 	},
 	{
 		id: 'comprehensive',
@@ -59,7 +59,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 			'Preventive screening guidance',
 			'Follow-up consultation support',
 		],
-		cta: { label: 'Get Started', href: '#contact' },
+		cta: { label: 'Get Started', href: '/book-appointment' },
 	},
 ] as const;
 

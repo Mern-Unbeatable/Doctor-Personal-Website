@@ -22,6 +22,7 @@ describe('privacy content', () => {
 			'Your Privacy Rights',
 			'Data Protection & Security',
 			'Third-Party Links',
+			'Related Policies',
 		]);
 		expect(PRIVACY_SECTIONS[0]?.kind).toBe('named-list');
 		expect(PRIVACY_SECTIONS[1]?.kind).toBe('numbered-list');

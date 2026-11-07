@@ -145,7 +145,7 @@
 					</p>
 				</header>
 
-				<form class="flex min-h-0 flex-1 flex-col gap-3.5 min-[375px]:gap-4" action="#contact" method="get">
+				<form class="flex min-h-0 flex-1 flex-col gap-3.5 min-[375px]:gap-4" action="/book-appointment" method="get">
 					<label class="sr-only" for="contact-name">{CONTACT_FORM.namePlaceholder}</label>
 					<input
 						id="contact-name"

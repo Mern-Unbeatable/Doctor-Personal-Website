@@ -88,9 +88,20 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 
 						{section.kind === 'paragraphs' ? (
 							<div class="mt-3 space-y-3 min-[375px]:mt-4 min-[375px]:space-y-3.5">
-								{section.bodies.map((body) => (
-									<p class={bodyClass}>{body}</p>
-								))}
+								{section.id === 'related' ? (
+									<p class={bodyClass}>
+										Website use is also governed by our{' '}
+										<a
+											href="/terms"
+											class="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 transition hover:decoration-slate-500"
+										>
+											Terms &amp; Conditions
+										</a>
+										. Please review that page for rules on accessing and using this site.
+									</p>
+								) : (
+									section.bodies.map((body) => <p class={bodyClass}>{body}</p>)
+								)}
 							</div>
 						) : null}
 					</section>

@@ -92,6 +92,14 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
 			'Our website may contain links to third-party websites. We are not responsible for the privacy practices or content of those external sites.',
 		],
 	},
+	{
+		id: 'related',
+		heading: 'Related Policies',
+		kind: 'paragraphs',
+		bodies: [
+			'Website use is also governed by our Terms & Conditions. Please review that page for rules on accessing and using this site.',
+		],
+	},
 ] as const;
 
 export const PRIVACY_LAYOUT = {

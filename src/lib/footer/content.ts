@@ -35,18 +35,20 @@ export const FOOTER_COLUMNS = [
 		links: [
 			{ label: 'Case Studies', href: '/case-study' },
 			{ label: 'Blog & Insights', href: '/blog' },
-			{ label: 'Resources', href: '/blog' },
+			{ label: 'Areas of Expertise', href: '/areas-of-expertise' },
 			{ label: 'FAQs', href: '/faq' },
 		],
 	},
 	{
 		title: 'Quick Links',
 		links: [
-			{ label: 'Home', href: '#' },
+			{ label: 'Home', href: '/' },
 			{ label: 'About', href: '/about' },
 			{ label: 'Service', href: '/services' },
-			{ label: 'Testimonials', href: '#reviews' },
-			{ label: 'Pricing', href: '#fees' },
+			{ label: 'Contact Me', href: '/contact' },
+			{ label: 'Book Appointment', href: '/book-appointment' },
+			{ label: 'Testimonials', href: '/#reviews' },
+			{ label: 'Pricing', href: '/#fees' },
 		],
 	},
 	{

@@ -23,6 +23,22 @@ describe('footer content', () => {
 			'Quick Links',
 			'Legal Links',
 		]);
+		expect(FOOTER_COLUMNS[0].links.map((l) => l.href)).toEqual([
+			'/case-study',
+			'/blog',
+			'/areas-of-expertise',
+			'/faq',
+		]);
+		expect(FOOTER_COLUMNS[1].links.map((l) => l.href)).toEqual([
+			'/',
+			'/about',
+			'/services',
+			'/contact',
+			'/book-appointment',
+			'/#reviews',
+			'/#fees',
+		]);
+		expect(FOOTER_COLUMNS[2].links.map((l) => l.href)).toEqual(['/terms', '/privacy']);
 	});
 
 	test('exposes section landmarks', () => {

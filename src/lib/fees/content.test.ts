@@ -19,6 +19,7 @@ describe('fees content', () => {
 		for (const plan of FEE_PLANS) {
 			expect(plan.features).toHaveLength(4);
 			expect(plan.cta.label).toBe('Get Started');
+			expect(plan.cta.href).toBe('/book-appointment');
 		}
 	});
 

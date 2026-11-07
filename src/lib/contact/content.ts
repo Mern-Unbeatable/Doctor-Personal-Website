@@ -26,7 +26,7 @@ export const CONTACT_LOCATION = {
 
 export const CONTACT_SUPPORT = {
 	title: 'Support',
-	email: { label: 'Email:', value: 'hello@drthomas.com', href: 'mailto:hello@drthomas.com' },
+	email: { label: 'Email:', value: 'hello@drkamrul.com', href: 'mailto:hello@drkamrul.com' },
 	phone: { label: 'Phone:', value: '+6232 1151 2211', href: 'tel:+623211512211' },
 } as const;
 
