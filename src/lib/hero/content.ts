@@ -11,7 +11,7 @@ export const HERO_IMAGE = {
 
 export const HERO_PRIMARY_CTA = {
 	label: 'Book Appointment',
-	href: '#contact',
+	href: '/book-appointment',
 } as const;
 
 export const HERO_STATS = [

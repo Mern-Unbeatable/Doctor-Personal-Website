@@ -20,7 +20,7 @@ describe('hero content', () => {
 
 	test('defines appointment CTA', () => {
 		expect(HERO_PRIMARY_CTA.label).toBe('Book Appointment');
-		expect(HERO_PRIMARY_CTA.href).toBe('#contact');
+		expect(HERO_PRIMARY_CTA.href).toBe('/book-appointment');
 	});
 
 	test('includes patient and experience stats', () => {
