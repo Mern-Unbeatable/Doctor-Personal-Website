@@ -11,7 +11,7 @@ export const ABOUT_EXPERTISE_ITEMS = [
 ] as const;
 
 export const ABOUT_EXPERTISE_IMAGE = {
-	src: '/assets/about-expertise.jpg',
+	src: '/assets/about-expertise.webp',
 	alt: 'Doctor holding a glowing digital sphere of connected healthcare icons',
 	width: 860,
 	height: 760,

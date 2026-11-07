@@ -10,7 +10,7 @@ export const EDUCATION_CREDENTIALS_ITEMS = [
 ] as const;
 
 export const EDUCATION_CREDENTIALS_IMAGE = {
-	src: '/assets/education-credentials.jpg',
+	src: '/assets/education-credentials.webp',
 	alt: 'Dr. Kamrul in graduation attire holding a diploma with an MD stole and stethoscope',
 	width: 900,
 	height: 900,

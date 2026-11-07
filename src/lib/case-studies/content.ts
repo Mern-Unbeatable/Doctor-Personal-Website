@@ -75,7 +75,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 		'comprehensive-diabetes-management',
 		'Comprehensive Diabetes Management',
 		photo(
-			'/assets/case-diabetes-management.jpg',
+			'/assets/case-diabetes-management.webp',
 			'Clinician placing a pulse oximeter on a patient’s finger',
 			240,
 			210,
@@ -105,7 +105,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up date to adjust the plan from real home logs',
 			],
 			image: photo(
-				'/assets/treatment-plan.jpg',
+				'/assets/treatment-plan.webp',
 				'Doctor reviewing papers with a patient during a treatment plan visit',
 				6000,
 				3910,
@@ -129,7 +129,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 		'managing-type-2-diabetes-effectively',
 		'Managing Type 2 Diabetes Effectively',
 		photo(
-			'/assets/case-type2-diabetes.jpg',
+			'/assets/case-type2-diabetes.webp',
 			'Doctor preparing a finger-prick glucose check for a patient',
 			235,
 			210,
@@ -158,7 +158,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up visit to read the home log and adjust care',
 			],
 			image: photo(
-				'/assets/type-2-treatment-plan.jpg',
+				'/assets/type-2-treatment-plan.webp',
 				'Clinician standing with a patient on a treatment table beside a medical scanner',
 				9504,
 				6336,
@@ -182,7 +182,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 		'managing-multiple-chronic-conditions',
 		'Managing Multiple Chronic Conditions',
 		photo(
-			'/assets/services2.jpg',
+			'/assets/services2.webp',
 			'Clinician reviewing a care plan on a clipboard',
 			3072,
 			1728,
@@ -212,7 +212,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A follow-up schedule so each condition is checked on purpose',
 			],
 			image: photo(
-				'/assets/chronic-care-plan.jpg',
+				'/assets/chronic-care-plan.webp',
 				'Black stethoscope on a light blue background',
 				5108,
 				3405,
@@ -236,7 +236,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 		'preventive-care-for-long-term-wellness',
 		'Preventive Care for Long-Term Wellness',
 		photo(
-			'/assets/service-preventive-care.jpg',
+			'/assets/service-preventive-care.webp',
 			'Doctor holding a stethoscope during preventive care',
 			1440,
 			720,
@@ -266,7 +266,7 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				'A date for the following checkup so prevention stays on schedule',
 			],
 			image: photo(
-				'/assets/preventive-care-plan.jpg',
+				'/assets/preventive-care-plan.webp',
 				'Gloved hands reviewing an ECG printout beside medicine bottles and a stethoscope',
 				6240,
 				4160,

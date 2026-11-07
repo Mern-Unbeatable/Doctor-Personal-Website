@@ -33,7 +33,7 @@ export const ARTICLES: readonly Article[] = [
 		href: '/blog/understanding-diabetes-early-signs-and-prevention',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/article-diabetes.jpg',
+			src: '/assets/article-diabetes.webp',
 			alt: 'Doctor presenting diabetes care guidance on a clinic screen',
 			width: 3840,
 			height: 2160,
@@ -46,7 +46,7 @@ export const ARTICLES: readonly Article[] = [
 		href: '/blog/managing-high-blood-pressure-long-term-heart-health',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/article-blood-pressure.jpg',
+			src: '/assets/article-blood-pressure.webp',
 			alt: 'Doctor discussing blood pressure management with patients',
 			width: 1920,
 			height: 1280,

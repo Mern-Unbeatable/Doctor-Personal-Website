@@ -25,7 +25,7 @@ describe('EducationCredentials', () => {
     expect(EDUCATION_CREDENTIALS_HEADING).toBe('Education & Credentials');
     expect(EDUCATION_CREDENTIALS_ITEMS).toHaveLength(4);
     expect(EDUCATION_CREDENTIALS_IMAGE.src).toBe(
-      '/assets/education-credentials.jpg',
+      '/assets/education-credentials.webp',
     );
     expect(EDUCATION_CREDENTIALS_LAYOUT.sectionId).toBe(
       'education-credentials',

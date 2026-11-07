@@ -5,7 +5,7 @@ export const BOOK_APPOINTMENT_PAGE_PATH = '/book-appointment';
 export const BOOK_APPOINTMENT_TITLE = 'Schedule a check-up';
 
 export const BOOK_APPOINTMENT_IMAGE = {
-	src: '/assets/contact.jpg',
+	src: '/assets/contact.webp',
 	alt: 'Doctor handing papers to a patient during a clinic visit',
 	width: 2400,
 	height: 1792,

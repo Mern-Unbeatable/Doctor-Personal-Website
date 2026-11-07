@@ -25,7 +25,7 @@ describe('AboutHero', () => {
 	test('matches Figma composition: mist only through title, gap, then photo + intro', () => {
 		expect(ABOUT_PAGE_TITLE).toBe('About');
 		expect(ABOUT_PAGE_INTRO).toContain('Internal Medicine');
-		expect(ABOUT_PAGE_IMAGE.src).toBe('/assets/about.jpg');
+		expect(ABOUT_PAGE_IMAGE.src).toBe('/assets/about.webp');
 		expect(ABOUT_PAGE_LAYOUT.sectionId).toBe('about-hero');
 		expect(source).toContain('text-center');
 		expect(source).toContain('aspect-[2.05/1]');

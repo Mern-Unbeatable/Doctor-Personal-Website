@@ -14,7 +14,7 @@ export const SERVICES_CARDS = [
 		title: 'General Medicine Consultation',
 		href: '/services/general-medicine-consultation',
 		image: {
-			src: '/assets/services1.jpg',
+			src: '/assets/services1.webp',
 			alt: 'Doctor reviewing patient notes at a desk with a laptop',
 			width: 3840,
 			height: 2160,
@@ -25,7 +25,7 @@ export const SERVICES_CARDS = [
 		title: 'Chronic Disease Management',
 		href: '/services/chronic-disease-management',
 		image: {
-			src: '/assets/services2.jpg',
+			src: '/assets/services2.webp',
 			alt: 'Clinician using a stethoscope during a patient examination',
 			width: 3072,
 			height: 1728,
@@ -36,7 +36,7 @@ export const SERVICES_CARDS = [
 		title: 'Preventive Health Checkups',
 		href: '/services/preventive-health-checkups',
 		image: {
-			src: '/assets/services3.jpg',
+			src: '/assets/services3.webp',
 			alt: 'Doctor providing preventive care consultation',
 			width: 3840,
 			height: 2160,
@@ -47,7 +47,7 @@ export const SERVICES_CARDS = [
 		title: 'Hypertension Care Plans',
 		href: '/areas-of-expertise/hypertension-management',
 		image: {
-			src: '/assets/services4.jpg',
+			src: '/assets/services4.webp',
 			alt: 'Doctor checking blood pressure during a clinic visit',
 			width: 3840,
 			height: 2160,
@@ -58,7 +58,7 @@ export const SERVICES_CARDS = [
 		title: 'Heart & Thyroid Screening',
 		href: '/areas-of-expertise/heart-thyroid-care',
 		image: {
-			src: '/assets/services5.jpg',
+			src: '/assets/services5.webp',
 			alt: 'Doctor performing a thyroid ultrasound examination',
 			width: 3840,
 			height: 2160,
@@ -69,7 +69,7 @@ export const SERVICES_CARDS = [
 		title: 'Respiratory Care Support',
 		href: '/areas-of-expertise/respiratory-conditions',
 		image: {
-			src: '/assets/services6.jpg',
+			src: '/assets/services6.webp',
 			alt: 'Doctor listening to a patient’s lungs with a stethoscope',
 			width: 3840,
 			height: 2160,

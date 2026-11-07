@@ -11,7 +11,7 @@ export const ABOUT_DESCRIPTION = {
 } as const;
 
 export const ABOUT_IMAGE = {
-	src: '/assets/about.jpg',
+	src: '/assets/about.webp',
 	alt: 'Dr. Kamrul smiling while checking a patient with a portable monitor in a hospital room',
 	width: 1080,
 	height: 840,

@@ -20,7 +20,7 @@ describe('about content', () => {
 	});
 
 	test('points the care photo to the public about asset', () => {
-		expect(ABOUT_IMAGE.src).toBe('/assets/about.jpg');
+		expect(ABOUT_IMAGE.src).toBe('/assets/about.webp');
 		expect(ABOUT_IMAGE.alt.length).toBeGreaterThan(0);
 		expect(ABOUT_IMAGE.width).toBeGreaterThan(ABOUT_IMAGE.height);
 		expect(ABOUT_IMAGE.height).toBeGreaterThan(0);

@@ -19,7 +19,7 @@ describe('services content', () => {
 		expect(SERVICES_CARDS[1].title).toBe('Chronic Disease Management');
 		expect(SERVICES_CARDS[2].title).toBe('Preventive Health Checkups');
 		SERVICES_CARDS.forEach((card, index) => {
-			expect(card.image.src).toBe(`/assets/services${index + 1}.jpg`);
+			expect(card.image.src).toBe(`/assets/services${index + 1}.webp`);
 			expect(card.href).toMatch(/^\/(services|areas-of-expertise)\//);
 		});
 		expect(SERVICES_CARDS[0].href).toBe('/services/general-medicine-consultation');

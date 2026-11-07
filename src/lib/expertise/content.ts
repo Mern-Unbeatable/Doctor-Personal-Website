@@ -116,7 +116,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'hypertension',
 		'hypertension-management',
 		'Hypertension Management',
-		'/assets/expertise-hypertension.jpg',
+		'/assets/expertise-hypertension.webp',
 		'Doctor checking a patient’s blood pressure with a digital monitor',
 		500,
 		636,
@@ -146,7 +146,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'You leave with a clear next step: what to measure at home, which habits to change first, and when to come back.',
 				image: photo(
-					'/assets/diagnosis-evaluation.jpg',
+					'/assets/diagnosis-evaluation.webp',
 					'Doctor checking a patient’s pulse during an evaluation',
 					5760,
 					3840,
@@ -166,7 +166,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The goal is reliable control over time. One good reading does not replace a plan you can stay with.',
 				image: photo(
-					'/assets/treatment-approach.jpg',
+					'/assets/treatment-approach.webp',
 					'Surgical team working together under operating room lights',
 					5000,
 					3607,
@@ -179,7 +179,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'heart-thyroid',
 		'heart-thyroid-care',
 		'Heart & Thyroid Care',
-		'/assets/expertise-heart-thyroid.jpg',
+		'/assets/expertise-heart-thyroid.webp',
 		'Doctor performing a thyroid ultrasound examination',
 		500,
 		636,
@@ -209,7 +209,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The result is a single picture you can understand, with the next test or treatment named before you leave.',
 				image: photo(
-					'/assets/services5.jpg',
+					'/assets/services5.webp',
 					'Doctor discussing a heart and thyroid care plan with a patient',
 					3840,
 					2160,
@@ -229,7 +229,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Heart and thyroid care is adjusted over time. A dose or habit that fits today may need a review after the next set of labs.',
 				image: photo(
-					'/assets/about-expertise.jpg',
+					'/assets/about-expertise.webp',
 					'Doctor reviewing heart and thyroid results with a patient',
 					1440,
 					1200,
@@ -242,7 +242,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'respiratory',
 		'respiratory-conditions',
 		'Respiratory Conditions',
-		'/assets/expertise-respiratory.jpg',
+		'/assets/expertise-respiratory.webp',
 		'Doctor listening to a patient’s lungs with a stethoscope',
 		500,
 		636,
@@ -272,7 +272,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'You should leave knowing what the exam showed, which tests are still needed, and what to watch until the next visit.',
 				image: photo(
-					'/assets/respiratory-evaluation.jpg',
+					'/assets/respiratory-evaluation.webp',
 					'Chest X-ray used during a respiratory evaluation',
 					2775,
 					3367,
@@ -292,7 +292,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Better days come from both the right medicine and a plan you can use when symptoms flare at home.',
 				image: photo(
-					'/assets/respiratory-treatment.jpg',
+					'/assets/respiratory-treatment.webp',
 					'Clinician holding a nebulizer during respiratory treatment',
 					5760,
 					3840,
@@ -305,7 +305,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'diabetes-hypertension',
 		'diabetes-hypertension',
 		'Diabetes & Hypertension',
-		'/assets/services4.jpg',
+		'/assets/services4.webp',
 		'Doctor checking blood pressure during a clinic visit',
 		3840,
 		2160,
@@ -335,7 +335,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The visit should end with which numbers to track, which tests are next, and when results will be reviewed.',
 				image: photo(
-					'/assets/diabetes-hypertension-evaluation.jpg',
+					'/assets/diabetes-hypertension-evaluation.webp',
 					'Clinician checking blood pressure during a diabetes and hypertension visit',
 					6506,
 					4337,
@@ -355,7 +355,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Control improves when the same habits support both conditions. Follow-up is part of treatment, not an extra step after it.',
 				image: photo(
-					'/assets/diabetes-hypertension-treatment.jpg',
+					'/assets/diabetes-hypertension-treatment.webp',
 					'Glucose meter, test strips, and insulin supplies for diabetes treatment',
 					5472,
 					3648,
@@ -368,7 +368,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'preventive-screenings',
 		'preventive-health-screenings',
 		'Preventive Health Screenings',
-		'/assets/service-preventive-care.jpg',
+		'/assets/service-preventive-care.webp',
 		'Clinician reviewing preventive screening with a patient',
 		1200,
 		800,
@@ -398,7 +398,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Abnormal results are explained with a next step. A number on a page is not the end of the visit.',
 				image: photo(
-					'/assets/screening-evaluation.jpg',
+					'/assets/screening-evaluation.webp',
 					'Clinician checking a patient’s arm during a screening visit',
 					1920,
 					1282,
@@ -418,7 +418,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'The best screening visit changes what you do next. It is not only a record that you were seen.',
 				image: photo(
-					'/assets/prevention-plan.jpg',
+					'/assets/prevention-plan.webp',
 					'Clinician giving a vaccination as part of a prevention plan',
 					1920,
 					1280,
@@ -431,7 +431,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'gastrointestinal',
 		'gastrointestinal-health-care',
 		'Gastrointestinal Health Care',
-		'/assets/services2.jpg',
+		'/assets/services2.webp',
 		'Clinician examining a patient during a consultation',
 		3072,
 		1728,
@@ -461,7 +461,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'You should know which findings are reassuring, which need follow-up, and which symptoms mean you should call sooner.',
 				image: photo(
-					'/assets/digestive-evaluation.jpg',
+					'/assets/digestive-evaluation.webp',
 					'Doctor explaining a medical diagram to a patient during an evaluation',
 					6144,
 					3456,
@@ -481,7 +481,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 				closing:
 					'Digestive care works best when the plan is specific. A general instruction to eat better is not a treatment plan.',
 				image: photo(
-					'/assets/digestive-treatment.jpg',
+					'/assets/digestive-treatment.webp',
 					'Clinician in mask and gloves performing a procedure during treatment',
 					4840,
 					2723,

@@ -18,7 +18,7 @@ describe('about page content', () => {
 	});
 
 	test('points the hero photo to the public about asset', () => {
-		expect(ABOUT_PAGE_IMAGE.src).toBe('/assets/about.jpg');
+		expect(ABOUT_PAGE_IMAGE.src).toBe('/assets/about.webp');
 		expect(ABOUT_PAGE_IMAGE.alt.length).toBeGreaterThan(0);
 		expect(ABOUT_PAGE_IMAGE.width).toBeGreaterThan(ABOUT_PAGE_IMAGE.height);
 	});

@@ -34,7 +34,7 @@ describe('About section', () => {
 		expect(ABOUT_DESCRIPTION.emphasis).toBe('Internal Medicine');
 		expect(ABOUT_DESCRIPTION.line2).toContain('specialist');
 		expect(ABOUT_DESCRIPTION.line3).toContain('preventing');
-		expect(ABOUT_IMAGE.src).toBe('/assets/about.jpg');
+		expect(ABOUT_IMAGE.src).toBe('/assets/about.webp');
 		expect(ABOUT_CTA.label).toBe('More About Me');
 		expect(ABOUT_LAYOUT.sectionId).toBe('about');
 	});

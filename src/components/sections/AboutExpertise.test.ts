@@ -24,7 +24,7 @@ describe('AboutExpertise', () => {
 	test('matches Figma composition: list left, photo right', () => {
 		expect(ABOUT_EXPERTISE_HEADING).toBe('Areas of Expertise');
 		expect(ABOUT_EXPERTISE_ITEMS).toHaveLength(5);
-		expect(ABOUT_EXPERTISE_IMAGE.src).toBe('/assets/about-expertise.jpg');
+		expect(ABOUT_EXPERTISE_IMAGE.src).toBe('/assets/about-expertise.webp');
 		expect(ABOUT_EXPERTISE_LAYOUT.sectionId).toBe('about-expertise');
 		expect(source).toContain('min-[1020px]:flex-row');
 		expect(source).toContain('flex-col-reverse');

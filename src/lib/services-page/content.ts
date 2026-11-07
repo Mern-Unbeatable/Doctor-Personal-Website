@@ -48,7 +48,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'General Medicine Consultation',
 		href: '/services/general-medicine-consultation',
 		image: {
-			src: '/assets/services1.jpg',
+			src: '/assets/services1.webp',
 			alt: 'Doctor reviewing notes with a patient at a clinic desk',
 			width: 3840,
 			height: 2160,
@@ -72,7 +72,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients needing routine checkups or medical advice',
 			],
 			image: {
-				src: '/assets/services3.jpg',
+				src: '/assets/services3.webp',
 				alt: 'Doctor checking a patient’s finger with a pulse oximeter',
 				width: 3840,
 				height: 2160,
@@ -89,7 +89,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Coordinated care for multiple health concerns',
 			],
 			image: {
-				src: '/assets/contact.jpg',
+				src: '/assets/contact.webp',
 				alt: 'Doctor consulting with a patient across a clinic desk',
 				width: 1440,
 				height: 960,
@@ -102,7 +102,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'Chronic Disease Management',
 		href: '/services/chronic-disease-management',
 		image: {
-			src: '/assets/services2.jpg',
+			src: '/assets/services2.webp',
 			alt: 'Hands holding a clipboard during a chronic care visit',
 			width: 3072,
 			height: 1728,
@@ -126,7 +126,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Anyone seeking a long-term care partnership',
 			],
 			image: {
-				src: '/assets/services4.jpg',
+				src: '/assets/services4.webp',
 				alt: 'Doctor monitoring a patient during chronic care follow-up',
 				width: 3840,
 				height: 2160,
@@ -143,7 +143,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Care coordinated around your full health picture',
 			],
 			image: {
-				src: '/assets/education-credentials.jpg',
+				src: '/assets/education-credentials.webp',
 				alt: 'Doctor reviewing a long-term care plan with a patient',
 				width: 1440,
 				height: 1200,
@@ -156,7 +156,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'Preventive Healthcare',
 		href: '/services/preventive-healthcare',
 		image: {
-			src: '/assets/service-preventive-care.jpg',
+			src: '/assets/service-preventive-care.webp',
 			alt: 'Doctor holding a stethoscope during preventive care',
 			width: 1440,
 			height: 720,
@@ -180,7 +180,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Anyone building a proactive wellness plan',
 			],
 			image: {
-				src: '/assets/article-preventive-visits.jpg',
+				src: '/assets/article-preventive-visits.webp',
 				alt: 'Clinician prepared for preventive screening and counseling',
 				width: 3500,
 				height: 2333,
@@ -197,7 +197,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'A plan that grows with your health needs',
 			],
 			image: {
-				src: '/assets/article-prevention-benefits.jpg',
+				src: '/assets/article-prevention-benefits.webp',
 				alt: 'Stethoscope representing preventive medical care',
 				width: 3543,
 				height: 2362,
@@ -210,7 +210,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'Lifestyle & Wellness Guidance',
 		href: '/services/lifestyle-wellness-guidance',
 		image: {
-			src: '/assets/services5.jpg',
+			src: '/assets/services5.webp',
 			alt: 'Doctor discussing a lifestyle and wellness plan with a patient',
 			width: 3840,
 			height: 2160,
@@ -234,7 +234,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Anyone wanting medically guided wellness support',
 			],
 			image: {
-				src: '/assets/about-expertise.jpg',
+				src: '/assets/about-expertise.webp',
 				alt: 'Doctor discussing wellness and lifestyle goals',
 				width: 1440,
 				height: 1200,
@@ -251,7 +251,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Follow-up that keeps momentum going',
 			],
 			image: {
-				src: '/assets/services1.jpg',
+				src: '/assets/services1.webp',
 				alt: 'Doctor and patient reviewing wellness recommendations',
 				width: 3840,
 				height: 2160,
@@ -264,7 +264,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'Diabetes Screening & Management',
 		href: '/services/diabetes-screening-management',
 		image: {
-			src: '/assets/services6.jpg',
+			src: '/assets/services6.webp',
 			alt: 'Clinician supporting a patient during diabetes care',
 			width: 3840,
 			height: 2160,
@@ -288,7 +288,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Anyone needing structured diabetes follow-up',
 			],
 			image: {
-				src: '/assets/article-diabetes-glucose.jpg',
+				src: '/assets/article-diabetes-glucose.webp',
 				alt: 'Hands using a glucose meter during diabetes care',
 				width: 1280,
 				height: 720,
@@ -305,7 +305,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Focus on preventing long-term complications',
 			],
 			image: {
-				src: '/assets/article-diabetes-risk.jpg',
+				src: '/assets/article-diabetes-risk.webp',
 				alt: 'Blood pressure and diabetes monitoring tools on a desk',
 				width: 1280,
 				height: 720,
@@ -318,7 +318,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		title: 'Preventive Health Checkups',
 		href: '/services/preventive-health-checkups',
 		image: {
-			src: '/assets/services4.jpg',
+			src: '/assets/services4.webp',
 			alt: 'Doctor checking blood pressure during a health checkup',
 			width: 3840,
 			height: 2160,
@@ -342,7 +342,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Anyone seeking a clear screening schedule',
 			],
 			image: {
-				src: '/assets/article-hypertension-risk.jpg',
+				src: '/assets/article-hypertension-risk.webp',
 				alt: 'Blood pressure being measured during a checkup',
 				width: 6000,
 				height: 4000,
@@ -359,7 +359,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Early action before problems grow',
 			],
 			image: {
-				src: '/assets/services2.jpg',
+				src: '/assets/services2.webp',
 				alt: 'Doctor reviewing checkup findings with a patient',
 				width: 3072,
 				height: 1728,

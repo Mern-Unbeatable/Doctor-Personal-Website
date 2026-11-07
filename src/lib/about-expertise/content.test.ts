@@ -18,7 +18,7 @@ describe('about expertise content', () => {
 	});
 
 	test('points the photo to the public asset', () => {
-		expect(ABOUT_EXPERTISE_IMAGE.src).toBe('/assets/about-expertise.jpg');
+		expect(ABOUT_EXPERTISE_IMAGE.src).toBe('/assets/about-expertise.webp');
 		expect(ABOUT_EXPERTISE_IMAGE.alt.length).toBeGreaterThan(0);
 	});
 

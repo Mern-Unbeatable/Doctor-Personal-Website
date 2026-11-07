@@ -21,7 +21,7 @@ describe('education credentials content', () => {
 	});
 
 	test('points the graduation photo to the public asset', () => {
-		expect(EDUCATION_CREDENTIALS_IMAGE.src).toBe('/assets/education-credentials.jpg');
+		expect(EDUCATION_CREDENTIALS_IMAGE.src).toBe('/assets/education-credentials.webp');
 		expect(EDUCATION_CREDENTIALS_IMAGE.alt.length).toBeGreaterThan(0);
 	});
 

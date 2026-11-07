@@ -20,7 +20,7 @@ describe('ServiceDetail', () => {
 		expect(source).toContain('service.audience');
 		expect(source).toContain('service.approach');
 		expect(source).toContain('service.whyChoose');
-		expect(source).toContain('icon-shopping-bag.png');
+		expect(source).toContain('icon-shopping-bag.webp');
 		expect(source).toContain('pt-[clamp(9rem,15vw,11rem)]');
 		expect(source).toContain('pb-[clamp(7.5rem,15vw,12rem)]');
 		expect(source).toContain('aspect-[2.05/1]');

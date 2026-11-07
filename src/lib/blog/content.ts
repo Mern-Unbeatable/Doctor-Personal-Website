@@ -72,7 +72,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		href: '/blog/understanding-diabetes-early-signs-and-prevention',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/article-diabetes.jpg',
+			src: '/assets/article-diabetes.webp',
 			alt: 'Doctor presenting diabetes care guidance on a clinic screen',
 			width: 1440,
 			height: 720,
@@ -110,7 +110,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'If these symptoms persist, it is important to seek medical evaluation promptly.',
 				image: {
-					src: '/assets/article-diabetes-glucose.jpg',
+					src: '/assets/article-diabetes-glucose.webp',
 					alt: 'Hands holding a blue glucose meter showing high blood sugar',
 					width: 1280,
 					height: 720,
@@ -132,7 +132,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Understanding these risks can help individuals take proactive steps toward prevention.',
 				image: {
-					src: '/assets/article-diabetes-risk.jpg',
+					src: '/assets/article-diabetes-risk.webp',
 					alt: 'Arm with blood pressure cuff beside a monitor and a notepad labeled Diabetes',
 					width: 1280,
 					height: 720,
@@ -165,7 +165,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		href: '/blog/managing-high-blood-pressure-long-term-heart-health',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/article-blood-pressure.jpg',
+			src: '/assets/article-blood-pressure.webp',
 			alt: 'Doctor discussing blood pressure management with patients',
 			width: 1440,
 			height: 720,
@@ -203,7 +203,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'These signs are not specific to hypertension alone. Seek medical advice if they appear or worsen.',
 				image: {
-					src: '/assets/expertise-hypertension.jpg',
+					src: '/assets/expertise-hypertension.webp',
 					alt: 'Clinician monitoring blood pressure in a care setting',
 					width: 1440,
 					height: 1080,
@@ -225,7 +225,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Knowing your risk helps you and your doctor build a prevention plan that fits your life.',
 				image: {
-					src: '/assets/article-hypertension-risk.jpg',
+					src: '/assets/article-hypertension-risk.webp',
 					alt: 'Clinician measuring a patient’s blood pressure with a cuff and gauge',
 					width: 6000,
 					height: 4000,
@@ -258,7 +258,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		href: '/blog/understanding-chronic-disease-management',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/contact.jpg',
+			src: '/assets/contact.webp',
 			alt: 'Doctor consulting with a patient using charts in a clinic',
 			width: 1440,
 			height: 720,
@@ -296,7 +296,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Ask your doctor which elements matter most for your specific diagnosis.',
 				image: {
-					src: '/assets/article-care-plan.jpg',
+					src: '/assets/article-care-plan.webp',
 					alt: 'Laptop, stethoscope, and medical notes on a desk',
 					width: 5400,
 					height: 3600,
@@ -318,7 +318,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Naming these challenges makes it easier to solve them with your care team.',
 				image: {
-					src: '/assets/article-care-challenges.jpg',
+					src: '/assets/article-care-challenges.webp',
 					alt: 'Surgical team treating a patient in an operating room',
 					width: 10800,
 					height: 7200,
@@ -351,7 +351,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		href: '/blog/the-importance-of-preventive-care-for-adults',
 		meta: 'January 27, 2025 | 4 min read',
 		image: {
-			src: '/assets/service-preventive-care.jpg',
+			src: '/assets/service-preventive-care.webp',
 			alt: 'Doctor reviewing preventive care data with a patient on a tablet',
 			width: 1440,
 			height: 720,
@@ -389,7 +389,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Your doctor will tailor this list to your age, sex, history, and risk factors.',
 				image: {
-					src: '/assets/article-preventive-visits.jpg',
+					src: '/assets/article-preventive-visits.webp',
 					alt: 'Clinician in a white coat holding a red stethoscope',
 					width: 3500,
 					height: 2333,
@@ -411,7 +411,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				closing:
 					'Anyone can benefit. Prevention is most powerful when it starts before illness.',
 				image: {
-					src: '/assets/article-prevention-benefits.jpg',
+					src: '/assets/article-prevention-benefits.webp',
 					alt: 'Black and white photo of a stethoscope on a clinic surface',
 					width: 3543,
 					height: 2362,

@@ -23,7 +23,7 @@ describe('book appointment content', () => {
 	});
 
 	test('uses the clinic visit photo', () => {
-		expect(BOOK_APPOINTMENT_IMAGE.src).toBe('/assets/contact.jpg');
+		expect(BOOK_APPOINTMENT_IMAGE.src).toBe('/assets/contact.webp');
 		expect(BOOK_APPOINTMENT_IMAGE.width).toBe(2400);
 		expect(BOOK_APPOINTMENT_IMAGE.height).toBe(1792);
 	});

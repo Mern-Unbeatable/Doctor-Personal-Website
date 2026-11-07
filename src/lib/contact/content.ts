@@ -5,7 +5,7 @@ export const CONTACT_HEADING = 'Contact Info';
 export const CONTACT_SUBTITLE = "Questions? Comments? We're just a message away";
 
 export const CONTACT_IMAGE = {
-	src: '/assets/contact.jpg',
+	src: '/assets/contact.webp',
 	alt: 'Doctor reviewing documents with a patient in the clinic',
 	width: 460,
 	height: 340,
