@@ -15,6 +15,6 @@ describe('PrivacyPage', () => {
 		expect(source).toContain('PRIVACY_SECTIONS');
 		expect(PRIVACY_PAGE_TITLE).toBe('Privacy Policy');
 		expect(PRIVACY_PAGE_PATH).toBe('/privacy');
-		expect(PRIVACY_SECTIONS).toHaveLength(5);
+		expect(PRIVACY_SECTIONS).toHaveLength(6);
 	});
 });
