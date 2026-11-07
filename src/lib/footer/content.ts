@@ -36,7 +36,7 @@ export const FOOTER_COLUMNS = [
 			{ label: 'Case Studies', href: '/case-study' },
 			{ label: 'Blog & Insights', href: '/blog' },
 			{ label: 'Resources', href: '/blog' },
-			{ label: 'FAQs', href: '/#faq' },
+			{ label: 'FAQs', href: '/faq' },
 		],
 	},
 	{
