@@ -1,22 +1,85 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Container from '../components/layout/Container.astro';
+import {
+	NOT_FOUND_BODY,
+	NOT_FOUND_CODE,
+	NOT_FOUND_CTA,
+	NOT_FOUND_TITLE,
+} from '../lib/not-found/content';
+import { SITE_CONTAINER } from '../lib/ui/classes';
 ---
 
-<Layout title="Page not found - Doctor Personal Website" description="This page does not exist.">
-	<section class="w-full py-[clamp(4rem,12vw,7rem)]">
-		<Container class="max-w-xl">
-			<p class="mb-3 font-display text-xs font-bold uppercase tracking-[0.14em] text-brand">404</p>
-			<h1 class="mb-3 font-display text-[clamp(1.75rem,4vw,2.75rem)] font-bold text-ink">
-				Page not found
-			</h1>
-			<p class="mb-6 text-lg text-muted">That page is not available. Go back to the home page.</p>
-			<a
-				href="/"
-				class="inline-flex rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-surface no-underline transition hover:bg-ink-deep"
-			>
-				Home
-			</a>
-		</Container>
+<Layout
+	title="Page not found | Dr. Kamrul"
+	description="This page is missing. Head back to the Dr. Kamrul homepage."
+	withNavbar={false}
+	withGetInTouch={false}
+	withFooter={false}
+	withBackToTop={false}
+>
+	<section
+		aria-labelledby="not-found-heading"
+		class="relative isolate flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#B5C9CC] py-[clamp(3rem,8vw,5rem)]"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			aria-hidden="true"
+		>
+		</div>
+		<div
+			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			aria-hidden="true"
+		>
+		</div>
+
+		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<div class="relative mx-auto flex w-full max-w-[44rem] flex-col items-center justify-center pt-[clamp(3.5rem,10vw,6rem)]">
+				<p
+					class="pointer-events-none absolute left-1/2 top-0 z-0 m-0 -translate-x-1/2 select-none font-display text-[clamp(9rem,30vw,17rem)] font-bold leading-none tracking-[-0.06em] text-ink/25"
+					aria-hidden="true"
+				>
+					{NOT_FOUND_CODE}
+				</p>
+
+				<div
+					class="relative z-10 mt-[clamp(4.5rem,14vw,8.5rem)] w-full max-w-[28rem] rounded-[1.5rem] bg-feature px-7 py-9 text-center text-white shadow-[0_18px_40px_rgb(20_20_20/0.12)] min-[375px]:rounded-[1.75rem] min-[375px]:px-9 min-[375px]:py-10 min-[768px]:max-w-[32rem] min-[768px]:rounded-[2rem] min-[768px]:px-12 min-[768px]:py-12"
+				>
+					<h1
+						id="not-found-heading"
+						class="m-0 font-display text-[clamp(1.65rem,3.5vw,2.25rem)] font-bold leading-tight tracking-[-0.03em]"
+					>
+						{NOT_FOUND_TITLE}
+					</h1>
+					<p
+						class="mx-auto mt-3 mb-0 max-w-[28ch] font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 min-[375px]:mt-4 min-[375px]:text-[1rem]"
+					>
+						{NOT_FOUND_BODY}
+					</p>
+
+					<a
+						href={NOT_FOUND_CTA.href}
+						class="mt-7 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/25 bg-brand px-5 py-3 font-body text-[0.9375rem] font-medium text-white no-underline transition hover:bg-ink-deep min-[375px]:mt-8 min-[375px]:gap-3 min-[375px]:rounded-[0.9rem] min-[375px]:px-6 min-[375px]:py-3.5 min-[375px]:text-[1rem]"
+					>
+						{NOT_FOUND_CTA.label}
+						<svg
+							viewBox="0 0 24 24"
+							class="size-4 shrink-0 min-[375px]:size-5"
+							aria-hidden="true"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<path d="M7 17 17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"
+							></path>
+						</svg>
+					</a>
+				</div>
+			</div>
+		</div>
 	</section>
 </Layout>
