@@ -42,12 +42,9 @@ export const FOOTER_COLUMNS = [
 	{
 		title: 'Quick Links',
 		links: [
-			{ label: 'Home', href: '/' },
-			{ label: 'About', href: '/about' },
 			{ label: 'Service', href: '/services' },
 			{ label: 'Contact Me', href: '/contact' },
 			{ label: 'Book Appointment', href: '/book-appointment' },
-			{ label: 'Testimonials', href: '/#reviews' },
 			{ label: 'Pricing', href: '/#fees' },
 		],
 	},

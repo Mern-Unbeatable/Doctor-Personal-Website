@@ -19,6 +19,5 @@ test('Footer renders Figma connect strip, profile, and copyright', async () => {
 	expect(result).toContain('/case-study');
 	expect(result).toContain('/faq');
 	expect(result).toContain('/book-appointment');
-	expect(result).toContain('/#reviews');
 	expect(result).toContain('/#fees');
 });

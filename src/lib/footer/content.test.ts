@@ -30,12 +30,9 @@ describe('footer content', () => {
 			'/faq',
 		]);
 		expect(FOOTER_COLUMNS[1].links.map((l) => l.href)).toEqual([
-			'/',
-			'/about',
 			'/services',
 			'/contact',
 			'/book-appointment',
-			'/#reviews',
 			'/#fees',
 		]);
 		expect(FOOTER_COLUMNS[2].links.map((l) => l.href)).toEqual(['/terms', '/privacy']);
