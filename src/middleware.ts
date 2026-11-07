@@ -14,10 +14,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	if (IMMUTABLE_ASSET.test(pathname)) {
 		response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+	} else if (pathname.startsWith('/assets/')) {
+		// Fingerprinted photos are rare; long CDN cache + SWR keeps TTFB tiny at scale.
+		response.headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
 	} else if (!API_PATH.test(pathname) && response.status === 200) {
 		response.headers.set(
 			'Cache-Control',
-			'public, s-maxage=60, stale-while-revalidate=300',
+			'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
 		);
 	}
 

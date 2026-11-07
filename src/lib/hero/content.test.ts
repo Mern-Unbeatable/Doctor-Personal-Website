@@ -14,7 +14,7 @@ describe('hero content', () => {
 	});
 
 	test('points the portrait to the public doctor asset', () => {
-		expect(HERO_IMAGE.src).toBe('/assets/dr.png');
+		expect(HERO_IMAGE.src).toBe('/assets/dr.webp');
 		expect(HERO_IMAGE.alt.length).toBeGreaterThan(0);
 	});
 

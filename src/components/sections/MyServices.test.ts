@@ -16,7 +16,7 @@ const wrapper = readFileSync(join(dir, 'MyServices.astro'), 'utf8');
 describe('MyServices section', () => {
 	test('is Svelte carousel wired through Astro with client load', () => {
 		expect(wrapper).toContain("import MyServices from './MyServices.svelte'");
-		expect(wrapper).toContain('client:load');
+		expect(wrapper).toContain('client:visible');
 		expect(source).toContain('SITE_CONTAINER');
 		expect(SITE_CONTAINER).toContain('max-w-[90rem]');
 		expect(source).toContain('scrollByCard');

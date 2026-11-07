@@ -16,6 +16,8 @@ interface Props {
 	withFooter?: boolean;
 	withBackToTop?: boolean;
 	ogImage?: string;
+	/** Preload LCP image (homepage hero portrait). */
+	preloadImage?: string;
 }
 
 const {
@@ -27,7 +29,8 @@ const {
 	getInTouchVariant = 'default',
 	withFooter = true,
 	withBackToTop = true,
-	ogImage = '/assets/dr.png',
+	ogImage = '/assets/dr.webp',
+	preloadImage,
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? Astro.url.origin;
@@ -45,6 +48,9 @@ const siteName = 'Dr. Kamrul';
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
+		{preloadImage ? (
+			<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+		) : null}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={siteName} />
 		<meta property="og:title" content={title} />

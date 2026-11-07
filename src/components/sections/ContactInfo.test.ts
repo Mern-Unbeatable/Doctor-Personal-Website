@@ -12,7 +12,7 @@ const wrapper = readFileSync(join(dir, 'ContactInfo.astro'), 'utf8');
 describe('ContactInfo section', () => {
 	test('is Svelte + Tailwind wired through Astro', () => {
 		expect(wrapper).toContain("import ContactInfo from './ContactInfo.svelte'");
-		expect(wrapper).toContain('client:load');
+		expect(wrapper).toContain('client:visible');
 		expect(source).toContain('SITE_CONTAINER');
 		expect(SITE_CONTAINER).toContain('max-w-[90rem]');
 		expect(source).not.toContain('<style');

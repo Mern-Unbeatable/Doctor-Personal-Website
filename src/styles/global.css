@@ -1,6 +1,21 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree/wght.css";
 
+/* Skip layout work for offscreen sections — big win on long pages */
+@layer base {
+	main > section,
+	main > article {
+		content-visibility: auto;
+		contain-intrinsic-size: 1px 720px;
+	}
+
+	/* LCP hero must paint immediately */
+	#hero {
+		content-visibility: visible;
+		contain-intrinsic-size: auto;
+	}
+}
+
 @theme {
 	/* Acumin when Adobe kit is added; Figtree Variable loads now so text matches Figma weight/size */
 	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;

@@ -14,9 +14,16 @@ export default defineConfig({
 	integrations: [svelte(), sitemap()],
 	prefetch: {
 		prefetchAll: true,
-		defaultStrategy: 'hover',
+		defaultStrategy: 'viewport',
+	},
+	build: {
+		inlineStylesheets: 'auto',
 	},
 	vite: {
 		plugins: [tailwindcss()],
+		build: {
+			cssMinify: true,
+			modulePreload: { polyfill: false },
+		},
 	},
 });

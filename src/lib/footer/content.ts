@@ -15,7 +15,7 @@ export const FOOTER_PROFILE = {
 	name: 'Dr. Kamrul',
 	role: 'Medicine Specialist',
 	image: {
-		src: '/assets/dr.png',
+		src: '/assets/dr.webp',
 		alt: 'Portrait of Dr. Kamrul',
 		width: 96,
 		height: 96,
