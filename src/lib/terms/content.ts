@@ -79,7 +79,7 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				body: 'Your personal information is handled according to our Privacy Policy. By using this website, you consent to the collection and use of data as described there.',
+				body: 'Your personal information is handled according to our Privacy Policy. By using this website, you consent to the collection and use of data as described on the Privacy Policy page.',
 			},
 		],
 	},
