@@ -24,7 +24,7 @@ describe('faq content', () => {
 		expect(FAQ_ITEMS.map((i) => i.question)).toEqual([
 			'How do I book an appointment?',
 			'Do I need an appointment before visiting?',
-			'Does Dr. Kamrul treat chronic conditions?',
+			'Does Dr. Thomas treat chronic conditions?',
 			'Are online consultations available?',
 		]);
 		expect(FAQ_PAGE_ITEMS.slice(0, 4)).toEqual(FAQ_ITEMS);

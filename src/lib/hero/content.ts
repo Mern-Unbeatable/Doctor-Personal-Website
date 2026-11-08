@@ -1,10 +1,10 @@
-export const HERO_TITLE = 'Meet Dr. Kamrul';
+export const HERO_TITLE = 'Meet Dr. Thomas';
 
 export const HERO_CREDENTIALS = 'MBBS, FCPS (Medicine)';
 
 export const HERO_IMAGE = {
 	src: '/assets/doctor.webp',
-	alt: 'Dr. Kamrul smiling in a white coat and glasses, holding a clipboard and pen',
+	alt: 'Dr. Thomas smiling in a white coat and glasses, holding a clipboard and pen',
 	width: 1344,
 	height: 1800,
 } as const;

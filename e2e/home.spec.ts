@@ -4,14 +4,14 @@ test.describe('Home page', () => {
 	test('loads the full home page from hero through footer', async ({ page }) => {
 		await page.goto('/');
 
-		await expect(page).toHaveTitle(/Dr\. Kamrul/);
+		await expect(page).toHaveTitle(/Dr. Thomas/);
 
 		// Nav (hero embeds header; Layout navbar is off on home)
-		await expect(page.getByRole('link', { name: 'Dr. Kamrul' }).first()).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Dr. Thomas' }).first()).toBeVisible();
 		await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
 
 		// Hero
-		await expect(page.getByRole('heading', { name: /Meet Dr\. Kamrul/i })).toBeVisible();
+		await expect(page.getByRole('heading', { name: /Meet Dr. Thomas/i })).toBeVisible();
 		await expect(page.getByRole('link', { name: /Book Appointment/i }).first()).toBeVisible();
 		await expect(page.getByText('10k+')).toBeVisible();
 

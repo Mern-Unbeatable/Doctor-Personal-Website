@@ -11,7 +11,7 @@ export const EDUCATION_CREDENTIALS_ITEMS = [
 
 export const EDUCATION_CREDENTIALS_IMAGE = {
 	src: '/assets/education-certified.webp',
-	alt: 'Dr. Kamrul smiling in a graduation cap and gown with an MD stole, holding a diploma and a pencil, a stethoscope around his neck',
+	alt: 'Dr. Thomas smiling in a graduation cap and gown with an MD stole, holding a diploma and a pencil, a stethoscope around his neck',
 	width: 1200,
 	height: 1200,
 } as const;

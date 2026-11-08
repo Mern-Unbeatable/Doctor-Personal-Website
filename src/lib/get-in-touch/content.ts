@@ -7,7 +7,7 @@ export const GET_IN_TOUCH_HEADING = {
 
 /** About page Get in Touch copy (home keeps GET_IN_TOUCH_HEADING). */
 export const GET_IN_TOUCH_ABOUT_HEADING = {
-	line1: 'Dr. Kamrul is currently accepting new patients.',
+	line1: 'Dr. Thomas is currently accepting new patients.',
 	line2: 'Appointments are available for in-person and virtual consultations, ensuring flexible and accessible care.',
 } as const;
 

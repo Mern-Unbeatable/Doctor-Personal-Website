@@ -55,7 +55,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'General Medicine Consultation provides comprehensive medical care focused on the diagnosis, treatment, and prevention of adult health conditions.',
-			'Dr. Kamrul offers thorough evaluations to understand symptoms, medical history, and overall health, ensuring accurate diagnosis and effective treatment plans.',
+			'Dr. Thomas offers thorough evaluations to understand symptoms, medical history, and overall health, ensuring accurate diagnosis and effective treatment plans.',
 		],
 		includes: [
 			'Comprehensive health assessments',
@@ -79,7 +79,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Each consultation focuses on clear communication and careful listening. Dr. Kamrul takes time to explain diagnoses, treatment options, and next steps, helping patients make informed decisions about their health.',
+			'Each consultation focuses on clear communication and careful listening. Dr. Thomas takes time to explain diagnoses, treatment options, and next steps, helping patients make informed decisions about their health.',
 		whyChoose: {
 			heading: 'Why Choose General Medicine Consultation',
 			items: [
@@ -109,7 +109,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Chronic Disease Management supports patients living with long-term conditions through structured monitoring, medication review, and lifestyle guidance.',
-			'Dr. Kamrul works with each patient to keep symptoms controlled, reduce complications, and build a care plan that fits daily life.',
+			'Dr. Thomas works with each patient to keep symptoms controlled, reduce complications, and build a care plan that fits daily life.',
 		],
 		includes: [
 			'Regular monitoring and follow-up visits',
@@ -133,7 +133,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Each visit focuses on clear goals and careful listening. Dr. Kamrul explains results, adjusts plans when needed, and helps patients stay confident managing day-to-day health.',
+			'Each visit focuses on clear goals and careful listening. Dr. Thomas explains results, adjusts plans when needed, and helps patients stay confident managing day-to-day health.',
 		whyChoose: {
 			heading: 'Why Choose Chronic Disease Management',
 			items: [
@@ -163,7 +163,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Preventive Healthcare focuses on staying well by identifying risks early and guiding healthier daily habits before serious illness develops.',
-			'Dr. Kamrul provides screenings, counseling, and clear next steps so patients can protect long-term health with confidence.',
+			'Dr. Thomas provides screenings, counseling, and clear next steps so patients can protect long-term health with confidence.',
 		],
 		includes: [
 			'Age-appropriate health screenings',
@@ -187,7 +187,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Prevention visits emphasize listening and clarity. Dr. Kamrul reviews your risks, explains screening choices, and outlines practical steps you can take between appointments.',
+			'Prevention visits emphasize listening and clarity. Dr. Thomas reviews your risks, explains screening choices, and outlines practical steps you can take between appointments.',
 		whyChoose: {
 			heading: 'Why Choose Preventive Healthcare',
 			items: [
@@ -217,7 +217,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Lifestyle & Wellness Guidance helps patients improve energy, sleep, nutrition, and activity with practical steps that fit real routines.',
-			'Dr. Kamrul translates medical goals into clear habits that support weight, stress, and overall well-being over time.',
+			'Dr. Thomas translates medical goals into clear habits that support weight, stress, and overall well-being over time.',
 		],
 		includes: [
 			'Nutrition and meal-pattern guidance',
@@ -241,7 +241,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Guidance sessions stay practical and personal. Dr. Kamrul listens to your routine, sets realistic goals, and adjusts the plan as your progress and needs change.',
+			'Guidance sessions stay practical and personal. Dr. Thomas listens to your routine, sets realistic goals, and adjusts the plan as your progress and needs change.',
 		whyChoose: {
 			heading: 'Why Choose Lifestyle & Wellness Guidance',
 			items: [
@@ -271,7 +271,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Diabetes Screening & Management helps detect blood sugar issues early and keep diabetes controlled through monitoring, medication, and lifestyle care.',
-			'Dr. Kamrul guides patients through clear targets, follow-up plans, and education that reduce the risk of long-term complications.',
+			'Dr. Thomas guides patients through clear targets, follow-up plans, and education that reduce the risk of long-term complications.',
 		],
 		includes: [
 			'Diabetes risk screening and diagnosis support',
@@ -295,7 +295,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Diabetes visits prioritize clarity and partnership. Dr. Kamrul reviews numbers with you, explains options, and builds a plan you can maintain between appointments.',
+			'Diabetes visits prioritize clarity and partnership. Dr. Thomas reviews numbers with you, explains options, and builds a plan you can maintain between appointments.',
 		whyChoose: {
 			heading: 'Why Choose Diabetes Screening & Management',
 			items: [
@@ -325,7 +325,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Preventive Health Checkups provide a structured review of vital signs, labs, and risk factors so problems are found while they are still manageable.',
-			'Dr. Kamrul reviews results with you in plain language and outlines a clear plan for next steps, screenings, and healthy habits.',
+			'Dr. Thomas reviews results with you in plain language and outlines a clear plan for next steps, screenings, and healthy habits.',
 		],
 		includes: [
 			'Full vital signs and physical assessment',
@@ -349,7 +349,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Checkup visits stay thorough and easy to follow. Dr. Kamrul explains findings clearly and maps out what to do next for screenings, lifestyle, and follow-up.',
+			'Checkup visits stay thorough and easy to follow. Dr. Thomas explains findings clearly and maps out what to do next for screenings, lifestyle, and follow-up.',
 		whyChoose: {
 			heading: 'Why Choose Preventive Health Checkups',
 			items: [

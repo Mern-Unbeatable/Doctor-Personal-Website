@@ -33,7 +33,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 	},
 	{
 		id: 'chronic-conditions',
-		question: 'Does Dr. Kamrul treat chronic conditions?',
+		question: 'Does Dr. Thomas treat chronic conditions?',
 		answer:
 			'Yes. Care includes diabetes, hypertension, heart and thyroid concerns, and other long-term conditions.',
 	},
@@ -50,13 +50,13 @@ export const FAQ_PAGE_ITEMS: readonly FaqItem[] = [
 	...FAQ_ITEMS,
 	{
 		id: 'services',
-		question: 'What services does Dr. Kamrul provide?',
+		question: 'What services does Dr. Thomas provide?',
 		answer:
 			'Care includes general medicine consultations, chronic disease management, and preventive health checkups.',
 	},
 	{
 		id: 'new-patients',
-		question: 'Is Dr. Kamrul accepting new patients?',
+		question: 'Is Dr. Thomas accepting new patients?',
 		answer:
 			'Yes, new patients are welcome. You can book a first visit through the contact form or by calling the clinic.',
 	},

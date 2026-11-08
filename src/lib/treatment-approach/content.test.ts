@@ -10,9 +10,9 @@ describe('treatment approach content', () => {
 		expect(TREATMENT_APPROACH_HEADING).toBe('Treatment Approach');
 	});
 
-	test('has two body paragraphs naming Dr. Kamrul', () => {
+	test('has two body paragraphs naming Dr. Thomas', () => {
 		expect(TREATMENT_APPROACH_PARAGRAPHS).toHaveLength(2);
-		expect(TREATMENT_APPROACH_PARAGRAPHS[0]).toContain('Dr. Kamrul');
+		expect(TREATMENT_APPROACH_PARAGRAPHS[0]).toContain('Dr. Thomas');
 		expect(TREATMENT_APPROACH_PARAGRAPHS[1]).toContain('long-term health');
 	});
 

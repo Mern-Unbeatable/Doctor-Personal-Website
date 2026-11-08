@@ -21,8 +21,8 @@ interface Props {
 }
 
 const {
-	title = 'Dr. Kamrul | Medicine Specialist',
-	description = 'Internal medicine care with Dr. Kamrul — consultations, chronic disease management, and preventive health.',
+	title = 'Dr. Thomas | Medicine Specialist',
+	description = 'Internal medicine care with Dr. Thomas — consultations, chronic disease management, and preventive health.',
 	withNavbar = true,
 	navbarPlacement = 'page',
 	withGetInTouch = true,
@@ -36,7 +36,7 @@ const {
 const siteOrigin = Astro.site ?? Astro.url.origin;
 const canonical = new URL(Astro.url.pathname, siteOrigin).href;
 const ogImageUrl = new URL(ogImage, siteOrigin).href;
-const siteName = 'Dr. Kamrul';
+const siteName = 'Dr. Thomas';
 ---
 
 <!doctype html>
