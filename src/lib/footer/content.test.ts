@@ -10,7 +10,7 @@ import {
 
 describe('footer content', () => {
 	test('exposes connect heading and email field', () => {
-		expect(FOOTER_CONNECT.line1).toBe("Let's Connect");
+		expect(FOOTER_CONNECT.line1).toBe('Let’s Connect');
 		expect(FOOTER_CONNECT.line2).toBe('With Me');
 		expect(FOOTER_EMAIL.placeholder).toBe('Enter Your Email');
 	});

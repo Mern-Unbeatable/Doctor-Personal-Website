@@ -1,7 +1,7 @@
 /** Figma site footer - connect strip + link columns. */
 
 export const FOOTER_CONNECT = {
-	line1: "Let's Connect",
+	line1: 'Let’s Connect',
 	line2: 'With Me',
 } as const;
 

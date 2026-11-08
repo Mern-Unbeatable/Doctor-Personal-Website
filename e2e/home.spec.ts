@@ -28,7 +28,7 @@ test.describe('Home page', () => {
 			{ heading: /My Patient/i },
 			{ heading: /Read Articles/i },
 			{ heading: /Get in touch with me/i },
-			{ heading: /Let's Connect/i },
+			{ heading: /Let[’']s Connect/i },
 		] as const;
 
 		for (const { heading } of sections) {
