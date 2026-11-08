@@ -34,8 +34,8 @@ import PrivacyPage from './PrivacyPage.astro';
 import ReadArticles from './ReadArticles.astro';
 import ServiceDetail from './ServiceDetail.astro';
 import ServicesGrid from './ServicesGrid.astro';
-import ServicesHero from './ServicesHero.astro';
-import TermsPage from './TermsPage.astro';
+import ServicesIntro from './ServicesIntro.astro';
+import TermsContent from './TermsContent.astro';
 import TreatmentApproach from './TreatmentApproach.astro';
 import WhyChooseMe from './WhyChooseMe.astro';
 
@@ -69,8 +69,8 @@ const cases: Case[] = [
 	['ReadArticles', ReadArticles],
 	['ServiceDetail', ServiceDetail, { service: SERVICES_PAGE_CARDS[0] }],
 	['ServicesGrid', ServicesGrid],
-	['ServicesHero', ServicesHero],
-	['TermsPage', TermsPage],
+	['ServicesIntro', ServicesIntro],
+	['TermsContent', TermsContent],
 	['TreatmentApproach', TreatmentApproach],
 	['WhyChooseMe', WhyChooseMe],
 ];
