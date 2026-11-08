@@ -80,4 +80,6 @@ export const SERVICES_CARDS = [
 export const SERVICES_LAYOUT = {
 	sectionId: 'services',
 	headingId: 'services-heading',
+	/** Figma carousel card photo: 383 x 347 frame (width / height). */
+	cardImageAspect: '383 / 347',
 } as const;

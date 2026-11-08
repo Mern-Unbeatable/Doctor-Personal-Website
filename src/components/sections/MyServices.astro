@@ -7,6 +7,10 @@ import {
 	SERVICES_LAYOUT,
 } from '../../lib/services/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+
+/** Square carousel buttons from the Figma panel. */
+const controlClass =
+	'inline-flex size-14 items-center justify-center rounded-lg text-surface transition xs:size-16 laptop:size-17.5';
 ---
 
 <section
@@ -16,42 +20,43 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 	class="w-full bg-surface py-[clamp(2.5rem,6vw,4.5rem)]"
 >
 	<div class={SITE_CONTAINER}>
+		<!-- Panel: right padding is dropped on laptop so the cards bleed off the edge (Figma) -->
 		<div
-			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			data-services-panel
+			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.25rem] laptop:py-13 laptop:pr-0 laptop:pl-[clamp(2rem,3.4vw,3.25rem)]"
 		>
 			<div
-				class="flex flex-col gap-8 laptop:flex-row laptop:items-stretch laptop:gap-10"
+				class="flex flex-col gap-8 laptop:flex-row laptop:items-stretch laptop:gap-[clamp(2rem,6.5vw,6.25rem)]"
 			>
 				<!-- Left: copy + carousel controls -->
-				<div
-					class="flex shrink-0 flex-col justify-between gap-8 laptop:w-[min(34%,22rem)]"
-				>
+				<div class="flex shrink-0 flex-col justify-between gap-8 laptop:w-[min(34%,23rem)]">
 					<div>
 						<h2
 							id={SERVICES_LAYOUT.headingId}
-							class="m-0 font-display text-[clamp(2.25rem,5vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.03em] text-white"
+							class="m-0 font-display text-[clamp(2.25rem,3.8vw,3.65rem)] font-bold leading-tight tracking-[-0.03em] text-surface"
 						>
 							{SERVICES_HEADING.line1}<br />{SERVICES_HEADING.line2}
 						</h2>
 						<p
-							class="mt-4 mb-0 max-w-[20rem] font-body text-[clamp(1.125rem,2vw,1.375rem)] font-normal leading-relaxed text-white/90"
+							data-services-intro
+							class="mt-6 mb-0 max-w-[23rem] font-body text-[clamp(1.125rem,2vw,1.5rem)] font-normal leading-snug text-surface"
 						>
 							{SERVICES_DESCRIPTION}
 						</p>
 					</div>
 
-					<div class="flex items-center gap-3" role="group" aria-label="Services carousel">
+					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label="Services carousel">
 						<button
 							type="button"
-							class="inline-flex size-14 items-center justify-center rounded-xl border-2 border-white/80 bg-transparent text-white transition hover:bg-white/10 xs:size-16"
+							class:list={[controlClass, 'border border-surface/80 bg-transparent hover:bg-white/10']}
 							aria-label="Previous services"
 							data-carousel-prev
 						>
-							<svg class="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="M15 6 9 12l6 6"
 									stroke="currentColor"
-									stroke-width="2"
+									stroke-width="1.5"
 									stroke-linecap="round"
 									stroke-linejoin="round"
 								/>
@@ -59,15 +64,15 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 						</button>
 						<button
 							type="button"
-							class="inline-flex size-14 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-ink-deep xs:size-16"
+							class:list={[controlClass, 'bg-brand hover:bg-brand/85']}
 							aria-label="Next services"
 							data-carousel-next
 						>
-							<svg class="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="m9 6 6 6-6 6"
 									stroke="currentColor"
-									stroke-width="2"
+									stroke-width="1.5"
 									stroke-linecap="round"
 									stroke-linejoin="round"
 								/>
@@ -80,44 +85,48 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				<div class="min-w-0 flex-1 overflow-hidden">
 					<div
 						data-carousel-track
-						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
+						class="flex snap-x snap-mandatory gap-6.5 overflow-x-auto scroll-smooth [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
 					>
-						{SERVICES_CARDS.map((card) => (
-							<article
-								data-carousel-card
-								class="w-[min(85vw,22rem)] shrink-0 snap-start overflow-hidden rounded-[1.35rem] bg-white xs:w-[24rem] md:w-104 laptop:w-md"
-							>
-								<a href={card.href} class="group flex h-full flex-col no-underline">
-									<figure class="relative m-0 aspect-5/4 overflow-hidden md:aspect-4/3">
-										<img
-											src={card.image.src}
-											alt={card.image.alt}
-											width={card.image.width}
-											height={card.image.height}
-											class="h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.03]"
-											loading="lazy"
-											decoding="async"
-										/>
-									</figure>
+						{
+							SERVICES_CARDS.map((card) => (
+								<article data-carousel-card class="w-[min(85vw,24rem)] shrink-0 snap-start">
+									<a href={card.href} class="group flex h-full flex-col gap-4 no-underline">
+										<figure
+											data-services-image
+											class="relative m-0 w-full overflow-hidden rounded-3xl"
+											style={`aspect-ratio: ${SERVICES_LAYOUT.cardImageAspect}`}
+										>
+											<img
+												src={card.image.src}
+												alt={card.image.alt}
+												width={card.image.width}
+												height={card.image.height}
+												class="h-full w-full object-cover object-center"
+												loading="lazy"
+												decoding="async"
+											/>
+										</figure>
 
-									<div
-										class="flex items-center justify-between gap-3.5 bg-surface px-5 py-4.5 xs:gap-4 xs:px-5 xs:py-5"
-									>
-										<span
-											class="min-w-0 font-body text-[19px] font-normal leading-normal tracking-normal text-ink xs:text-[20px]"
+										<!-- Figma label bar: light rounded bar, dark text + inset dark arrow badge -->
+										<div
+											data-services-label
+											class="flex flex-1 items-center justify-between gap-4 rounded-2xl bg-surface p-2 pl-5 xs:pl-6"
 										>
-											{card.title}
-										</span>
-										<span
-											class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-13"
-											aria-hidden="true"
-										>
-											<ArrowUpRight class="size-5" />
-										</span>
-									</div>
-								</a>
-							</article>
-						))}
+											<span class="min-w-0 font-body text-xl font-normal leading-snug text-ink">
+												{card.title}
+											</span>
+											<span
+												data-arrow-badge
+												class="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature laptop:size-17.5"
+												aria-hidden="true"
+											>
+												<ArrowUpRight class="size-6 laptop:size-7 [&_path]:stroke-[1.5]" />
+											</span>
+										</div>
+									</a>
+								</article>
+							))
+						}
 					</div>
 				</div>
 			</div>
