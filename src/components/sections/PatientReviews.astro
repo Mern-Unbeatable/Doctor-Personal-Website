@@ -5,6 +5,10 @@ import {
 	REVIEWS_LAYOUT,
 } from '../../lib/reviews/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+
+/** Square carousel buttons from the Figma panel. */
+const controlClass =
+	'inline-flex size-14 items-center justify-center rounded-lg text-surface transition xs:size-16';
 ---
 
 <section
@@ -14,48 +18,53 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 	class="w-full bg-surface py-[clamp(2.5rem,6vw,4.5rem)]"
 >
 	<div class={SITE_CONTAINER}>
+		<!-- Panel: right padding is dropped on laptop so the cards bleed off the edge (Figma) -->
 		<div
-			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			data-reviews-panel
+			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.25rem] laptop:py-25 laptop:pr-0 laptop:pl-[clamp(2rem,3.2vw,2.6rem)]"
 		>
+			<!-- Heartbeat line: thick pale pulse from the panel edge, behind the heading and buttons -->
 			<svg
-				class="pointer-events-none absolute -left-2 top-[42%] z-0 h-[min(58%,15rem)] w-[min(78%,42rem)] -translate-y-1/2 text-white/30 md:top-1/2 md:w-[58%]"
-				viewBox="0 0 720 180"
+				data-reviews-pulse
+				class="pointer-events-none absolute top-0 left-0 z-0 h-full w-[min(78%,34rem)] text-surface/25"
+				viewBox="0 0 540 551"
 				fill="none"
+				preserveAspectRatio="xMinYMid meet"
 				aria-hidden="true"
-				preserveAspectRatio="none"
 			>
 				<path
-					d="M0 95 H95 L112 95 L128 78 L142 112 L158 40 L178 150 L198 95 H268 L286 95 L302 72 L318 118 L338 28 L360 155 L382 95 H455 L472 95 L488 70 L504 120 L524 38 L546 148 L568 95 H720"
+					d="M0 308 H94 L107 255 L131 365 L144 308 H219 L256 180 L291 435 L329 308 H399 L414 250 L439 365 L454 308 H540"
 					stroke="currentColor"
-					stroke-width="2.5"
+					stroke-width="12"
 					stroke-linecap="round"
 					stroke-linejoin="round"
 				></path>
 			</svg>
 
 			<div
-				class="relative z-10 flex flex-col gap-8 laptop:flex-row laptop:items-stretch laptop:gap-10"
+				class="relative z-10 flex flex-col gap-8 laptop:flex-row laptop:items-stretch laptop:gap-[clamp(2rem,8.8vw,7.75rem)]"
 			>
-				<div class="flex shrink-0 flex-col justify-between gap-8 laptop:w-[min(32%,18rem)]">
+				<!-- Left: heading aligns with the card top, buttons with the card bottom -->
+				<div class="flex shrink-0 flex-col justify-between gap-8 laptop:w-[min(34%,23rem)]">
 					<h2
 						id={REVIEWS_LAYOUT.headingId}
-						class="m-0 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white"
+						class="m-0 font-display text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-[1.17] tracking-[-0.03em] text-surface"
 					>
 						{REVIEWS_HEADING.line1}<br />{REVIEWS_HEADING.line2}
 					</h2>
 
-					<div class="flex items-center gap-3" role="group" aria-label="Patient reviews carousel">
+					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label="Patient reviews carousel">
 						<button
 							type="button"
 							data-carousel-prev
-							class="inline-flex size-12 items-center justify-center rounded-xl border-2 border-white/85 bg-transparent text-white transition hover:bg-white/10 xs:size-14"
+							class:list={[controlClass, 'border border-surface/80 bg-transparent hover:bg-white/10']}
 							aria-label="Previous review"
 						>
-							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="M15 6 9 12l6 6"
 									stroke="currentColor"
-									stroke-width="2"
+									stroke-width="1.5"
 									stroke-linecap="round"
 									stroke-linejoin="round"></path>
 							</svg>
@@ -63,14 +72,14 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 						<button
 							type="button"
 							data-carousel-next
-							class="inline-flex size-12 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-ink-deep xs:size-14"
+							class:list={[controlClass, 'bg-brand hover:bg-brand/85']}
 							aria-label="Next review"
 						>
-							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
 									d="m9 6 6 6-6 6"
 									stroke="currentColor"
-									stroke-width="2"
+									stroke-width="1.5"
 									stroke-linecap="round"
 									stroke-linejoin="round"></path>
 							</svg>
@@ -81,36 +90,45 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				<div class="min-w-0 flex-1 overflow-hidden">
 					<div
 						data-carousel-track
-						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
+						class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
 					>
 						{
 							PATIENT_REVIEWS.map((review) => (
 								<article
 									data-carousel-card
-									class="flex w-[min(88vw,22rem)] shrink-0 snap-start flex-col justify-between rounded-[1.35rem] bg-surface p-6 text-ink xs:w-[24rem] xs:rounded-3xl xs:p-7 md:w-104 laptop:w-md"
+									class="flex w-[min(100%,38.75rem)] shrink-0 snap-start flex-col justify-between rounded-[1.75rem] bg-surface p-6 text-ink xs:p-8 laptop:p-12 laptop:pb-8"
 								>
-									<p class="m-0 font-body text-[clamp(1.05rem,2vw,1.25rem)] font-normal leading-relaxed text-ink">
+									<p
+										data-review-quote
+										class="m-0 font-body text-[clamp(1.125rem,2vw,1.5rem)] font-normal leading-snug text-ink laptop:text-[1.75rem]"
+									>
 										“{review.quote}”
 									</p>
 
-									<div class="mt-8 flex items-end justify-between gap-4">
+									<div class="mt-8 flex items-end justify-between gap-4 laptop:mt-10">
 										<div>
-											<p class="m-0 font-display text-[1.05rem] font-bold leading-snug text-ink">
+											<p
+												data-review-name
+												class="m-0 font-body text-[clamp(1.25rem,2vw,1.75rem)] font-normal leading-snug text-ink"
+											>
 												{review.name}
 											</p>
-											<p class="mt-1 mb-0 font-body text-[0.9rem] font-normal text-muted">
+											<p class="mt-1.5 mb-0 font-body text-base font-normal text-ink-deep xs:text-lg laptop:text-xl">
 												{review.role}
 											</p>
 										</div>
-										<div class="inline-flex items-center gap-1.5 text-brand">
+										<div data-review-rating class="inline-flex items-center gap-1.5 text-feature">
 											<svg
-												class="size-5 fill-brand"
+												class="size-5 fill-feature laptop:size-6.5"
 												viewBox="0 0 24 24"
 												aria-hidden="true"
 											>
 												<path d="M12 2.5l2.83 6.66 7.17.62-5.4 4.72 1.64 7-6.24-3.72L6.76 21.5l1.64-7-5.4-4.72 7.17-.62L12 2.5z" />
 											</svg>
-											<span class="font-display text-[1.05rem] font-bold leading-none">
+											<span
+												data-review-score
+												class="font-body text-[clamp(1.25rem,2vw,1.875rem)] font-normal leading-none"
+											>
 												{review.rating}
 											</span>
 										</div>
