@@ -501,6 +501,8 @@ export const EXPERTISE_LAYOUT = {
 	pageSectionId: 'expertise-page',
 	pageHeadingId: 'expertise-page-heading',
 	detailSectionId: 'expertise-detail',
+	/** Figma home card photo: 440 x 455 frame (width / height). */
+	cardImageAspect: '440 / 455',
 } as const;
 
 export function getExpertiseBySlug(slug: string): ExpertiseCard | undefined {

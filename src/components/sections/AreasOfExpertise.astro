@@ -12,78 +12,77 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 <section
 	id={EXPERTISE_LAYOUT.sectionId}
 	aria-labelledby={EXPERTISE_LAYOUT.headingId}
-	class="flex h-screen min-h-screen w-full flex-col justify-center bg-surface"
+	class="flex min-h-screen w-full flex-col justify-center bg-surface"
 >
-	<div class:list={[SITE_CONTAINER, "w-full py-[clamp(2rem,4vh,3rem)]"]}>
-		<header
-			class="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12 laptop:mb-14"
-		>
+	<div class:list={[SITE_CONTAINER, 'w-full py-[clamp(2rem,4vh,3rem)]']}>
+		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-12 laptop:mb-20">
 			<h2
 				id={EXPERTISE_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+				class="m-0 font-display text-[clamp(2rem,4vw,3.8rem)] font-bold leading-none tracking-[-0.03em] text-ink"
 			>
 				{EXPERTISE_HEADING}
 			</h2>
 
-			<!-- Figma CTA: slate bar + inset dark arrow square -->
+			<!-- Figma CTA: single dark button, text + inline arrow -->
 			<a
+				data-expertise-cta
 				href={EXPERTISE_CTA.href}
-				class="inline-flex items-center gap-4 rounded-2xl bg-feature py-3 pl-5 pr-2 no-underline transition hover:brightness-95 xs:gap-5 xs:rounded-[1.15rem] xs:py-3.5 xs:pl-6 xs:pr-2.5"
+				class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white no-underline transition hover:bg-ink-deep xs:px-6 xs:py-3.5 xs:text-lg"
 			>
-				<span class="font-body text-[14px] font-normal leading-normal tracking-normal text-white">
-					{EXPERTISE_CTA.label}
-				</span>
-				<span
-					class="inline-flex size-9 items-center justify-center rounded-[0.7rem] bg-brand text-white xs:size-10 xs:rounded-xl"
-					aria-hidden="true"
-				>
-					<ArrowUpRight class="size-3.5 xs:size-4" />
-				</span>
+				{EXPERTISE_CTA.label}
+				<ArrowUpRight class="size-4 xs:size-5" />
 			</a>
 		</header>
 
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 md:gap-5 laptop:grid-cols-3 laptop:gap-6"
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 laptop:grid-cols-3 laptop:gap-6"
 		>
-			{EXPERTISE_CARDS.map((card) => (
-				<li>
-					<a
-						href={card.href}
-						class="group flex flex-col overflow-hidden rounded-[1.25rem] no-underline shadow-none xs:rounded-3xl"
-					>
-						<figure
-							class="relative m-0 h-[min(46vh,22rem)] w-full overflow-hidden md:h-[min(50vh,24rem)] laptop:h-[min(54vh,27rem)]"
+			{
+				EXPERTISE_CARDS.map((card) => (
+					<li>
+						<a
+							data-expertise-card
+							href={card.href}
+							class="group flex flex-col gap-4 no-underline"
 						>
-							<img
-								src={card.image.src}
-								alt={card.image.alt}
-								width={card.image.width}
-								height={card.image.height}
-								class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.025]"
-								loading="lazy"
-								decoding="async"
-							/>
-						</figure>
+							<figure
+								data-expertise-image
+								class="relative m-0 w-full overflow-hidden rounded-3xl"
+								style={`aspect-ratio: ${EXPERTISE_LAYOUT.cardImageAspect}`}
+							>
+								<img
+									src={card.image.src}
+									alt={card.image.alt}
+									width={card.image.width}
+									height={card.image.height}
+									class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.025]"
+									loading="lazy"
+									decoding="async"
+								/>
+							</figure>
 
-						<!-- Figma label bar: white medium text + inset arrow square -->
-						<div
-							class="flex items-center justify-between gap-3 overflow-visible bg-feature py-3.5 pl-5 pr-2 xs:gap-4 xs:py-4 xs:pl-6 xs:pr-2.5"
-						>
-							<span
-								class="min-w-0 font-body text-[19px] font-normal leading-normal tracking-normal text-white xs:text-[20px] laptop:text-[21px]"
+							<!-- Figma label bar: separate rounded bar, light text + inset dark arrow badge -->
+							<div
+								data-expertise-label
+								class="flex items-center justify-between gap-3 rounded-2xl bg-feature py-1.5 pl-5 pr-1.5 xs:gap-4 xs:pl-6"
 							>
-								{card.title}
-							</span>
-							<span
-								class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep xs:size-10 xs:rounded-xl"
-								aria-hidden="true"
-							>
-								<ArrowUpRight class="size-3.5 xs:size-4" />
-							</span>
-						</div>
-					</a>
-				</li>
-			))}
+								<span
+									class="min-w-0 font-body text-xl font-normal leading-normal text-white xs:text-[1.375rem]"
+								>
+									{card.title}
+								</span>
+								<span
+									data-arrow-badge
+									class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-13"
+									aria-hidden="true"
+								>
+									<ArrowUpRight class="size-4 xs:size-5" />
+								</span>
+							</div>
+						</a>
+					</li>
+				))
+			}
 		</ul>
 	</div>
 </section>
