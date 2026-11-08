@@ -13,18 +13,21 @@ test.describe('Get in touch banner', () => {
 		await page.goto('/');
 
 		const secondLine = page.locator('#get-in-touch-heading span').nth(1);
-		const form = page.locator('#get-in-touch form');
 		await secondLine.scrollIntoViewIfNeeded();
 		// Measure only once web fonts have loaded, otherwise line boxes still have fallback metrics.
 		await page.evaluate(() => document.fonts.ready);
 
-		const line = await secondLine.boundingBox();
-		const field = await form.boundingBox();
-		expect(line).not.toBeNull();
-		expect(field).not.toBeNull();
-
-		const lineCenter = line!.y + line!.height / 2;
-		const fieldCenter = field!.y + field!.height / 2;
+		// Read both rectangles in one browser step so a late layout shift (lazy sections rendering
+		// under parallel load) cannot move one of them between two separate measurements.
+		const { lineCenter, fieldCenter } = await page.evaluate(() => {
+			const centre = (el: Element) => {
+				const box = el.getBoundingClientRect();
+				return box.y + box.height / 2;
+			};
+			const line = document.querySelectorAll('#get-in-touch-heading span')[1]!;
+			const field = document.querySelector('#get-in-touch form')!;
+			return { lineCenter: centre(line), fieldCenter: centre(field) };
+		});
 		const below = fieldCenter - lineCenter;
 		expect(below).toBeGreaterThanOrEqual(MIN_BELOW_BOX_CENTRE_PX);
 		expect(below).toBeLessThanOrEqual(MAX_BELOW_BOX_CENTRE_PX);

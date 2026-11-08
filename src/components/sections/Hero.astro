@@ -77,13 +77,15 @@ import {
 		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:pb-8 max-md:pt-4"
 	>
 		<div class={SITE_CONTAINER}>
+			<!-- Figma: the button and the stats share one centre line -->
 			<div
-				class="flex flex-wrap items-end justify-between gap-5 px-3 md:px-4 max-md:flex-col max-md:items-stretch"
+				data-hero-actions
+				class="flex flex-wrap justify-between gap-5 px-3 md:items-center md:px-4 max-md:flex-col"
 			>
 				<ButtonLink
 					href={HERO_PRIMARY_CTA.href}
 					label={HERO_PRIMARY_CTA.label}
-					variant="solid"
+					variant="primary"
 					class="max-md:w-full"
 				/>
 				<StatGroup items={HERO_STATS} class="max-md:w-full max-md:justify-between" />

@@ -4,7 +4,8 @@
 	interface Props {
 		href: string;
 		label: string;
-		variant?: 'solid' | 'outline';
+		/** `solid` / `outline` are pills; `primary` is the small-radius dark button from the Figma pages. */
+		variant?: 'solid' | 'outline' | 'primary';
 		showArrow?: boolean;
 		class?: string;
 		shortLabel?: string;
@@ -23,11 +24,14 @@
 <a
 	href={href}
 	class={[
-		'inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold leading-none no-underline transition motion-safe:hover:-translate-y-px',
+		'inline-flex items-center justify-center gap-2 no-underline transition motion-safe:hover:-translate-y-px',
+		variant !== 'primary' && 'rounded-full text-sm font-semibold leading-none',
 		variant === 'solid' &&
 			'bg-brand px-5 py-3.5 text-surface hover:bg-ink-deep',
 		variant === 'outline' &&
 			'border border-ink/80 bg-transparent px-3.5 py-2.5 text-ink hover:bg-ink hover:text-surface xs:px-4 xs:text-[0.9375rem]',
+		variant === 'primary' &&
+			'gap-3 rounded-lg bg-brand px-5 py-3 text-base font-normal leading-normal text-white hover:bg-feature xs:px-6 xs:py-3.5',
 		className,
 	]
 		.filter(Boolean)
@@ -40,6 +44,6 @@
 		<span>{label}</span>
 	{/if}
 	{#if showArrow}
-		<ArrowUpRight class="size-3.5 xs:size-4" />
+		<ArrowUpRight class={variant === 'primary' ? 'size-4 xs:size-5' : 'size-3.5 xs:size-4'} />
 	{/if}
 </a>
