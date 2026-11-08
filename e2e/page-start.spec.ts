@@ -65,3 +65,33 @@ test('the title sits the same distance below the navbar on every page', async ({
 		expect(Math.abs(offset - reference), `${path} title offset`).toBeLessThanOrEqual(ROUNDING_PX);
 	}
 });
+
+/** Detail pages (long, wrapping titles and a "Back to..." link) must not push the photo lower than About does. */
+const DETAIL_PAGES = [
+	'/blog/understanding-diabetes-early-signs-and-prevention',
+	'/blog/managing-high-blood-pressure-long-term-heart-health',
+	'/services/general-medicine-consultation',
+	'/services/chronic-disease-management',
+	'/areas-of-expertise/hypertension-management',
+	'/areas-of-expertise/heart-thyroid-care',
+	'/case-study/comprehensive-diabetes-management',
+	'/case-study/managing-multiple-chronic-conditions',
+] as const;
+
+const photoTop = (page: Page) =>
+	page.evaluate(async () => {
+		await document.fonts.ready;
+		return document.querySelector('main figure img')!.getBoundingClientRect().top;
+	});
+
+for (const width of VIEWPORTS) {
+	test(`detail pages start their photo exactly where About does at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/about');
+		const reference = await photoTop(page);
+		for (const path of DETAIL_PAGES) {
+			await page.goto(path);
+			expect(Math.abs((await photoTop(page)) - reference), path).toBeLessThanOrEqual(ROUNDING_PX);
+		}
+	});
+}

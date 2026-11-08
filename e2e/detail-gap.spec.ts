@@ -8,9 +8,13 @@ const PAGES = [
 	'/case-study/comprehensive-diabetes-management',
 ] as const;
 
-/** Acceptable distance range from the title's bottom edge to the top of the main photo. */
-const GAP_RANGE_WIDE_PX = { min: 140, max: 180 };
-const GAP_RANGE_PHONE_PX = { min: 80, max: 110 };
+/**
+ * Acceptable distance from the title's bottom edge to the top of the main photo. The photo always starts at
+ * the same place as on About (see page-start.spec.ts), so a longer title simply uses up more of this gap:
+ * it only has to clear the photo and must not leave a large empty strip.
+ */
+const GAP_RANGE_WIDE_PX = { min: 24, max: 180 };
+const GAP_RANGE_PHONE_PX = { min: 16, max: 110 };
 
 for (const path of PAGES) {
 	for (const [width, range] of [[1910, GAP_RANGE_WIDE_PX], [375, GAP_RANGE_PHONE_PX]] as const) {
