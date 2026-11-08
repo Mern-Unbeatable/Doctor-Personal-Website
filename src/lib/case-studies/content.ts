@@ -296,6 +296,8 @@ export const CASE_STUDIES_LAYOUT = {
 	pageSectionId: 'case-study-page',
 	pageHeadingId: 'case-study-page-heading',
 	detailSectionId: 'case-study-detail',
+	/** Figma home card photo: 325 x 307 frame (width / height). */
+	cardImageAspect: '325 / 307',
 } as const;
 
 export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {

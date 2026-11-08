@@ -16,83 +16,85 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 	class="w-full bg-surface py-[clamp(3rem,7vw,5rem)]"
 >
 	<div class={SITE_CONTAINER}>
-		<header
-			class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10 laptop:mb-12"
-		>
+		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10 laptop:mb-12">
 			<h2
 				id={CASE_STUDIES_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+				class="m-0 font-display text-[clamp(2rem,3.8vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] text-ink"
 			>
 				{CASE_STUDIES_HEADING}
 			</h2>
 
+			<!-- Figma CTA: single dark button, text + inline arrow -->
 			<a
+				data-case-cta
 				href={CASE_STUDIES_CTA.href}
-				class="inline-flex items-center gap-3 rounded-2xl bg-brand py-3 pl-5 pr-2 no-underline transition hover:bg-ink-deep xs:gap-4 xs:rounded-[1.15rem] xs:py-3.5 xs:pl-6 xs:pr-2.5"
+				class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white no-underline transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft xs:px-6 xs:py-3.5"
 			>
-				<span class="font-body text-[0.9375rem] font-medium leading-normal text-white xs:text-[1rem]">
-					{CASE_STUDIES_CTA.label}
-				</span>
-				<span
-					class="inline-flex size-9 items-center justify-center rounded-[0.7rem] bg-feature text-white xs:size-10 xs:rounded-xl"
-					aria-hidden="true"
-				>
-					<ArrowUpRight class="size-4 xs:size-5" />
-				</span>
+				{CASE_STUDIES_CTA.label}
+				<ArrowUpRight class="size-4 xs:size-5" />
 			</a>
 		</header>
 
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6"
+			data-case-grid
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[1200px]:grid-cols-2 min-[1200px]:gap-6"
 		>
-			{CASE_STUDIES.map((study) => (
-				<li>
-					<a
-						href={study.href}
-						class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-4"
-					>
-						<figure
-							class="relative m-0 min-h-48 overflow-hidden rounded-[1.35rem] xs:rounded-3xl min-[480px]:min-h-0 laptop:rounded-[1.75rem]"
+			{
+				CASE_STUDIES.map((study) => (
+					<li>
+						<a
+							data-case-card
+							href={study.href}
+							class="group grid h-full grid-cols-1 gap-2 no-underline min-[480px]:grid-cols-[1.17fr_1fr]"
 						>
-							<img
-								src={study.image.src}
-								alt={study.image.alt}
-								width={study.image.width}
-								height={study.image.height}
-								class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.03]"
-								loading="lazy"
-								decoding="async"
-							/>
-						</figure>
-
-						<div
-							class="flex min-h-48 flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white xs:min-h-52 xs:rounded-3xl xs:p-6 laptop:rounded-[1.75rem] laptop:p-7"
-						>
-							<h3
-								class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]"
+							<figure
+								data-case-image
+								class="relative m-0 aspect-(--case-aspect) overflow-hidden rounded-3xl min-[480px]:max-[1199px]:aspect-video"
+								style={`--case-aspect: ${CASE_STUDIES_LAYOUT.cardImageAspect}`}
 							>
-								{study.title}
-							</h3>
+								<img
+									src={study.image.src}
+									alt={study.image.alt}
+									width={study.image.width}
+									height={study.image.height}
+									class="h-full w-full object-cover object-center"
+									loading="lazy"
+									decoding="async"
+								/>
+							</figure>
 
+							<!-- Figma text card: light title on top, inset light bar with dark arrow badge below -->
 							<div
-								class="flex items-center justify-between gap-3 rounded-2xl bg-surface py-2.5 pl-4 pr-2 xs:rounded-[1.15rem] xs:py-3 xs:pl-5 xs:pr-2.5"
+								data-case-body
+								class="flex min-h-48 flex-col justify-between gap-6 rounded-3xl bg-feature px-6 pt-7 pb-2 text-surface laptop:pt-8"
 							>
-								<span
-									class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal text-ink xs:text-[1rem]"
+								<h3
+									data-case-title
+									class="m-0 font-display text-[clamp(1.125rem,1.6vw,1.375rem)] font-normal leading-tight text-surface"
 								>
-									{CASE_STUDIES_CARD_CTA}
-								</span>
-								<span
-									class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep xs:size-10 xs:rounded-xl"
-									aria-hidden="true"
+									{study.title}
+								</h3>
+
+								<div
+									data-case-bar
+									class="flex items-center justify-between gap-3 rounded-xl bg-surface p-1 pl-4 xs:pl-5"
 								>
-									<ArrowUpRight class="size-4 xs:size-5" />
-								</span>
+									<span class="min-w-0 font-body text-base font-normal leading-normal text-ink">
+										{CASE_STUDIES_CARD_CTA}
+									</span>
+									<span
+										data-arrow-badge
+										class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition group-hover:bg-feature"
+										aria-hidden="true"
+									>
+										<ArrowUpRight class="size-5 [&_path]:stroke-[1.5]" />
+									</span>
+								</div>
 							</div>
-						</div>
-					</a>
-				</li>
-			))}
+						</a>
+					</li>
+				))
+			}
 		</ul>
 	</div>
 </section>
