@@ -40,14 +40,16 @@ describe('ButtonLink: primary (Figma dark button)', () => {
 	});
 });
 
-describe('ButtonLink: existing variants are unchanged', () => {
+describe('ButtonLink: other variants', () => {
 	test('solid keeps its pill shape', async () => {
 		expect(anchor(await render({ variant: 'solid' }))).toContain('rounded-full');
 	});
 
-	test('outline keeps its pill shape and border', async () => {
+	test('outline is the small-radius outlined button from the Figma navbar', async () => {
 		const tag = anchor(await render({ variant: 'outline' }));
-		expect(tag).toContain('rounded-full');
-		expect(tag).toContain('border-ink/80');
+		expect(tag).toContain('rounded-lg');
+		expect(tag).toContain('border-brand-soft');
+		expect(tag).toContain('font-normal');
+		expect(tag).not.toContain('rounded-full');
 	});
 });
