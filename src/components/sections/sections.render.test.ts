@@ -138,6 +138,12 @@ describe.each(cases)('%s', (_name, component, props) => {
 });
 
 describe('page-level expectations', () => {
+	test('Education photo on the About page is the graduation portrait', async () => {
+		const html = await render(EducationCredentials);
+		expect(html).toContain('src="/assets/education-certified.webp"');
+		expect(html).toContain('loading="lazy"');
+	});
+
 	test('Hero renders the shared navbar overlay with a single h1', async () => {
 		const html = await render(Hero);
 		expect(html).toContain('data-placement="overlay"');

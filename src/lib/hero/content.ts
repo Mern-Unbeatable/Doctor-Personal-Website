@@ -3,10 +3,10 @@ export const HERO_TITLE = 'Meet Dr. Kamrul';
 export const HERO_CREDENTIALS = 'MBBS, FCPS (Medicine)';
 
 export const HERO_IMAGE = {
-	src: '/assets/dr.webp',
-	alt: 'Dr. Kamrul in a white coat holding a clipboard and pen',
-	width: 720,
-	height: 900,
+	src: '/assets/doctor.webp',
+	alt: 'Dr. Kamrul smiling in a white coat and glasses, holding a clipboard and pen',
+	width: 1344,
+	height: 1800,
 } as const;
 
 export const HERO_PRIMARY_CTA = {

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/Hero.astro';
+import { HERO_IMAGE } from '../lib/hero/content';
 import About from '../components/sections/About.astro';
 import WhyChooseMe from '../components/sections/WhyChooseMe.astro';
 import AreasOfExpertise from '../components/sections/AreasOfExpertise.astro';
@@ -17,7 +18,7 @@ import ReadArticles from '../components/sections/ReadArticles.astro';
 	title="Dr. Kamrul | Medicine Specialist"
 	description="Meet Dr. Kamrul — MBBS, FCPS (Medicine). Personalized internal medicine, chronic care, and preventive health."
 	withNavbar={false}
-	preloadImage="/assets/dr.webp"
+	preloadImage={HERO_IMAGE.src}
 >
 	<Hero />
 	<About />

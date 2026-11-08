@@ -14,8 +14,12 @@ describe('hero content', () => {
 	});
 
 	test('points the portrait to the public doctor asset', () => {
-		expect(HERO_IMAGE.src).toBe('/assets/dr.webp');
-		expect(HERO_IMAGE.alt.length).toBeGreaterThan(0);
+		expect(HERO_IMAGE.src).toBe('/assets/doctor.webp');
+		expect(HERO_IMAGE.alt.length).toBeGreaterThan(20);
+	});
+
+	test('declares the portrait at its real 3:4 proportions', () => {
+		expect(HERO_IMAGE.width / HERO_IMAGE.height).toBeCloseTo(1792 / 2400, 2);
 	});
 
 	test('defines appointment CTA', () => {
