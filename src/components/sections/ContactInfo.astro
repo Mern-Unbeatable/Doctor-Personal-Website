@@ -13,6 +13,10 @@ import {
 } from '../../lib/contact/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 
+const infoHeadingClass =
+	'm-0 font-body text-xl font-normal leading-snug text-white';
+const infoTextClass = 'font-body text-[0.9375rem] font-normal leading-snug text-white xs:text-base';
+const infoLinkClass = 'text-white no-underline transition hover:text-white/80';
 ---
 
 <section
@@ -21,12 +25,14 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 	class="w-full bg-surface py-[clamp(3rem,7vw,5rem)]"
 >
 	<div class={SITE_CONTAINER}>
+		<!-- Figma: left column (photo + details) is wider than the form column -->
 		<div
-			class="grid grid-cols-1 gap-5 md:gap-6 laptop:grid-cols-2 laptop:items-stretch laptop:gap-7"
+			data-contact-grid
+			class="grid grid-cols-1 gap-5 md:gap-6 laptop:grid-cols-[1.21fr_1fr] laptop:items-stretch laptop:gap-6"
 		>
 			<!-- Left: photo + clinic details -->
 			<div class="flex min-h-0 flex-col gap-5 md:gap-6">
-				<figure class="m-0 min-h-0 flex-1 overflow-hidden rounded-3xl xs:rounded-[1.75rem] laptop:rounded-4xl">
+				<figure class="m-0 min-h-0 flex-1 overflow-hidden rounded-3xl xs:rounded-[1.75rem]">
 					<img
 						src={CONTACT_IMAGE.src}
 						alt={CONTACT_IMAGE.alt}
@@ -39,101 +45,92 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				</figure>
 
 				<div
-					class="rounded-3xl bg-feature px-5 py-6 text-white xs:rounded-[1.75rem] xs:px-6 xs:py-7 laptop:rounded-4xl laptop:px-7 laptop:py-8"
+					data-contact-details
+					class="rounded-3xl bg-feature px-6 py-7 text-white xs:rounded-[1.75rem] laptop:px-12 laptop:py-8"
 				>
-					<div
-						class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 laptop:gap-5"
-					>
+					<div class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 laptop:gap-5">
 						<div>
-							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] xs:text-[1.25rem]">
+							<h3 data-contact-info-heading class={infoHeadingClass}>
 								{CONTACT_HOURS.title}
 							</h3>
-							<ul class="m-0 mt-3.5 flex list-none flex-col gap-5 p-0">
-								{CONTACT_HOURS.entries.map((entry) => (
-									<li class="m-0">
-										<p class="m-0 font-body text-[0.9375rem] font-normal leading-snug text-white/90 xs:text-[1rem]">
-											{entry.days}
-										</p>
-										<p
-											class="m-0 mt-1 font-display text-[1.2rem] font-bold leading-none tracking-[-0.02em] text-white xs:text-[1.35rem]"
-										>
-											{entry.hours}
-										</p>
-									</li>
-								))}
+							<ul class="m-0 mt-4 flex list-none flex-col gap-4 p-0">
+								{
+									CONTACT_HOURS.entries.map((entry) => (
+										<li class="m-0">
+											<p class:list={['m-0', infoTextClass]}>{entry.days}</p>
+											<p
+												data-contact-hours
+												class="m-0 mt-1.5 font-body text-xl font-normal leading-none text-white"
+											>
+												{entry.hours}
+											</p>
+										</li>
+									))
+								}
 							</ul>
 						</div>
 
 						<div>
-							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] xs:text-[1.25rem]">
+							<h3 data-contact-info-heading class={infoHeadingClass}>
 								{CONTACT_LOCATION.title}
 							</h3>
-							<ul class="m-0 mt-3.5 list-none space-y-1.5 p-0">
-								{CONTACT_LOCATION.lines.map((line) => (
-									<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 xs:text-[1rem]">
-										{line}
-									</li>
-								))}
+							<ul class="m-0 mt-4 list-none space-y-1.5 p-0">
+								{CONTACT_LOCATION.lines.map((line) => <li class={infoTextClass}>{line}</li>)}
 							</ul>
 						</div>
 
 						<div>
-							<h3 class="m-0 font-display text-[1.15rem] font-bold leading-snug tracking-[-0.02em] xs:text-[1.25rem]">
+							<h3 data-contact-info-heading class={infoHeadingClass}>
 								{CONTACT_SUPPORT.title}
 							</h3>
-							<ul class="m-0 mt-3.5 list-none space-y-1.5 p-0">
-								<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 xs:text-[1rem]">
-									{CONTACT_SUPPORT.email.label}
-									<a
-										href={CONTACT_SUPPORT.email.href}
-										class="text-white/90 no-underline transition hover:text-white"
-									>
+							<ul class="m-0 mt-4 list-none space-y-1.5 p-0">
+								<li class={infoTextClass}>
+									<a href={CONTACT_SUPPORT.email.href} class={infoLinkClass}>
 										{CONTACT_SUPPORT.email.value}
 									</a>
 								</li>
-								<li class="font-body text-[0.9375rem] font-normal leading-snug text-white/90 xs:text-[1rem]">
-									{CONTACT_SUPPORT.phone.label}
-									<a
-										href={CONTACT_SUPPORT.phone.href}
-										class="text-white/90 no-underline transition hover:text-white"
-									>
+								<li class={infoTextClass}>
+									<a href={CONTACT_SUPPORT.phone.href} class={infoLinkClass}>
 										{CONTACT_SUPPORT.phone.value}
 									</a>
 								</li>
 							</ul>
 
-							<ul class="m-0 mt-5 flex list-none items-center gap-3.5 p-0" aria-label="Social links">
-								{CONTACT_SOCIALS.map((social) => (
-									<li>
-										<a
-											href={social.href}
-											class="inline-flex size-6 items-center justify-center text-white transition hover:text-white/80"
-											aria-label={social.label}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											<SocialIcon name={social.id} class="size-5" />
-										</a>
-									</li>
-								))}
+							<ul class="m-0 mt-5 flex list-none items-center gap-4 p-0" aria-label="Social links">
+								{
+									CONTACT_SOCIALS.map((social) => (
+										<li>
+											<a
+												href={social.href}
+												class="inline-flex size-6 items-center justify-center text-white transition hover:text-white/80"
+												aria-label={social.label}
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												<SocialIcon name={social.id} class="size-5" />
+											</a>
+										</li>
+									))
+								}
 							</ul>
 						</div>
 					</div>
 				</div>
 			</div>
 
-			<!-- Right: contact form - height matches left column; message grows to fill bottom gap -->
+			<!-- Right: contact form - height matches left column; message grows to fill the gap -->
 			<div
-				class="flex h-full flex-col rounded-3xl bg-feature px-7 py-8 text-white xs:rounded-[1.75rem] xs:px-10 xs:py-11 md:px-14 md:py-13 laptop:rounded-4xl laptop:px-16 laptop:py-14"
+				data-contact-form-panel
+				class="flex h-full flex-col rounded-3xl bg-feature px-7 py-8 text-white xs:rounded-[1.75rem] xs:px-10 xs:py-11 md:px-14 md:py-13 laptop:rounded-4xl laptop:px-20 laptop:py-16"
 			>
-				<header class="mb-5 shrink-0 xs:mb-6">
+				<header class="mb-8 shrink-0 laptop:mb-12">
 					<h2
 						id={CONTACT_LAYOUT.headingId}
-						class="m-0 font-display text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"
+						class="m-0 font-display text-[clamp(1.85rem,3.4vw,3rem)] font-bold leading-none tracking-[-0.03em] text-surface"
 					>
 						{CONTACT_HEADING}
 					</h2>
-					<p class="mt-3 mb-0 font-body text-[0.9375rem] font-normal leading-relaxed text-white/85 xs:text-[1rem]">
+					<p class="mt-4 mb-0 font-body text-[0.9375rem] font-normal leading-relaxed text-white">
 						{CONTACT_SUBTITLE}
 					</p>
 				</header>

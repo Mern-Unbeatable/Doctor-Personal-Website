@@ -45,7 +45,7 @@
 
 <!-- Without JS the browser falls back to a plain mailto submission. -->
 <form
-	class="flex min-h-0 flex-1 flex-col gap-3.5 xs:gap-4"
+	class="flex min-h-0 flex-1 flex-col gap-6"
 	action="mailto:{CONTACT_SUPPORT.email.value}"
 	method="post"
 	enctype="text/plain"
@@ -133,18 +133,20 @@
 		name="message"
 		rows="4"
 		placeholder={CONTACT_FORM.messagePlaceholder}
-		class="{FORM_FIELD_CLASS} min-h-30 flex-1 resize-none"
+		class="{FORM_FIELD_CLASS} min-h-32 flex-1 resize-none"
 	></textarea>
 
 	<button
 		type="submit"
-		class="mt-1 inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-brand px-5 py-3.5 font-body text-[1.0625rem] font-medium text-white transition hover:bg-ink-deep xs:gap-3.5 xs:rounded-[0.9rem] xs:py-4 xs:text-[1.125rem]"
+		class="mt-1.5 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85"
 	>
 		{CONTACT_FORM.submitLabel}
-		<ArrowUpRight class="size-6 xs:size-7" />
+		<ArrowUpRight class="size-4" />
 	</button>
 
-	<p class="m-0 min-h-5 text-sm text-white/85" role="status" aria-live="polite">
-		{#if sent}{CONTACT_FORM.sentNotice}{/if}
-	</p>
+	<!-- Screen-reader live region stays in the DOM; the visible note only appears once sent. -->
+	<p class="sr-only" role="status" aria-live="polite">{sent ? CONTACT_FORM.sentNotice : ''}</p>
+	{#if sent}
+		<p class="m-0 text-sm text-white" aria-hidden="true">{CONTACT_FORM.sentNotice}</p>
+	{/if}
 </form>
