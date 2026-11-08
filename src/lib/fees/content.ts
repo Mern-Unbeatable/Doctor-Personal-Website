@@ -67,3 +67,10 @@ export const FEES_LAYOUT = {
 	sectionId: 'fees',
 	headingId: 'fees-heading',
 } as const;
+
+/** Splits "$70" into the currency symbol and the amount so each can be styled on its own. */
+export function splitPrice(price: string): { currency: string; amount: string } {
+	const amountStart = price.search(/\d/);
+	if (amountStart < 0) return { currency: '', amount: price };
+	return { currency: price.slice(0, amountStart), amount: price.slice(amountStart) };
+}

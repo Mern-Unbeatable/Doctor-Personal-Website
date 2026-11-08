@@ -5,6 +5,7 @@ import {
 	FEES_HEADING,
 	FEES_LAYOUT,
 	FEES_SUBTITLE,
+	splitPrice,
 } from '../../lib/fees/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 ---
@@ -12,115 +13,146 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 <section
 	id={FEES_LAYOUT.sectionId}
 	aria-labelledby={FEES_LAYOUT.headingId}
-	class="w-full bg-surface py-[clamp(3rem,7vw,5rem)]"
+	class="w-full bg-surface py-[clamp(3rem,7vw,6rem)]"
 >
 	<div class={SITE_CONTAINER}>
-		<header class="mx-auto mb-10 max-w-2xl text-center md:mb-12">
+		<header class="mx-auto mb-12 max-w-2xl text-center md:mb-14 laptop:mb-20">
 			<h2
 				id={FEES_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,4.2vw,3rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+				class="m-0 font-display text-[clamp(2.25rem,4vw,3.8rem)] font-bold leading-none tracking-[-0.03em] text-ink"
 			>
 				{FEES_HEADING}
 			</h2>
-			<p class="mt-3 mb-0 font-body text-base font-normal leading-relaxed text-muted">
+			<p
+				data-fees-subtitle
+				class="mt-5 mb-0 font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-relaxed text-ink laptop:mt-6"
+			>
 				{FEES_SUBTITLE}
 			</p>
 		</header>
 
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 laptop:grid-cols-3"
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 laptop:grid-cols-3 laptop:gap-6.5"
 		>
-			{FEE_PLANS.map((plan) => (
-				<li
-					class={[
-						'flex flex-col rounded-[1.75rem] p-7 xs:rounded-4xl xs:p-8 laptop:p-9',
-						plan.featured
-							? 'bg-feature text-white shadow-[0_18px_40px_rgb(20_20_20/0.18)] md:max-[1019px]:col-span-2 laptop:col-span-1 laptop:-translate-y-2'
-							: 'border border-card-border bg-surface text-ink',
-					].join(' ')}
-				>
-					<h3
-						class={[
-							'm-0 font-display text-[clamp(1.2rem,2.1vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]',
-							plan.featured ? 'text-white' : 'text-ink',
-						].join(' ')}
-					>
-						{plan.name}
-					</h3>
-
-					<p class="mt-5 mb-0 flex items-baseline gap-1.5">
-						<span
-							class={[
-								'font-display text-[clamp(2.75rem,5.2vw,3.5rem)] font-bold leading-none tracking-[-0.04em]',
-								plan.featured ? 'text-white' : 'text-ink',
-							].join(' ')}
+			{
+				FEE_PLANS.map((plan) => {
+					const { currency, amount } = splitPrice(plan.price);
+					return (
+						<li
+							data-fee-card
+							class:list={[
+								'flex flex-col rounded-[1.75rem] p-6 xs:rounded-4xl xs:p-7 laptop:rounded-[2.375rem] laptop:p-7.5',
+								plan.featured
+									? 'bg-feature text-surface shadow-[0_18px_40px_rgb(20_20_20/0.18)] md:max-[1019px]:order-first md:max-[1019px]:col-span-2'
+									: 'border border-brand-soft bg-surface text-ink',
+							]}
 						>
-							{plan.price}
-						</span>
-						<span
-							class={[
-								'font-body text-[1rem] font-normal',
-								plan.featured ? 'text-white/70' : 'text-muted',
-							].join(' ')}
-						>
-							{plan.period}
-						</span>
-					</p>
+							<h3
+								class:list={[
+									'm-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]',
+									plan.featured ? 'text-white' : 'text-ink',
+								]}
+							>
+								{plan.name}
+							</h3>
 
-					<p
-						class={[
-							'mt-7 mb-4 font-body text-base font-medium',
-							plan.featured ? 'text-white' : 'text-ink',
-						].join(' ')}
-					>
-						{plan.includesLabel}
-					</p>
-
-					<ul class="m-0 flex flex-1 list-none flex-col gap-3.5 p-0">
-						{plan.features.map((feature) => (
-							<li class="flex items-start gap-3">
+							<p class="mt-5 mb-0 flex items-baseline gap-1">
 								<span
-									class={[
-										'mt-px inline-flex size-7 shrink-0 items-center justify-center font-body text-[1.35rem] font-normal leading-none xs:size-8 xs:text-[1.5rem]',
-										plan.featured ? 'text-white/85' : 'text-muted',
-									].join(' ')}
+									data-fee-currency
+									class:list={[
+										'font-display text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-none',
+										plan.featured ? 'text-white' : 'text-ink',
+									]}
+								>
+									{currency}
+								</span>
+								<span
+									data-fee-amount
+									class:list={[
+										'font-display text-[clamp(2.75rem,4.2vw,4rem)] font-semibold leading-none tracking-[-0.04em]',
+										plan.featured ? 'text-surface' : 'text-ink',
+									]}
+								>
+									{amount}
+								</span>
+								<span
+									data-fee-period
+									class:list={[
+										'ml-1 font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal',
+										plan.featured ? 'text-surface/80' : 'text-muted',
+									]}
+								>
+									{plan.period}
+								</span>
+							</p>
+
+							<p
+								class:list={[
+									'mt-8 mb-5 font-body text-[clamp(1.25rem,1.6vw,1.5rem)] font-normal leading-snug',
+									plan.featured ? 'text-surface' : 'text-ink',
+								]}
+							>
+								{plan.includesLabel}
+							</p>
+
+							<ul class="m-0 flex flex-1 list-none flex-col gap-3.5 p-0">
+								{plan.features.map((feature) => (
+									<li class="flex items-center gap-4">
+										<svg
+											data-fee-icon
+											class:list={[
+												'size-5.5 shrink-0',
+												plan.featured ? 'text-surface/90' : 'text-muted',
+											]}
+											viewBox="0 0 24 24"
+											fill="none"
+											aria-hidden="true"
+											focusable="false"
+										>
+											<path
+												d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"
+												stroke="currentColor"
+												stroke-width="1.5"
+												stroke-linejoin="round"
+											/>
+										</svg>
+										<span
+											class:list={[
+												'font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-snug',
+												plan.featured ? 'text-surface' : 'text-muted',
+											]}
+										>
+											{feature}
+										</span>
+									</li>
+								))}
+							</ul>
+
+							<a
+								data-fee-cta
+								href={plan.cta.href}
+								class:list={[
+									'group mt-8 inline-flex w-full items-center justify-between gap-3 rounded-xl border p-1.5 pl-5 no-underline transition xs:pl-6',
+									plan.featured
+										? 'border-white/80 bg-transparent text-surface hover:bg-white/10'
+										: 'border-brand-soft bg-transparent text-ink hover:bg-white/50',
+								]}
+							>
+								<span class="font-body text-[clamp(1.125rem,1.5vw,1.375rem)] font-normal leading-normal">
+									{plan.cta.label}
+								</span>
+								<span
+									data-arrow-badge
+									class="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition group-hover:bg-feature xs:size-14 laptop:size-15.5"
 									aria-hidden="true"
 								>
-									+
+									<ArrowUpRight class="size-7 laptop:size-8 [&_path]:stroke-[1.5]" />
 								</span>
-								<span
-									class={[
-										'font-body text-base font-normal leading-snug',
-										plan.featured ? 'text-white/95' : 'text-muted',
-									].join(' ')}
-								>
-									{feature}
-								</span>
-							</li>
-						))}
-					</ul>
-
-					<a
-						href={plan.cta.href}
-						class={[
-							'mt-9 inline-flex w-full items-center justify-between gap-3 rounded-2xl py-2.5 pl-5 pr-2 no-underline transition xs:rounded-[1.15rem] xs:py-3 xs:pl-6 xs:pr-2.5',
-							plan.featured
-								? 'border border-white/80 bg-transparent text-white hover:bg-white/10'
-								: 'border border-card-border bg-transparent text-ink hover:bg-white/50',
-						].join(' ')}
-					>
-						<span class="font-body text-base font-medium leading-normal">
-							{plan.cta.label}
-						</span>
-						<span
-							class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white xs:size-12"
-							aria-hidden="true"
-						>
-							<ArrowUpRight class="size-8 xs:size-9" />
-						</span>
-					</a>
-				</li>
-			))}
+							</a>
+						</li>
+					);
+				})
+			}
 		</ul>
 	</div>
 </section>
