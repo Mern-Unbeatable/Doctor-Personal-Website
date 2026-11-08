@@ -71,8 +71,12 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 			>
 			</div>
 
+			<!-- Default banner: the field lines up with the last heading line. About: centered beside the paragraph. -->
 			<div
-				class="relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-12 laptop:gap-16"
+				class:list={[
+					'relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-12 laptop:gap-16',
+					isAbout ? 'min-[900px]:items-center' : 'min-[900px]:items-end',
+				]}
 			>
 				<h2
 					id={headingId}
@@ -94,8 +98,12 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 					</span>
 				</h2>
 
+				<!-- Default: nudged down so the field meets the glyphs of the last line, not its taller line box -->
 				<div
-					class="relative w-full max-w-76 xs:max-w-88 min-[900px]:max-w-100 laptop:max-w-108"
+					class:list={[
+						'relative w-full max-w-76 xs:max-w-88 min-[900px]:max-w-100 laptop:max-w-108',
+						!isAbout && 'min-[900px]:translate-y-1.5',
+					]}
 				>
 					<div
 						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 xs:inset-x-2 xs:-bottom-5 xs:h-11"
