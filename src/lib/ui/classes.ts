@@ -1,6 +1,6 @@
 /** Shared Tailwind class strings - no custom CSS components. */
 export const SITE_CONTAINER =
-	'mx-auto w-full max-w-[90rem] px-[clamp(1rem,4vw,2rem)]';
+	'mx-auto w-full max-w-360 px-[clamp(1rem,4vw,2rem)]';
 
 /** Shared text-field styling for forms on the feature (teal) panel. */
 export const FORM_FIELD_CLASS =

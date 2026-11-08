@@ -17,7 +17,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-[2rem] xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
 		>
 			<div
 				class="flex flex-col gap-8 laptop:flex-row laptop:items-stretch laptop:gap-10"
@@ -80,15 +80,15 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				<div class="min-w-0 flex-1 overflow-hidden">
 					<div
 						data-carousel-track
-						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
 					>
 						{SERVICES_CARDS.map((card) => (
 							<article
 								data-carousel-card
-								class="w-[min(85vw,22rem)] shrink-0 snap-start overflow-hidden rounded-[1.35rem] bg-white xs:w-[24rem] md:w-[26rem] laptop:w-[28rem]"
+								class="w-[min(85vw,22rem)] shrink-0 snap-start overflow-hidden rounded-[1.35rem] bg-white xs:w-[24rem] md:w-104 laptop:w-md"
 							>
 								<a href={card.href} class="group flex h-full flex-col no-underline">
-									<figure class="relative m-0 aspect-[5/4] overflow-hidden md:aspect-[4/3]">
+									<figure class="relative m-0 aspect-5/4 overflow-hidden md:aspect-4/3">
 										<img
 											src={card.image.src}
 											alt={card.image.alt}
@@ -109,7 +109,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 											{card.title}
 										</span>
 										<span
-											class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-[3.25rem]"
+											class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-13"
 											aria-hidden="true"
 										>
 											<ArrowUpRight class="size-5" />

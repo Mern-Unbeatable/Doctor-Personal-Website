@@ -9,7 +9,7 @@ test('Container uses shared Tailwind site width classes', async () => {
 		slots: { default: '<p>Inside</p>' },
 	});
 
-	expect(result).toContain('max-w-[90rem]');
-	expect(SITE_CONTAINER).toContain('max-w-[90rem]');
+	expect(result).toContain('max-w-360');
+	expect(SITE_CONTAINER).toContain('max-w-360');
 	expect(result).toContain('Inside');
 });

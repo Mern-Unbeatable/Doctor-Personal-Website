@@ -26,20 +26,20 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 		>
 			<!-- Left: photo + clinic details -->
 			<div class="flex min-h-0 flex-col gap-5 md:gap-6">
-				<figure class="m-0 min-h-0 flex-1 overflow-hidden rounded-[1.5rem] xs:rounded-[1.75rem] laptop:rounded-[2rem]">
+				<figure class="m-0 min-h-0 flex-1 overflow-hidden rounded-3xl xs:rounded-[1.75rem] laptop:rounded-4xl">
 					<img
 						src={CONTACT_IMAGE.src}
 						alt={CONTACT_IMAGE.alt}
 						width={CONTACT_IMAGE.width}
 						height={CONTACT_IMAGE.height}
-						class="h-full min-h-[14rem] w-full object-cover object-center md:min-h-[18rem] laptop:min-h-0"
+						class="h-full min-h-56 w-full object-cover object-center md:min-h-72 laptop:min-h-0"
 						loading="lazy"
 						decoding="async"
 					/>
 				</figure>
 
 				<div
-					class="rounded-[1.5rem] bg-feature px-5 py-6 text-white xs:rounded-[1.75rem] xs:px-6 xs:py-7 laptop:rounded-[2rem] laptop:px-7 laptop:py-8"
+					class="rounded-3xl bg-feature px-5 py-6 text-white xs:rounded-[1.75rem] xs:px-6 xs:py-7 laptop:rounded-4xl laptop:px-7 laptop:py-8"
 				>
 					<div
 						class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 laptop:gap-5"
@@ -124,7 +124,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 			<!-- Right: contact form - height matches left column; message grows to fill bottom gap -->
 			<div
-				class="flex h-full flex-col rounded-[1.5rem] bg-feature px-7 py-8 text-white xs:rounded-[1.75rem] xs:px-10 xs:py-11 md:px-14 md:py-13 laptop:rounded-[2rem] laptop:px-16 laptop:py-14"
+				class="flex h-full flex-col rounded-3xl bg-feature px-7 py-8 text-white xs:rounded-[1.75rem] xs:px-10 xs:py-11 md:px-14 md:py-13 laptop:rounded-4xl laptop:px-16 laptop:py-14"
 			>
 				<header class="mb-5 shrink-0 xs:mb-6">
 					<h2

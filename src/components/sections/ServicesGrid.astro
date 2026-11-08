@@ -23,10 +23,10 @@ const { embedded = false } = Astro.props;
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-[2rem] xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
 		>
 			<p
-				class="mx-auto mb-8 max-w-[42rem] text-center font-body text-[clamp(1.0625rem,2vw,1.375rem)] font-normal leading-relaxed text-white/95 xs:mb-10 laptop:mb-12"
+				class="mx-auto mb-8 max-w-2xl text-center font-body text-[clamp(1.0625rem,2vw,1.375rem)] font-normal leading-relaxed text-white/95 xs:mb-10 laptop:mb-12"
 			>
 				{SERVICES_PAGE_INTRO}
 			</p>
@@ -39,9 +39,9 @@ const { embedded = false } = Astro.props;
 						<li>
 							<a
 								href={card.href}
-								class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white no-underline xs:rounded-[1.35rem] laptop:rounded-[1.5rem]"
+								class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white no-underline xs:rounded-[1.35rem] laptop:rounded-3xl"
 							>
-								<figure class="relative m-0 aspect-[5/4] overflow-hidden">
+								<figure class="relative m-0 aspect-5/4 overflow-hidden">
 									<img
 										src={card.image.src}
 										alt={card.image.alt}

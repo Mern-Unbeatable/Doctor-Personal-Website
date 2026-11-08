@@ -22,29 +22,29 @@ import { SITE_CONTAINER } from '../lib/ui/classes';
 		class="relative isolate flex min-h-dvh w-full items-center justify-center overflow-hidden bg-mist py-[clamp(3rem,8vw,5rem)]"
 	>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
 			aria-hidden="true"
 		>
 		</div>
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
-			<div class="relative mx-auto flex w-full max-w-[44rem] flex-col items-center justify-center pt-[clamp(3.5rem,10vw,6rem)]">
+			<div class="relative mx-auto flex w-full max-w-176 flex-col items-center justify-center pt-[clamp(3.5rem,10vw,6rem)]">
 				<div
 					class="pointer-events-none absolute left-1/2 top-0 z-0 w-[min(100%,42rem)] -translate-x-1/2 select-none"
 					aria-hidden="true"
 				>
 					<p
-						class="relative z-[1] m-0 bg-[linear-gradient(to_bottom,rgb(20_20_20/0.24)_0%,rgb(20_20_20/0.18)_55%,rgb(255_255_255/0.16)_82%,rgb(255_255_255/0)_100%)] bg-clip-text text-center font-display text-[clamp(9rem,30vw,17rem)] font-bold leading-none tracking-[-0.06em] text-transparent"
+						class="relative z-1 m-0 bg-[linear-gradient(to_bottom,rgb(20_20_20/0.24)_0%,rgb(20_20_20/0.18)_55%,rgb(255_255_255/0.16)_82%,rgb(255_255_255/0)_100%)] bg-clip-text text-center font-display text-[clamp(9rem,30vw,17rem)] font-bold leading-none tracking-[-0.06em] text-transparent"
 					>
 						{NOT_FOUND_CODE}
 					</p>
@@ -55,7 +55,7 @@ import { SITE_CONTAINER } from '../lib/ui/classes';
 				</div>
 
 				<div
-					class="relative z-10 mt-[clamp(4.5rem,14vw,8.5rem)] w-full max-w-[28rem] rounded-[1.5rem] bg-feature px-7 py-9 text-center text-white shadow-[0_-10px_24px_rgb(255_255_255/0.1),0_18px_40px_rgb(20_20_20/0.12)] xs:rounded-[1.75rem] xs:px-9 xs:py-10 md:max-w-[32rem] md:rounded-[2rem] md:px-12 md:py-12"
+					class="relative z-10 mt-[clamp(4.5rem,14vw,8.5rem)] w-full max-w-md rounded-3xl bg-feature px-7 py-9 text-center text-white shadow-[0_-10px_24px_rgb(255_255_255/0.1),0_18px_40px_rgb(20_20_20/0.12)] xs:rounded-[1.75rem] xs:px-9 xs:py-10 md:max-w-lg md:rounded-4xl md:px-12 md:py-12"
 				>
 					<h1
 						id="not-found-heading"

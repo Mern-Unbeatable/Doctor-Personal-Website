@@ -20,22 +20,22 @@ import BookAppointmentForm from './BookAppointmentForm.astro';
 		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
 			aria-hidden="true"
 		>
 		</div>
@@ -53,10 +53,10 @@ import BookAppointmentForm from './BookAppointmentForm.astro';
 	<div class={`${SITE_CONTAINER} pt-[clamp(1.25rem,3vw,2.25rem)]`}>
 		<section
 			aria-label="Appointment hours"
-			class="overflow-hidden rounded-[1.5rem] bg-feature p-4 text-white xs:rounded-[1.75rem] xs:p-5 md:rounded-[2rem] md:p-6 laptop:p-7"
+			class="overflow-hidden rounded-3xl bg-feature p-4 text-white xs:rounded-[1.75rem] xs:p-5 md:rounded-4xl md:p-6 laptop:p-7"
 		>
 			<div class="overflow-x-auto">
-				<table class="w-full min-w-[28rem] border-separate border-spacing-y-3 text-left">
+				<table class="w-full min-w-md border-separate border-spacing-y-3 text-left">
 					<thead>
 						<tr class="bg-white text-ink">
 							{
@@ -65,9 +65,9 @@ import BookAppointmentForm from './BookAppointmentForm.astro';
 										scope="col"
 										class:list={[
 											'm-0 px-4 py-3.5 font-display text-[clamp(1rem,1.6vw,1.25rem)] font-bold leading-none tracking-[-0.02em] xs:px-5 xs:py-4 md:px-7',
-											index === 0 && 'rounded-l-[1rem] xs:rounded-l-[1.15rem]',
+											index === 0 && 'rounded-l-2xl xs:rounded-l-[1.15rem]',
 											index === BOOK_APPOINTMENT_SCHEDULE.headers.length - 1 &&
-												'rounded-r-[1rem] xs:rounded-r-[1.15rem]',
+												'rounded-r-2xl xs:rounded-r-[1.15rem]',
 										]}
 									>
 										{header}
@@ -80,13 +80,13 @@ import BookAppointmentForm from './BookAppointmentForm.astro';
 						{
 							BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => (
 								<tr class="bg-white text-ink">
-									<td class="m-0 rounded-l-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-l-[1.15rem] xs:px-5 xs:py-4 md:px-7">
+									<td class="m-0 rounded-l-2xl px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-l-[1.15rem] xs:px-5 xs:py-4 md:px-7">
 										{row.week}
 									</td>
 									<td class="m-0 px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:px-5 xs:py-4 md:px-7">
 										{row.place}
 									</td>
-									<td class="m-0 rounded-r-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-r-[1.15rem] xs:px-5 xs:py-4 md:px-7">
+									<td class="m-0 rounded-r-2xl px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-r-[1.15rem] xs:px-5 xs:py-4 md:px-7">
 										{row.timing}
 									</td>
 								</tr>

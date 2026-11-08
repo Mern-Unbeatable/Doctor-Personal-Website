@@ -46,27 +46,27 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="group/banner relative flex min-h-[19rem] items-center overflow-hidden rounded-t-[1.75rem] bg-mist px-6 pt-16 pb-20 xs:min-h-[21rem] xs:rounded-t-[2rem] xs:px-8 xs:pt-[4.75rem] xs:pb-24 md:min-h-[23rem] md:px-11 md:pt-20 md:pb-24 laptop:min-h-[25rem] laptop:rounded-t-[2.25rem] laptop:px-14 laptop:pt-24 laptop:pb-28"
+			class="group/banner relative flex min-h-76 items-center overflow-hidden rounded-t-[1.75rem] bg-mist px-6 pt-16 pb-20 xs:min-h-84 xs:rounded-t-4xl xs:px-8 xs:pt-19 xs:pb-24 md:min-h-92 md:px-11 md:pt-20 md:pb-24 laptop:min-h-100 laptop:rounded-t-[2.25rem] laptop:px-14 laptop:pt-24 laptop:pb-28"
 		>
 			<!-- Same BG stack as Hero -->
 			<div
-				class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+				class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
 				aria-hidden="true"
 			>
 			</div>
 			<div
-				class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+				class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
 				aria-hidden="true"
 			>
 			</div>
 			<div
-				class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+				class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
 				aria-hidden="true"
 			>
 			</div>
 			<!-- Bottom fade into #E2F0F0 -->
 			<div
-				class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.18)_28%,rgb(226_240_240/0.55)_58%,rgb(226_240_240/0.88)_82%,#E2F0F0_100%)]"
+				class="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[42%] bg-hero-mist-fade"
 				aria-hidden="true"
 			>
 			</div>
@@ -79,7 +79,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 					class:list={[
 						'm-0 font-display text-ink',
 						isAbout
-							? 'max-w-[44rem] text-[clamp(1.4375rem,2.4vw,1.8125rem)] font-semibold leading-[1.45] tracking-[-0.015em] min-[900px]:max-w-[40rem] laptop:max-w-[46rem]'
+							? 'max-w-176 text-[clamp(1.4375rem,2.4vw,1.8125rem)] font-semibold leading-[1.45] tracking-[-0.015em] min-[900px]:max-w-160 laptop:max-w-184'
 							: 'shrink-0 text-[clamp(2.25rem,4.6vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.035em]',
 					]}
 				>
@@ -95,7 +95,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 				</h2>
 
 				<div
-					class="relative w-full max-w-[19rem] xs:max-w-[22rem] min-[900px]:max-w-[25rem] laptop:max-w-[27rem]"
+					class="relative w-full max-w-76 xs:max-w-88 min-[900px]:max-w-100 laptop:max-w-108"
 				>
 					<div
 						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 xs:inset-x-2 xs:-bottom-5 xs:h-11"

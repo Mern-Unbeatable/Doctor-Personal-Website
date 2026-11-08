@@ -133,7 +133,7 @@
 		name="message"
 		rows="4"
 		placeholder={CONTACT_FORM.messagePlaceholder}
-		class="{FORM_FIELD_CLASS} min-h-[7.5rem] flex-1 resize-none"
+		class="{FORM_FIELD_CLASS} min-h-30 flex-1 resize-none"
 	></textarea>
 
 	<button

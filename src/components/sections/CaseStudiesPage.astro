@@ -21,22 +21,22 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
 			aria-hidden="true"
 		>
 		</div>
@@ -62,7 +62,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 							href={study.href}
 							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-4"
 						>
-							<figure class="relative m-0 min-h-[12rem] overflow-hidden rounded-[1.35rem] xs:rounded-[1.5rem] min-[480px]:min-h-0 laptop:rounded-[1.75rem]">
+							<figure class="relative m-0 min-h-48 overflow-hidden rounded-[1.35rem] xs:rounded-3xl min-[480px]:min-h-0 laptop:rounded-[1.75rem]">
 								<img
 									src={study.image.src}
 									alt={study.image.alt}
@@ -73,7 +73,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 									decoding="async"
 								/>
 							</figure>
-							<div class="flex min-h-[12rem] flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white xs:min-h-[13rem] xs:rounded-[1.5rem] xs:p-6 laptop:rounded-[1.75rem] laptop:p-7">
+							<div class="flex min-h-48 flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white xs:min-h-52 xs:rounded-3xl xs:p-6 laptop:rounded-[1.75rem] laptop:p-7">
 								<h2 class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]">
 									{study.title}
 								</h2>

@@ -32,11 +32,11 @@ const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
 const splitRowClass =
 	'flex flex-col items-stretch gap-8 md:gap-10 laptop:flex-row laptop:items-center laptop:justify-between laptop:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
 const splitCopyClass =
-	'flex w-full flex-col justify-center laptop:w-fit laptop:max-w-[36rem] laptop:shrink-0';
+	'flex w-full flex-col justify-center laptop:w-fit laptop:max-w-xl laptop:shrink-0';
 const splitMediaClass =
-	'm-0 mx-auto w-full max-w-[28rem] laptop:mx-0 laptop:w-[min(46%,32rem)] laptop:max-w-none laptop:shrink-0';
+	'm-0 mx-auto w-full max-w-md laptop:mx-0 laptop:w-[min(46%,32rem)] laptop:max-w-none laptop:shrink-0';
 const splitImageClass =
-	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center xs:rounded-[1.75rem] md:rounded-[2rem] laptop:rounded-[2.25rem]';
+	'aspect-6/5 h-auto w-full rounded-3xl object-cover object-center xs:rounded-[1.75rem] md:rounded-4xl laptop:rounded-[2.25rem]';
 ---
 
 <article
@@ -48,22 +48,22 @@ const splitImageClass =
 		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-[repeating-linear-gradient(90deg,rgb(181_201_204/0.55)_0px,rgb(255_255_255/0.28)_10px,rgb(192_212_214/0.4)_22px,rgb(255_255_255/0.5)_26px,rgb(181_201_204/0.6)_30px,rgb(192_212_214/0.35)_48px)]"
+			class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_48%,rgb(255_255_255/0.22)_0%,transparent_68%)]"
+			class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
 			aria-hidden="true"
 		>
 		</div>
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
+			class="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[55%] bg-[linear-gradient(to_bottom,transparent_0%,rgb(226_240_240/0.35)_40%,rgb(226_240_240/0.82)_72%,#E2F0F0_100%)]"
 			aria-hidden="true"
 		>
 		</div>
@@ -71,7 +71,7 @@ const splitImageClass =
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
 			<h1
 				id={headingId}
-				class="m-0 max-w-[48rem] font-display text-[clamp(1.85rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
+				class="m-0 max-w-3xl font-display text-[clamp(1.85rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
 			>
 				{service.title}
 			</h1>
@@ -85,7 +85,7 @@ const splitImageClass =
 				alt={service.image.alt}
 				width={service.image.width}
 				height={service.image.height}
-				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center xs:rounded-[1.75rem] md:rounded-[2rem] laptop:rounded-[2.25rem]"
+				class="aspect-[2.05/1] h-auto w-full rounded-3xl object-cover object-center xs:rounded-[1.75rem] md:rounded-4xl laptop:rounded-[2.25rem]"
 				loading="eager"
 				decoding="async"
 				fetchpriority="high"

@@ -15,7 +15,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-[2rem] xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
 		>
 			<svg
 				class="pointer-events-none absolute -left-2 top-[42%] z-0 h-[min(58%,15rem)] w-[min(78%,42rem)] -translate-y-1/2 text-white/30 md:top-1/2 md:w-[58%]"
@@ -81,13 +81,13 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				<div class="min-w-0 flex-1 overflow-hidden">
 					<div
 						data-carousel-track
-						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+						class="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
 					>
 						{
 							PATIENT_REVIEWS.map((review) => (
 								<article
 									data-carousel-card
-									class="flex w-[min(88vw,22rem)] shrink-0 snap-start flex-col justify-between rounded-[1.35rem] bg-surface p-6 text-ink xs:w-[24rem] xs:rounded-[1.5rem] xs:p-7 md:w-[26rem] laptop:w-[28rem]"
+									class="flex w-[min(88vw,22rem)] shrink-0 snap-start flex-col justify-between rounded-[1.35rem] bg-surface p-6 text-ink xs:w-[24rem] xs:rounded-3xl xs:p-7 md:w-104 laptop:w-md"
 								>
 									<p class="m-0 font-body text-[clamp(1.05rem,2vw,1.25rem)] font-normal leading-relaxed text-ink">
 										“{review.quote}”
