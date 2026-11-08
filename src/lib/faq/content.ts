@@ -86,6 +86,9 @@ export const FAQ_PAGE_ITEMS: readonly FaqItem[] = [
 	},
 ] as const;
 
+/** Figma shows this question expanded when the home strip first loads. */
+export const FAQ_DEFAULT_OPEN_ID = 'appointment-required';
+
 export const FAQ_LAYOUT = {
 	sectionId: 'faq',
 	headingId: 'faq-heading',

@@ -1,68 +1,68 @@
 ---
 import { ChevronDown, ChevronRight } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import { FAQ_CTA, FAQ_HEADING, FAQ_ITEMS, FAQ_LAYOUT } from '../../lib/faq/content';
+import {
+	FAQ_CTA,
+	FAQ_DEFAULT_OPEN_ID,
+	FAQ_HEADING,
+	FAQ_ITEMS,
+	FAQ_LAYOUT,
+} from '../../lib/faq/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 ---
 
 <section
 	id={FAQ_LAYOUT.sectionId}
 	aria-labelledby={FAQ_LAYOUT.headingId}
-	class="w-full bg-surface py-[clamp(3rem,7vw,5rem)]"
+	class="w-full bg-surface py-[clamp(3rem,9vw,8rem)]"
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="grid grid-cols-1 gap-10 md:gap-12 laptop:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] laptop:items-start laptop:gap-16"
+			data-faq-grid
+			class="grid grid-cols-1 gap-10 md:gap-12 laptop:grid-cols-[minmax(0,0.77fr)_minmax(0,1fr)] laptop:items-start laptop:gap-16"
 		>
-			<div class="flex flex-col items-start gap-6 xs:gap-7">
+			<div class="flex flex-col items-start gap-8">
 				<h2
 					id={FAQ_LAYOUT.headingId}
-					class="m-0 max-w-[8ch] font-display text-[clamp(2.5rem,5.5vw,4rem)] font-bold leading-[0.95] tracking-[-0.03em] text-ink"
+					class="m-0 font-display text-[clamp(2rem,3.1vw,3rem)] font-bold leading-none tracking-[-0.03em] text-ink"
 				>
 					{FAQ_HEADING}
 				</h2>
 
+				<!-- Figma CTA: single dark button, text + inline arrow -->
 				<a
+					data-faq-cta
 					href={FAQ_CTA.href}
-					class="inline-flex items-center gap-3 rounded-2xl bg-feature py-3 pl-5 pr-2 no-underline transition hover:brightness-95 xs:gap-4 xs:rounded-[1.15rem] xs:py-3.5 xs:pl-6 xs:pr-2.5"
+					class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white no-underline transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
 				>
-					<span class="font-body text-[0.9375rem] font-medium leading-normal text-white xs:text-[1rem]">
-						{FAQ_CTA.label}
-					</span>
-					<span
-						class="inline-flex size-9 items-center justify-center rounded-[0.7rem] bg-brand text-white xs:size-10 xs:rounded-xl"
-						aria-hidden="true"
-					>
-						<ArrowUpRight class="size-4 xs:size-5" />
-					</span>
+					{FAQ_CTA.label}
+					<ArrowUpRight class="size-4" />
 				</a>
 			</div>
 
-			<div class="relative min-w-0">
-				<!-- Continuous rail - same x as card left edge / marker center -->
-				<div
-					class="pointer-events-none absolute bottom-3 left-2 top-3 z-0 w-px bg-ink/25"
-					aria-hidden="true"
-				></div>
-
-				<ul class="relative z-10 m-0 flex list-none flex-col gap-3 p-0 xs:gap-3.5">
-					{FAQ_ITEMS.map((item) => (
+			<ul class="m-0 flex min-w-0 list-none flex-col gap-4 p-0">
+				{
+					FAQ_ITEMS.map((item) => (
 						<li>
+							<!-- Closed: thin rail + marker pill on the left. Open: filled slate card (Figma). -->
 							<details
+								data-faq-item
 								id={`faq-item-${item.id}`}
-								class="group relative ml-2 rounded-[1.25rem] text-ink open:bg-feature open:text-white open:shadow-[0_12px_28px_rgb(20_20_20/0.12)] xs:rounded-3xl"
+								open={item.id === FAQ_DEFAULT_OPEN_ID}
+								class="group rounded-none border-l border-brand-soft text-ink transition open:rounded-[1.75rem] open:border-transparent open:bg-feature open:text-surface open:shadow-[0_20px_40px_rgb(20_20_20/0.12)]"
 							>
-								<!-- Pill centered on rail / open-card left edge -->
-								<span
-									class="pointer-events-none absolute left-0 top-[1.15rem] z-20 h-3.5 w-1.5 -translate-x-1/2 rounded-[0.2rem] bg-ink/55 group-open:bg-white xs:top-[1.35rem] xs:h-4"
-									aria-hidden="true"
-								></span>
-
 								<summary
-									class="flex cursor-pointer list-none items-start justify-between gap-4 py-4 pl-5 pr-4 text-left marker:content-none [&::-webkit-details-marker]:hidden xs:py-5 xs:pl-6 xs:pr-5"
+									class="relative flex cursor-pointer list-none items-start justify-between gap-4 rounded-[1.75rem] px-6 py-6 text-left marker:content-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft group-open:pt-5.5 group-open:pb-1 xs:px-8 xs:py-8 [&::-webkit-details-marker]:hidden"
 								>
+									<!-- Inside the summary so the pill stays visible while the item is closed -->
 									<span
-										class="min-w-0 flex-1 font-display text-[clamp(1.05rem,2vw,1.25rem)] font-bold leading-snug tracking-[-0.02em]"
+										data-faq-marker
+										class="pointer-events-none absolute top-1/2 -left-px z-10 h-5 w-1.5 -translate-y-1/2 rounded-sm bg-brand-soft group-open:top-9.5 group-open:left-0 group-open:bg-white"
+										aria-hidden="true"
+									></span>
+									<span
+										data-faq-question
+										class="min-w-0 flex-1 font-body text-[clamp(1.125rem,1.7vw,1.5rem)] font-normal leading-snug"
 									>
 										{item.question}
 									</span>
@@ -70,21 +70,19 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 										class="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center"
 										aria-hidden="true"
 									>
-										<ChevronRight class="size-5 group-open:hidden" strokeWidth={2} />
-										<ChevronDown class="hidden size-5 group-open:block" strokeWidth={2} />
+										<ChevronRight class="size-6 group-open:hidden" strokeWidth={1.5} />
+										<ChevronDown class="hidden size-6 group-open:block" strokeWidth={1.5} />
 									</span>
 								</summary>
 
-								<p
-									class="m-0 pb-4 pl-5 pr-4 font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 xs:pb-5 xs:pl-6 xs:pr-5 xs:text-[1rem]"
-								>
+								<p class="m-0 px-6 pb-5.5 font-body text-base font-normal leading-snug text-surface/90 xs:pr-16 xs:pl-8 xs:text-lg">
 									{item.answer}
 								</p>
 							</details>
 						</li>
-					))}
-				</ul>
-			</div>
+					))
+				}
+			</ul>
 		</div>
 	</div>
 </section>
