@@ -19,7 +19,11 @@ describe('terms content', () => {
 			'Acceptance of Terms',
 			'Use of Website',
 			'User Responsibilities',
+			'Medical Disclaimer',
+			'Appointments',
 			'Privacy & Data Protection',
+			'Intellectual Property',
+			'Limitation of Liability',
 			'Changes to Terms',
 			'Final Note',
 		]);

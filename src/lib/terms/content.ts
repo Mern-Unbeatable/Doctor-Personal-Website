@@ -74,12 +74,57 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 		],
 	},
 	{
+		id: 'medical-disclaimer',
+		heading: 'Medical Disclaimer',
+		blocks: [
+			{
+				type: 'paragraph',
+				body: 'Information on this website is for general guidance only and is not a substitute for a consultation. For urgent medical concerns, contact your nearest emergency service.',
+			},
+		],
+	},
+	{
+		id: 'appointments',
+		heading: 'Appointments',
+		blocks: [
+			{
+				type: 'list',
+				intro: 'When booking an appointment:',
+				items: [
+					'Submitting a request does not guarantee a time slot until it is confirmed',
+					'Please let us know in advance if you need to reschedule or cancel',
+					'Consultation timings and fees may change without prior notice',
+				],
+			},
+		],
+	},
+	{
 		id: 'privacy',
 		heading: 'Privacy & Data Protection',
 		blocks: [
 			{
 				type: 'paragraph',
 				body: 'Your personal information is handled according to our Privacy Policy. By using this website, you consent to the collection and use of data as described on the Privacy Policy page.',
+			},
+		],
+	},
+	{
+		id: 'intellectual-property',
+		heading: 'Intellectual Property',
+		blocks: [
+			{
+				type: 'paragraph',
+				body: 'All text, images, and other content on this website belong to Dr. Kamrul or are used with permission. You may not copy or reuse them without written consent.',
+			},
+		],
+	},
+	{
+		id: 'liability',
+		heading: 'Limitation of Liability',
+		blocks: [
+			{
+				type: 'paragraph',
+				body: 'We work to keep the website accurate and available, but we do not guarantee that it will always be error-free or uninterrupted. We are not liable for losses arising from use of the website, to the extent permitted by law.',
 			},
 		],
 	},
