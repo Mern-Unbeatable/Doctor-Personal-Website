@@ -65,6 +65,17 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
 		],
 	},
 	{
+		id: 'how-we-share',
+		heading: 'How We Share Your Information',
+		kind: 'numbered-list',
+		items: [
+			'We do not sell your personal information to anyone',
+			'With service providers that help us run the website, such as hosting and email delivery',
+			'With other healthcare professionals, when you ask us to or when your care requires it',
+			'When required by law, regulation, or a valid legal request',
+		],
+	},
+	{
 		id: 'privacy-rights',
 		heading: 'Your Privacy Rights',
 		kind: 'numbered-list',
@@ -76,12 +87,36 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
 		],
 	},
 	{
+		id: 'data-retention',
+		heading: 'Data Retention',
+		kind: 'paragraphs',
+		bodies: [
+			'We keep personal information only for as long as it is needed for the purposes described in this policy, or as required by law and professional standards.',
+		],
+	},
+	{
+		id: 'cookies',
+		heading: 'Cookies & Usage Data',
+		kind: 'paragraphs',
+		bodies: [
+			'Our website may use cookies and similar technologies to keep pages working properly and to understand how the site is used. You can control cookies through your browser settings.',
+		],
+	},
+	{
 		id: 'data-protection',
 		heading: 'Data Protection & Security',
 		kind: 'paragraphs',
 		bodies: [
 			'We implement appropriate technical and organizational measures to protect your personal data against unauthorized access, alteration, disclosure, or destruction.',
 			'While we strive to protect your information, no online transmission or storage method is 100% secure.',
+		],
+	},
+	{
+		id: 'children',
+		heading: "Children's Privacy",
+		kind: 'paragraphs',
+		bodies: [
+			'Our website is intended for adults. Appointments for a child should be requested by a parent or legal guardian.',
 		],
 	},
 	{

@@ -19,8 +19,12 @@ describe('privacy content', () => {
 		expect(PRIVACY_SECTIONS.map((section) => section.heading)).toEqual([
 			'Information We Collect',
 			'How We Use Your Information',
+			'How We Share Your Information',
 			'Your Privacy Rights',
+			'Data Retention',
+			'Cookies & Usage Data',
 			'Data Protection & Security',
+			"Children's Privacy",
 			'Third-Party Links',
 			'Related Policies',
 		]);
