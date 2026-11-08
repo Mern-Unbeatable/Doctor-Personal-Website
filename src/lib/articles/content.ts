@@ -57,4 +57,6 @@ export const ARTICLES: readonly Article[] = [
 export const ARTICLES_LAYOUT = {
 	sectionId: 'articles',
 	headingId: 'articles-heading',
+	/** Figma home card photo: 326 x 307 frame (width / height). */
+	cardImageAspect: '326 / 307',
 } as const;
