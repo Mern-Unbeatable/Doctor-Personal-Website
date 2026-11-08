@@ -8,7 +8,7 @@ import {
 	BOOK_APPOINTMENT_TITLE,
 } from '../../lib/book-appointment/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-import BookAppointmentForm from './BookAppointmentForm.svelte';
+import BookAppointmentForm from './BookAppointmentForm.astro';
 ---
 
 <article
@@ -17,7 +17,7 @@ import BookAppointmentForm from './BookAppointmentForm.svelte';
 	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
 	<div
-		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -53,7 +53,7 @@ import BookAppointmentForm from './BookAppointmentForm.svelte';
 	<div class={`${SITE_CONTAINER} pt-[clamp(1.25rem,3vw,2.25rem)]`}>
 		<section
 			aria-label="Appointment hours"
-			class="overflow-hidden rounded-[1.5rem] bg-feature p-4 text-white min-[375px]:rounded-[1.75rem] min-[375px]:p-5 min-[768px]:rounded-[2rem] min-[768px]:p-6 min-[1020px]:p-7"
+			class="overflow-hidden rounded-[1.5rem] bg-feature p-4 text-white xs:rounded-[1.75rem] xs:p-5 md:rounded-[2rem] md:p-6 laptop:p-7"
 		>
 			<div class="overflow-x-auto">
 				<table class="w-full min-w-[28rem] border-separate border-spacing-y-3 text-left">
@@ -64,10 +64,10 @@ import BookAppointmentForm from './BookAppointmentForm.svelte';
 									<th
 										scope="col"
 										class:list={[
-											'm-0 px-4 py-3.5 font-display text-[clamp(1rem,1.6vw,1.25rem)] font-bold leading-none tracking-[-0.02em] min-[375px]:px-5 min-[375px]:py-4 min-[768px]:px-7',
-											index === 0 && 'rounded-l-[1rem] min-[375px]:rounded-l-[1.15rem]',
+											'm-0 px-4 py-3.5 font-display text-[clamp(1rem,1.6vw,1.25rem)] font-bold leading-none tracking-[-0.02em] xs:px-5 xs:py-4 md:px-7',
+											index === 0 && 'rounded-l-[1rem] xs:rounded-l-[1.15rem]',
 											index === BOOK_APPOINTMENT_SCHEDULE.headers.length - 1 &&
-												'rounded-r-[1rem] min-[375px]:rounded-r-[1.15rem]',
+												'rounded-r-[1rem] xs:rounded-r-[1.15rem]',
 										]}
 									>
 										{header}
@@ -80,13 +80,13 @@ import BookAppointmentForm from './BookAppointmentForm.svelte';
 						{
 							BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => (
 								<tr class="bg-white text-ink">
-									<td class="m-0 rounded-l-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug min-[375px]:rounded-l-[1.15rem] min-[375px]:px-5 min-[375px]:py-4 min-[768px]:px-7">
+									<td class="m-0 rounded-l-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-l-[1.15rem] xs:px-5 xs:py-4 md:px-7">
 										{row.week}
 									</td>
-									<td class="m-0 px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug min-[375px]:px-5 min-[375px]:py-4 min-[768px]:px-7">
+									<td class="m-0 px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:px-5 xs:py-4 md:px-7">
 										{row.place}
 									</td>
-									<td class="m-0 rounded-r-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug min-[375px]:rounded-r-[1.15rem] min-[375px]:px-5 min-[375px]:py-4 min-[768px]:px-7">
+									<td class="m-0 rounded-r-[1rem] px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-r-[1.15rem] xs:px-5 xs:py-4 md:px-7">
 										{row.timing}
 									</td>
 								</tr>
@@ -98,7 +98,7 @@ import BookAppointmentForm from './BookAppointmentForm.svelte';
 		</section>
 
 		<div class="mt-[clamp(4.5rem,10.5vw,6.75rem)]">
-			<BookAppointmentForm client:visible />
+			<BookAppointmentForm />
 		</div>
 	</div>
 </article>

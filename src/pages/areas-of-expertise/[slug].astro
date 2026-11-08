@@ -1,20 +1,16 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ExpertiseDetail from '../../components/sections/ExpertiseDetail.astro';
-import { EXPERTISE_PAGE_CARDS, getExpertiseBySlug } from '../../lib/expertise/content';
+import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
 
 export function getStaticPaths() {
 	return EXPERTISE_PAGE_CARDS.map((item) => ({
 		params: { slug: item.slug },
+		props: { item },
 	}));
 }
 
-const { slug } = Astro.params;
-const item = getExpertiseBySlug(slug ?? '');
-
-if (!item) {
-	return Astro.redirect('/areas-of-expertise');
-}
+const { item } = Astro.props;
 ---
 
 <Layout

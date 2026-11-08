@@ -17,11 +17,16 @@
 }
 
 @theme {
+	--breakpoint-xs: 23.4375rem; /* 375px */
+	--breakpoint-laptop: 63.75rem; /* 1020px */
+
 	/* Acumin when Adobe kit is added; Figtree Variable loads now so text matches Figma weight/size */
 	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 	--font-display: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 	--font-body: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 
+	--color-mist: #b5c9cc;
+	--color-mist-light: #c0d4d6;
 	--color-brand: #36565f;
 	--color-brand-soft: #5f8190;
 	--color-feature: #607d8b;
@@ -32,4 +37,21 @@
 	--color-ink-deep: #2b2b2b;
 	--color-muted: #6b7c84;
 	--color-line: rgb(20 20 20 / 0.12);
+}
+
+/* Hero backdrop layers (stacked, decorative). */
+@utility bg-hero-glow {
+	background-image: radial-gradient(ellipse 78% 70% at 50% 42%,rgb(255 255 255/0.42) 0%,rgb(192 212 214/0.55) 45%,#C0D4D6 78%,#B5C9CC 100%);
+}
+
+@utility bg-hero-stripes {
+	background-image: repeating-linear-gradient(90deg,rgb(181 201 204/0.55) 0px,rgb(255 255 255/0.28) 10px,rgb(192 212 214/0.4) 22px,rgb(255 255 255/0.5) 26px,rgb(181 201 204/0.6) 30px,rgb(192 212 214/0.35) 48px);
+}
+
+@utility bg-hero-core {
+	background-image: radial-gradient(ellipse 50% 55% at 50% 48%,rgb(255 255 255/0.22) 0%,transparent 68%);
+}
+
+@utility bg-hero-mist-fade {
+	background-image: linear-gradient(to bottom,transparent 0%,rgb(226 240 240/0.18) 28%,rgb(226 240 240/0.55) 58%,rgb(226 240 240/0.88) 82%,#E2F0F0 100%);
 }

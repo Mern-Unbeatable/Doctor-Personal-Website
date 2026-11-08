@@ -18,7 +18,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
 	<div
-		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -53,7 +53,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 	<div class={`${SITE_CONTAINER} pt-[clamp(1.25rem,3vw,2.25rem)]`}>
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[768px]:grid-cols-2 min-[768px]:gap-6"
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6"
 		>
 			{
 				CASE_STUDIES_PAGE.map((study) => (
@@ -62,7 +62,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 							href={study.href}
 							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-4"
 						>
-							<figure class="relative m-0 min-h-[12rem] overflow-hidden rounded-[1.35rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-0 min-[1020px]:rounded-[1.75rem]">
+							<figure class="relative m-0 min-h-[12rem] overflow-hidden rounded-[1.35rem] xs:rounded-[1.5rem] min-[480px]:min-h-0 laptop:rounded-[1.75rem]">
 								<img
 									src={study.image.src}
 									alt={study.image.alt}
@@ -73,19 +73,19 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 									decoding="async"
 								/>
 							</figure>
-							<div class="flex min-h-[12rem] flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:min-h-[13rem] min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
+							<div class="flex min-h-[12rem] flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white xs:min-h-[13rem] xs:rounded-[1.5rem] xs:p-6 laptop:rounded-[1.75rem] laptop:p-7">
 								<h2 class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]">
 									{study.title}
 								</h2>
-								<div class="flex items-center justify-between gap-3 rounded-2xl bg-surface py-2.5 pl-4 pr-2 min-[375px]:rounded-[1.15rem] min-[375px]:py-3 min-[375px]:pl-5 min-[375px]:pr-2.5">
-									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal text-ink min-[375px]:text-[1rem]">
+								<div class="flex items-center justify-between gap-3 rounded-2xl bg-surface py-2.5 pl-4 pr-2 xs:rounded-[1.15rem] xs:py-3 xs:pl-5 xs:pr-2.5">
+									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal text-ink xs:text-[1rem]">
 										{CASE_STUDIES_CARD_CTA}
 									</span>
 									<span
-										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-10 min-[375px]:rounded-xl"
+										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep xs:size-10 xs:rounded-xl"
 										aria-hidden="true"
 									>
-										<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+										<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none">
 											<path
 												d="M7 17L17 7M17 7H9M17 7V15"
 												stroke="currentColor"
@@ -103,16 +103,16 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 			}
 		</ul>
 
-		<div class="mt-10 flex justify-center min-[768px]:mt-12">
+		<div class="mt-10 flex justify-center md:mt-12">
 			<button
 				type="button"
-				class="inline-flex items-center gap-2.5 rounded-xl bg-brand py-2.5 pl-4 pr-2 text-white no-underline transition hover:bg-ink-deep min-[375px]:gap-3 min-[375px]:rounded-[0.9rem] min-[375px]:py-3 min-[375px]:pl-5"
+				class="inline-flex items-center gap-2.5 rounded-xl bg-brand py-2.5 pl-4 pr-2 text-white no-underline transition hover:bg-ink-deep xs:gap-3 xs:rounded-[0.9rem] xs:py-3 xs:pl-5"
 			>
 				<span class="font-body text-[0.9375rem] font-medium leading-normal">
 					{CASE_STUDIES_SHOW_MORE}
 				</span>
 				<span
-					class="inline-flex size-8 items-center justify-center rounded-lg bg-feature text-white min-[375px]:size-9"
+					class="inline-flex size-8 items-center justify-center rounded-lg bg-feature text-white xs:size-9"
 					aria-hidden="true"
 				>
 					<svg class="size-3.5" viewBox="0 0 24 24" fill="none">

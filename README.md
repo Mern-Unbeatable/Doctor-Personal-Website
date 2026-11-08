@@ -21,10 +21,11 @@ Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Optimize
 
 ## Features
 
-- Brand-ready shell: sticky **navbar**, homepage **placeholder section**, and **footer**
+- Full multi-page site: home, about, services, blog, case studies, expertise, FAQ, contact, booking, legal pages
 - Shared `Layout` with SEO basics (canonical URL, Open Graph, Twitter cards)
 - Tailwind design tokens centralized in `src/styles/global.css`
-- Security response headers via middleware and `public/_headers`
+- Security and cache headers declared in `vercel.json` (applied by Vercel at the edge)
+- Appointment form with validation that opens a prefilled email (works without a backend)
 - Sitemap generation and `robots.txt`
 - Accessible skip link and semantic landmarks
 - CI pipeline: unit tests, production build, and E2E in parallel
@@ -86,22 +87,27 @@ npm run preview
 
 ```text
 Doctor-Personal-Website/
-├── public/                 # Static assets, robots, edge headers
+├── public/                 # Static assets (images, robots.txt, favicon)
+├── scripts/                # Image optimisation helpers
 ├── src/
 │   ├── components/
-│   │   ├── layout/         # Navbar, Footer
-│   │   └── sections/       # Homepage sections
-│   ├── layouts/            # Shared page layout
-│   ├── pages/              # Routes (index, 404)
-│   ├── styles/             # Global CSS + theme tokens
-│   ├── middleware.ts       # Security and cache headers
-│   └── env.d.ts
+│   │   ├── layout/         # Navbar, Footer, GetInTouch, BackToTop
+│   │   ├── sections/       # Page sections (static Astro components)
+│   │   └── ui/             # Small shared pieces (buttons, icons, AppointmentForm island)
+│   ├── layouts/            # Shared page layout (SEO, skip link)
+│   ├── lib/
+│   │   ├── <feature>/content.ts   # Copy + data, one module per feature, each with tests
+│   │   ├── contact/appointment.ts # Form validation + mailto builder
+│   │   └── ui/             # Shared class strings and the carousel script
+│   ├── pages/              # Routes; dynamic pages receive items via getStaticPaths props
+│   └── styles/             # Tailwind v4 theme tokens (colors, breakpoints, hero layers)
 ├── e2e/                    # Playwright specs
-├── .github/workflows/      # CI
-├── astro.config.mjs
-├── package.json
-└── README.md
+├── vercel.json             # Response headers and caching
+├── .github/workflows/      # CI (type check, unit, build, e2e)
+└── astro.config.mjs
 ```
+
+Svelte is used only where interaction needs it (`AppointmentForm`). Everything else is static Astro.
 
 ---
 
@@ -112,6 +118,8 @@ Doctor-Personal-Website/
 | `npm run dev` | Start local development server |
 | `npm run build` | Create production build |
 | `npm run preview` | Preview the production build locally |
+| `npm run check` | Type-check Astro, Svelte and TypeScript |
+| `npm run verify` | Type check, unit tests, and production build |
 | `npm run test` | Run Vitest once |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run test:e2e` | Run Playwright E2E suite |
@@ -125,7 +133,7 @@ Doctor-Personal-Website/
 2. Adjust colors and fonts in `src/styles/global.css` (`@theme`).
 3. Set `PUBLIC_SITE_URL` (or `site` in `astro.config.mjs`) to your production domain.
 4. Replace placeholder contact phone, social profile URLs, and clinic address with real details.
-5. Wire contact / booking forms to a real email or form provider before launch.
+5. The appointment form opens an email to `CONTACT_SUPPORT.email` in `src/lib/contact/content.ts`. For server-side delivery, swap the `window.location.href` line in `AppointmentForm.svelte` for a request to a form provider.
 
 ---
 
@@ -133,11 +141,12 @@ Doctor-Personal-Website/
 
 GitHub Actions runs on push and pull requests:
 
-1. **Vitest**: unit / component checks  
-2. **Build**: production Astro build  
-3. **Playwright**: full-page E2E  
+1. **Type check**: `astro check`  
+2. **Vitest**: content, form logic, and rendered-section checks (alt text, landmarks, no broken internal links)  
+3. **Build**: production Astro build  
+4. **Playwright**: full-page E2E  
 
-All three must pass before the quality gate succeeds.
+All four must pass before the quality gate succeeds.
 
 ---
 

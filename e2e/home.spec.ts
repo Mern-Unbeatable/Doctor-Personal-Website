@@ -45,3 +45,16 @@ test.describe('Home page', () => {
 		await page.screenshot({ path: 'e2e/artifacts/home-full.png', fullPage: true });
 	});
 });
+
+test('home sections stay inside the centred page container on wide screens', async ({ page }) => {
+	await page.setViewportSize({ width: 1900, height: 900 });
+	await page.goto('/');
+	for (const id of ['about', 'why-choose', 'expertise']) {
+		const inner = page.locator(`#${id} > div`).first();
+		await inner.scrollIntoViewIfNeeded();
+		const box = await inner.boundingBox();
+		expect(box, id).not.toBeNull();
+		expect(box!.x, `${id} should have side margins`).toBeGreaterThan(100);
+		expect(box!.width, `${id} should be capped`).toBeLessThanOrEqual(1440);
+	}
+});

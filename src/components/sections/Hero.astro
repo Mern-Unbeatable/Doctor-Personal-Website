@@ -1,5 +1,93 @@
 ---
-import Hero from './Hero.svelte';
+import Navbar from '../layout/Navbar.astro';
+import ButtonLink from '../ui/ButtonLink.svelte';
+import StatGroup from '../ui/StatGroup.svelte';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
+import {
+	HERO_CREDENTIALS,
+	HERO_IMAGE,
+	HERO_PRIMARY_CTA,
+	HERO_STATS,
+	HERO_TITLE,
+} from '../../lib/hero/content';
 ---
 
-<Hero client:idle />
+<section
+	id="hero"
+	aria-labelledby="hero-heading"
+	class="relative isolate h-screen min-h-screen w-full overflow-hidden bg-mist"
+>
+	<!-- Figma hero BG: slightly deeper #C0D4D6 + soft white center + bottom fade to white -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
+	></div>
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-[-2%] z-0 scale-105 opacity-[0.5] blur-[2.5px] bg-hero-stripes"
+	></div>
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 z-0 bg-hero-core"
+	></div>
+	<!-- Bottom: bg fades softly into #E2F0F0 (Figma mist blend) -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[42%] bg-hero-mist-fade"
+	></div>
+	<Navbar placement="overlay" />
+
+	<div
+		class="pointer-events-none absolute inset-x-0 top-[36%] z-1 w-full -translate-y-1/2 max-md:relative max-md:top-auto max-md:pt-24 max-md:translate-y-0"
+	>
+		<div class={SITE_CONTAINER}>
+			<div class="@container relative w-full pl-5 pr-3 md:pl-6 md:pr-4">
+				<h1 id="hero-heading" class="m-0 w-full">
+					<span
+						class="block w-full whitespace-nowrap bg-linear-to-b from-[#5f737b] via-[#8a9ea6] to-[rgb(226_240_240/0.25)] bg-clip-text text-left font-display text-[clamp(3.25rem,15cqi,12.5rem)] font-bold leading-[0.84] tracking-[-0.045em] text-transparent max-md:whitespace-normal max-md:text-[clamp(2.5rem,13vw,4.5rem)] max-md:leading-none"
+					>
+						{HERO_TITLE}
+					</span>
+				</h1>
+				<p
+					class="absolute top-[calc(100%+0.85rem)] right-3 z-26 m-0 whitespace-nowrap text-right font-body text-[clamp(0.95rem,1.8cqi,1.15rem)] font-medium leading-tight tracking-[0.01em] text-brand-soft md:right-4 md:top-[calc(100%+1.15rem)] max-md:relative max-md:top-auto max-md:right-auto max-md:mt-3.5 max-md:text-center"
+				>
+					{HERO_CREDENTIALS}
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<div
+		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(86vh,52rem)] w-[min(72vw,50rem)] -translate-x-1/2 items-end justify-center max-md:relative max-md:left-auto max-md:mx-auto max-md:h-[min(68vh,33rem)] max-md:w-[min(94vw,30rem)] max-md:translate-x-0"
+	>
+		<img
+			src={HERO_IMAGE.src}
+			alt={HERO_IMAGE.alt}
+			width={HERO_IMAGE.width}
+			height={HERO_IMAGE.height}
+			class="block h-full w-auto max-w-full object-contain object-bottom mix-blend-screen mask-[linear-gradient(to_bottom,#000_0%,#000_78%,rgb(0_0_0/0.9)_88%,rgb(0_0_0/0.55)_95%,transparent_100%)]"
+			decoding="async"
+			loading="eager"
+			fetchpriority="high"
+		/>
+	</div>
+
+	<div
+		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:pb-8 max-md:pt-4"
+	>
+		<div class={SITE_CONTAINER}>
+			<div
+				class="flex flex-wrap items-end justify-between gap-5 px-3 md:px-4 max-md:flex-col max-md:items-stretch"
+			>
+				<ButtonLink
+					href={HERO_PRIMARY_CTA.href}
+					label={HERO_PRIMARY_CTA.label}
+					variant="solid"
+					class="max-md:w-full"
+				/>
+				<StatGroup items={HERO_STATS} class="max-md:w-full max-md:justify-between" />
+			</div>
+		</div>
+	</div>
+</section>

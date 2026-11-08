@@ -22,7 +22,7 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
 	<div
-		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -70,7 +70,7 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 						) : null}
 						{section.blocks.map((block) =>
 							block.type === 'paragraph' ? (
-								<p class={`${bodyClass} ${section.heading ? 'mt-3 min-[375px]:mt-4' : ''}`}>
+								<p class={`${bodyClass} ${section.heading ? 'mt-3 xs:mt-4' : ''}`}>
 									{section.id === 'privacy' ? (
 										<>
 											Your personal information is handled according to our{' '}
@@ -84,10 +84,10 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 									)}
 								</p>
 							) : (
-								<div class={section.heading ? 'mt-3 min-[375px]:mt-4' : ''}>
+								<div class={section.heading ? 'mt-3 xs:mt-4' : ''}>
 									{block.intro ? <p class={bodyClass}>{block.intro}</p> : null}
 									<ol
-										class={`m-0 list-decimal space-y-2 pl-5 ${block.intro ? 'mt-3 min-[375px]:mt-3.5' : ''} ${bodyClass}`}
+										class={`m-0 list-decimal space-y-2 pl-5 ${block.intro ? 'mt-3 xs:mt-3.5' : ''} ${bodyClass}`}
 									>
 										{block.items.map((item) => (
 											<li class="pl-1">{item}</li>

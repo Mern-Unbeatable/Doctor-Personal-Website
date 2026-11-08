@@ -19,7 +19,7 @@ import { SITE_CONTAINER } from '../lib/ui/classes';
 >
 	<section
 		aria-labelledby="not-found-heading"
-		class="relative isolate flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#B5C9CC] py-[clamp(3rem,8vw,5rem)]"
+		class="relative isolate flex min-h-dvh w-full items-center justify-center overflow-hidden bg-mist py-[clamp(3rem,8vw,5rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -55,7 +55,7 @@ import { SITE_CONTAINER } from '../lib/ui/classes';
 				</div>
 
 				<div
-					class="relative z-10 mt-[clamp(4.5rem,14vw,8.5rem)] w-full max-w-[28rem] rounded-[1.5rem] bg-feature px-7 py-9 text-center text-white shadow-[0_-10px_24px_rgb(255_255_255/0.1),0_18px_40px_rgb(20_20_20/0.12)] min-[375px]:rounded-[1.75rem] min-[375px]:px-9 min-[375px]:py-10 min-[768px]:max-w-[32rem] min-[768px]:rounded-[2rem] min-[768px]:px-12 min-[768px]:py-12"
+					class="relative z-10 mt-[clamp(4.5rem,14vw,8.5rem)] w-full max-w-[28rem] rounded-[1.5rem] bg-feature px-7 py-9 text-center text-white shadow-[0_-10px_24px_rgb(255_255_255/0.1),0_18px_40px_rgb(20_20_20/0.12)] xs:rounded-[1.75rem] xs:px-9 xs:py-10 md:max-w-[32rem] md:rounded-[2rem] md:px-12 md:py-12"
 				>
 					<h1
 						id="not-found-heading"
@@ -64,19 +64,19 @@ import { SITE_CONTAINER } from '../lib/ui/classes';
 						{NOT_FOUND_TITLE}
 					</h1>
 					<p
-						class="mx-auto mt-3 mb-0 max-w-[28ch] font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 min-[375px]:mt-4 min-[375px]:text-[1rem]"
+						class="mx-auto mt-3 mb-0 max-w-[28ch] font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 xs:mt-4 xs:text-[1rem]"
 					>
 						{NOT_FOUND_BODY}
 					</p>
 
 					<a
 						href={NOT_FOUND_CTA.href}
-						class="mt-7 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/25 bg-brand px-5 py-3 font-body text-[0.9375rem] font-medium text-white no-underline transition hover:bg-ink-deep min-[375px]:mt-8 min-[375px]:gap-3 min-[375px]:rounded-[0.9rem] min-[375px]:px-6 min-[375px]:py-3.5 min-[375px]:text-[1rem]"
+						class="mt-7 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/25 bg-brand px-5 py-3 font-body text-[0.9375rem] font-medium text-white no-underline transition hover:bg-ink-deep xs:mt-8 xs:gap-3 xs:rounded-[0.9rem] xs:px-6 xs:py-3.5 xs:text-[1rem]"
 					>
 						{NOT_FOUND_CTA.label}
 						<svg
 							viewBox="0 0 24 24"
-							class="size-4 shrink-0 min-[375px]:size-5"
+							class="size-4 shrink-0 xs:size-5"
 							aria-hidden="true"
 							fill="none"
 							stroke="currentColor"

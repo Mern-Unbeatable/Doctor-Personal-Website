@@ -1,20 +1,16 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import BlogDetail from '../../components/sections/BlogDetail.astro';
-import { BLOG_POSTS, getBlogPostBySlug } from '../../lib/blog/content';
+import { BLOG_POSTS } from '../../lib/blog/content';
 
 export function getStaticPaths() {
 	return BLOG_POSTS.map((post) => ({
 		params: { slug: post.slug },
+		props: { post },
 	}));
 }
 
-const { slug } = Astro.params;
-const post = getBlogPostBySlug(slug ?? '');
-
-if (!post) {
-	return Astro.redirect('/blog');
-}
+const { post } = Astro.props;
 ---
 
 <Layout

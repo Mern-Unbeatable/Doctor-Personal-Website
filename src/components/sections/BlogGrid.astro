@@ -25,16 +25,16 @@ const { embedded = false } = Astro.props;
 >
 	<div class={SITE_CONTAINER}>
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[900px]:grid-cols-2 min-[900px]:gap-3.5 min-[1020px]:gap-4"
+			class="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[900px]:grid-cols-2 min-[900px]:gap-3.5 laptop:gap-4"
 		>
 			{
 				BLOG_POSTS.map((post) => (
 					<li>
 						<a
 							href={post.href}
-							class="group grid h-full grid-cols-1 gap-2 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-2.5 min-[1020px]:gap-3"
+							class="group grid h-full grid-cols-1 gap-2 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-2.5 laptop:gap-3"
 						>
-							<figure class="relative m-0 min-h-[14rem] overflow-hidden rounded-[1.35rem] min-[375px]:min-h-[15rem] min-[375px]:rounded-[1.5rem] min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem] min-[1020px]:rounded-[1.75rem]">
+							<figure class="relative m-0 min-h-[14rem] overflow-hidden rounded-[1.35rem] xs:min-h-[15rem] xs:rounded-[1.5rem] min-[480px]:min-h-[18rem] laptop:min-h-[20rem] laptop:rounded-[1.75rem]">
 								<img
 									src={post.image.src}
 									alt={post.image.alt}
@@ -46,26 +46,26 @@ const { embedded = false } = Astro.props;
 								/>
 							</figure>
 
-							<div class="flex min-h-[14rem] flex-col gap-1.5 min-[375px]:min-h-[15rem] min-[375px]:gap-2 min-[480px]:min-h-[18rem] min-[1020px]:min-h-[20rem]">
-								<div class="flex flex-1 flex-col justify-between gap-8 rounded-[1.35rem] bg-feature p-5 text-white min-[375px]:rounded-[1.5rem] min-[375px]:p-6 min-[1020px]:gap-10 min-[1020px]:rounded-[1.75rem] min-[1020px]:p-7">
+							<div class="flex min-h-[14rem] flex-col gap-1.5 xs:min-h-[15rem] xs:gap-2 min-[480px]:min-h-[18rem] laptop:min-h-[20rem]">
+								<div class="flex flex-1 flex-col justify-between gap-8 rounded-[1.35rem] bg-feature p-5 text-white xs:rounded-[1.5rem] xs:p-6 laptop:gap-10 laptop:rounded-[1.75rem] laptop:p-7">
 									<h2 class="m-0 font-display text-[clamp(1rem,1.8vw,1.25rem)] leading-snug tracking-[-0.02em]">
 										<span class="font-bold">{post.titleLead}</span>{' '}
 										<span class="font-normal">{post.titleRest}</span>
 									</h2>
-									<p class="m-0 font-body text-[0.875rem] font-normal leading-normal text-white/90 min-[375px]:text-[0.9375rem]">
+									<p class="m-0 font-body text-[0.875rem] font-normal leading-normal text-white/90 xs:text-[0.9375rem]">
 										{post.meta}
 									</p>
 								</div>
 
-								<div class="flex items-center justify-between gap-3 rounded-[1.35rem] bg-feature py-2.5 pl-4 pr-2 text-white min-[375px]:rounded-[1.5rem] min-[375px]:py-3 min-[375px]:pl-5 min-[375px]:pr-2.5 min-[1020px]:rounded-[1.75rem]">
-									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal min-[375px]:text-[1rem]">
+								<div class="flex items-center justify-between gap-3 rounded-[1.35rem] bg-feature py-2.5 pl-4 pr-2 text-white xs:rounded-[1.5rem] xs:py-3 xs:pl-5 xs:pr-2.5 laptop:rounded-[1.75rem]">
+									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal xs:text-[1rem]">
 										{BLOG_CARD_CTA}
 									</span>
 									<span
-										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-10 min-[375px]:rounded-xl"
+										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep xs:size-10 xs:rounded-xl"
 										aria-hidden="true"
 									>
-										<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+										<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none">
 											<path
 												d="M7 17L17 7M17 7H9M17 7V15"
 												stroke="currentColor"
@@ -83,19 +83,19 @@ const { embedded = false } = Astro.props;
 			}
 		</ul>
 
-		<div class="mt-10 flex justify-center min-[375px]:mt-11 min-[1020px]:mt-12">
+		<div class="mt-10 flex justify-center xs:mt-11 laptop:mt-12">
 			<a
 				href={BLOG_SHOW_MORE.href}
-				class="inline-flex items-center gap-2.5 rounded-xl bg-feature py-1.5 pl-4 pr-1.5 no-underline transition hover:bg-brand min-[375px]:gap-3 min-[375px]:rounded-[0.9rem] min-[375px]:py-2 min-[375px]:pl-5 min-[375px]:pr-1.5"
+				class="inline-flex items-center gap-2.5 rounded-xl bg-feature py-1.5 pl-4 pr-1.5 no-underline transition hover:bg-brand xs:gap-3 xs:rounded-[0.9rem] xs:py-2 xs:pl-5 xs:pr-1.5"
 			>
-				<span class="font-body text-[0.875rem] font-medium leading-none text-white min-[375px]:text-[0.9375rem]">
+				<span class="font-body text-[0.875rem] font-medium leading-none text-white xs:text-[0.9375rem]">
 					{BLOG_SHOW_MORE.label}
 				</span>
 				<span
-					class="inline-flex size-7 items-center justify-center rounded-lg bg-brand text-white min-[375px]:size-8 min-[375px]:rounded-[0.65rem]"
+					class="inline-flex size-7 items-center justify-center rounded-lg bg-brand text-white xs:size-8 xs:rounded-[0.65rem]"
 					aria-hidden="true"
 				>
-					<svg class="size-3.5 min-[375px]:size-4" viewBox="0 0 24 24" fill="none">
+					<svg class="size-3.5 xs:size-4" viewBox="0 0 24 24" fill="none">
 						<path
 							d="M7 17L17 7M17 7H9M17 7V15"
 							stroke="currentColor"

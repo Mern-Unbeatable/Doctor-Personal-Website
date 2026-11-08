@@ -1,20 +1,16 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ServiceDetail from '../../components/sections/ServiceDetail.astro';
-import { SERVICES_PAGE_CARDS, getServiceBySlug } from '../../lib/services-page/content';
+import { SERVICES_PAGE_CARDS } from '../../lib/services-page/content';
 
 export function getStaticPaths() {
 	return SERVICES_PAGE_CARDS.map((service) => ({
 		params: { slug: service.slug },
+		props: { service },
 	}));
 }
 
-const { slug } = Astro.params;
-const service = getServiceBySlug(slug ?? '');
-
-if (!service) {
-	return Astro.redirect('/services');
-}
+const { service } = Astro.props;
 ---
 
 <Layout

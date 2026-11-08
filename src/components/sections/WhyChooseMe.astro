@@ -1,5 +1,63 @@
 ---
-import WhyChooseMe from './WhyChooseMe.svelte';
+import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
+import {
+	WHY_CHOOSE_CAPTION,
+	WHY_CHOOSE_FEATURES,
+	WHY_CHOOSE_HEADING,
+	WHY_CHOOSE_LAYOUT,
+} from '../../lib/why-choose/content';
+import { SITE_CONTAINER } from '../../lib/ui/classes';
 ---
 
-<WhyChooseMe />
+<section
+	id={WHY_CHOOSE_LAYOUT.sectionId}
+	aria-labelledby={WHY_CHOOSE_LAYOUT.headingId}
+	class="w-full bg-surface"
+>
+	<div class:list={[SITE_CONTAINER, "py-[clamp(3.5rem,8vw,6rem)]"]}>
+		<header
+			class="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-start md:justify-between md:gap-10 laptop:mb-12"
+		>
+			<h2
+				id={WHY_CHOOSE_LAYOUT.headingId}
+				class="m-0 max-w-[14ch] font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink"
+			>
+				{WHY_CHOOSE_HEADING}
+			</h2>
+			<p
+				class="m-0 font-body text-[clamp(1rem,1.8vw,1.125rem)] font-normal leading-snug text-ink-deep md:ml-auto md:pt-2 md:text-left"
+			>
+				{WHY_CHOOSE_CAPTION.line1}<br />{WHY_CHOOSE_CAPTION.line2}
+			</p>
+		</header>
+
+		<ul
+			class="m-0 grid list-none grid-cols-1 gap-3.5 p-0 xs:gap-4 md:grid-cols-2 laptop:grid-cols-4 laptop:gap-4.5"
+		>
+			{WHY_CHOOSE_FEATURES.map((feature) => (
+				<li
+					class="flex min-h-0 flex-col rounded-3xl bg-feature p-6 text-white xs:rounded-[1.75rem] xs:p-7 laptop:p-8"
+				>
+					<span
+						class="mb-6 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature xs:mb-7 xs:size-13 xs:rounded-xl"
+						aria-hidden="true"
+					>
+						<WhyChooseIcon name={feature.icon} class="size-6 xs:size-7" />
+					</span>
+
+					<h3
+						class="m-0 font-display text-[clamp(1.125rem,1.9vw,1.3125rem)] font-semibold leading-snug tracking-[-0.02em] text-white"
+					>
+						{feature.title}
+					</h3>
+
+					<p
+						class="mt-3.5 mb-0 font-body text-[clamp(0.875rem,1.35vw,0.9375rem)] font-normal leading-normal text-white/90"
+					>
+						{feature.body}
+					</p>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>

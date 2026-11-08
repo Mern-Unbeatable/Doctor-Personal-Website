@@ -46,7 +46,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="group/banner relative flex min-h-[19rem] items-center overflow-hidden rounded-t-[1.75rem] bg-[#B5C9CC] px-6 pt-16 pb-20 min-[375px]:min-h-[21rem] min-[375px]:rounded-t-[2rem] min-[375px]:px-8 min-[375px]:pt-[4.75rem] min-[375px]:pb-24 min-[768px]:min-h-[23rem] min-[768px]:px-11 min-[768px]:pt-20 min-[768px]:pb-24 min-[1020px]:min-h-[25rem] min-[1020px]:rounded-t-[2.25rem] min-[1020px]:px-14 min-[1020px]:pt-24 min-[1020px]:pb-28"
+			class="group/banner relative flex min-h-[19rem] items-center overflow-hidden rounded-t-[1.75rem] bg-mist px-6 pt-16 pb-20 xs:min-h-[21rem] xs:rounded-t-[2rem] xs:px-8 xs:pt-[4.75rem] xs:pb-24 md:min-h-[23rem] md:px-11 md:pt-20 md:pb-24 laptop:min-h-[25rem] laptop:rounded-t-[2.25rem] laptop:px-14 laptop:pt-24 laptop:pb-28"
 		>
 			<!-- Same BG stack as Hero -->
 			<div
@@ -72,14 +72,14 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 			</div>
 
 			<div
-				class="relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-12 min-[1020px]:gap-16"
+				class="relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-12 laptop:gap-16"
 			>
 				<h2
 					id={headingId}
 					class:list={[
 						'm-0 font-display text-ink',
 						isAbout
-							? 'max-w-[44rem] text-[clamp(1.4375rem,2.4vw,1.8125rem)] font-semibold leading-[1.45] tracking-[-0.015em] min-[900px]:max-w-[40rem] min-[1020px]:max-w-[46rem]'
+							? 'max-w-[44rem] text-[clamp(1.4375rem,2.4vw,1.8125rem)] font-semibold leading-[1.45] tracking-[-0.015em] min-[900px]:max-w-[40rem] laptop:max-w-[46rem]'
 							: 'shrink-0 text-[clamp(2.25rem,4.6vw,3.35rem)] font-bold leading-[1.08] tracking-[-0.035em]',
 					]}
 				>
@@ -87,7 +87,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 					<span
 						class:list={[
 							'block',
-							isAbout ? 'mt-4 min-[375px]:mt-5' : 'whitespace-nowrap',
+							isAbout ? 'mt-4 xs:mt-5' : 'whitespace-nowrap',
 						]}
 					>
 						{headingLine2}
@@ -95,15 +95,15 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 				</h2>
 
 				<div
-					class="relative w-full max-w-[19rem] min-[375px]:max-w-[22rem] min-[900px]:max-w-[25rem] min-[1020px]:max-w-[27rem]"
+					class="relative w-full max-w-[19rem] xs:max-w-[22rem] min-[900px]:max-w-[25rem] laptop:max-w-[27rem]"
 				>
 					<div
-						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 min-[375px]:inset-x-2 min-[375px]:-bottom-5 min-[375px]:h-11"
+						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 xs:inset-x-2 xs:-bottom-5 xs:h-11"
 						aria-hidden="true"
 					>
 					</div>
 					<form
-						class="relative z-10 flex h-[3.4rem] w-full items-center rounded-[1.15rem] border border-white/70 bg-white/55 pl-4 pr-1.5 shadow-[0_16px_36px_-14px_rgb(54_86_95/0.4)] backdrop-blur-md transition duration-300 focus-within:border-brand/35 focus-within:bg-white/75 focus-within:shadow-[0_18px_40px_-12px_rgb(54_86_95/0.45)] min-[375px]:h-[3.65rem] min-[375px]:rounded-[1.25rem] min-[375px]:pl-5 min-[375px]:pr-2 min-[1020px]:h-[3.9rem]"
+						class="relative z-10 flex h-[3.4rem] w-full items-center rounded-[1.15rem] border border-white/70 bg-white/55 pl-4 pr-1.5 shadow-[0_16px_36px_-14px_rgb(54_86_95/0.4)] backdrop-blur-md transition duration-300 focus-within:border-brand/35 focus-within:bg-white/75 focus-within:shadow-[0_18px_40px_-12px_rgb(54_86_95/0.45)] xs:h-[3.65rem] xs:rounded-[1.25rem] xs:pl-5 xs:pr-2 laptop:h-[3.9rem]"
 						action={`#${sectionId}`}
 						method="get"
 					>
@@ -116,11 +116,11 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 							name={GET_IN_TOUCH_FORM.phoneName}
 							placeholder={phonePlaceholder}
 							autocomplete="tel"
-							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] min-[375px]:text-[1.0625rem] min-[1020px]:text-[1.125rem]"
+							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] xs:text-[1.0625rem] laptop:text-[1.125rem]"
 						/>
 						<button
 							type="submit"
-							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] bg-brand px-4 font-body text-[0.8125rem] font-semibold leading-none text-white transition motion-safe:hover:-translate-y-px hover:bg-ink-deep min-[375px]:rounded-[0.95rem] min-[375px]:px-5 min-[375px]:text-[0.875rem] min-[1020px]:px-6"
+							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] bg-brand px-4 font-body text-[0.8125rem] font-semibold leading-none text-white transition motion-safe:hover:-translate-y-px hover:bg-ink-deep xs:rounded-[0.95rem] xs:px-5 xs:text-[0.875rem] laptop:px-6"
 						>
 							{submitLabel}
 							<svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

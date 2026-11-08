@@ -1,0 +1,47 @@
+---
+import AppointmentForm from '../ui/AppointmentForm.svelte';
+import { CONTACT_HEADING, CONTACT_SUBTITLE } from '../../lib/contact/content';
+import {
+	BOOK_APPOINTMENT_IMAGE,
+	BOOK_APPOINTMENT_LAYOUT,
+} from '../../lib/book-appointment/content';
+
+---
+
+<div
+	class="grid grid-cols-1 gap-5 md:gap-6 laptop:grid-cols-2 laptop:items-stretch laptop:gap-7"
+>
+	<figure
+		class="m-0 min-h-0 overflow-hidden rounded-[1.5rem] xs:rounded-[1.75rem] laptop:rounded-[2rem]"
+	>
+		<img
+			src={BOOK_APPOINTMENT_IMAGE.src}
+			alt={BOOK_APPOINTMENT_IMAGE.alt}
+			width={BOOK_APPOINTMENT_IMAGE.width}
+			height={BOOK_APPOINTMENT_IMAGE.height}
+			class="h-full min-h-[16rem] w-full object-cover object-center md:min-h-[20rem] laptop:min-h-0 laptop:aspect-[6/5]"
+			loading="lazy"
+			decoding="async"
+		/>
+	</figure>
+
+	<div
+		class="flex h-full flex-col rounded-[1.5rem] bg-feature px-7 py-8 text-white xs:rounded-[1.75rem] xs:px-10 xs:py-11 md:px-12 md:py-12 laptop:rounded-[2rem] laptop:px-14 laptop:py-13"
+	>
+		<header class="mb-5 shrink-0 xs:mb-6">
+			<h2
+				id={BOOK_APPOINTMENT_LAYOUT.formId}
+				class="m-0 font-display text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"
+			>
+				{CONTACT_HEADING}
+			</h2>
+			<p
+				class="mt-3 mb-0 font-body text-[0.9375rem] font-normal leading-relaxed text-white/85 xs:text-[1rem]"
+			>
+				{CONTACT_SUBTITLE}.
+			</p>
+		</header>
+
+		<AppointmentForm client:visible idPrefix="book" />
+	</div>
+</div>

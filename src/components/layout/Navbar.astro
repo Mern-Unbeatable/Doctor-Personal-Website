@@ -34,13 +34,13 @@ function isActiveNav(href: string) {
 		>
 			<a
 				href="/"
-				class="shrink-0 px-2 font-display text-[0.95rem] font-bold tracking-tight text-ink no-underline min-[375px]:text-base"
+				class="shrink-0 px-2 font-display text-[0.95rem] font-bold tracking-tight text-ink no-underline xs:text-base"
 				data-astro-prefetch
 			>
 				{SITE_BRAND}
 			</a>
 
-			<nav class="hidden items-center gap-1 md:flex min-[1020px]:gap-2" aria-label="Primary">
+			<nav class="hidden items-center gap-1 md:flex laptop:gap-2" aria-label="Primary">
 				{
 					SITE_NAV_LINKS.map((link) => {
 						const active = isActiveNav(link.href);

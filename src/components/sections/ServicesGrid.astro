@@ -23,23 +23,23 @@ const { embedded = false } = Astro.props;
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white min-[375px]:rounded-[2rem] min-[375px]:px-6 min-[375px]:py-10 min-[768px]:px-8 min-[768px]:py-12 min-[1020px]:rounded-[2.5rem] min-[1020px]:px-10 min-[1020px]:py-14"
+			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-[2rem] xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
 		>
 			<p
-				class="mx-auto mb-8 max-w-[42rem] text-center font-body text-[clamp(1.0625rem,2vw,1.375rem)] font-normal leading-relaxed text-white/95 min-[375px]:mb-10 min-[1020px]:mb-12"
+				class="mx-auto mb-8 max-w-[42rem] text-center font-body text-[clamp(1.0625rem,2vw,1.375rem)] font-normal leading-relaxed text-white/95 xs:mb-10 laptop:mb-12"
 			>
 				{SERVICES_PAGE_INTRO}
 			</p>
 
 			<ul
-				class="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[640px]:gap-5 min-[1020px]:grid-cols-3 min-[1020px]:gap-6"
+				class="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[640px]:gap-5 laptop:grid-cols-3 laptop:gap-6"
 			>
 				{
 					SERVICES_PAGE_CARDS.map((card) => (
 						<li>
 							<a
 								href={card.href}
-								class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white no-underline min-[375px]:rounded-[1.35rem] min-[1020px]:rounded-[1.5rem]"
+								class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white no-underline xs:rounded-[1.35rem] laptop:rounded-[1.5rem]"
 							>
 								<figure class="relative m-0 aspect-[5/4] overflow-hidden">
 									<img
@@ -53,15 +53,15 @@ const { embedded = false } = Astro.props;
 									/>
 								</figure>
 
-								<div class="flex items-center justify-between gap-3 bg-surface px-4 py-4 min-[375px]:gap-3.5 min-[375px]:px-5 min-[375px]:py-4.5">
-									<span class="min-w-0 font-body text-[0.9375rem] font-normal leading-snug tracking-[-0.01em] text-ink min-[375px]:text-[1.0625rem] min-[1020px]:text-[1.125rem]">
+								<div class="flex items-center justify-between gap-3 bg-surface px-4 py-4 xs:gap-3.5 xs:px-5 xs:py-4.5">
+									<span class="min-w-0 font-body text-[0.9375rem] font-normal leading-snug tracking-[-0.01em] text-ink xs:text-[1.0625rem] laptop:text-[1.125rem]">
 										{card.title}
 									</span>
 									<span
-										class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep min-[375px]:size-11"
+										class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-11"
 										aria-hidden="true"
 									>
-										<svg class="size-4 min-[375px]:size-5" viewBox="0 0 24 24" fill="none">
+										<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none">
 											<path
 												d="M7 17L17 7M17 7H9M17 7V15"
 												stroke="currentColor"

@@ -23,13 +23,13 @@ const sectionHeadingClass =
 /** Same split rhythm as ServiceDetail - section gap + image/text gutter */
 const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
 const splitRowClass =
-	'flex flex-col items-stretch gap-8 min-[768px]:gap-10 min-[1020px]:flex-row min-[1020px]:items-center min-[1020px]:justify-between min-[1020px]:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
+	'flex flex-col items-stretch gap-8 md:gap-10 laptop:flex-row laptop:items-center laptop:justify-between laptop:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
 const splitCopyClass =
-	'flex w-full flex-col justify-center min-[1020px]:w-fit min-[1020px]:max-w-[36rem] min-[1020px]:shrink-0';
+	'flex w-full flex-col justify-center laptop:w-fit laptop:max-w-[36rem] laptop:shrink-0';
 const splitMediaClass =
-	'm-0 mx-auto w-full max-w-[28rem] min-[1020px]:mx-0 min-[1020px]:w-[min(46%,32rem)] min-[1020px]:max-w-none min-[1020px]:shrink-0';
+	'm-0 mx-auto w-full max-w-[28rem] laptop:mx-0 laptop:w-[min(46%,32rem)] laptop:max-w-none laptop:shrink-0';
 const splitImageClass =
-	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]';
+	'aspect-[6/5] h-auto w-full rounded-[1.5rem] object-cover object-center xs:rounded-[1.75rem] md:rounded-[2rem] laptop:rounded-[2.25rem]';
 ---
 
 <article
@@ -39,7 +39,7 @@ const splitImageClass =
 >
 	<!-- Mist band - same height as About / Blog listing -->
 	<div
-		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -79,14 +79,14 @@ const splitImageClass =
 				alt={post.image.alt}
 				width={post.image.width}
 				height={post.image.height}
-				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center xs:rounded-[1.75rem] md:rounded-[2rem] laptop:rounded-[2.25rem]"
 				loading="eager"
 				decoding="async"
 				fetchpriority="high"
 			/>
 		</figure>
 
-		<div class="mt-5 w-full min-[375px]:mt-6 min-[1020px]:mt-7">
+		<div class="mt-5 w-full xs:mt-6 laptop:mt-7">
 			<p class={bodyClass}>
 				{post.intro}
 			</p>
@@ -96,7 +96,7 @@ const splitImageClass =
 					<>
 						<section class={sectionBlockClass}>
 							<h2 class={sectionHeadingClass}>{section.heading}</h2>
-							<p class={`${bodyClass} mt-3 min-[375px]:mt-3.5`}>{section.body}</p>
+							<p class={`${bodyClass} mt-3 xs:mt-3.5`}>{section.body}</p>
 						</section>
 
 						{splits
@@ -109,15 +109,15 @@ const splitImageClass =
 										<h2 id={splitHeadingId} class={sectionHeadingClass}>
 											{split.heading}
 										</h2>
-										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.lead}</p>
+										<p class={`${bodyClass} mt-4 xs:mt-5`}>{split.lead}</p>
 										<ul
-											class="m-0 mt-4 list-none p-0 min-[375px]:mt-5"
+											class="m-0 mt-4 list-none p-0 xs:mt-5"
 											role="list"
 										>
 											{split.items.map((item) => (
-												<li class="flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2">
+												<li class="flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 xs:gap-3.5 xs:py-2">
 													<span
-														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4"
+														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center xs:mt-2 xs:size-4"
 														aria-hidden="true"
 													>
 														<img
@@ -133,7 +133,7 @@ const splitImageClass =
 												</li>
 											))}
 										</ul>
-										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{split.closing}</p>
+										<p class={`${bodyClass} mt-4 xs:mt-5`}>{split.closing}</p>
 									</div>
 								);
 								const media = (
@@ -178,15 +178,15 @@ const splitImageClass =
 										<h2 id={listHeadingId} class={sectionHeadingClass}>
 											{block.heading}
 										</h2>
-										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{block.lead}</p>
+										<p class={`${bodyClass} mt-4 xs:mt-5`}>{block.lead}</p>
 										<ul
-											class="m-0 mt-4 list-none p-0 min-[375px]:mt-5"
+											class="m-0 mt-4 list-none p-0 xs:mt-5"
 											role="list"
 										>
 											{block.items.map((item) => (
-												<li class="flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 min-[375px]:gap-3.5 min-[375px]:py-2">
+												<li class="flex items-start gap-3 py-1.5 first:pt-0 last:pb-0 xs:gap-3.5 xs:py-2">
 													<span
-														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center min-[375px]:mt-2 min-[375px]:size-4"
+														class="mt-1.5 inline-flex size-3.5 shrink-0 items-center justify-center xs:mt-2 xs:size-4"
 														aria-hidden="true"
 													>
 														<img
@@ -202,7 +202,7 @@ const splitImageClass =
 												</li>
 											))}
 										</ul>
-										<p class={`${bodyClass} mt-4 min-[375px]:mt-5`}>{block.closing}</p>
+										<p class={`${bodyClass} mt-4 xs:mt-5`}>{block.closing}</p>
 									</section>
 								);
 							})}

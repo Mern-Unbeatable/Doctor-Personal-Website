@@ -10,7 +10,7 @@ import {
 	ABOUT_PAGE_INTRO,
 	ABOUT_PAGE_LAYOUT,
 	ABOUT_PAGE_TITLE,
-} from '../../lib/about-page/content';
+} from '../../lib/about/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 ---
 
@@ -21,7 +21,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 >
 	<!-- Band 1: mist + ribs only until About (Figma crop 1) -->
 	<div
-		class="relative isolate overflow-hidden bg-[#B5C9CC] pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_78%_70%_at_50%_42%,rgb(255_255_255/0.42)_0%,rgb(192_212_214/0.55)_45%,#C0D4D6_78%,#B5C9CC_100%)]"
@@ -63,7 +63,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 				alt={ABOUT_PAGE_IMAGE.alt}
 				width={ABOUT_PAGE_IMAGE.width}
 				height={ABOUT_PAGE_IMAGE.height}
-				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center min-[375px]:rounded-[1.75rem] min-[768px]:rounded-[2rem] min-[1020px]:rounded-[2.25rem]"
+				class="aspect-[2.05/1] h-auto w-full rounded-[1.5rem] object-cover object-center xs:rounded-[1.75rem] md:rounded-[2rem] laptop:rounded-[2.25rem]"
 				loading="eager"
 				decoding="async"
 				fetchpriority="high"
@@ -71,7 +71,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 		</figure>
 
 		<p
-			class="m-0 mt-8 max-w-none font-body text-[1.125rem] font-normal leading-[1.55] tracking-[-0.01em] text-ink min-[375px]:mt-9 min-[375px]:text-[1.1875rem] min-[375px]:leading-[1.58] min-[1020px]:mt-10 min-[1020px]:text-[1.25rem] min-[1020px]:leading-[1.6]"
+			class="m-0 mt-8 max-w-none font-body text-[1.125rem] font-normal leading-[1.55] tracking-[-0.01em] text-ink xs:mt-9 xs:text-[1.1875rem] xs:leading-[1.58] laptop:mt-10 laptop:text-[1.25rem] laptop:leading-[1.6]"
 		>
 			{ABOUT_PAGE_INTRO}
 		</p>

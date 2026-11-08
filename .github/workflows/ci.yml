@@ -10,6 +10,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
   test:
     name: Vitest
     runs-on: ubuntu-latest
@@ -51,7 +63,7 @@ jobs:
 
   gate:
     name: Quality gate
-    needs: [test, build, e2e]
+    needs: [check, test, build, e2e]
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Vitest, production build, and Playwright passed."
+      - run: echo "Type check, Vitest, production build, and Playwright passed."

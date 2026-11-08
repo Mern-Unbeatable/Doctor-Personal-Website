@@ -27,7 +27,7 @@
 		variant === 'solid' &&
 			'bg-brand px-5 py-3.5 text-surface hover:bg-ink-deep',
 		variant === 'outline' &&
-			'border border-ink/80 bg-transparent px-3.5 py-2.5 text-ink hover:bg-ink hover:text-surface min-[375px]:px-4 min-[375px]:text-[0.9375rem]',
+			'border border-ink/80 bg-transparent px-3.5 py-2.5 text-ink hover:bg-ink hover:text-surface xs:px-4 xs:text-[0.9375rem]',
 		className,
 	]
 		.filter(Boolean)
@@ -40,6 +40,6 @@
 		<span>{label}</span>
 	{/if}
 	{#if showArrow}
-		<ArrowUpRight class="size-3.5 min-[375px]:size-4" />
+		<ArrowUpRight class="size-3.5 xs:size-4" />
 	{/if}
 </a>
