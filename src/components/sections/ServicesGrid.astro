@@ -1,6 +1,7 @@
 ---
 /**
  * Services page grid - Figma 3×2 cards inside feature panel.
+ * Each card is a rounded photo plus a separate light label bar with a dark arrow badge.
  */
 import {
 	SERVICES_PAGE_CARDS,
@@ -23,52 +24,67 @@ const { embedded = false } = Astro.props;
 >
 	<div class={SITE_CONTAINER}>
 		<div
-			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-10 laptop:py-14"
+			data-services-panel
+			class="overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-surface xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.5rem] laptop:px-20 laptop:pt-20 laptop:pb-10"
 		>
 			<p
-				class="mx-auto mb-8 max-w-2xl text-center font-body text-[clamp(1.0625rem,2vw,1.375rem)] font-normal leading-relaxed text-white/95 xs:mb-10 laptop:mb-12"
+				data-services-intro
+				class="mx-auto mb-8 max-w-[37ch] text-center font-body text-[clamp(1.5rem,2.7vw,2.375rem)] font-normal leading-snug text-surface xs:mb-10 laptop:mb-12"
 			>
 				{SERVICES_PAGE_INTRO}
 			</p>
 
 			<ul
-				class="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[640px]:gap-5 laptop:grid-cols-3 laptop:gap-6"
+				data-services-list
+				class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[640px]:grid-cols-2 min-[640px]:gap-6 laptop:grid-cols-3 laptop:gap-x-6 laptop:gap-y-8"
 			>
 				{
 					SERVICES_PAGE_CARDS.map((card) => (
 						<li>
 							<a
+								data-service-card
 								href={card.href}
-								class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white no-underline xs:rounded-[1.35rem] laptop:rounded-3xl"
+								class="group flex h-full flex-col gap-2 no-underline"
 							>
-								<figure class="relative m-0 aspect-5/4 overflow-hidden">
+								<figure
+									data-service-image
+									class="relative m-0 aspect-(--service-aspect) w-full overflow-hidden rounded-3xl"
+									style={`--service-aspect: ${SERVICES_PAGE_LAYOUT.cardImageAspect}`}
+								>
 									<img
 										src={card.image.src}
 										alt={card.image.alt}
 										width={card.image.width}
 										height={card.image.height}
-										class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.03]"
+										class="h-full w-full object-cover object-center"
 										loading="lazy"
 										decoding="async"
 									/>
 								</figure>
 
-								<div class="flex items-center justify-between gap-3 bg-surface px-4 py-4 xs:gap-3.5 xs:px-5 xs:py-4.5">
-									<span class="min-w-0 font-body text-[0.9375rem] font-normal leading-snug tracking-[-0.01em] text-ink xs:text-[1.0625rem] laptop:text-[1.125rem]">
+								<!-- Figma label bar: light rounded bar, dark text + large inset dark arrow badge -->
+								<div
+									data-service-label
+									class="flex flex-1 items-center justify-between gap-4 rounded-2xl bg-surface p-2 pl-5 xs:pl-6"
+								>
+									<span
+										data-service-title
+										class="min-w-0 font-body text-lg font-normal leading-snug text-ink xs:text-xl laptop:text-[1.375rem]"
+									>
 										{card.title}
 									</span>
 									<span
-										class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink-deep xs:size-11"
+										data-arrow-badge
+										class="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature"
 										aria-hidden="true"
 									>
-										<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none">
+										<svg class="size-6" viewBox="0 0 24 24" fill="none">
 											<path
 												d="M7 17L17 7M17 7H9M17 7V15"
 												stroke="currentColor"
-												stroke-width="2"
+												stroke-width="1.5"
 												stroke-linecap="round"
-												stroke-linejoin="round"
-											/>
+												stroke-linejoin="round"></path>
 										</svg>
 									</span>
 								</div>

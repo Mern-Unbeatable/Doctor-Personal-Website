@@ -1,6 +1,6 @@
 /** Dedicated Services page + service detail pages - Figma. */
 
-export const SERVICES_PAGE_TITLE = 'My Services.';
+export const SERVICES_PAGE_TITLE = 'My Services';
 
 export const SERVICES_PAGE_INTRO =
 	'Personalized medical services designed to support your health at every stage of life.';
@@ -373,6 +373,8 @@ export const SERVICES_PAGE_LAYOUT = {
 	heroHeadingId: 'services-page-heading',
 	gridSectionId: 'services-grid',
 	detailSectionId: 'service-detail',
+	/** Figma service card photo: 383 x 347 frame (width / height). */
+	cardImageAspect: '383 / 347',
 } as const;
 
 export function getServiceBySlug(slug: string): ServicesPageCard | undefined {

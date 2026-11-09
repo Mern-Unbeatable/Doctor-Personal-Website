@@ -10,7 +10,7 @@ import {
 
 describe('services page content', () => {
 	test('exposes Figma page title and intro', () => {
-		expect(SERVICES_PAGE_TITLE).toBe('My Services.');
+		expect(SERVICES_PAGE_TITLE).toBe('My Services');
 		expect(SERVICES_PAGE_INTRO.length).toBeGreaterThan(40);
 		expect(SERVICES_DETAIL_INCLUDES_HEADING).toBe('What This Service Includes');
 	});
