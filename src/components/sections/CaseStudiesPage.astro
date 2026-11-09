@@ -53,46 +53,64 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 	<div class={`${SITE_CONTAINER} relative z-10 -mt-[clamp(1.5rem,3.5vw,3rem)]`}>
 		<ul
-			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6"
+			data-case-grid
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[1200px]:grid-cols-2 min-[1200px]:gap-6"
 		>
 			{
 				CASE_STUDIES_PAGE.map((study) => (
 					<li id={study.id}>
 						<a
+							data-case-card
 							href={study.href}
-							class="group grid h-full grid-cols-1 gap-3 no-underline min-[480px]:grid-cols-2 min-[480px]:gap-4"
+							class="group grid h-full grid-cols-1 gap-2 no-underline min-[480px]:grid-cols-[1.17fr_1fr]"
 						>
-							<figure class="relative m-0 min-h-48 overflow-hidden rounded-[1.35rem] xs:rounded-3xl min-[480px]:min-h-0 laptop:rounded-[1.75rem]">
+							<figure
+								data-case-image
+								class="relative m-0 aspect-(--case-aspect) overflow-hidden rounded-3xl min-[480px]:max-[1199px]:aspect-video"
+								style={`--case-aspect: ${CASE_STUDIES_LAYOUT.cardImageAspect}`}
+							>
 								<img
 									src={study.image.src}
 									alt={study.image.alt}
 									width={study.image.width}
 									height={study.image.height}
-									class="h-full w-full object-cover object-center transition duration-300 ease-out group-hover:scale-[1.03]"
+									class="h-full w-full object-cover object-center"
 									loading="lazy"
 									decoding="async"
 								/>
 							</figure>
-							<div class="flex min-h-48 flex-col justify-between gap-6 rounded-[1.35rem] bg-feature p-5 text-white xs:min-h-52 xs:rounded-3xl xs:p-6 laptop:rounded-[1.75rem] laptop:p-7">
-								<h2 class="m-0 font-display text-[clamp(1.15rem,2vw,1.45rem)] font-bold leading-snug tracking-[-0.02em]">
+
+							<!-- Figma text card: light title on top, inset light bar with dark arrow badge below -->
+							<div
+								data-case-body
+								class="flex min-h-48 flex-col justify-between gap-6 rounded-3xl bg-feature px-6 pt-7 pb-2 text-surface laptop:pt-8"
+							>
+								<h2
+									data-case-title
+									class="m-0 font-display text-[clamp(1.125rem,1.6vw,1.375rem)] font-normal leading-tight text-surface"
+								>
 									{study.title}
 								</h2>
-								<div class="flex items-center justify-between gap-3 rounded-2xl bg-surface py-2.5 pl-4 pr-2 xs:rounded-[1.15rem] xs:py-3 xs:pl-5 xs:pr-2.5">
-									<span class="min-w-0 font-body text-[0.9375rem] font-medium leading-normal text-ink xs:text-[1rem]">
+
+								<div
+									data-case-bar
+									class="flex items-center justify-between gap-3 rounded-xl bg-surface p-1 pl-4 xs:pl-5"
+								>
+									<span class="min-w-0 font-body text-base font-normal leading-normal text-ink">
 										{CASE_STUDIES_CARD_CTA}
 									</span>
 									<span
-										class="inline-flex size-9 shrink-0 items-center justify-center rounded-[0.7rem] bg-brand text-white transition group-hover:bg-ink-deep xs:size-10 xs:rounded-xl"
+										data-arrow-badge
+										class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition group-hover:bg-feature"
 										aria-hidden="true"
 									>
-										<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none">
+										<svg class="size-5" viewBox="0 0 24 24" fill="none">
 											<path
 												d="M7 17L17 7M17 7H9M17 7V15"
 												stroke="currentColor"
-												stroke-width="2"
+												stroke-width="1.5"
 												stroke-linecap="round"
-												stroke-linejoin="round"
-											/>
+												stroke-linejoin="round"></path>
 										</svg>
 									</span>
 								</div>
@@ -104,27 +122,21 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 		</ul>
 
 		<div class="mt-10 flex justify-center md:mt-12">
+			<!-- Figma: single dark button, text + inline arrow -->
 			<button
+				data-case-show-more
 				type="button"
-				class="inline-flex items-center gap-2.5 rounded-xl bg-brand py-2.5 pl-4 pr-2 text-white no-underline transition hover:bg-ink-deep xs:gap-3 xs:rounded-[0.9rem] xs:py-3 xs:pl-5"
+				class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft xs:px-6 xs:py-3.5"
 			>
-				<span class="font-body text-[0.9375rem] font-medium leading-normal">
-					{CASE_STUDIES_SHOW_MORE}
-				</span>
-				<span
-					class="inline-flex size-8 items-center justify-center rounded-lg bg-feature text-white xs:size-9"
-					aria-hidden="true"
-				>
-					<svg class="size-3.5" viewBox="0 0 24 24" fill="none">
-						<path
-							d="M7 17L17 7M17 7H9M17 7V15"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						/>
-					</svg>
-				</span>
+				{CASE_STUDIES_SHOW_MORE}
+				<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path
+						d="M7 17L17 7M17 7H9M17 7V15"
+						stroke="currentColor"
+						stroke-width="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
 			</button>
 		</div>
 	</div>
