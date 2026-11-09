@@ -53,6 +53,7 @@ test.describe('doctor login', () => {
 		await expect(page).toHaveURL(/\/dashboard$/);
 		const rows = page.locator('[data-patient-row]:visible');
 		const panelHeight = () => page.locator('[data-patient-list]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+		await page.evaluate(() => document.fonts.ready);
 		const before = await panelHeight();
 		await page.selectOption('[data-patient-filter]', 'tomorrow');
 		await expect(rows).toHaveCount(2);
