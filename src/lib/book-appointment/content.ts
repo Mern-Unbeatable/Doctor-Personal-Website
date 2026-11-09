@@ -12,6 +12,7 @@ export const BOOK_APPOINTMENT_IMAGE = {
 } as const;
 
 export const BOOK_APPOINTMENT_SCHEDULE = {
+	heading: 'Timing for Appointments',
 	headers: ['Week', 'Place', 'Timing'] as const,
 	rows: [
 		{ week: 'Monday-Friday', place: 'Popular Clinic', timing: '11AM-7PM' },
@@ -23,4 +24,5 @@ export const BOOK_APPOINTMENT_LAYOUT = {
 	sectionId: 'book-appointment',
 	headingId: 'book-appointment-heading',
 	formId: 'book-appointment-form',
+	scheduleHeadingId: 'book-appointment-schedule-heading',
 } as const;

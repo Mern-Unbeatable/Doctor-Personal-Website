@@ -52,22 +52,32 @@ import BookAppointmentPanel from './BookAppointmentPanel.astro';
 
 	<div class={`${SITE_CONTAINER} relative z-10 -mt-[clamp(1.5rem,3.5vw,3rem)]`}>
 		<section
-			aria-label="Appointment hours"
-			class="overflow-hidden rounded-3xl bg-feature p-4 text-white xs:rounded-[1.75rem] xs:p-5 md:rounded-4xl md:p-6 laptop:p-7"
+			data-schedule-panel
+			aria-labelledby={BOOK_APPOINTMENT_LAYOUT.scheduleHeadingId}
+			class="overflow-hidden rounded-3xl bg-feature p-4 text-surface xs:rounded-[1.75rem] xs:p-5 md:rounded-4xl md:p-6 laptop:p-10"
 		>
+			<h2
+				data-schedule-heading
+				id={BOOK_APPOINTMENT_LAYOUT.scheduleHeadingId}
+				class="m-0 mb-4 text-center font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em] text-surface md:mb-6"
+			>
+				{BOOK_APPOINTMENT_SCHEDULE.heading}
+			</h2>
+
 			<div class="overflow-x-auto">
-				<table class="w-full min-w-md border-separate border-spacing-y-3 text-left">
+				<table class="w-full border-separate border-spacing-y-3 text-left">
 					<thead>
-						<tr class="bg-white text-ink">
+						<tr data-schedule-row class="bg-surface text-ink">
 							{
 								BOOK_APPOINTMENT_SCHEDULE.headers.map((header, index) => (
 									<th
+										data-schedule-cell
 										scope="col"
 										class:list={[
-											'm-0 px-4 py-3.5 font-display text-[clamp(1rem,1.6vw,1.25rem)] font-bold leading-none tracking-[-0.02em] xs:px-5 xs:py-4 md:px-7',
-											index === 0 && 'rounded-l-2xl xs:rounded-l-[1.15rem]',
-											index === BOOK_APPOINTMENT_SCHEDULE.headers.length - 1 &&
-												'rounded-r-2xl xs:rounded-r-[1.15rem]',
+											'm-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7',
+											'font-display text-[clamp(1rem,1.5vw,1.25rem)] font-semibold leading-none',
+											index === 0 && 'rounded-l-xl',
+											index === BOOK_APPOINTMENT_SCHEDULE.headers.length - 1 && 'rounded-r-xl text-right',
 										]}
 									>
 										{header}
@@ -79,14 +89,14 @@ import BookAppointmentPanel from './BookAppointmentPanel.astro';
 					<tbody>
 						{
 							BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => (
-								<tr class="bg-white text-ink">
-									<td class="m-0 rounded-l-2xl px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-l-[1.15rem] xs:px-5 xs:py-4 md:px-7">
+								<tr data-schedule-row class="bg-surface text-ink-deep">
+									<td data-schedule-cell class={`rounded-l-xl ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
 										{row.week}
 									</td>
-									<td class="m-0 px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:px-5 xs:py-4 md:px-7">
+									<td data-schedule-cell class={`${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
 										{row.place}
 									</td>
-									<td class="m-0 rounded-r-2xl px-4 py-3.5 font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug xs:rounded-r-[1.15rem] xs:px-5 xs:py-4 md:px-7">
+									<td data-schedule-cell class={`rounded-r-xl text-right ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
 										{row.timing}
 									</td>
 								</tr>
