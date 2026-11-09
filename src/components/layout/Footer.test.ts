@@ -95,13 +95,17 @@ describe('Footer: light panel', () => {
 		expect(name).not.toContain('font-bold');
 	});
 
-	test('socials are outlined buttons with filled rounded-square icons', () => {
+	test('socials are outlined buttons with the brand glyph drawn directly', () => {
 		for (const social of FOOTER_SOCIALS) {
 			const start = html.indexOf(`aria-label="${social.label}"`);
 			expect(start, social.label).toBeGreaterThan(-1);
 			const link = html.slice(html.lastIndexOf('<a', start), html.indexOf('</a>', start));
 			expect(link).toContain('border-brand-soft');
-			expect(link).toContain('<rect');
+			// The brand glyph itself, drawn large in dark ink: no black tile behind it.
+			expect(link).not.toContain('<rect');
+			expect(link).toContain('data-social-glyph');
+			expect(link).toMatch(/<svg[^>]*size-6/);
+			expect(link).toMatch(/<svg[^>]*fill="currentColor"/);
 		}
 	});
 

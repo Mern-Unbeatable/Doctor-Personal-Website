@@ -12,7 +12,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 const year = 2026;
 
-/** Brand glyph outlines (24-unit box). Each is drawn white inside a filled rounded square. */
+/** Brand glyph outlines (24-unit box), drawn directly in the button's text colour. */
 const SOCIAL_GLYPHS: Record<(typeof FOOTER_SOCIALS)[number]['id'], readonly string[]> = {
 	x: [
 		'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z',
@@ -168,13 +168,17 @@ const SOCIAL_GLYPHS: Record<(typeof FOOTER_SOCIALS)[number]['id'], readonly stri
 											aria-label={social.label}
 											class="inline-flex size-13 items-center justify-center rounded-xl border border-brand-soft bg-transparent text-ink transition hover:bg-white/60 laptop:size-13.5"
 										>
-											<svg class="size-6" viewBox="0 0 24 24" aria-hidden="true">
-												<rect width="24" height="24" rx="5.5" fill="currentColor" />
-												<g transform="translate(5 5) scale(0.58)" class="fill-surface">
-													{SOCIAL_GLYPHS[social.id].map((d) => (
-														<path d={d} />
-													))}
-												</g>
+											<svg
+												data-social-glyph
+												class="size-6"
+												viewBox="0 0 24 24"
+												fill="currentColor"
+												aria-hidden="true"
+												focusable="false"
+											>
+												{SOCIAL_GLYPHS[social.id].map((d) => (
+													<path d={d} />
+												))}
 											</svg>
 										</a>
 									</li>
