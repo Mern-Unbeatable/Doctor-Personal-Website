@@ -2,6 +2,8 @@
 import { getViteConfig } from 'astro/config';
 
 export default getViteConfig({
+	// Its own cache, so running unit tests never invalidates a running dev server's optimized dependencies.
+	cacheDir: 'node_modules/.vite-vitest',
 	test: {
 		name: 'unit',
 		include: ['src/**/*.{test,spec}.{ts,js}'],

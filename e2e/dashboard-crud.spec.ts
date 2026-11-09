@@ -106,6 +106,19 @@ test.describe('blog: create, edit, delete', () => {
 		await expect(dialog).toBeVisible();
 		await expect(dialog.locator('[data-confirm-message]')).toContainText(lead);
 		await expect(dialog.locator('[data-confirm-message]')).toContainText('cannot be undone');
+		// The delete icon is red so it reads as a warning.
+		// Browsers report modern colours as oklch(), so read the real RGB by painting one pixel.
+		const [r, g, b] = await dialog.locator('[data-confirm-icon]').evaluate((el) => {
+			const canvas = document.createElement('canvas');
+			canvas.width = canvas.height = 1;
+			const context = canvas.getContext('2d')!;
+			context.fillStyle = getComputedStyle(el).color;
+			context.fillRect(0, 0, 1, 1);
+			return [...context.getImageData(0, 0, 1, 1).data];
+		});
+		expect(r!).toBeGreaterThan(150);
+		expect(r!).toBeGreaterThan(g! + 80);
+		expect(r!).toBeGreaterThan(b! + 80);
 		await dialog.locator('[data-confirm-no]').click();
 		await expect(dialog).toBeHidden();
 		await expect(row).toBeVisible();

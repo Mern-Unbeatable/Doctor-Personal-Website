@@ -109,6 +109,27 @@ test.describe('dashboard pages', () => {
 		await expect(items).toHaveCount(1);
 	});
 
+	test('the Cancel and Save buttons are a compact pair: a backdrop while floating, none at the end of the page', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page);
+		await page.goto('/dashboard/blog/new');
+		const bar = page.locator('[data-form-actions]');
+		const inner = page.locator('[data-form-actions-inner]');
+		const backdrop = () => inner.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+		// Mid-form: floating, with a small backdrop, and only as wide as the two buttons.
+		await expect(bar).toHaveAttribute('data-stuck', '');
+		expect(await backdrop()).not.toBe('rgba(0, 0, 0, 0)');
+		expect((await inner.boundingBox())!.width).toBeLessThan(400);
+		await expect(inner.getByRole('link', { name: 'Cancel' })).toBeVisible();
+		await expect(inner.getByRole('button', { name: 'Add blog post' })).toBeVisible();
+
+		// End of the page: just the two buttons, no backdrop.
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await expect(bar).not.toHaveAttribute('data-stuck', '');
+		await expect.poll(backdrop).toBe('rgba(0, 0, 0, 0)');
+	});
+
 	test('long pages scroll normally (nothing is clipped) and never overflow sideways', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 700 });
 		await signIn(page);

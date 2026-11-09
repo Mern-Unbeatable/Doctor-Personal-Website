@@ -331,8 +331,25 @@ function initNested(root: ParentNode): void {
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));
 }
 
+/** The action bar floats while the form is long and rests in place at the end of the page. */
+function initActionBar(form: HTMLFormElement): void {
+	const bar = form.querySelector<HTMLElement>('[data-form-actions]');
+	const sentinel = form.querySelector<HTMLElement>('[data-form-actions-sentinel]');
+	if (!bar || !sentinel || !('IntersectionObserver' in window)) return;
+	const observer = new IntersectionObserver(
+		([entry]) => {
+			// Sentinel on screen = the bar is at its natural place at the end: plain buttons, no backdrop.
+			if (entry?.isIntersecting) bar.removeAttribute('data-stuck');
+			else bar.setAttribute('data-stuck', '');
+		},
+		{ threshold: 0 },
+	);
+	observer.observe(sentinel);
+}
+
 function initForm(form: HTMLFormElement): void {
 	initNested(form);
+	initActionBar(form);
 	let dirty = false;
 	form.addEventListener('input', () => (dirty = true));
 	window.addEventListener('beforeunload', (event) => {
