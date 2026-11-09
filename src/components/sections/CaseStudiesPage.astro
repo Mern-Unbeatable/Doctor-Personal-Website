@@ -4,6 +4,7 @@
  */
 import {
 	CASE_STUDIES_CARD_CTA,
+	CASE_STUDIES_INITIAL_COUNT,
 	CASE_STUDIES_HEADING,
 	CASE_STUDIES_LAYOUT,
 	CASE_STUDIES_PAGE,
@@ -53,12 +54,18 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 	<div class={`${SITE_CONTAINER} relative z-10 -mt-[clamp(1.5rem,3.5vw,3rem)]`}>
 		<ul
+			id="case-study-list"
 			data-case-grid
 			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[1200px]:grid-cols-2 min-[1200px]:gap-6"
 		>
 			{
-				CASE_STUDIES_PAGE.map((study) => (
-					<li id={study.id}>
+				CASE_STUDIES_PAGE.map((study, index) => (
+					<li
+						id={study.id}
+						data-case-item
+						data-case-extra={index >= CASE_STUDIES_INITIAL_COUNT ? '' : undefined}
+						class:list={[index >= CASE_STUDIES_INITIAL_COUNT && 'hidden']}
+					>
 						<a
 							data-case-card
 							href={study.href}
@@ -125,6 +132,7 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 			<!-- Figma: single dark button, text + inline arrow -->
 			<button
 				data-case-show-more
+				aria-controls="case-study-list"
 				type="button"
 				class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft xs:px-6 xs:py-3.5"
 			>
@@ -141,3 +149,36 @@ import { SITE_CONTAINER } from '../../lib/ui/classes';
 		</div>
 	</div>
 </section>
+
+<!-- Without JavaScript the extra studies stay visible and the button is dropped. -->
+<noscript>
+	<style is:inline>
+		[data-case-extra]{display:block}
+		[data-case-show-more]{display:none}
+	</style>
+</noscript>
+
+<script>
+	/** Reveals the studies that were held back and hands focus to the first new one. */
+	function bindShowMore(): void {
+		const button = document.querySelector<HTMLButtonElement>('[data-case-show-more]');
+		if (!button || button.dataset.bound === '1') return;
+		button.dataset.bound = '1';
+
+		const extras = document.querySelectorAll<HTMLElement>('[data-case-extra]');
+		if (extras.length === 0) {
+			button.hidden = true;
+			return;
+		}
+
+		button.addEventListener('click', () => {
+			extras.forEach((item) => item.classList.remove('hidden'));
+			button.hidden = true;
+			extras[0]?.querySelector<HTMLElement>('a')?.focus();
+		});
+	}
+
+	bindShowMore();
+	// Re-bind after client-side navigations (ClientRouter swaps the page).
+	document.addEventListener('astro:page-load', bindShowMore);
+</script>

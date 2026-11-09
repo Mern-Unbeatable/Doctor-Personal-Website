@@ -13,6 +13,9 @@ export const CASE_STUDIES_CARD_CTA = 'Full Case Study';
 
 export const CASE_STUDIES_SHOW_MORE = 'Show More';
 
+/** How many studies the listing shows before "Show More" reveals the rest. */
+export const CASE_STUDIES_INITIAL_COUNT = 4;
+
 export type CaseStudyImage = {
 	src: string;
 	alt: string;
@@ -282,6 +285,114 @@ export const CASE_STUDIES_PAGE: readonly CaseStudy[] = [
 				heading: 'Conclusion',
 				body: 'Preventive care works when the right tests are chosen, explained, and followed. A dated next visit keeps wellness care from waiting until something feels wrong.',
 				more: 'Long-term wellness is a schedule, not a single exam. When screenings, vaccines, and everyday risks share one plan, prevention continues after the visit instead of starting again only when symptoms appear.',
+			},
+		],
+	),
+	study(
+		'blood-pressure-control',
+		'controlling-high-blood-pressure-long-term',
+		'Controlling High Blood Pressure Long-Term',
+		photo(
+			'/assets/article-blood-pressure.webp',
+			'Doctor checking a patient’s blood pressure during a follow-up visit',
+			240,
+			210,
+		),
+		[
+			{
+				heading: 'Patient Background',
+				body: 'The patient came in after several home readings above target and occasional headaches. Blood pressure had been treated with a single medicine for years, but readings were rarely checked at home and follow-up visits had been irregular.',
+				more: 'Salt in everyday meals, long working hours, and little regular exercise were all part of the picture. The patient was unsure which readings were worrying, and had stopped the medicine twice after feeling well.',
+			},
+			{
+				heading: 'Challenge',
+				body: 'The main challenge was keeping blood pressure steady over time, not only lowering it at one visit. Without a routine, readings drifted back up between appointments.',
+				more: 'Treatment needed to fit into a busy week: a simple home-check habit, a medicine schedule the patient would actually follow, and small lifestyle changes that could be kept up rather than dropped after a few weeks.',
+			},
+		],
+		{
+			heading: 'Blood Pressure Control Plan',
+			lead: 'The plan replaced occasional checks with a routine the patient could keep: measure at home, adjust the medicine from real readings, and change the habits that push the numbers up.',
+			items: [
+				'Review of past readings, medicines, and kidney and heart risk',
+				'A home-monitoring routine with a target range and a simple log',
+				'Medicine timing agreed around the patient’s daily schedule',
+				'Practical steps to reduce salt without giving up family meals',
+				'A walking goal that built up gradually',
+				'Clear signs that mean call the clinic, not wait for the next visit',
+				'Follow-up visits to adjust treatment from the home log',
+			],
+			image: photo(
+				'/assets/treatment-plan.webp',
+				'Doctor reviewing a treatment plan with a patient',
+				6000,
+				3910,
+			),
+		},
+		[
+			{
+				heading: 'Outcome',
+				body: 'Over the following months, home readings settled into the target range and stayed there. The patient kept up the home log and no longer stopped the medicine when feeling well.',
+				more: 'Follow-up visits became shorter and more useful, because the log showed what was happening between appointments. Treatment changes were small and based on real numbers.',
+			},
+			{
+				heading: 'Conclusion',
+				body: 'Long-term blood pressure control comes from a routine, not a single prescription. Home readings, a realistic medicine schedule, and a few lasting habits work together.',
+				more: 'When the patient understands why the numbers matter and what to do when they change, treatment holds. The next step is always agreed before the patient leaves the clinic.',
+			},
+		],
+	),
+	study(
+		'thyroid-energy',
+		'restoring-energy-with-thyroid-care',
+		'Restoring Energy with Thyroid Care',
+		photo(
+			'/assets/expertise-heart-thyroid.webp',
+			'Doctor examining a patient’s neck during a thyroid check',
+			235,
+			210,
+		),
+		[
+			{
+				heading: 'Patient Background',
+				body: 'The patient described months of tiredness, weight gain, and feeling cold, with little improvement from rest. Earlier tests had been normal, so the symptoms had mostly been put down to stress and a busy schedule.',
+				more: 'A careful history, an examination, and thyroid blood tests were needed to look at the whole picture, including family history and other medicines the patient was taking.',
+			},
+			{
+				heading: 'Challenge',
+				body: 'The challenge was finding the cause of ordinary-looking symptoms and then adjusting treatment carefully, since thyroid medicine needs the right dose and regular checks.',
+				more: 'Too little treatment leaves symptoms in place, and too much can cause new problems. The plan had to include a dose that could be adjusted from blood tests and from how the patient actually felt.',
+			},
+		],
+		{
+			heading: 'Thyroid Care Plan',
+			lead: 'The visit linked symptoms to test results, started treatment at a careful dose, and set clear dates for rechecking so the dose could be fine-tuned.',
+			items: [
+				'Detailed history of symptoms, sleep, weight, and family background',
+				'Examination and thyroid blood tests, with results explained clearly',
+				'A starting dose and a simple routine for taking the medicine',
+				'Guidance on what to expect in the first weeks of treatment',
+				'Blood tests booked to recheck levels and adjust the dose',
+				'Advice on food, rest, and gentle activity as energy returned',
+				'Follow-up visits to confirm symptoms and levels stayed in balance',
+			],
+			image: photo(
+				'/assets/type-2-treatment-plan.webp',
+				'Doctor discussing a treatment plan with a patient',
+				6000,
+				3910,
+			),
+		},
+		[
+			{
+				heading: 'Outcome',
+				body: 'Within a few months the patient reported steadier energy, better sleep, and a return to normal daily activity. Follow-up blood tests confirmed levels had come into the target range.',
+				more: 'Because the dose was adjusted from tests and symptoms together, the patient felt involved in the process. Regular rechecks continued at longer intervals once things were stable.',
+			},
+			{
+				heading: 'Conclusion',
+				body: 'Thyroid problems are easy to miss when symptoms look like everyday tiredness. Careful testing and a gradual, well-monitored dose can restore energy.',
+				more: 'The patient left each visit knowing the current dose, the next test, and which changes to report. That clarity kept treatment on track between appointments.',
 			},
 		],
 	),

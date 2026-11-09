@@ -4,6 +4,7 @@ import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/conta
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
 	CASE_STUDIES_CARD_CTA,
+	CASE_STUDIES_INITIAL_COUNT,
 	CASE_STUDIES_LAYOUT,
 	CASE_STUDIES_PAGE,
 	CASE_STUDIES_SHOW_MORE,
@@ -97,6 +98,32 @@ describe('CaseStudiesPage: cards (Figma)', () => {
 	test('hover stays inside the palette and photos do not zoom', () => {
 		expect(html).not.toContain('group-hover:scale');
 		expect(html).not.toContain('ink-deep');
+	});
+});
+
+describe('CaseStudiesPage: Load more', () => {
+	test('the first four studies are visible and the rest are marked to load on request', () => {
+		const tags = html.match(/<li[^>]*data-case-item[^>]*>/g) ?? [];
+		expect(tags).toHaveLength(CASE_STUDIES_PAGE.length);
+		tags.forEach((tag, index) => {
+			const extra = index >= CASE_STUDIES_INITIAL_COUNT;
+			expect(tag.includes('data-case-extra'), `item ${index}`).toBe(extra);
+			expect(/class="[^"]*\bhidden\b/.test(tag), `item ${index} hidden`).toBe(extra);
+		});
+	});
+
+	test('the button asks for the extras and is visible while there are any', () => {
+		const tag = openingTag(html, 'data-case-show-more');
+		expect(tag).toContain('aria-controls="case-study-list"');
+		expect(tag).not.toMatch(/class="[^"]*\bhidden\b/);
+		expect(html).toContain('id="case-study-list"');
+	});
+
+	test('without JavaScript every study stays visible and the button is dropped', () => {
+		expect(html).toContain('<noscript>');
+		const noscript = html.slice(html.indexOf('<noscript>'), html.indexOf('</noscript>'));
+		expect(noscript).toContain('[data-case-extra]{display:block');
+		expect(noscript).toContain('[data-case-show-more]{display:none');
 	});
 });
 
