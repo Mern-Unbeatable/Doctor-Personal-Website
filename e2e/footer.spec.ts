@@ -31,3 +31,31 @@ test('footer link columns all fit inside the light panel at 1020px', async ({ pa
 	const legal = await footer.getByRole('link', { name: 'Terms & Conditions' }).boundingBox();
 	expect(legal!.x + legal!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
 });
+
+/** Figma: the email line is about half the strip wide and starts near where the heartbeat starts. */
+/** Narrower laptops share the strip with the large heading, so they can only get close to the Figma 0.51. */
+const FIELD_SHARE_MIN_BY_WIDTH: Record<number, number> = { 1100: 0.45, 1405: 0.48, 1920: 0.48 };
+const FIELD_SHARE_MAX = 0.56;
+
+for (const width of [1100, 1405, 1920]) {
+	test(`footer email field is about half the connect strip wide at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/');
+		await page.evaluate(() => document.fonts.ready);
+		const footer = page.getByRole('contentinfo');
+		await footer.scrollIntoViewIfNeeded();
+
+		const { fieldWidth, stripWidth, rightGap, pulseLeft, fieldLeft } = await page.evaluate(() => {
+			const field = document.querySelector('[data-footer-email]')!.getBoundingClientRect();
+			const strip = document.querySelector('[data-footer-pulse]')!.parentElement!.getBoundingClientRect();
+			const pulse = document.querySelector('[data-footer-pulse]')!.getBoundingClientRect();
+			return { fieldWidth: field.width, stripWidth: strip.width, rightGap: strip.right - field.right, pulseLeft: pulse.left, fieldLeft: field.left };
+		});
+		const share = fieldWidth / stripWidth;
+		expect(share).toBeGreaterThanOrEqual(FIELD_SHARE_MIN_BY_WIDTH[width]!);
+		expect(share).toBeLessThanOrEqual(FIELD_SHARE_MAX);
+		// The field starts at (not far inside) the heartbeat's left edge, as in the Figma.
+		expect(Math.abs(fieldLeft - pulseLeft)).toBeLessThanOrEqual(stripWidth * 0.08);
+		expect(rightGap).toBeGreaterThan(0);
+	});
+}
