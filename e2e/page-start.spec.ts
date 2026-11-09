@@ -95,3 +95,33 @@ for (const width of VIEWPORTS) {
 		}
 	});
 }
+
+/**
+ * The content is pulled up over the bottom of the title band. Nothing opaque may sit there at the page
+ * edges, otherwise the band's fade is cut off by a hard horizontal step.
+ */
+const EDGE_INSET_PX = 12;
+const INTO_BAND_PX = 10;
+
+for (const path of PAGES) {
+	test(`${path}: the title band fades out cleanly at the page edges (no opaque section on top)`, async ({ page }) => {
+		await page.setViewportSize({ width: 1910, height: 900 });
+		await page.goto(path);
+		await page.evaluate(() => document.fonts.ready);
+		const covering = await page.evaluate(
+			({ inset, into }) => {
+				const band = document.querySelector('main .bg-mist')!;
+				const rect = band.getBoundingClientRect();
+				const stack = document.elementsFromPoint(inset, rect.bottom - into);
+				// Everything above the band at that point, top-most first.
+				const above = stack.slice(0, stack.indexOf(band) < 0 ? stack.length : stack.indexOf(band));
+				return above
+					.filter((el) => !['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(el).backgroundColor))
+					.filter((el) => el !== document.body && el !== document.documentElement)
+					.map((el) => el.tagName + '#' + el.id);
+			},
+			{ inset: EDGE_INSET_PX, into: INTO_BAND_PX },
+		);
+		expect(covering, 'opaque elements painted over the band fade').toEqual([]);
+	});
+}
