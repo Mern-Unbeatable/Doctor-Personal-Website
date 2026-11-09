@@ -57,10 +57,20 @@ describe('doctor images', () => {
 });
 
 describe('static dashboard content', () => {
-	test('only the overview is live; every other module is flagged as coming soon', () => {
-		const live = DASHBOARD_NAV.filter((item) => item.href);
-		expect(live.map((item) => item.label)).toEqual(['Dashboard']);
-		expect(DASHBOARD_NAV.length).toBeGreaterThan(5);
+	test('every sidebar item is a real page under /dashboard, with unique paths', () => {
+		expect(DASHBOARD_NAV.map((item) => item.label)).toEqual([
+			'Dashboard',
+			'Appointments',
+			'Patients',
+			'Services & Fees',
+			'Website Content',
+			'Patient Reviews',
+			'Messages',
+			'Settings',
+		]);
+		const hrefs = DASHBOARD_NAV.map((item) => item.href);
+		expect(hrefs.every((href) => href?.startsWith('/dashboard'))).toBe(true);
+		expect(new Set(hrefs).size).toBe(DASHBOARD_NAV.length);
 	});
 
 	test('the patient list dropdown offers Today, Tomorrow and This week', () => {

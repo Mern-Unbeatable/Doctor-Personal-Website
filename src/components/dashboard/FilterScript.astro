@@ -1,0 +1,44 @@
+---
+/**
+ * Search + tab filter for lists. Markup contract (inside one [data-filter] element):
+ *   [data-filter-search]            text input
+ *   [data-filter-tab="value"]       buttons ("all" shows everything), aria-pressed marks the active one
+ *   [data-filter-row]               rows, with data-status and data-text (lowercase search text)
+ *   [data-filter-count]             optional "n shown" label
+ *   [data-filter-empty]             "nothing found" message, hidden until needed
+ */
+---
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-filter]')) {
+		const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-tab]')];
+		const rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];
+		const count = root.querySelector<HTMLElement>('[data-filter-count]');
+		const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+		let active = 'all';
+
+		const apply = () => {
+			const query = (search?.value ?? '').trim().toLowerCase();
+			let shown = 0;
+			for (const row of rows) {
+				const match =
+					(active === 'all' || row.dataset.status === active) && (!query || (row.dataset.text ?? '').includes(query));
+				row.classList.toggle('hidden', !match);
+				if (match) shown += 1;
+			}
+			if (count) count.textContent = `${shown} shown`;
+			empty?.classList.toggle('hidden', shown > 0);
+		};
+
+		search?.addEventListener('input', apply);
+		for (const tab of tabs) {
+			tab.addEventListener('click', () => {
+				active = tab.dataset.filterTab ?? 'all';
+				for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
+				apply();
+			});
+		}
+		apply();
+	}
+</script>

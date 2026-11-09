@@ -28,19 +28,19 @@ export const DASHBOARD_DOCTOR = {
 export interface DashboardNavItem {
 	label: string;
 	icon: 'grid' | 'calendar' | 'users' | 'stethoscope' | 'file' | 'star' | 'mail' | 'settings';
-	/** Only built modules have an href; the rest render as "Soon". */
+	/** Pages without an href render as a disabled "Soon" item. */
 	href?: string;
 }
 
 export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Dashboard', icon: 'grid', href: '/dashboard' },
-	{ label: 'Appointments', icon: 'calendar' },
-	{ label: 'Patients', icon: 'users' },
-	{ label: 'Services & Fees', icon: 'stethoscope' },
-	{ label: 'Blog & Case Studies', icon: 'file' },
-	{ label: 'Patient Reviews', icon: 'star' },
-	{ label: 'Messages', icon: 'mail' },
-	{ label: 'Settings', icon: 'settings' },
+	{ label: 'Appointments', icon: 'calendar', href: '/dashboard/appointments' },
+	{ label: 'Patients', icon: 'users', href: '/dashboard/patients' },
+	{ label: 'Services & Fees', icon: 'stethoscope', href: '/dashboard/services' },
+	{ label: 'Website Content', icon: 'file', href: '/dashboard/content' },
+	{ label: 'Patient Reviews', icon: 'star', href: '/dashboard/reviews' },
+	{ label: 'Messages', icon: 'mail', href: '/dashboard/messages' },
+	{ label: 'Settings', icon: 'settings', href: '/dashboard/settings' },
 ];
 
 export function getGreeting(hour: number): string {

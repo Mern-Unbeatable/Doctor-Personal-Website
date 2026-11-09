@@ -5,14 +5,16 @@ import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 
 interface Props {
 	title: string;
+	/** Overview only: fit the window exactly so the page never scrolls (large screens). */
+	fit?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, fit = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 ---
 
 <PrivateLayout title={title}>
-	<div data-dashboard-shell class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+	<div data-dashboard-shell data-fit={fit ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
 		<aside
 			data-dashboard-sidebar
 			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-16 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block"
@@ -43,14 +45,14 @@ const currentPath = Astro.url.pathname;
 </PrivateLayout>
 
 <style is:global>
-	/* Dashboard only: no visible scrollbar. The page and sidebar still scroll with wheel, touch and keys. */
-	html,
+	/* No visible scrollbar on the fit-to-window overview and the sidebar; they still scroll with wheel, touch and keys. */
+	html:has([data-fit]),
 	[data-dashboard-sidebar],
 	[data-patient-rows],
 	[data-consultation-card] {
 		scrollbar-width: none;
 	}
-	html::-webkit-scrollbar,
+	html:has([data-fit])::-webkit-scrollbar,
 	[data-dashboard-sidebar]::-webkit-scrollbar,
 	[data-patient-rows]::-webkit-scrollbar,
 	[data-consultation-card]::-webkit-scrollbar {
@@ -62,12 +64,12 @@ const currentPath = Astro.url.pathname;
 	 * Long lists scroll inside their own card instead. Smaller windows scroll normally.
 	 */
 	@media (min-width: 1400px) and (min-height: 700px) {
-		[data-dashboard-shell],
-		[data-dashboard-content] {
+		[data-fit],
+		[data-fit] [data-dashboard-content] {
 			height: 100dvh;
 			overflow: hidden;
 		}
-		[data-dashboard-main] {
+		[data-fit] [data-dashboard-main] {
 			height: 100%;
 			box-sizing: border-box;
 			padding-block: clamp(1.5rem, 6vh, 4rem);

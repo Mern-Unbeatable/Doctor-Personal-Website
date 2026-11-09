@@ -1,0 +1,89 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import Stat from '../../components/dashboard/Stat.astro';
+import Panel from '../../components/dashboard/Panel.astro';
+import FilterScript from '../../components/dashboard/FilterScript.astro';
+import { AVATAR, TABLE, TABLE_WRAP, TD, TH } from '../../lib/dashboard/classes';
+import { SAMPLE_PATIENTS, addDays, formatDay } from '../../lib/dashboard/sample';
+import { SITE_BRAND } from '../../lib/site/nav';
+
+export const prerender = false;
+
+const now = new Date();
+const averageAge = Math.round(SAMPLE_PATIENTS.reduce((sum, p) => sum + p.age, 0) / SAMPLE_PATIENTS.length);
+const returning = SAMPLE_PATIENTS.filter((p) => p.visits >= 3).length;
+const seenThisWeek = SAMPLE_PATIENTS.filter((p) => p.lastVisitDaysAgo <= 7).length;
+const rows = SAMPLE_PATIENTS.map((p) => ({ ...p, lastVisit: formatDay(addDays(now, -p.lastVisitDaysAgo)) }));
+---
+
+<DashboardLayout title={`Patients | ${SITE_BRAND}`}>
+	<PageHeader
+		title="Patients"
+		description="Patient records with last visit and main condition. Search by name, phone or condition."
+		source="sample"
+	/>
+
+	<div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+		<Stat label="Total patients" value={SAMPLE_PATIENTS.length} />
+		<Stat label="Seen this week" value={seenThisWeek} />
+		<Stat label="Returning" value={returning} hint="3 or more visits" />
+		<Stat label="Average age" value={averageAge} hint="years" />
+	</div>
+
+	<Panel>
+		<div data-filter class="flex flex-col gap-5">
+			<label class="block md:w-80">
+				<span class="sr-only">Search patients</span>
+				<input
+					type="search"
+					data-filter-search
+					placeholder="Search name, phone or condition"
+					autocomplete="off"
+					class="w-full rounded-[0.625rem] border border-card-border/60 bg-transparent px-4 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20"
+				/>
+			</label>
+			<div class={TABLE_WRAP}>
+				<table class={TABLE}>
+					<thead>
+						<tr>
+							<th scope="col" class={TH}>Patient</th>
+							<th scope="col" class={TH}>Age / Gender</th>
+							<th scope="col" class={TH}>Condition</th>
+							<th scope="col" class={TH}>Phone</th>
+							<th scope="col" class={TH}>Visits</th>
+							<th scope="col" class={TH}>Last visit</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							rows.map((row) => (
+								<tr
+									data-filter-row
+									data-patient-record
+									data-status="all"
+									data-text={`${row.name} ${row.phone} ${row.condition}`.toLowerCase()}
+								>
+									<td class={TD}>
+										<span class="flex items-center gap-3">
+											<span aria-hidden="true" class={AVATAR}>{row.initials}</span>
+											<span class="font-semibold">{row.name}</span>
+										</span>
+									</td>
+									<td class={TD}>{row.age} / {row.gender}</td>
+									<td class={TD}>{row.condition}</td>
+									<td class={TD}>{row.phone}</td>
+									<td class={TD}>{row.visits}</td>
+									<td class={TD}>{row.lastVisit}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p data-filter-empty class="m-0 hidden py-6 text-center text-sm text-muted">No patients match your search.</p>
+			<p data-filter-count class="m-0 text-xs text-muted"></p>
+		</div>
+	</Panel>
+	<FilterScript />
+</DashboardLayout>

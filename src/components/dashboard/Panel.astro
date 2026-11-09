@@ -1,0 +1,23 @@
+---
+interface Props {
+	title?: string;
+	count?: number | string;
+	class?: string;
+}
+
+const { title, count, class: className = '' } = Astro.props;
+---
+
+<section data-dashboard-panel class:list={['rounded-3xl bg-surface p-5 xs:p-6', className]}>
+	{
+		title ? (
+			<div class="mb-4 flex items-center justify-between gap-3">
+				<h2 class="m-0 font-display text-xl font-semibold text-ink">{title}</h2>
+				{count !== undefined ? (
+					<span class="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-brand">{count}</span>
+				) : null}
+			</div>
+		) : null
+	}
+	<slot />
+</section>

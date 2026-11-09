@@ -1,0 +1,15 @@
+---
+interface Props {
+	label: string;
+	value: string | number;
+	hint?: string;
+}
+
+const { label, value, hint } = Astro.props;
+---
+
+<div data-dashboard-stat class="rounded-2xl bg-surface p-4 xs:p-5">
+	<p class="m-0 text-sm text-muted">{label}</p>
+	<p class="m-0 mt-1 font-display text-3xl font-semibold leading-none text-ink">{value}</p>
+	{hint ? <p class="m-0 mt-2 text-xs text-brand-soft">{hint}</p> : null}
+</div>
