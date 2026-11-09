@@ -37,12 +37,47 @@ test.describe('doctor login', () => {
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-visits-today]')).toBeVisible();
-		await expect(page.locator('[data-patient-row]')).toHaveCount(4);
+		await expect(page.locator('[data-patient-row]:visible')).toHaveCount(5);
 
 		await page.click('[data-logout]');
 		await expect(page).toHaveURL(/\/login$/);
 		await page.goto('/dashboard');
 		await expect(page).toHaveURL(/\/login$/);
+	});
+
+	test('the patient list dropdown switches between Today, Tomorrow and This week', async ({ page }) => {
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		const rows = page.locator('[data-patient-row]:visible');
+		const panelHeight = () => page.locator('[data-patient-list]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+		const before = await panelHeight();
+		await page.selectOption('[data-patient-filter]', 'tomorrow');
+		await expect(rows).toHaveCount(2);
+		expect(await panelHeight()).toBe(before);
+		await page.selectOption('[data-patient-filter]', 'week');
+		await expect(rows).toHaveCount(7);
+		expect(await panelHeight()).toBe(before);
+		await page.selectOption('[data-patient-filter]', 'today');
+		await expect(rows).toHaveCount(5);
+		expect(await panelHeight()).toBe(before);
+	});
+
+	test('the consultation card fills its panel down to the bottom padding', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		const gap = await page.evaluate(() => {
+			const panel = document.querySelector('[data-consultation]')!.getBoundingClientRect();
+			const card = document.querySelector('[data-consultation-card]')!.getBoundingClientRect();
+			return panel.bottom - card.bottom;
+		});
+		expect(gap).toBeLessThanOrEqual(26);
 	});
 
 	test('on a phone the menu button opens the navigation', async ({ page }) => {

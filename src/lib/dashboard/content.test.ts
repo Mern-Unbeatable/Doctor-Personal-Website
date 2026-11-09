@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
+	DASHBOARD_DOCTOR,
 	DASHBOARD_NAV,
+	DASHBOARD_DAY_FILTERS,
 	DASHBOARD_PATIENTS,
+	patientsForFilter,
 	buildMonth,
 	getGreeting,
 	percentChange,
@@ -44,11 +48,31 @@ describe('buildMonth', () => {
 	});
 });
 
+describe('doctor images', () => {
+	test('the dashboard card uses the dr-dashboard WebP and the login keeps its own portrait', () => {
+		expect(DASHBOARD_DOCTOR.heroImage.src).toBe('/assets/dr-dashboard.webp');
+		expect(existsSync(`public${DASHBOARD_DOCTOR.heroImage.src}`)).toBe(true);
+		expect(DASHBOARD_DOCTOR.loginImage.src).toBe('/assets/doctor.webp');
+	});
+});
+
 describe('static dashboard content', () => {
 	test('only the overview is live; every other module is flagged as coming soon', () => {
 		const live = DASHBOARD_NAV.filter((item) => item.href);
 		expect(live.map((item) => item.label)).toEqual(['Dashboard']);
 		expect(DASHBOARD_NAV.length).toBeGreaterThan(5);
+	});
+
+	test('the patient list dropdown offers Today, Tomorrow and This week', () => {
+		expect(DASHBOARD_DAY_FILTERS.map((f) => f.label)).toEqual(['Today', 'Tomorrow', 'This week']);
+	});
+
+	test('Today lists five patients, Tomorrow only its own, and This week lists everyone', () => {
+		expect(patientsForFilter('today')).toHaveLength(5);
+		const tomorrow = patientsForFilter('tomorrow');
+		expect(tomorrow.length).toBeGreaterThan(0);
+		expect(tomorrow.every((p) => p.day === 'tomorrow')).toBe(true);
+		expect(patientsForFilter('week')).toHaveLength(DASHBOARD_PATIENTS.length);
 	});
 
 	test('patients have a time, initials and a visit type', () => {

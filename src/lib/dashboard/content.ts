@@ -11,6 +11,13 @@ export const DASHBOARD_DOCTOR = {
 	role: 'Medicine Specialist',
 	avatar: '/assets/footerImage.webp',
 	heroImage: {
+		src: '/assets/dr-dashboard.webp',
+		alt: 'Dr. Thomas smiling in a white coat, holding a clipboard',
+		width: 560,
+		height: 710,
+	},
+	/** Full-length portrait used on the login page. */
+	loginImage: {
 		src: '/assets/doctor.webp',
 		alt: 'Dr. Thomas in a white coat',
 		width: 1344,
@@ -54,20 +61,37 @@ export const DASHBOARD_STATS = {
 	oldPatients: { count: 64, previous: 80 },
 } as const;
 
+export type DayFilter = 'today' | 'tomorrow' | 'week';
+
+export const DASHBOARD_DAY_FILTERS: readonly { value: DayFilter; label: string }[] = [
+	{ value: 'today', label: 'Today' },
+	{ value: 'tomorrow', label: 'Tomorrow' },
+	{ value: 'week', label: 'This week' },
+];
+
 export interface DashboardPatient {
 	name: string;
 	initials: string;
 	visit: string;
 	time: string;
 	tone: 'mint' | 'steel' | 'sand';
+	/** Which day the visit is on; "This week" shows every day. */
+	day: Exclude<DayFilter, 'week'>;
 }
 
 export const DASHBOARD_PATIENTS: readonly DashboardPatient[] = [
-	{ name: 'Stacy Mitchell', initials: 'SM', visit: 'Weekly Visit', time: '9:15 AM', tone: 'mint' },
-	{ name: 'Amy Dunham', initials: 'AD', visit: 'Routine Checkup', time: '9:30 AM', tone: 'steel' },
-	{ name: 'Demi Joan', initials: 'DJ', visit: 'Report', time: '9:50 AM', tone: 'sand' },
-	{ name: 'Susan Myers', initials: 'SM', visit: 'Weekly Visit', time: '10:15 AM', tone: 'mint' },
+	{ name: 'Stacy Mitchell', initials: 'SM', visit: 'Weekly Visit', time: '9:15 AM', tone: 'mint', day: 'today' },
+	{ name: 'Amy Dunham', initials: 'AD', visit: 'Routine Checkup', time: '9:30 AM', tone: 'steel', day: 'today' },
+	{ name: 'Demi Joan', initials: 'DJ', visit: 'Report', time: '9:50 AM', tone: 'sand', day: 'today' },
+	{ name: 'Susan Myers', initials: 'SM', visit: 'Weekly Visit', time: '10:15 AM', tone: 'mint', day: 'today' },
+	{ name: 'Robert Hayes', initials: 'RH', visit: 'Follow-up', time: '10:45 AM', tone: 'steel', day: 'today' },
+	{ name: 'Laura Bennett', initials: 'LB', visit: 'New Consultation', time: '9:00 AM', tone: 'mint', day: 'tomorrow' },
+	{ name: 'Daniel Ortiz', initials: 'DO', visit: 'Routine Checkup', time: '11:30 AM', tone: 'sand', day: 'tomorrow' },
 ];
+
+export function patientsForFilter(filter: DayFilter): readonly DashboardPatient[] {
+	return filter === 'week' ? DASHBOARD_PATIENTS : DASHBOARD_PATIENTS.filter((patient) => patient.day === filter);
+}
 
 export const DASHBOARD_CONSULTATION = {
 	patient: 'Denzel White',

@@ -74,7 +74,7 @@ const read = DASHBOARD_DAILY_READ;
 		</div>
 	</section>
 
-	<section data-dashboard-read class="overflow-hidden rounded-3xl bg-surface">
+	<section data-dashboard-read class="flex flex-1 flex-col overflow-hidden rounded-3xl bg-surface">
 		<div class="p-5 pb-3">
 			<p class="m-0 text-xs font-medium uppercase tracking-wide text-muted">{read.kicker}</p>
 			<h2 class="m-0 mt-1 font-display text-lg font-semibold leading-snug text-ink">{read.title}</h2>
@@ -85,7 +85,7 @@ const read = DASHBOARD_DAILY_READ;
 			width={read.image.width}
 			height={read.image.height}
 			loading="lazy"
-			class="aspect-[16/9] w-full object-cover"
+			class="aspect-[16/9] min-h-0 w-full flex-1 object-cover"
 		/>
 	</section>
 </aside>

@@ -19,14 +19,14 @@ const chips = [
 ].map((chip) => ({ ...chip, change: percentChange(chip.count, chip.previous) }));
 ---
 
-<section data-dashboard-overview aria-labelledby="overview-title" class="flex flex-col gap-5">
-	<h1 id="overview-title" class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold text-ink">
+<section data-dashboard-overview aria-labelledby="overview-title" class="flex flex-col gap-3">
+	<h1 id="overview-title" class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-none text-ink">
 		{greeting}, <span class="text-brand">{lastName}!</span>
 	</h1>
 
 	<div
 		data-dashboard-hero
-		class="relative mt-2 min-h-[16rem] rounded-3xl bg-feature p-5 text-surface md:mt-24 xs:p-6 lg:p-8"
+		class="relative min-h-[16rem] rounded-3xl bg-feature p-5 text-surface xs:p-6 lg:p-8"
 	>
 		<div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-3xl bg-hero-core opacity-40"></div>
 		<div class="relative z-10 max-w-[62%] xs:max-w-[58%]">
@@ -59,7 +59,7 @@ const chips = [
 			width={DASHBOARD_DOCTOR.heroImage.width}
 			height={DASHBOARD_DOCTOR.heroImage.height}
 			data-dashboard-hero-image
-			class="pointer-events-none absolute bottom-0 right-14 h-[150%] w-auto max-w-[56%] object-contain object-bottom [clip-path:inset(0_round_0_0_1.5rem_1.5rem)]"
+			class="pointer-events-none absolute bottom-0 right-6 h-[132%] w-auto max-w-[56%] object-contain object-bottom [clip-path:inset(0_round_0_0_1.5rem_1.5rem)]"
 		/>
 	</div>
 </section>
