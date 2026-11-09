@@ -4,7 +4,7 @@ import { BLOG_POSTS } from '../src/lib/blog/content';
 import { PATIENT_REVIEWS } from '../src/lib/reviews/content';
 import { SERVICES_PAGE_CARDS } from '../src/lib/services-page/content';
 import { DASHBOARD_NAV } from '../src/lib/dashboard/content';
-import { SAMPLE_APPOINTMENTS, SAMPLE_MESSAGES, SAMPLE_PATIENTS } from '../src/lib/dashboard/sample';
+import { SAMPLE_APPOINTMENTS, SAMPLE_PATIENTS } from '../src/lib/dashboard/sample';
 
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
@@ -92,15 +92,6 @@ test.describe('dashboard pages', () => {
 		await page.goto('/dashboard/reviews');
 		await expect(page.locator('[data-review-card]')).toHaveCount(PATIENT_REVIEWS.length);
 		await expect(page.locator('[data-dashboard-stat]').nth(1)).toContainText('Average rating');
-	});
-
-	test('messages: tabs split contact, call-back and newsletter', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/messages');
-		const rows = page.locator('[data-message-row]:visible');
-		await expect(rows).toHaveCount(SAMPLE_MESSAGES.length);
-		await page.click('[data-filter-tab="callback"]');
-		await expect(rows).toHaveCount(SAMPLE_MESSAGES.filter((m) => m.source === 'callback').length);
 	});
 
 	test('settings shows the signed-in email and the clinic details', async ({ page }) => {

@@ -3,7 +3,6 @@ import { CONTACT_SERVICE_OPTIONS } from '../contact/content';
 import {
 	APPOINTMENT_STATUSES,
 	SAMPLE_APPOINTMENTS,
-	SAMPLE_MESSAGES,
 	SAMPLE_PATIENTS,
 	addDays,
 	averageRating,
@@ -38,7 +37,7 @@ describe('sample appointments', () => {
 	});
 });
 
-describe('sample patients and messages', () => {
+describe('sample patients', () => {
 	test('patients have initials, an age and a last-visit offset in the past', () => {
 		expect(SAMPLE_PATIENTS.length).toBeGreaterThanOrEqual(6);
 		for (const patient of SAMPLE_PATIENTS) {
@@ -46,13 +45,6 @@ describe('sample patients and messages', () => {
 			expect(patient.age).toBeGreaterThan(0);
 			expect(patient.lastVisitDaysAgo).toBeGreaterThanOrEqual(0);
 		}
-	});
-
-	test('messages cover contact form, callback and newsletter, with some unread', () => {
-		const sources = new Set(SAMPLE_MESSAGES.map((m) => m.source));
-		expect([...sources].sort()).toEqual(['callback', 'contact', 'newsletter']);
-		expect(SAMPLE_MESSAGES.some((m) => m.unread)).toBe(true);
-		expect(SAMPLE_MESSAGES.some((m) => !m.unread)).toBe(true);
 	});
 });
 

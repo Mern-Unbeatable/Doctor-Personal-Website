@@ -65,7 +65,6 @@ describe('static dashboard content', () => {
 			'Services & Fees',
 			'Website Content',
 			'Patient Reviews',
-			'Messages',
 			'Settings',
 		]);
 		const hrefs = DASHBOARD_NAV.map((item) => item.href);

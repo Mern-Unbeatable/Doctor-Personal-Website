@@ -39,7 +39,6 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Services & Fees', icon: 'stethoscope', href: '/dashboard/services' },
 	{ label: 'Website Content', icon: 'file', href: '/dashboard/content' },
 	{ label: 'Patient Reviews', icon: 'star', href: '/dashboard/reviews' },
-	{ label: 'Messages', icon: 'mail', href: '/dashboard/messages' },
 	{ label: 'Settings', icon: 'settings', href: '/dashboard/settings' },
 ];
 

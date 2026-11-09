@@ -1,7 +1,7 @@
 import { CLINIC_TIME_ZONE } from './content';
 
 /**
- * SAMPLE data for the dashboard pages that need a database (appointments, patients, messages).
+ * SAMPLE data for the dashboard pages that need a database (appointments, patients).
  * Dates are stored as offsets from "today" so the samples never look stale.
  * Replace these exports with database queries when the backend exists.
  */
@@ -84,32 +84,4 @@ export const SAMPLE_PATIENTS: readonly SamplePatient[] = [
 	{ id: 'p5', name: 'Demi Joan', initials: 'DJ', age: 29, gender: 'Female', phone: '+1 650 555 0133', condition: 'Thyroid screening', visits: 3, lastVisitDaysAgo: 4 },
 	{ id: 'p6', name: 'Denzel White', initials: 'DW', age: 26, gender: 'Male', phone: '+1 510 555 0121', condition: 'Seasonal flu', visits: 2, lastVisitDaysAgo: 1 },
 	{ id: 'p7', name: 'Daniel Ortiz', initials: 'DO', age: 52, gender: 'Male', phone: '+1 408 555 0108', condition: 'High cholesterol', visits: 15, lastVisitDaysAgo: 21 },
-];
-
-export type MessageSource = 'contact' | 'callback' | 'newsletter';
-
-export const MESSAGE_SOURCES: readonly { value: MessageSource; label: string }[] = [
-	{ value: 'contact', label: 'Contact form' },
-	{ value: 'callback', label: 'Call-back request' },
-	{ value: 'newsletter', label: 'Newsletter' },
-];
-
-export interface SampleMessage {
-	id: string;
-	from: string;
-	contact: string;
-	source: MessageSource;
-	preview: string;
-	/** Hours ago. */
-	hoursAgo: number;
-	unread: boolean;
-}
-
-export const SAMPLE_MESSAGES: readonly SampleMessage[] = [
-	{ id: 'm1', from: 'Rachel Moore', contact: 'rachel.moore@example.com', source: 'contact', preview: 'Do you accept new patients for hypertension follow-up, and what should I bring to the first visit?', hoursAgo: 2, unread: true },
-	{ id: 'm2', from: 'Tom Reilly', contact: '+1 415 555 0183', source: 'callback', preview: 'Please call me after 4 PM about moving my appointment to next week.', hoursAgo: 5, unread: true },
-	{ id: 'm3', from: 'Priya Nair', contact: 'priya.nair@example.com', source: 'newsletter', preview: 'Subscribed to health tips and clinic updates.', hoursAgo: 20, unread: false },
-	{ id: 'm4', from: 'Carlos Vega', contact: 'carlos.vega@example.com', source: 'contact', preview: 'Thank you for the diabetes plan. Is the thyroid screening included in the basic consultation?', hoursAgo: 30, unread: false },
-	{ id: 'm5', from: 'Helen Park', contact: '+1 628 555 0147', source: 'callback', preview: 'Wants to know the clinic hours on Sundays.', hoursAgo: 52, unread: false },
-	{ id: 'm6', from: 'Marcus Lee', contact: 'marcus.lee@example.com', source: 'newsletter', preview: 'Subscribed to health tips and clinic updates.', hoursAgo: 71, unread: false },
 ];
