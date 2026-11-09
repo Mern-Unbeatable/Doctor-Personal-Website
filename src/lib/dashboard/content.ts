@@ -12,16 +12,16 @@ export const DASHBOARD_DOCTOR = {
 	avatar: '/assets/footerImage.webp',
 	heroImage: {
 		src: '/assets/dr-dashboard.webp',
-		alt: 'Dr. Thomas smiling in a white coat, holding a clipboard',
-		width: 560,
-		height: 710,
+		alt: 'Dr. Thomas smiling in a white coat with arms crossed',
+		width: 896,
+		height: 1200,
 	},
-	/** Full-length portrait used on the login page. */
+	/** Portrait on the login page: the same photo as the dashboard card. */
 	loginImage: {
-		src: '/assets/doctor.webp',
-		alt: 'Dr. Thomas in a white coat',
-		width: 1344,
-		height: 1800,
+		src: '/assets/dr-dashboard.webp',
+		alt: 'Dr. Thomas smiling in a white coat with arms crossed',
+		width: 896,
+		height: 1200,
 	},
 } as const;
 

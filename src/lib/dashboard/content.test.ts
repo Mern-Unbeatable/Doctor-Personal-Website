@@ -49,10 +49,10 @@ describe('buildMonth', () => {
 });
 
 describe('doctor images', () => {
-	test('the dashboard card uses the dr-dashboard WebP and the login keeps its own portrait', () => {
+	test('the dashboard card and the login page both use the dr-dashboard WebP', () => {
 		expect(DASHBOARD_DOCTOR.heroImage.src).toBe('/assets/dr-dashboard.webp');
 		expect(existsSync(`public${DASHBOARD_DOCTOR.heroImage.src}`)).toBe(true);
-		expect(DASHBOARD_DOCTOR.loginImage.src).toBe('/assets/doctor.webp');
+		expect(DASHBOARD_DOCTOR.loginImage.src).toBe('/assets/dr-dashboard.webp');
 	});
 });
 
