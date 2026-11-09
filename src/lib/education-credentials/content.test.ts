@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	EDUCATION_CREDENTIALS_HEADING,
 	EDUCATION_CREDENTIALS_IMAGE,
+	EDUCATION_CREDENTIALS_INTRO,
 	EDUCATION_CREDENTIALS_ITEMS,
 	EDUCATION_CREDENTIALS_LAYOUT,
 } from './content';
@@ -12,12 +13,19 @@ describe('education credentials content', () => {
 		expect(EDUCATION_CREDENTIALS_HEADING).toBe('Education & Credentials');
 	});
 
-	test('lists four credential lines', () => {
+	test('has a lead-in sentence introducing the list', () => {
+		expect(EDUCATION_CREDENTIALS_INTRO.length).toBeGreaterThan(80);
+		expect(EDUCATION_CREDENTIALS_INTRO).toMatch(/.$/);
+	});
+
+	test('lists six credential lines, original four first', () => {
 		expect(EDUCATION_CREDENTIALS_ITEMS).toEqual([
 			'Doctor of Medicine (MD)',
 			'Residency in Internal Medicine',
 			'Board Certified in Internal Medicine',
 			'Adult primary & chronic care',
+			'Continuing medical education in diabetes and hypertension care',
+			'Member of national and regional medical associations',
 		]);
 	});
 

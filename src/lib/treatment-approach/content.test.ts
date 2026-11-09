@@ -10,10 +10,12 @@ describe('treatment approach content', () => {
 		expect(TREATMENT_APPROACH_HEADING).toBe('Treatment Approach');
 	});
 
-	test('has two body paragraphs naming Dr. Thomas', () => {
-		expect(TREATMENT_APPROACH_PARAGRAPHS).toHaveLength(2);
+	test('has three body paragraphs naming Dr. Thomas, original two first', () => {
+		expect(TREATMENT_APPROACH_PARAGRAPHS).toHaveLength(3);
 		expect(TREATMENT_APPROACH_PARAGRAPHS[0]).toContain('Dr. Thomas');
 		expect(TREATMENT_APPROACH_PARAGRAPHS[1]).toContain('long-term health');
+		expect(TREATMENT_APPROACH_PARAGRAPHS[2]).toMatch(/follow-up/i);
+		expect(TREATMENT_APPROACH_PARAGRAPHS[2]!.length).toBeGreaterThan(120);
 	});
 
 	test('exposes landmark ids', () => {

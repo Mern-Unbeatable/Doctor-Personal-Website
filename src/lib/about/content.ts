@@ -37,6 +37,10 @@ export const ABOUT_PAGE_TITLE = 'About';
 export const ABOUT_PAGE_INTRO =
 	'Dr. Thomas is a highly experienced Internal Medicine specialist dedicated to diagnosing, treating, and preventing a wide range of chronic and complex medical conditions. He focuses on delivering personalized, evidence-based care while building long-term, trusted relationships with his patients.';
 
+/** Second intro paragraph, shown under the first. Template wording: confirm the details with the doctor. */
+export const ABOUT_PAGE_INTRO_MORE =
+	'With more than ten years of clinical experience, Dr. Thomas cares for adults at every stage of life, from first-time check-ups and preventive screenings to the long-term management of conditions such as diabetes, high blood pressure, and heart and thyroid disease. Patients can expect unhurried consultations, honest answers, and a care plan that is easy to understand and realistic to follow.';
+
 export const ABOUT_PAGE_IMAGE = {
 	src: '/assets/about.webp',
 	alt: 'Dr. Thomas smiling while speaking with a patient in a hospital room',
@@ -53,12 +57,17 @@ export const ABOUT_PAGE_LAYOUT = {
 
 export const ABOUT_EXPERTISE_HEADING = 'Areas of Expertise';
 
+export const ABOUT_EXPERTISE_INTRO =
+	'Dr. Thomas treats a wide range of adult medical conditions, with a particular focus on long-term illnesses that need careful monitoring, clear explanations, and a steady, personal relationship with the same doctor.';
+
 export const ABOUT_EXPERTISE_ITEMS = [
 	'Chronic disease management (Diabetes, Hypertension, Heart Disease)',
 	'Preventive and primary care',
 	'Accurate diagnosis of complex medical conditions',
 	'Long-term health monitoring and wellness planning',
 	'Patient-centered and compassionate care',
+	'Management of thyroid and respiratory conditions',
+	'Preventive health screening and lifestyle guidance',
 ] as const;
 
 export const ABOUT_EXPERTISE_IMAGE = {

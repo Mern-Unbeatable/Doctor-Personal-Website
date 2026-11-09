@@ -2,11 +2,16 @@
 
 export const EDUCATION_CREDENTIALS_HEADING = 'Education & Credentials';
 
+export const EDUCATION_CREDENTIALS_INTRO =
+	'Dr. Thomas completed his medical degree and specialist training in Internal Medicine, and keeps his knowledge current through ongoing education so every patient benefits from modern, evidence-based practice.';
+
 export const EDUCATION_CREDENTIALS_ITEMS = [
 	'Doctor of Medicine (MD)',
 	'Residency in Internal Medicine',
 	'Board Certified in Internal Medicine',
 	'Adult primary & chronic care',
+	'Continuing medical education in diabetes and hypertension care',
+	'Member of national and regional medical associations',
 ] as const;
 
 export const EDUCATION_CREDENTIALS_IMAGE = {

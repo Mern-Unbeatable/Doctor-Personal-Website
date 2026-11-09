@@ -4,6 +4,7 @@ import {
 	ABOUT_DESCRIPTION,
 	ABOUT_EXPERTISE_HEADING,
 	ABOUT_EXPERTISE_IMAGE,
+	ABOUT_EXPERTISE_INTRO,
 	ABOUT_EXPERTISE_ITEMS,
 	ABOUT_EXPERTISE_LAYOUT,
 	ABOUT_HEADING,
@@ -11,6 +12,7 @@ import {
 	ABOUT_LAYOUT,
 	ABOUT_PAGE_IMAGE,
 	ABOUT_PAGE_INTRO,
+	ABOUT_PAGE_INTRO_MORE,
 	ABOUT_PAGE_LAYOUT,
 	ABOUT_PAGE_TITLE,
 } from './content';
@@ -56,6 +58,13 @@ describe('about page content', () => {
 		expect(ABOUT_PAGE_INTRO.length).toBeGreaterThan(120);
 	});
 
+	test('has a second intro paragraph about experience and what patients can expect', () => {
+		expect(ABOUT_PAGE_INTRO_MORE).toContain('Dr. Thomas');
+		expect(ABOUT_PAGE_INTRO_MORE).toMatch(/ten years|10+/i);
+		expect(ABOUT_PAGE_INTRO_MORE.length).toBeGreaterThan(120);
+		expect(ABOUT_PAGE_INTRO_MORE).not.toBe(ABOUT_PAGE_INTRO);
+	});
+
 	test('points the hero photo to the public about asset', () => {
 		expect(ABOUT_PAGE_IMAGE.src).toBe('/assets/about.webp');
 		expect(ABOUT_PAGE_IMAGE.alt.length).toBeGreaterThan(0);
@@ -73,10 +82,18 @@ describe('about expertise content', () => {
 		expect(ABOUT_EXPERTISE_HEADING).toBe('Areas of Expertise');
 	});
 
-	test('lists five expertise lines', () => {
-		expect(ABOUT_EXPERTISE_ITEMS).toHaveLength(5);
+	test('has a lead-in sentence introducing the list', () => {
+		expect(ABOUT_EXPERTISE_INTRO.length).toBeGreaterThan(80);
+		expect(ABOUT_EXPERTISE_INTRO).toMatch(/.$/);
+	});
+
+	test('lists seven expertise lines, original five first', () => {
+		expect(ABOUT_EXPERTISE_ITEMS).toHaveLength(7);
 		expect(ABOUT_EXPERTISE_ITEMS[0]).toContain('Chronic disease management');
 		expect(ABOUT_EXPERTISE_ITEMS[4]).toContain('Patient-centered');
+		expect(ABOUT_EXPERTISE_ITEMS[5]).toContain('thyroid');
+		expect(ABOUT_EXPERTISE_ITEMS[6]).toContain('screening');
+		expect(new Set(ABOUT_EXPERTISE_ITEMS).size).toBe(ABOUT_EXPERTISE_ITEMS.length);
 	});
 
 	test('points the photo to the public asset', () => {
