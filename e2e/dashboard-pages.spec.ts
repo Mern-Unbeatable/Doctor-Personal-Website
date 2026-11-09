@@ -27,6 +27,113 @@ test.describe('dashboard pages', () => {
 		}
 	});
 
+	test('the whole menu, down to Settings and Log out, fits without scrolling on windows 800px tall or more', async ({ page }) => {
+		await signIn(page);
+		for (const height of [800, 900, 1080]) {
+			await page.setViewportSize({ width: 1440, height });
+			await page.goto('/dashboard/appointments');
+			const result = await page.evaluate(() => {
+				const nav = document.querySelector('[data-dashboard-sidebar] [data-dashboard-nav]')!;
+				const settings = document.querySelector<HTMLElement>('[data-dashboard-sidebar] [data-dashboard-nav-item][title="Settings"]')!;
+				const logout = document.querySelector('[data-dashboard-sidebar] [data-logout]')!.getBoundingClientRect();
+				return {
+					scrolls: nav.scrollHeight > nav.clientHeight,
+					settingsBottom: settings.getBoundingClientRect().bottom,
+					logoutBottom: logout.bottom,
+					avatar: Math.round(document.querySelector('[data-dashboard-avatar]')!.getBoundingClientRect().width),
+					avatarTop: Math.round(document.querySelector('[data-dashboard-avatar]')!.getBoundingClientRect().top),
+					viewport: innerHeight,
+				};
+			});
+			expect(result.scrolls, `${height}px: menu scrolls`).toBe(false);
+			expect(result.settingsBottom, `${height}px: Settings visible`).toBeLessThanOrEqual(result.viewport);
+			expect(result.logoutBottom, `${height}px: Log out visible`).toBeLessThanOrEqual(result.viewport);
+			// The photo is the full round portrait, kept right at the top of the sidebar.
+			expect(result.avatar).toBe(80);
+			expect(result.avatarTop, `${height}px: photo near the top`).toBeLessThanOrEqual(20);
+		}
+	});
+
+	test('moving between pages never moves the sidebar: every icon, label and photo stays put', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page);
+		const geometry = () =>
+			page.evaluate(() =>
+				[...document.querySelectorAll('[data-dashboard-sidebar] [data-dashboard-avatar], [data-dashboard-sidebar] [data-dashboard-nav-item], [data-dashboard-sidebar] [data-logout], [data-dashboard-sidebar] [data-sidebar-toggle]')].map((el) => {
+					const r = el.getBoundingClientRect();
+					return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+				}),
+			);
+		await page.goto('/dashboard');
+		const baseline = await geometry();
+		expect(baseline.length).toBeGreaterThan(12);
+		for (const href of ['/dashboard/appointments', '/dashboard/blog', '/dashboard/fees/basic', '/dashboard/settings', '/dashboard/blog/new']) {
+			await page.goto(href);
+			expect(await geometry(), href).toEqual(baseline);
+		}
+	});
+
+	test('on a short window the menu scrolls inside itself and remembers where it was between pages', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 600 });
+		await signIn(page);
+		const nav = page.locator('[data-dashboard-sidebar] [data-dashboard-nav]');
+		await page.evaluate(() => {
+			const el = document.querySelector('[data-dashboard-sidebar] [data-dashboard-nav]')!;
+			el.scrollTop = el.scrollHeight;
+		});
+		const before = await nav.evaluate((el) => Math.round(el.scrollTop));
+		expect(before).toBeGreaterThan(0);
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Settings', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/settings$/);
+		await expect.poll(() => nav.evaluate((el) => Math.round(el.scrollTop))).toBeGreaterThan(0);
+	});
+
+	test('every control has a name for screen readers, ids are unique, and there is one main heading', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page);
+		const pages = [...DASHBOARD_NAV.map((item) => item.href), '/dashboard/blog/new', '/dashboard/blog/diabetes-prevention', '/dashboard/appointments/new', '/dashboard/fees/basic'];
+		for (const href of pages) {
+			await page.goto(href);
+			const problems = await page.evaluate(() => {
+				const out: string[] = [];
+				const visible = (el: Element) => !!(el as HTMLElement).offsetParent || getComputedStyle(el).position === 'fixed';
+				const named = (el: Element) =>
+					(el.getAttribute('aria-label') ?? '').trim() !== '' ||
+					(el.getAttribute('aria-labelledby') ?? '') !== '' ||
+					((el as HTMLElement).innerText ?? '').trim() !== '' ||
+					((el as HTMLInputElement).labels?.length ?? 0) > 0 ||
+					(el.getAttribute('title') ?? '') !== '';
+				for (const el of document.querySelectorAll('main input:not([type=hidden]), main select, main textarea')) {
+					if (!named(el)) out.push('unnamed field: ' + el.outerHTML.slice(0, 80));
+				}
+				for (const el of document.querySelectorAll('button, a[href]')) {
+					if (visible(el) && !named(el)) out.push('unnamed control: ' + el.outerHTML.slice(0, 80));
+				}
+				for (const img of document.querySelectorAll('img')) {
+					if (!img.hasAttribute('alt')) out.push('image without alt: ' + (img.getAttribute('src') ?? ''));
+				}
+				const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+				const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+				if (dup.length) out.push('duplicate ids: ' + [...new Set(dup)].join(', '));
+				const headings = document.querySelectorAll('#main h1').length;
+				if (headings !== 1) out.push(`${headings} main headings`);
+				return out;
+			});
+			expect(problems, href).toEqual([]);
+		}
+	});
+
+	test('the page layout does not change width between pages (no scrollbar jumps)', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page);
+		const widths = new Set<number>();
+		for (const href of ['/dashboard', '/dashboard/appointments', '/dashboard/blog/new', '/dashboard/settings']) {
+			await page.goto(href);
+			widths.add(await page.evaluate(() => document.documentElement.clientWidth));
+		}
+		expect([...widths]).toEqual([1440]);
+	});
+
 	test('the sidebar is grouped into Clinic, Website and Account', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);

@@ -25,7 +25,7 @@ const currentPath = Astro.url.pathname;
 	<div data-dashboard-shell data-fit={fit ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_1fr]">
 		<aside
 			data-dashboard-sidebar
-			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-8 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block lg:in-data-[sidebar=collapsed]:px-3"
+			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-4 pb-5 pt-4 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block lg:in-data-[sidebar=collapsed]:px-2.5"
 		>
 			<DashboardNav currentPath={currentPath} collapsible />
 		</aside>
@@ -66,10 +66,10 @@ const currentPath = Astro.url.pathname;
 
 <style is:global>
 	:root {
-		--sidebar-w: 17rem;
+		--sidebar-w: 18rem;
 	}
 	html[data-sidebar='collapsed'] {
-		--sidebar-w: 5.25rem;
+		--sidebar-w: 4.75rem;
 	}
 	@media (min-width: 64rem) {
 		[data-dashboard-shell] {
@@ -77,15 +77,39 @@ const currentPath = Astro.url.pathname;
 		}
 	}
 
-	/* No visible scrollbar on the fit-to-window overview and the sidebar; they still scroll with wheel, touch and keys. */
-	html:has([data-fit]),
+	/*
+	 * Page changes: the sidebar stays put (it is its own transition layer and never animates), only the
+	 * content area fades. Browsers without cross-page view transitions simply load the next page.
+	 */
+	@view-transition {
+		navigation: auto;
+	}
+	[data-dashboard-sidebar] {
+		view-transition-name: dashboard-sidebar;
+	}
+	::view-transition-group(dashboard-sidebar),
+	::view-transition-old(dashboard-sidebar),
+	::view-transition-new(dashboard-sidebar) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 0.14s;
+	}
+
+	/*
+	 * No visible scrollbars in the dashboard, so the layout never changes width between pages. Everything still
+	 * scrolls with the wheel, touch and keyboard.
+	 */
+	html:has([data-dashboard-shell]),
 	[data-dashboard-sidebar],
 	[data-dashboard-sidebar] nav,
 	[data-patient-rows],
 	[data-consultation-card] {
 		scrollbar-width: none;
 	}
-	html:has([data-fit])::-webkit-scrollbar,
+	html:has([data-dashboard-shell])::-webkit-scrollbar,
 	[data-dashboard-sidebar]::-webkit-scrollbar,
 	[data-dashboard-sidebar] nav::-webkit-scrollbar,
 	[data-patient-rows]::-webkit-scrollbar,

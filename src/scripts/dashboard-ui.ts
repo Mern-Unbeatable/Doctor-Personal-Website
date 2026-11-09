@@ -11,7 +11,7 @@ type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> 
 
 const FLASH_KEY = 'dr-flash';
 
-export function toast(message: string, kind: 'success' | 'error' = 'success'): void {
+function toast(message: string, kind: 'success' | 'error' = 'success'): void {
 	const region = document.querySelector<HTMLElement>('[data-toast-region]');
 	if (!region) return;
 	const item = document.createElement('div');
@@ -99,7 +99,7 @@ async function api(method: string, url: string, body?: unknown): Promise<ApiResp
 // Confirm modal
 // ---------------------------------------------------------------------------
 
-export function confirmDialog(options: { title: string; message: string; confirmLabel?: string }): Promise<boolean> {
+function confirmDialog(options: { title: string; message: string; confirmLabel?: string }): Promise<boolean> {
 	const dialog = document.querySelector<HTMLDialogElement>('[data-confirm-dialog]');
 	if (!dialog) return Promise.resolve(window.confirm(options.message));
 	dialog.querySelector('[data-confirm-title]')!.textContent = options.title;
@@ -419,8 +419,34 @@ function initSidebarToggle(): void {
 }
 
 // ---------------------------------------------------------------------------
+// Menu scroll position: on a short window the menu scrolls, and each page load would reset it.
+// ---------------------------------------------------------------------------
+
+const NAV_SCROLL_KEY = 'dr-nav-scroll';
+
+function initNavScroll(): void {
+	const nav = document.querySelector<HTMLElement>('[data-dashboard-sidebar] [data-dashboard-nav]');
+	if (!nav) return;
+	try {
+		const saved = Number(sessionStorage.getItem(NAV_SCROLL_KEY));
+		if (saved > 0) nav.scrollTop = saved;
+	} catch {
+		/* ignore */
+	}
+	nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+	nav.addEventListener('scroll', () => {
+		try {
+			sessionStorage.setItem(NAV_SCROLL_KEY, String(nav.scrollTop));
+		} catch {
+			/* ignore */
+		}
+	}, { passive: true });
+}
+
+// ---------------------------------------------------------------------------
 
 if (!finishPendingRedirect()) showFlash();
 initDeleteButtons();
 initSidebarToggle();
+initNavScroll();
 document.querySelectorAll<HTMLFormElement>('form[data-content-form]').forEach(initForm);

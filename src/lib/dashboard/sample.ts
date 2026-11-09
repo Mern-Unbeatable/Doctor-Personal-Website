@@ -1,46 +1,12 @@
-import { CLINIC_TIME_ZONE } from './content';
-
 /**
- * SAMPLE data for the dashboard pages that need a database (appointments, patients).
- * Dates are stored as offsets from "today" so the samples never look stale.
- * Replace these exports with database queries when the backend exists.
+ * Demo records for a brand-new dashboard (appointments and patients). They are shown until the doctor
+ * adds real ones, and can be deleted like any other record. Dates are offsets from "today" so the demo
+ * never looks stale; see src/lib/store/private-seeds.ts for how they become real dates.
  */
 
-export function addDays(date: Date, days: number): Date {
-	return new Date(date.getTime() + days * 86_400_000);
-}
+type SampleStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
 
-export function formatDay(date: Date): string {
-	return new Intl.DateTimeFormat('en-US', {
-		weekday: 'short',
-		month: 'short',
-		day: 'numeric',
-		timeZone: CLINIC_TIME_ZONE,
-	}).format(date);
-}
-
-export function countBy<T>(items: readonly T[], key: (item: T) => string): Record<string, number> {
-	const counts: Record<string, number> = {};
-	for (const item of items) counts[key(item)] = (counts[key(item)] ?? 0) + 1;
-	return counts;
-}
-
-export function averageRating(ratings: readonly string[]): string {
-	if (ratings.length === 0) return '-';
-	const total = ratings.reduce((sum, rating) => sum + Number.parseFloat(rating), 0);
-	return (total / ratings.length).toFixed(1);
-}
-
-export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
-
-export const APPOINTMENT_STATUSES: readonly { value: AppointmentStatus; label: string }[] = [
-	{ value: 'pending', label: 'Pending' },
-	{ value: 'confirmed', label: 'Confirmed' },
-	{ value: 'completed', label: 'Completed' },
-	{ value: 'cancelled', label: 'Cancelled' },
-];
-
-export interface SampleAppointment {
+interface SampleAppointment {
 	id: string;
 	patient: string;
 	initials: string;
@@ -48,7 +14,7 @@ export interface SampleAppointment {
 	/** Days from today (negative = past). */
 	dayOffset: number;
 	time: string;
-	status: AppointmentStatus;
+	status: SampleStatus;
 	phone: string;
 	note: string;
 }
@@ -64,7 +30,7 @@ export const SAMPLE_APPOINTMENTS: readonly SampleAppointment[] = [
 	{ id: 'a8', patient: 'Kevin Walsh', initials: 'KW', service: 'Preventive Health Checkups', dayOffset: -1, time: '2:00 PM', status: 'cancelled', phone: '+1 925 555 0154', note: 'Asked to reschedule' },
 ];
 
-export interface SamplePatient {
+interface SamplePatient {
 	id: string;
 	name: string;
 	initials: string;

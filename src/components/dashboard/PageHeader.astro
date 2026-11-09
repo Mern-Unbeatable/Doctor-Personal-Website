@@ -2,30 +2,12 @@
 interface Props {
 	title: string;
 	description: string;
-	/** "sample" = placeholder figures; "site" = read from the website's own content files. */
-	source?: 'sample' | 'site';
 }
 
-const { title, description, source } = Astro.props;
-const SOURCE_LABEL = {
-	sample: 'Sample data - connects to the database later',
-	site: 'Live from your website content',
-} as const;
+const { title, description } = Astro.props;
 ---
 
 <header data-dashboard-page-header class="mb-6 flex flex-col gap-2">
-	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-		<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{title}</h1>
-		{
-			source ? (
-				<span
-					data-source-badge={source}
-					class="rounded-full bg-mist px-3 py-1 text-xs font-medium text-brand"
-				>
-					{SOURCE_LABEL[source]}
-				</span>
-			) : null
-		}
-	</div>
+	<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{title}</h1>
 	<p class="m-0 max-w-3xl text-[0.95rem] text-muted">{description}</p>
 </header>

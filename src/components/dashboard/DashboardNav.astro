@@ -18,41 +18,43 @@ const isActive = (href: string) => (href === '/dashboard' ? path === href : path
 const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 ---
 
-<div class="flex h-full flex-col gap-5">
-	{
-		collapsible ? (
-			<button
-				type="button"
-				data-sidebar-toggle
-				aria-expanded="true"
-				aria-label="Collapse sidebar"
-				title="Collapse sidebar"
-				class="hidden cursor-pointer items-center justify-center gap-2 self-end rounded-lg border border-card-border/50 bg-transparent px-2.5 py-1.5 text-muted transition hover:bg-mist/60 hover:text-brand lg:flex lg:in-data-[sidebar=collapsed]:self-center"
-			>
-				<DashboardIcon name="chevrons-left" class="size-4 lg:in-data-[sidebar=collapsed]:hidden" />
-				<DashboardIcon name="chevrons-right" class="hidden size-4 lg:in-data-[sidebar=collapsed]:block" />
-			</button>
-		) : null
-	}
-
-	<div class="flex flex-col items-center gap-2 text-center">
+<div class="flex h-full flex-col gap-3">
+	<!-- Profile: the photo sits at the very top; the collapse button floats in the corner -->
+	<div class="relative flex flex-col items-center gap-1.5 text-center lg:in-data-[sidebar=collapsed]:gap-3">
+		{
+			collapsible ? (
+				<button
+					type="button"
+					data-sidebar-toggle
+					aria-expanded="true"
+					aria-label="Collapse sidebar"
+					title="Collapse sidebar"
+					class="absolute right-0 top-0 hidden size-8 cursor-pointer items-center justify-center rounded-lg border border-card-border/50 bg-transparent text-muted transition hover:bg-mist/60 hover:text-brand lg:flex lg:in-data-[sidebar=collapsed]:static"
+				>
+					<DashboardIcon name="chevrons-left" class="size-4 lg:in-data-[sidebar=collapsed]:hidden" />
+					<DashboardIcon name="chevrons-right" class="hidden size-4 lg:in-data-[sidebar=collapsed]:block" />
+				</button>
+			) : null
+		}
 		<img
 			src={DASHBOARD_DOCTOR.avatar}
 			alt=""
 			width="96"
 			height="96"
 			data-dashboard-avatar
-			class="size-20 rounded-full object-cover object-top ring-4 ring-mist transition-all lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
+			class="size-20 rounded-full object-cover object-top ring-4 ring-mist lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
 		/>
-		<p class:list={['m-0 font-display text-lg font-semibold text-ink', HIDE_WHEN_COLLAPSED]}>{DASHBOARD_DOCTOR.name}</p>
-		<p class:list={['m-0 -mt-1 text-sm text-muted', HIDE_WHEN_COLLAPSED]}>{DASHBOARD_DOCTOR.role}</p>
+		<div class:list={['leading-tight', HIDE_WHEN_COLLAPSED]}>
+			<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
+			<p class="m-0 text-sm text-muted">{DASHBOARD_DOCTOR.role}</p>
+		</div>
 	</div>
 
-	<nav aria-label="Dashboard" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+	<nav aria-label="Dashboard" data-dashboard-nav class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
 		{
 			NAV_GROUPS.map((group) => (
-				<div class="flex flex-col gap-1">
-					<p class:list={['m-0 px-4 pb-1 text-[0.7rem] font-medium uppercase tracking-wider text-muted', HIDE_WHEN_COLLAPSED]}>{group}</p>
+				<div class="flex flex-col gap-0.5">
+					<p class:list={['m-0 px-3 pb-0.5 text-[0.68rem] font-medium uppercase tracking-wider text-muted', HIDE_WHEN_COLLAPSED]}>{group}</p>
 					<div
 						aria-hidden="true"
 						class="mx-3 hidden border-t border-line lg:in-data-[sidebar=collapsed]:mb-1 lg:in-data-[sidebar=collapsed]:block"
@@ -66,11 +68,11 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 								data-dashboard-nav-item
 								aria-current={active ? 'page' : undefined}
 								class:list={[
-									'flex items-center gap-3 rounded-xl px-4 py-2.5 text-[0.95rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									'flex items-center gap-3 rounded-xl px-3 py-2 text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
 									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
 								]}
 							>
-								<DashboardIcon name={item.icon} class="size-5 shrink-0" />
+								<DashboardIcon name={item.icon} class="size-[1.15rem] shrink-0" />
 								<span class:list={['truncate', HIDE_WHEN_COLLAPSED]}>{item.label}</span>
 							</a>
 						);
@@ -85,9 +87,9 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 			type="submit"
 			data-logout
 			title="Log out"
-			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-4 py-2.5 font-body text-[0.95rem] font-medium text-brand transition hover:bg-mist/60"
+			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-2 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
 		>
-			<DashboardIcon name="logout" class="size-5 shrink-0" />
+			<DashboardIcon name="logout" class="size-[1.15rem] shrink-0" />
 			<span class={HIDE_WHEN_COLLAPSED}>Log out</span>
 		</button>
 	</form>

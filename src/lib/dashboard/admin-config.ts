@@ -519,7 +519,7 @@ const faq: AdminConfig<FaqItem> = {
 // Appointments and patients (private)
 // ---------------------------------------------------------------------------
 
-export const APPOINTMENT_STATUS_OPTIONS = [
+const APPOINTMENT_STATUS_OPTIONS = [
 	{ value: 'pending', label: 'Pending' },
 	{ value: 'confirmed', label: 'Confirmed' },
 	{ value: 'completed', label: 'Completed' },

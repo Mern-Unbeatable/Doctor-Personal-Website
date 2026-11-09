@@ -12,7 +12,7 @@ export function isoDay(date: Date): string {
 const DAY = 86_400_000;
 
 /** "9:15 AM" -> "09:15". */
-export function to24h(time: string): string {
+function to24h(time: string): string {
 	const match = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(time);
 	if (!match) return '';
 	let hour = Number(match[1]) % 12;

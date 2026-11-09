@@ -16,9 +16,18 @@ export const jsonError = (status: number, error: string): Response => json({ sta
  */
 export const isDashboardRequest = (request: Request): boolean => request.headers.get('x-requested-with') === 'dashboard';
 
-export async function readJson(request: Request): Promise<unknown | undefined> {
+/** Largest body accepted: dashboard saves can hold long articles; the public form never needs more than a few KB. */
+export const MAX_ADMIN_BODY = 1_000_000;
+export const MAX_PUBLIC_BODY = 20_000;
+
+/** Parses a JSON body, or returns undefined when it is missing, malformed or larger than `maxBytes`. */
+export async function readJson(request: Request, maxBytes = MAX_ADMIN_BODY): Promise<unknown | undefined> {
+	const declared = Number(request.headers.get('content-length') ?? 0);
+	if (declared > maxBytes) return undefined;
 	try {
-		return await request.json();
+		const text = await request.text();
+		if (new TextEncoder().encode(text).length > maxBytes) return undefined;
+		return JSON.parse(text);
 	} catch {
 		return undefined;
 	}

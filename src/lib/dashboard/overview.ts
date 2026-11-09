@@ -4,7 +4,7 @@ import { formatDate, formatTime } from './admin-config';
 
 /** Turns the saved appointments, patients and blog posts into what the overview page shows. */
 
-export type RowDay = 'today' | 'tomorrow' | 'later';
+type RowDay = 'today' | 'tomorrow' | 'later';
 
 export interface OverviewRow {
 	id: string;
@@ -38,20 +38,23 @@ export interface OverviewData {
 	upcoming: { title: string; service: string; when: string } | null;
 	/** Days of the current month that have an appointment. */
 	markedDays: number[];
-	dailyRead: { title: string; href: string; image: { src: string; alt: string; width: number; height: number } } | null;
+	dailyRead: { title: string; href: string; image: PostImage } | null;
 }
+
+type PostImage = { src: string; alt: string; width: number; height: number };
 
 interface Input {
 	appointments: readonly Appointment[];
 	patients: readonly Patient[];
-	posts: readonly { title: string; href: string; image: OverviewData['dailyRead'] extends infer R ? (R extends { image: infer I } ? I : never) : never }[];
+	/** Newest first. */
+	posts: readonly { title: string; href: string; image: PostImage }[];
 	now: Date;
 }
 
 const DAY = 86_400_000;
 const TONES = ['mint', 'steel', 'sand'] as const;
 
-export function initialsOf(name: string): string {
+function initialsOf(name: string): string {
 	const parts = name.trim().split(/\s+/).filter(Boolean);
 	const letters = parts.length > 1 ? parts[0]![0]! + parts.at(-1)![0]! : (parts[0] ?? '?').slice(0, 2);
 	return letters.toUpperCase();
