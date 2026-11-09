@@ -2,10 +2,10 @@
 
 export const BLOG_PAGE_TITLE = 'Blog';
 
-export const BLOG_SHOW_MORE = {
-	label: 'Show More',
-	href: '#blog-grid',
-} as const;
+export const BLOG_SHOW_MORE = 'Show More';
+
+/** How many posts the grid shows before "Show More" reveals the rest. */
+export const BLOG_INITIAL_COUNT = 4;
 
 export const BLOG_CARD_CTA = 'Read More';
 
@@ -432,6 +432,192 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 				],
 				closing:
 					'Prevention works best as a habit. Small visits and screenings protect years of health.',
+			},
+		],
+	},
+	{
+		id: 'cholesterol-care',
+		slug: 'living-well-with-high-cholesterol-diet-activity-and-medicines',
+		titleLead: 'Living Well With High Cholesterol:',
+		titleRest: 'Diet, Activity and Medicines',
+		title: 'Living Well With High Cholesterol: Diet, Activity and Medicines',
+		href: '/blog/living-well-with-high-cholesterol-diet-activity-and-medicines',
+		meta: 'February 10, 2025 | 5 min read',
+		image: {
+			src: '/assets/article-hypertension-risk.webp',
+			alt: 'Doctor explaining heart health and cholesterol results to a patient',
+			width: 1440,
+			height: 720,
+		},
+		intro:
+			'High cholesterol rarely causes symptoms, yet over the years it can narrow arteries and raise the risk of heart attack and stroke. The good news is that it responds well to everyday changes and, when needed, to simple medicines.',
+		sections: [
+			{
+				heading: 'What Is High Cholesterol?',
+				body: 'Cholesterol is a fatty substance the body needs in small amounts. When levels of LDL, the so-called bad cholesterol, stay high, it can build up in artery walls and slowly restrict blood flow to the heart and brain.',
+			},
+			{
+				heading: 'Why Checking Your Levels Matters',
+				body: 'Because there are usually no warning signs, a blood test is the only way to know. Knowing your numbers early gives you time to act before damage develops, and lets your doctor track whether changes are working.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'Ask for a cholesterol check if you are over 40, have diabetes or high blood pressure, or have family members who developed heart disease at a young age. If you already take medicine, keep regular follow-up so doses can be reviewed.',
+			},
+		],
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Factors That Raise Cholesterol',
+				lead: 'Several things can push cholesterol upward:',
+				items: [
+					'Diets high in saturated and trans fats',
+					'Little regular physical activity',
+					'Overweight or carrying extra weight around the waist',
+					'Smoking and heavy alcohol use',
+					'Family history of high cholesterol',
+					'Conditions such as diabetes and an underactive thyroid',
+				],
+				closing:
+					'Some factors can be changed, and others cannot. Focusing on the ones you can change makes a real difference.',
+				image: {
+					src: '/assets/article-care-challenges.webp',
+					alt: 'Doctor discussing lifestyle risk factors with a patient',
+					width: 3500,
+					height: 2333,
+				},
+			},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'What Helps Lower Cholesterol',
+				lead: 'Many people see improvement with these steps:',
+				items: [
+					'Choosing more vegetables, fruit, oats, beans, and fish',
+					'Cutting back on fried food, processed meats, and sweets',
+					'Walking or exercising most days of the week',
+					'Reaching and keeping a healthy weight',
+					'Stopping smoking',
+					'Taking prescribed medicines exactly as advised',
+				],
+				closing:
+					'Small habits repeated every day usually matter more than strict short-term diets.',
+				image: {
+					src: '/assets/article-care-plan.webp',
+					alt: 'Clinician reviewing a care plan with a patient',
+					width: 3543,
+					height: 2362,
+				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Making a Plan You Can Keep',
+				lead: 'A simple routine makes lasting change easier:',
+				items: [
+					'Agree on a target level with your doctor',
+					'Swap one familiar food at a time rather than everything at once',
+					'Schedule short walks into your normal day',
+					'Repeat the blood test as advised to track progress',
+					'Never stop prescribed medicine without talking to your doctor',
+				],
+				closing:
+					'Cholesterol is manageable. With a steady plan and regular checks, most people can lower their risk significantly.',
+			},
+		],
+	},
+	{
+		id: 'thyroid-health',
+		slug: 'thyroid-health-spotting-problems-early',
+		titleLead: 'Thyroid Health:',
+		titleRest: 'Spotting Problems Early',
+		title: 'Thyroid Health: Spotting Problems Early',
+		href: '/blog/thyroid-health-spotting-problems-early',
+		meta: 'February 24, 2025 | 4 min read',
+		image: {
+			src: '/assets/expertise-heart-thyroid.webp',
+			alt: 'Doctor performing a thyroid ultrasound check on a patient in a clinic',
+			width: 1600,
+			height: 1195,
+		},
+		intro:
+			'The thyroid is a small gland in the neck that helps control energy, weight, temperature, and mood. When it works too slowly or too quickly, the symptoms can look like everyday tiredness or stress, which is why thyroid problems are often missed.',
+		sections: [
+			{
+				heading: 'What Does the Thyroid Do?',
+				body: 'The thyroid produces hormones that set the pace of the body’s metabolism. These hormones influence heart rate, digestion, body temperature, and how quickly you use energy.',
+			},
+			{
+				heading: 'Why Early Detection Matters',
+				body: 'An underactive or overactive thyroid can usually be treated well once it is found. Left untreated, it can affect the heart, cholesterol levels, bone health, fertility, and quality of life.',
+			},
+			{
+				heading: 'When to See a Doctor',
+				body: 'See a doctor if you have several of the symptoms listed here for more than a few weeks, notice a swelling in your neck, or have a family history of thyroid disease. A simple blood test can show whether your thyroid is the cause.',
+			},
+		],
+		splitSections: [
+			{
+				afterSectionIndex: 0,
+				imageSide: 'right',
+				heading: 'Common Signs of Thyroid Problems',
+				lead: 'Symptoms depend on whether the thyroid is underactive or overactive:',
+				items: [
+					'Constant tiredness or low energy',
+					'Unexplained weight gain or weight loss',
+					'Feeling unusually cold or unusually hot',
+					'Dry skin and thinning hair, or sweating and a racing heart',
+					'Low mood, anxiety, or trouble concentrating',
+					'Swelling or fullness at the front of the neck',
+				],
+				closing:
+					'These signs overlap with many other conditions, so testing is the only reliable way to tell.',
+				image: {
+					src: '/assets/article-diabetes-risk.webp',
+					alt: 'Doctor examining a patient during a thyroid check',
+					width: 3500,
+					height: 2333,
+				},
+			},
+			{
+				afterSectionIndex: 1,
+				imageSide: 'left',
+				heading: 'Who Is More Likely to Be Affected',
+				lead: 'Thyroid conditions are more common if you:',
+				items: [
+					'Are a woman, especially after pregnancy or around menopause',
+					'Have a close relative with thyroid disease',
+					'Have another autoimmune condition',
+					'Are over 60 years old',
+					'Have had thyroid surgery or neck radiation',
+					'Take certain medicines that affect the thyroid',
+				],
+				closing:
+					'Anyone can develop a thyroid problem, so persistent symptoms deserve a check whatever your age.',
+				image: {
+					src: '/assets/article-diabetes-risk1.webp',
+					alt: 'Clinician taking a patient’s measurements during a check-up',
+					width: 3543,
+					height: 2362,
+				},
+			},
+		],
+		listSections: [
+			{
+				afterSectionIndex: 1,
+				heading: 'Living Well With a Thyroid Condition',
+				lead: 'Once diagnosed, these steps help keep treatment on track:',
+				items: [
+					'Take thyroid medicine at the same time every day',
+					'Keep follow-up blood tests so the dose can be adjusted',
+					'Tell your doctor about new medicines and supplements',
+					'Report new symptoms rather than waiting for the next visit',
+					'Keep up with balanced meals, sleep, and gentle activity',
+				],
+				closing:
+					'With the right dose and regular checks, most people with thyroid conditions feel well and live normally.',
 			},
 		],
 	},

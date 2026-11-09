@@ -1,6 +1,12 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { BLOG_CARD_CTA, BLOG_LAYOUT, BLOG_POSTS, BLOG_SHOW_MORE } from '../../lib/blog/content';
+import {
+	BLOG_CARD_CTA,
+	BLOG_INITIAL_COUNT,
+	BLOG_LAYOUT,
+	BLOG_POSTS,
+	BLOG_SHOW_MORE,
+} from '../../lib/blog/content';
 import BlogGrid from './BlogGrid.astro';
 
 let html = '';
@@ -109,13 +115,44 @@ describe('BlogGrid: cards (Figma)', () => {
 describe('BlogGrid: Show More (Figma)', () => {
 	test('is one dark button with an inline arrow, no inset badge', () => {
 		const tag = openingTag(html, 'data-blog-show-more');
-		expect(tag).toContain(`href="${BLOG_SHOW_MORE.href}"`);
 		expect(tag).toContain('bg-brand');
 		expect(tag).toContain('rounded-lg');
 		const start = html.indexOf('data-blog-show-more');
-		const link = html.slice(start, html.indexOf('</a>', start));
-		expect(link).toContain(BLOG_SHOW_MORE.label);
+		const link = html.slice(start, html.indexOf('</button>', start));
+		expect(link).toContain(BLOG_SHOW_MORE);
 		expect(link.match(/<svg/g)).toHaveLength(1);
 		expect(link).not.toContain('data-arrow-badge');
+	});
+});
+
+/** True when the tag's class list contains the exact class name. */
+function hasClass(tag: string, name: string): boolean {
+	const value = tag.match(/class="([^"]*)"/)?.[1] ?? '';
+	return value.split(/\s+/).includes(name);
+}
+
+describe('BlogGrid: Load more', () => {
+	test('the first four posts are visible and the rest are marked to load on request', () => {
+		const tags = html.match(/<li[^>]*data-blog-item[^>]*>/g) ?? [];
+		expect(tags).toHaveLength(BLOG_POSTS.length);
+		tags.forEach((tag, index) => {
+			const extra = index >= BLOG_INITIAL_COUNT;
+			expect(tag.includes('data-blog-extra'), `item ${index}`).toBe(extra);
+			expect(hasClass(tag, 'hidden'), `item ${index} hidden`).toBe(extra);
+		});
+	});
+
+	test('the button is a real button that controls the list and is visible while extras exist', () => {
+		const tag = openingTag(html, 'data-blog-show-more');
+		expect(tag.startsWith('<button')).toBe(true);
+		expect(tag).toContain('aria-controls="blog-list"');
+		expect(hasClass(tag, 'hidden')).toBe(false);
+		expect(html).toContain('id="blog-list"');
+	});
+
+	test('without JavaScript every post stays visible and the button is dropped', () => {
+		const noscript = html.slice(html.indexOf('<noscript>'), html.indexOf('</noscript>'));
+		expect(noscript).toContain('[data-blog-extra]{display:block');
+		expect(noscript).toContain('[data-blog-show-more]{display:none');
 	});
 });

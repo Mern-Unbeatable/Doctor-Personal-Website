@@ -5,6 +5,7 @@
  */
 import {
 	BLOG_CARD_CTA,
+	BLOG_INITIAL_COUNT,
 	BLOG_LAYOUT,
 	BLOG_POSTS,
 	BLOG_SHOW_MORE,
@@ -28,14 +29,16 @@ const META_SEPARATOR = ' | ';
 >
 	<div class={SITE_CONTAINER}>
 		<ul
+			id="blog-list"
 			data-blog-grid
 			class="m-0 grid list-none grid-cols-1 gap-5 p-0 min-[1200px]:grid-cols-2 min-[1200px]:gap-6"
 		>
 			{
-				BLOG_POSTS.map((post) => {
+				BLOG_POSTS.map((post, index) => {
 					const [date, readTime] = post.meta.split(META_SEPARATOR);
+					const extra = index >= BLOG_INITIAL_COUNT;
 					return (
-						<li>
+						<li data-blog-item data-blog-extra={extra ? '' : undefined} class:list={[extra && 'hidden']}>
 							<a
 								data-blog-card
 								href={post.href}
@@ -106,12 +109,13 @@ const META_SEPARATOR = ' | ';
 
 		<div class="mt-10 flex justify-center xs:mt-11 laptop:mt-12">
 			<!-- Figma: single dark button, text + inline arrow -->
-			<a
+			<button
 				data-blog-show-more
-				href={BLOG_SHOW_MORE.href}
+				aria-controls="blog-list"
+				type="button"
 				class="inline-flex items-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal leading-normal text-white no-underline transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft xs:px-6 xs:py-3.5"
 			>
-				{BLOG_SHOW_MORE.label}
+				{BLOG_SHOW_MORE}
 				<svg class="size-4 xs:size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path
 						d="M7 17L17 7M17 7H9M17 7V15"
@@ -120,7 +124,40 @@ const META_SEPARATOR = ' | ';
 						stroke-linecap="round"
 						stroke-linejoin="round"></path>
 				</svg>
-			</a>
+			</button>
 		</div>
 	</div>
 </section>
+
+<!-- Without JavaScript the extra posts stay visible and the button is dropped. -->
+<noscript>
+	<style is:inline>
+		[data-blog-extra]{display:block}
+		[data-blog-show-more]{display:none}
+	</style>
+</noscript>
+
+<script>
+	/** Reveals the posts that were held back and hands focus to the first new one. */
+	function bindShowMore(): void {
+		const button = document.querySelector<HTMLButtonElement>('[data-blog-show-more]');
+		if (!button || button.dataset.bound === '1') return;
+		button.dataset.bound = '1';
+
+		const extras = document.querySelectorAll<HTMLElement>('[data-blog-extra]');
+		if (extras.length === 0) {
+			button.hidden = true;
+			return;
+		}
+
+		button.addEventListener('click', () => {
+			extras.forEach((item) => item.classList.remove('hidden'));
+			button.hidden = true;
+			extras[0]?.querySelector<HTMLElement>('a')?.focus();
+		});
+	}
+
+	bindShowMore();
+	// Re-bind after client-side navigations (ClientRouter swaps the page).
+	document.addEventListener('astro:page-load', bindShowMore);
+</script>
