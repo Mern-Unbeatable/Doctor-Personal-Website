@@ -4,11 +4,12 @@
  * Each card is a rounded photo plus a separate light label bar with a dark arrow badge.
  */
 import {
-	SERVICES_PAGE_CARDS,
 	SERVICES_PAGE_INTRO,
 	SERVICES_PAGE_LAYOUT,
 } from '../../lib/services-page/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getServices } from '../../lib/store/collections';
+const SERVICES_PAGE_CARDS = getServices();
 
 interface Props {
 	embedded?: boolean;

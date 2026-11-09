@@ -1,13 +1,14 @@
 ---
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import {
-	CASE_STUDIES,
 	CASE_STUDIES_CARD_CTA,
 	CASE_STUDIES_CTA,
 	CASE_STUDIES_HEADING,
 	CASE_STUDIES_LAYOUT,
 } from '../../lib/case-studies/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getCaseStudies } from '../../lib/store/collections';
+const CASE_STUDIES = getCaseStudies().slice(0, 2);
 ---
 
 <section

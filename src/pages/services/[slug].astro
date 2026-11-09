@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ServiceDetail from '../../components/sections/ServiceDetail.astro';
-import { SERVICES_PAGE_CARDS } from '../../lib/services-page/content';
+import { getServices } from '../../lib/store/collections';
 
 export function getStaticPaths() {
-	return SERVICES_PAGE_CARDS.map((service) => ({
+	return getServices().map((service) => ({
 		params: { slug: service.slug },
 		props: { service },
 	}));

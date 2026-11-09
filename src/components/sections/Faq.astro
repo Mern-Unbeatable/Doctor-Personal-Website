@@ -5,10 +5,11 @@ import {
 	FAQ_CTA,
 	FAQ_DEFAULT_OPEN_ID,
 	FAQ_HEADING,
-	FAQ_ITEMS,
 	FAQ_LAYOUT,
 } from '../../lib/faq/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getFaqItems } from '../../lib/store/collections';
+const FAQ_ITEMS = getFaqItems().slice(0, 4);
 ---
 
 <section

@@ -1,4 +1,4 @@
-/** Figma “Read Articles” section - copy + cards. */
+/** Figma “Read Articles” section. The cards are the newest posts from the blog. */
 
 export const ARTICLES_HEADING = 'Read Articles';
 
@@ -9,50 +9,8 @@ export const ARTICLES_CTA = {
 
 export const ARTICLES_CARD_CTA = 'Read More';
 
-export type Article = {
-	id: string;
-	/** Bold lead, e.g. "Understanding Diabetes:" */
-	titleLead: string;
-	/** Normal-weight rest, e.g. "Early Signs and Prevention" */
-	titleRest: string;
-	href: string;
-	meta: string;
-	image: {
-		src: string;
-		alt: string;
-		width: number;
-		height: number;
-	};
-};
-
-export const ARTICLES: readonly Article[] = [
-	{
-		id: 'diabetes-prevention',
-		titleLead: 'Understanding Diabetes:',
-		titleRest: 'Early Signs and Prevention',
-		href: '/blog/understanding-diabetes-early-signs-and-prevention',
-		meta: 'January 27, 2025 | 4 min read',
-		image: {
-			src: '/assets/article-diabetes.webp',
-			alt: 'Doctor presenting diabetes care guidance on a clinic screen',
-			width: 3840,
-			height: 2160,
-		},
-	},
-	{
-		id: 'blood-pressure',
-		titleLead: 'Managing High Blood Pressure:',
-		titleRest: 'Long-Term Heart Health',
-		href: '/blog/managing-high-blood-pressure-long-term-heart-health',
-		meta: 'January 27, 2025 | 4 min read',
-		image: {
-			src: '/assets/article-blood-pressure.webp',
-			alt: 'Doctor discussing blood pressure management with patients',
-			width: 1920,
-			height: 1280,
-		},
-	},
-] as const;
+/** The home page shows the newest blog posts; this is how many. */
+export const ARTICLES_COUNT = 2;
 
 export const ARTICLES_LAYOUT = {
 	sectionId: 'articles',

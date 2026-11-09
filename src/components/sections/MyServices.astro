@@ -1,12 +1,13 @@
 ---
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import {
-	SERVICES_CARDS,
 	SERVICES_DESCRIPTION,
 	SERVICES_HEADING,
 	SERVICES_LAYOUT,
 } from '../../lib/services/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getFeaturedServices } from '../../lib/store/collections';
+const SERVICES_CARDS = getFeaturedServices();
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =

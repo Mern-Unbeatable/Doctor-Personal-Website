@@ -9,6 +9,8 @@ import {
 } from '../../lib/book-appointment/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import BookAppointmentPanel from './BookAppointmentPanel.astro';
+import { getClinic } from '../../lib/store/collections';
+const clinic = getClinic();
 ---
 
 <article
@@ -88,7 +90,7 @@ import BookAppointmentPanel from './BookAppointmentPanel.astro';
 					</thead>
 					<tbody>
 						{
-							BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => (
+							clinic.schedule.map((row) => (
 								<tr data-schedule-row class="bg-surface text-ink-deep">
 									<td data-schedule-cell class={`rounded-l-xl ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
 										{row.week}

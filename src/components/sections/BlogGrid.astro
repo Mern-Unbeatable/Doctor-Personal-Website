@@ -7,10 +7,11 @@ import {
 	BLOG_CARD_CTA,
 	BLOG_INITIAL_COUNT,
 	BLOG_LAYOUT,
-	BLOG_POSTS,
 	BLOG_SHOW_MORE,
 } from '../../lib/blog/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getBlogPosts } from '../../lib/store/collections';
+const BLOG_POSTS = getBlogPosts();
 
 interface Props {
 	embedded?: boolean;

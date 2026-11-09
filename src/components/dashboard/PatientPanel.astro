@@ -1,9 +1,13 @@
 ---
-import {
-	DASHBOARD_CONSULTATION,
-	DASHBOARD_DAY_FILTERS,
-	DASHBOARD_PATIENTS,
-} from '../../lib/dashboard/content';
+import { DASHBOARD_DAY_FILTERS } from '../../lib/dashboard/content';
+import type { OverviewData, OverviewRow } from '../../lib/dashboard/overview';
+
+interface Props {
+	rows: readonly OverviewRow[];
+	consultation: OverviewData['consultation'];
+}
+
+const { rows, consultation } = Astro.props;
 
 const TONES = {
 	mint: 'bg-mist text-brand',
@@ -11,11 +15,23 @@ const TONES = {
 	sand: 'bg-surface text-muted ring-1 ring-card-border',
 } as const;
 
-const consultation = DASHBOARD_CONSULTATION;
+const STATUS_LABEL = { pending: 'Pending', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' } as const;
+
 const initialDay = DASHBOARD_DAY_FILTERS[0]!.value;
-// Reserve room for the longest list (This week) so the panel never resizes when the filter changes.
-const maxRows = DASHBOARD_PATIENTS.length;
+// Reserve room for the longest list so the panel never resizes when the filter changes.
+const maxRows = Math.max(5, rows.length);
 const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
+const todayCount = rows.filter((row) => row.day === 'today').length;
+
+const details = consultation
+	? [
+			{ label: 'Service', value: consultation.service },
+			{ label: 'Condition', value: consultation.condition },
+			{ label: 'Contact', value: consultation.contact },
+			{ label: 'Last visit', value: consultation.lastVisit },
+			{ label: 'Notes', value: consultation.note },
+		].filter((detail) => detail.value)
+	: [];
 ---
 
 <section data-dashboard-panels class="grid flex-1 gap-5 min-[1400px]:grid-cols-[1fr_1.25fr]">
@@ -44,28 +60,41 @@ const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
 				</svg>
 			</label>
 		</div>
-		<ul data-patient-rows class="m-0 mt-4 flex list-none flex-col content-start gap-4 p-0" style={`min-height: ${listMinHeight}`}>
+		<ul
+			data-patient-rows
+			class="m-0 mt-4 flex list-none flex-col content-start gap-4 p-0"
+			style={`min-height: ${listMinHeight}`}
+		>
 			{
-				DASHBOARD_PATIENTS.map((patient) => (
+				rows.map((row) => (
 					<li
 						data-patient-row
-						data-day={patient.day}
-						class:list={['flex items-center gap-3', patient.day === initialDay ? '' : 'hidden']}
+						data-day={row.day}
+						class:list={['m-0', row.day === initialDay ? '' : 'hidden']}
 					>
-						<span
-							aria-hidden="true"
-							class:list={['grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold', TONES[patient.tone]]}
+						<a
+							href={`/dashboard/appointments/${encodeURIComponent(row.id)}`}
+							class="flex items-center gap-3 rounded-xl text-inherit no-underline transition hover:bg-mist/40"
 						>
-							{patient.initials}
-						</span>
-						<span class="min-w-0 flex-1">
-							<span class="block truncate text-[0.95rem] font-semibold text-ink">{patient.name}</span>
-							<span class="block text-xs text-brand-soft">{patient.visit}</span>
-						</span>
-						<span class="rounded-md bg-mist px-2.5 py-1 text-xs font-medium text-brand">{patient.time}</span>
+							<span
+								aria-hidden="true"
+								class:list={['grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold', TONES[row.tone]]}
+							>
+								{row.initials}
+							</span>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-[0.95rem] font-semibold text-ink">{row.name}</span>
+								<span class="block truncate text-xs text-brand-soft">{row.visit}</span>
+							</span>
+							<span class="shrink-0 rounded-md bg-mist px-2.5 py-1 text-xs font-medium text-brand">{row.time}</span>
+						</a>
 					</li>
 				))
 			}
+			<li data-patient-empty hidden={todayCount > 0} class="m-0 rounded-xl border border-dashed border-card-border/60 px-4 py-6 text-center text-sm text-muted">
+				No visits for this day.
+				<a href="/dashboard/appointments/new" class="text-brand">Add an appointment</a>
+			</li>
 		</ul>
 	</div>
 
@@ -75,36 +104,47 @@ const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
 			data-consultation-card
 			class="mt-4 flex flex-1 flex-col rounded-2xl border border-card-border/35 bg-mist-light/40 p-4 xs:p-5"
 		>
-			<div class="flex items-center gap-3">
-				<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-sm font-semibold text-brand">
-					{consultation.initials}
-				</span>
-				<div>
-					<p class="m-0 font-semibold text-ink">{consultation.patient}</p>
-					<p class="m-0 text-xs text-muted">{consultation.detail}</p>
-				</div>
-			</div>
-			<ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
-				{
-					consultation.symptoms.map((symptom) => (
-						<li class="rounded-full bg-mist px-3 py-1 text-xs font-medium text-brand">{symptom}</li>
-					))
-				}
-			</ul>
-			<dl class="m-0 mt-5 grid gap-4 border-t border-line pt-5 text-sm">
-				<div class="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
-					<dt class="text-muted">Last Checked</dt>
-					<dd class="m-0 text-ink">{consultation.lastChecked}</dd>
-				</div>
-				<div class="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
-					<dt class="text-muted">Observation</dt>
-					<dd class="m-0 text-ink">{consultation.observation}</dd>
-				</div>
-				<div class="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
-					<dt class="text-muted">Prescription</dt>
-					<dd class="m-0 text-ink">{consultation.prescription}</dd>
-				</div>
-			</dl>
+			{
+				consultation ? (
+					<>
+						<div class="flex items-center gap-3">
+							<span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-sm font-semibold text-brand">
+								{consultation.initials}
+							</span>
+							<div class="min-w-0">
+								<p class="m-0 font-semibold text-ink">{consultation.name}</p>
+								<p class="m-0 text-xs text-muted">
+									{consultation.age ? `${consultation.age} years | ` : ''}Next visit {consultation.time}
+								</p>
+							</div>
+						</div>
+						<ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+							<li class="rounded-full bg-mist px-3 py-1 text-xs font-medium text-brand">{STATUS_LABEL[consultation.status]}</li>
+							{consultation.condition ? <li class="rounded-full bg-mist px-3 py-1 text-xs font-medium text-brand">{consultation.condition}</li> : null}
+						</ul>
+						<dl class="m-0 mt-5 grid gap-4 border-t border-line pt-5 text-sm">
+							{details.map((detail) => (
+								<div class="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
+									<dt class="text-muted">{detail.label}</dt>
+									<dd class="m-0 text-ink">{detail.value}</dd>
+								</div>
+							))}
+						</dl>
+						<a
+							href={`/dashboard/appointments/${encodeURIComponent(consultation.id)}`}
+							class="mt-auto w-fit pt-4 text-sm font-medium text-brand no-underline hover:underline"
+						>
+							Open appointment
+						</a>
+					</>
+				) : (
+					<div data-consultation-empty class="grid flex-1 place-items-center px-4 py-8 text-center text-sm text-muted">
+						<p class="m-0">
+							No visits today. <a href="/dashboard/appointments/new" class="text-brand">Add an appointment</a>
+						</p>
+					</div>
+				)
+			}
 		</div>
 	</div>
 </section>
@@ -112,10 +152,17 @@ const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
 <script>
 	const select = document.querySelector<HTMLSelectElement>('[data-patient-filter]');
 	const rows = document.querySelectorAll<HTMLElement>('[data-patient-row]');
-	select?.addEventListener('change', () => {
+	const empty = document.querySelector<HTMLElement>('[data-patient-empty]');
+	function apply() {
+		if (!select) return;
+		let shown = 0;
 		for (const row of rows) {
 			const show = select.value === 'week' || row.dataset.day === select.value;
 			row.classList.toggle('hidden', !show);
+			if (show) shown += 1;
 		}
-	});
+		if (empty) empty.hidden = shown > 0;
+	}
+	select?.addEventListener('change', apply);
+	apply();
 </script>

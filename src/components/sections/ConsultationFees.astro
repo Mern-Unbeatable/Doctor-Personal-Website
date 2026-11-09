@@ -1,13 +1,14 @@
 ---
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import {
-	FEE_PLANS,
 	FEES_HEADING,
 	FEES_LAYOUT,
 	FEES_SUBTITLE,
 	splitPrice,
 } from '../../lib/fees/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getFeePlans } from '../../lib/store/collections';
+const FEE_PLANS = getFeePlans();
 ---
 
 <section

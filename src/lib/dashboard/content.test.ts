@@ -4,11 +4,8 @@ import {
 	DASHBOARD_DOCTOR,
 	DASHBOARD_NAV,
 	DASHBOARD_DAY_FILTERS,
-	DASHBOARD_PATIENTS,
-	patientsForFilter,
 	buildMonth,
 	getGreeting,
-	percentChange,
 } from './content';
 
 describe('getGreeting', () => {
@@ -18,14 +15,6 @@ describe('getGreeting', () => {
 		expect(getGreeting(17)).toBe('Good Evening');
 		expect(getGreeting(23)).toBe('Good Evening');
 		expect(getGreeting(2)).toBe('Good Evening');
-	});
-});
-
-describe('percentChange', () => {
-	test('rounds and reports direction', () => {
-		expect(percentChange(112, 100)).toEqual({ value: 12, direction: 'up' });
-		expect(percentChange(80, 100)).toEqual({ value: 20, direction: 'down' });
-		expect(percentChange(5, 0)).toEqual({ value: 0, direction: 'up' });
 	});
 });
 
@@ -57,38 +46,30 @@ describe('doctor images', () => {
 });
 
 describe('static dashboard content', () => {
-	test('every sidebar item is a real page under /dashboard, with unique paths', () => {
+	test('the sidebar groups every page under Clinic, Website or Account, each with a unique path', () => {
 		expect(DASHBOARD_NAV.map((item) => item.label)).toEqual([
 			'Dashboard',
 			'Appointments',
 			'Patients',
-			'Services & Fees',
-			'Website Content',
-			'Patient Reviews',
+			'Blog',
+			'Case Studies',
+			'Services',
+			'Home Services',
+			'Expertise',
+			'Fees',
+			'Reviews',
+			'FAQ',
 			'Settings',
 		]);
 		const hrefs = DASHBOARD_NAV.map((item) => item.href);
-		expect(hrefs.every((href) => href?.startsWith('/dashboard'))).toBe(true);
+		expect(hrefs.every((href) => href.startsWith('/dashboard'))).toBe(true);
 		expect(new Set(hrefs).size).toBe(DASHBOARD_NAV.length);
+		expect([...new Set(DASHBOARD_NAV.map((item) => item.group))]).toEqual(['Clinic', 'Website', 'Account']);
 	});
 
 	test('the patient list dropdown offers Today, Tomorrow and This week', () => {
 		expect(DASHBOARD_DAY_FILTERS.map((f) => f.label)).toEqual(['Today', 'Tomorrow', 'This week']);
 	});
 
-	test('Today lists five patients, Tomorrow only its own, and This week lists everyone', () => {
-		expect(patientsForFilter('today')).toHaveLength(5);
-		const tomorrow = patientsForFilter('tomorrow');
-		expect(tomorrow.length).toBeGreaterThan(0);
-		expect(tomorrow.every((p) => p.day === 'tomorrow')).toBe(true);
-		expect(patientsForFilter('week')).toHaveLength(DASHBOARD_PATIENTS.length);
-	});
 
-	test('patients have a time, initials and a visit type', () => {
-		for (const patient of DASHBOARD_PATIENTS) {
-			expect(patient.time).toMatch(/^\d{1,2}:\d{2} (AM|PM)$/);
-			expect(patient.initials).toMatch(/^[A-Z]{2}$/);
-			expect(patient.visit.length).toBeGreaterThan(2);
-		}
-	});
 });

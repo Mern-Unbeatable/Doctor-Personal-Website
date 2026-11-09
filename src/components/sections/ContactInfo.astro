@@ -7,11 +7,12 @@ import {
 	CONTACT_IMAGE,
 	CONTACT_LAYOUT,
 	CONTACT_LOCATION,
-	CONTACT_SOCIALS,
 	CONTACT_SUBTITLE,
 	CONTACT_SUPPORT,
 } from '../../lib/contact/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { emailHref, getClinic, getServiceOptions, phoneHref } from '../../lib/store/collections';
+const clinic = getClinic();
 
 const infoHeadingClass =
 	'm-0 font-body text-xl font-normal leading-snug text-white';
@@ -55,7 +56,7 @@ const infoLinkClass = 'text-white no-underline transition hover:text-white/80';
 							</h3>
 							<ul class="m-0 mt-4 flex list-none flex-col gap-4 p-0">
 								{
-									CONTACT_HOURS.entries.map((entry) => (
+									clinic.hours.map((entry) => (
 										<li class="m-0">
 											<p class:list={['m-0', infoTextClass]}>{entry.days}</p>
 											<p
@@ -75,7 +76,7 @@ const infoLinkClass = 'text-white no-underline transition hover:text-white/80';
 								{CONTACT_LOCATION.title}
 							</h3>
 							<ul class="m-0 mt-4 list-none space-y-1.5 p-0">
-								{CONTACT_LOCATION.lines.map((line) => <li class={infoTextClass}>{line}</li>)}
+								{clinic.location.map((line) => <li class={infoTextClass}>{line}</li>)}
 							</ul>
 						</div>
 
@@ -85,20 +86,20 @@ const infoLinkClass = 'text-white no-underline transition hover:text-white/80';
 							</h3>
 							<ul class="m-0 mt-4 list-none space-y-1.5 p-0">
 								<li class={infoTextClass}>
-									<a href={CONTACT_SUPPORT.email.href} class={infoLinkClass}>
-										{CONTACT_SUPPORT.email.value}
+									<a href={emailHref(clinic.email)} class={infoLinkClass}>
+										{clinic.email}
 									</a>
 								</li>
 								<li class={infoTextClass}>
-									<a href={CONTACT_SUPPORT.phone.href} class={infoLinkClass}>
-										{CONTACT_SUPPORT.phone.value}
+									<a href={phoneHref(clinic.phone)} class={infoLinkClass}>
+										{clinic.phone}
 									</a>
 								</li>
 							</ul>
 
 							<ul class="m-0 mt-5 flex list-none items-center gap-4 p-0" aria-label="Social links">
 								{
-									CONTACT_SOCIALS.map((social) => (
+									clinic.contactSocials.map((social) => (
 										<li>
 											<a
 												href={social.href}
@@ -135,7 +136,7 @@ const infoLinkClass = 'text-white no-underline transition hover:text-white/80';
 					</p>
 				</header>
 
-				<AppointmentForm client:visible idPrefix="contact" />
+				<AppointmentForm client:visible idPrefix="contact" services={getServiceOptions()} email={clinic.email} />
 			</div>
 		</div>
 	</div>

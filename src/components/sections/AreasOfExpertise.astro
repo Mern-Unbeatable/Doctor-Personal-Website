@@ -1,12 +1,13 @@
 ---
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import {
-	EXPERTISE_CARDS,
 	EXPERTISE_CTA,
 	EXPERTISE_HEADING,
 	EXPERTISE_LAYOUT,
 } from '../../lib/expertise/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getExpertise } from '../../lib/store/collections';
+const EXPERTISE_CARDS = getExpertise().slice(0, 3);
 ---
 
 <section

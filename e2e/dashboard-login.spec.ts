@@ -37,7 +37,7 @@ test.describe('doctor login', () => {
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-visits-today]')).toBeVisible();
-		await expect(page.locator('[data-patient-row]:visible')).toHaveCount(5);
+		await expect(page.locator('[data-patient-row]:visible')).toHaveCount(await page.locator('[data-patient-row][data-day="today"]').count());
 
 		await page.click('[data-logout]');
 		await expect(page).toHaveURL(/\/login$/);
@@ -45,24 +45,30 @@ test.describe('doctor login', () => {
 		await expect(page).toHaveURL(/\/login$/);
 	});
 
-	test('the patient list dropdown switches between Today, Tomorrow and This week', async ({ page }) => {
+	test('the patient list dropdown switches between Today, Tomorrow and This week without resizing', async ({ page }) => {
 		await page.goto('/login');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		const rows = page.locator('[data-patient-row]:visible');
+		const all = page.locator('[data-patient-row]');
+		const total = await all.count();
+		const todayCount = await page.locator('[data-patient-row][data-day="today"]').count();
+		const tomorrowCount = await page.locator('[data-patient-row][data-day="tomorrow"]').count();
 		const panelHeight = () => page.locator('[data-patient-list]').evaluate((el) => Math.round(el.getBoundingClientRect().height));
 		await page.evaluate(() => document.fonts.ready);
 		const before = await panelHeight();
+
+		await expect(rows).toHaveCount(todayCount);
 		await page.selectOption('[data-patient-filter]', 'tomorrow');
-		await expect(rows).toHaveCount(2);
+		await expect(rows).toHaveCount(tomorrowCount);
 		expect(await panelHeight()).toBe(before);
 		await page.selectOption('[data-patient-filter]', 'week');
-		await expect(rows).toHaveCount(7);
+		await expect(rows).toHaveCount(total);
 		expect(await panelHeight()).toBe(before);
 		await page.selectOption('[data-patient-filter]', 'today');
-		await expect(rows).toHaveCount(5);
+		await expect(rows).toHaveCount(todayCount);
 		expect(await panelHeight()).toBe(before);
 	});
 

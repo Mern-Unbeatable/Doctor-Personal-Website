@@ -2,8 +2,10 @@
 /**
  * Areas of Expertise page - mist title + 2×3 card grid (Figma).
  */
-import { EXPERTISE_HEADING, EXPERTISE_LAYOUT, EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
+import { EXPERTISE_HEADING, EXPERTISE_LAYOUT } from '../../lib/expertise/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getExpertise } from '../../lib/store/collections';
+const EXPERTISE_PAGE_CARDS = getExpertise();
 ---
 
 <section

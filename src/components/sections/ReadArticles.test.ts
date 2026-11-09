@@ -3,13 +3,17 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-	ARTICLES,
+	ARTICLES_COUNT,
 	ARTICLES_CARD_CTA,
 	ARTICLES_CTA,
 	ARTICLES_HEADING,
 	ARTICLES_LAYOUT,
 } from '../../lib/articles/content';
+import { BLOG_POSTS } from '../../lib/blog/content';
 import ReadArticles from './ReadArticles.astro';
+
+/** The home cards are the newest blog posts. */
+const ARTICLES = BLOG_POSTS.slice(0, ARTICLES_COUNT);
 
 let html = '';
 

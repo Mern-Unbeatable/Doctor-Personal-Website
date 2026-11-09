@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /login
 Disallow: /dashboard
+Disallow: /api/
 
 Sitemap: https://www.drkamrul.com/sitemap-index.xml

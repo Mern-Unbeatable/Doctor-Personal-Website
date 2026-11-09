@@ -13,17 +13,30 @@
 	interface Props {
 		/** Prefix for element ids so several forms can coexist on one page. */
 		idPrefix: string;
+		/** Services offered in the dropdown (from the dashboard). */
+		services?: readonly string[];
+		/** Clinic email, used only by the email fallback. */
+		email?: string;
+		/** Where requests are saved. */
+		saveUrl?: string;
 	}
 
-	let { idPrefix }: Props = $props();
+	let {
+		idPrefix,
+		services = CONTACT_SERVICE_OPTIONS,
+		email = CONTACT_SUPPORT.email.value,
+		saveUrl = '/api/appointments',
+	}: Props = $props();
 
 	let dateFocused = $state(false);
 	let errors = $state<AppointmentErrors>({});
-	let sent = $state(false);
+	let sent = $state<'' | 'saved' | 'email'>('');
+	let sending = $state(false);
 
-	function onsubmit(event: SubmitEvent) {
+	async function onsubmit(event: SubmitEvent) {
 		event.preventDefault();
-		const data = new FormData(event.currentTarget as HTMLFormElement);
+		const form = event.currentTarget as HTMLFormElement;
+		const data = new FormData(form);
 		const request = Object.fromEntries(
 			(['name', 'email', 'date', 'service', 'message'] as const).map((key) => [
 				key,
@@ -32,11 +45,31 @@
 		) as AppointmentRequest;
 
 		errors = validateAppointment(request);
-		sent = false;
+		sent = '';
 		if (Object.keys(errors).length > 0) return;
 
-		window.location.href = buildAppointmentMailto(CONTACT_SUPPORT.email.value, request);
-		sent = true;
+		// 1) Save the request on the website so the doctor sees it in the dashboard.
+		sending = true;
+		try {
+			const response = await fetch(saveUrl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ ...request, website: String(data.get('website') ?? '') }),
+			});
+			if (response.ok) {
+				sent = 'saved';
+				form.reset();
+				return;
+			}
+		} catch {
+			/* offline or no server storage: fall through to email */
+		} finally {
+			sending = false;
+		}
+
+		// 2) Fallback: open the visitor's email app with the request ready to send.
+		window.location.href = buildAppointmentMailto(email, request);
+		sent = 'email';
 	}
 
 	const dateClass =
@@ -46,12 +79,17 @@
 <!-- Without JS the browser falls back to a plain mailto submission. -->
 <form
 	class="flex min-h-0 flex-1 flex-col gap-6"
-	action="mailto:{CONTACT_SUPPORT.email.value}"
+	action="mailto:{email}"
 	method="post"
 	enctype="text/plain"
 	novalidate
 	{onsubmit}
 >
+	<!-- Honeypot: hidden from people, filled in by bots. -->
+	<div class="absolute -left-[9999px]" aria-hidden="true">
+		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+	</div>
+
 	<label class="sr-only" for="{idPrefix}-name">{CONTACT_FORM.namePlaceholder}</label>
 	<input
 		id="{idPrefix}-name"
@@ -115,7 +153,7 @@
 			<option value="" disabled selected class="bg-feature text-ink">
 				{CONTACT_FORM.servicePlaceholder}
 			</option>
-			{#each CONTACT_SERVICE_OPTIONS as option}
+			{#each services as option}
 				<option value={option} class="bg-feature text-ink">{option}</option>
 			{/each}
 		</select>
@@ -138,15 +176,20 @@
 
 	<button
 		type="submit"
-		class="mt-1.5 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85"
+		disabled={sending}
+		class="mt-1.5 inline-flex disabled:cursor-wait disabled:opacity-70 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85"
 	>
-		{CONTACT_FORM.submitLabel}
+		{sending ? CONTACT_FORM.sendingLabel : CONTACT_FORM.submitLabel}
 		<ArrowUpRight class="size-4" />
 	</button>
 
 	<!-- Screen-reader live region stays in the DOM; the visible note only appears once sent. -->
-	<p class="sr-only" role="status" aria-live="polite">{sent ? CONTACT_FORM.sentNotice : ''}</p>
+	<p class="sr-only" role="status" aria-live="polite">
+		{sent === 'saved' ? CONTACT_FORM.savedNotice : sent === 'email' ? CONTACT_FORM.sentNotice : ''}
+	</p>
 	{#if sent}
-		<p class="m-0 text-sm text-white" aria-hidden="true">{CONTACT_FORM.sentNotice}</p>
+		<p class="m-0 text-sm text-white" data-form-result={sent} aria-hidden="true">
+			{sent === 'saved' ? CONTACT_FORM.savedNotice : CONTACT_FORM.sentNotice}
+		</p>
 	{/if}
 </form>

@@ -1,11 +1,14 @@
 ---
-import {
-	CLINIC_TIME_ZONE,
-	DASHBOARD_DAILY_READ,
-	DASHBOARD_UPCOMING,
-	WEEKDAY_LABELS,
-	buildMonth,
-} from '../../lib/dashboard/content';
+import { CLINIC_TIME_ZONE, WEEKDAY_LABELS, buildMonth } from '../../lib/dashboard/content';
+import type { OverviewData } from '../../lib/dashboard/overview';
+
+interface Props {
+	markedDays: readonly number[];
+	upcoming: OverviewData['upcoming'];
+	dailyRead: OverviewData['dailyRead'];
+}
+
+const { markedDays, upcoming, dailyRead } = Astro.props;
 
 const parts = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
@@ -15,7 +18,6 @@ const parts = new Intl.DateTimeFormat('en-US', {
 }).formatToParts(new Date());
 const pick = (type: string) => Number(parts.find((part) => part.type === type)?.value);
 const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
-const read = DASHBOARD_DAILY_READ;
 ---
 
 <aside data-dashboard-side aria-label="Calendar and updates" class="flex flex-col gap-5">
@@ -44,12 +46,23 @@ const read = DASHBOARD_DAILY_READ;
 										<span
 											aria-current={day === month.today ? 'date' : undefined}
 											data-today={day === month.today ? '' : undefined}
+											data-has-visits={markedDays.includes(day) ? '' : undefined}
+											title={markedDays.includes(day) ? 'Has appointments' : undefined}
 											class:list={[
-												'mx-auto grid size-8 place-items-center rounded-full',
+												'relative mx-auto grid size-8 place-items-center rounded-full',
 												day === month.today ? 'bg-brand font-semibold text-surface' : 'text-ink',
 											]}
 										>
 											{day}
+											{markedDays.includes(day) ? (
+												<span
+													aria-hidden="true"
+													class:list={[
+														'absolute bottom-0.5 size-1 rounded-full',
+														day === month.today ? 'bg-surface' : 'bg-brand-soft',
+													]}
+												/>
+											) : null}
 										</span>
 									) : null}
 								</td>
@@ -63,29 +76,53 @@ const read = DASHBOARD_DAILY_READ;
 
 	<section data-dashboard-upcoming class="rounded-3xl bg-surface p-5">
 		<h2 class="m-0 font-display text-xl font-semibold text-ink">Upcoming</h2>
-		<div class="mt-3 flex items-center gap-3 rounded-2xl bg-mist-light/60 p-3">
-			<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-semibold text-surface">
-				M
-			</span>
-			<div>
-				<p class="m-0 text-sm font-semibold text-ink">{DASHBOARD_UPCOMING.title}</p>
-				<p class="m-0 text-xs text-muted">{DASHBOARD_UPCOMING.when}</p>
-			</div>
-		</div>
+		{
+			upcoming ? (
+				<a
+					href="/dashboard/appointments"
+					class="mt-3 flex items-center gap-3 rounded-2xl bg-mist-light/60 p-3 text-inherit no-underline transition hover:bg-mist/60"
+				>
+					<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-semibold text-surface">
+						{upcoming.title.slice(0, 1).toUpperCase()}
+					</span>
+					<div class="min-w-0">
+						<p class="m-0 truncate text-sm font-semibold text-ink">{upcoming.title}</p>
+						<p class="m-0 truncate text-xs text-muted">{upcoming.when}</p>
+					</div>
+				</a>
+			) : (
+				<p data-upcoming-empty class="m-0 mt-3 text-sm text-muted">
+					Nothing booked ahead. <a href="/dashboard/appointments/new" class="text-brand">Add an appointment</a>
+				</p>
+			)
+		}
 	</section>
 
 	<section data-dashboard-read class="flex flex-1 flex-col overflow-hidden rounded-3xl bg-surface">
-		<div class="p-5 pb-3">
-			<p class="m-0 text-xs font-medium uppercase tracking-wide text-muted">{read.kicker}</p>
-			<h2 class="m-0 mt-1 font-display text-lg font-semibold leading-snug text-ink">{read.title}</h2>
-		</div>
-		<img
-			src={read.image.src}
-			alt={read.image.alt}
-			width={read.image.width}
-			height={read.image.height}
-			loading="lazy"
-			class="aspect-[16/9] min-h-0 w-full flex-1 object-cover"
-		/>
+		{
+			dailyRead ? (
+				<a href={dailyRead.href} target="_blank" rel="noopener" class="flex flex-1 flex-col text-inherit no-underline">
+					<div class="p-5 pb-3">
+						<p class="m-0 text-xs font-medium uppercase tracking-wide text-muted">Latest blog post</p>
+						<h2 class="m-0 mt-1 font-display text-lg font-semibold leading-snug text-ink">{dailyRead.title}</h2>
+					</div>
+					<img
+						src={dailyRead.image.src}
+						alt={dailyRead.image.alt}
+						width={dailyRead.image.width}
+						height={dailyRead.image.height}
+						loading="lazy"
+						class="aspect-[16/9] min-h-0 w-full flex-1 object-cover"
+					/>
+				</a>
+			) : (
+				<div class="p-5">
+					<p class="m-0 text-xs font-medium uppercase tracking-wide text-muted">Latest blog post</p>
+					<p class="m-0 mt-2 text-sm text-muted">
+						No posts yet. <a href="/dashboard/blog/new" class="text-brand">Write the first one</a>
+					</p>
+				</div>
+			)
+		}
 	</section>
 </aside>

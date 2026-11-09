@@ -1,16 +1,40 @@
 ---
 import DashboardIcon from './DashboardIcon.astro';
-import { DASHBOARD_DOCTOR, DASHBOARD_NAV } from '../../lib/dashboard/content';
+import { DASHBOARD_DOCTOR, DASHBOARD_NAV, NAV_GROUPS } from '../../lib/dashboard/content';
 
 interface Props {
 	currentPath: string;
+	/** The desktop sidebar can collapse; the phone menu never does. */
+	collapsible?: boolean;
 }
 
-const { currentPath } = Astro.props;
+const { currentPath, collapsible = false } = Astro.props;
 const path = currentPath.replace(/\/$/, '') || '/';
+
+/** An item is active on its own page and on every page below it (edit forms, for example). */
+const isActive = (href: string) => (href === '/dashboard' ? path === href : path === href || path.startsWith(`${href}/`));
+
+// Labels and headings disappear when the desktop sidebar is collapsed; the phone menu keeps them.
+const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 ---
 
-<div class="flex h-full flex-col gap-6">
+<div class="flex h-full flex-col gap-5">
+	{
+		collapsible ? (
+			<button
+				type="button"
+				data-sidebar-toggle
+				aria-expanded="true"
+				aria-label="Collapse sidebar"
+				title="Collapse sidebar"
+				class="hidden cursor-pointer items-center justify-center gap-2 self-end rounded-lg border border-card-border/50 bg-transparent px-2.5 py-1.5 text-muted transition hover:bg-mist/60 hover:text-brand lg:flex lg:in-data-[sidebar=collapsed]:self-center"
+			>
+				<DashboardIcon name="chevrons-left" class="size-4 lg:in-data-[sidebar=collapsed]:hidden" />
+				<DashboardIcon name="chevrons-right" class="hidden size-4 lg:in-data-[sidebar=collapsed]:block" />
+			</button>
+		) : null
+	}
+
 	<div class="flex flex-col items-center gap-2 text-center">
 		<img
 			src={DASHBOARD_DOCTOR.avatar}
@@ -18,56 +42,53 @@ const path = currentPath.replace(/\/$/, '') || '/';
 			width="96"
 			height="96"
 			data-dashboard-avatar
-			class="size-20 rounded-full object-cover object-top ring-4 ring-mist"
+			class="size-20 rounded-full object-cover object-top ring-4 ring-mist transition-all lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
 		/>
-		<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
-		<p class="m-0 text-sm text-muted">{DASHBOARD_DOCTOR.role}</p>
+		<p class:list={['m-0 font-display text-lg font-semibold text-ink', HIDE_WHEN_COLLAPSED]}>{DASHBOARD_DOCTOR.name}</p>
+		<p class:list={['m-0 -mt-1 text-sm text-muted', HIDE_WHEN_COLLAPSED]}>{DASHBOARD_DOCTOR.role}</p>
 	</div>
 
-	<nav aria-label="Dashboard" class="flex flex-col gap-1">
+	<nav aria-label="Dashboard" class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
 		{
-			DASHBOARD_NAV.map((item) => {
-				const active = item.href === path;
-				const base = 'flex items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] no-underline';
-				return item.href ? (
-					<a
-						href={item.href}
-						data-dashboard-nav-item
-						aria-current={active ? 'page' : undefined}
-						class:list={[
-							base,
-							'transition',
-							active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
-						]}
-					>
-						<DashboardIcon name={item.icon} />
-						{item.label}
-					</a>
-				) : (
-					<span
-						data-dashboard-nav-item
-						data-soon
-						aria-disabled="true"
-						class:list={[base, 'cursor-not-allowed text-muted']}
-					>
-						<DashboardIcon name={item.icon} />
-						<span class="flex-1">{item.label}</span>
-						<span class="rounded-full bg-mist px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-brand">
-							Soon
-						</span>
-					</span>
-				);
-			})
+			NAV_GROUPS.map((group) => (
+				<div class="flex flex-col gap-1">
+					<p class:list={['m-0 px-4 pb-1 text-[0.7rem] font-medium uppercase tracking-wider text-muted', HIDE_WHEN_COLLAPSED]}>{group}</p>
+					<div
+						aria-hidden="true"
+						class="mx-3 hidden border-t border-line lg:in-data-[sidebar=collapsed]:mb-1 lg:in-data-[sidebar=collapsed]:block"
+					/>
+					{DASHBOARD_NAV.filter((item) => item.group === group).map((item) => {
+						const active = isActive(item.href);
+						return (
+							<a
+								href={item.href}
+								title={item.label}
+								data-dashboard-nav-item
+								aria-current={active ? 'page' : undefined}
+								class:list={[
+									'flex items-center gap-3 rounded-xl px-4 py-2.5 text-[0.95rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
+								]}
+							>
+								<DashboardIcon name={item.icon} class="size-5 shrink-0" />
+								<span class:list={['truncate', HIDE_WHEN_COLLAPSED]}>{item.label}</span>
+							</a>
+						);
+					})}
+				</div>
+			))
 		}
 	</nav>
 
-	<form method="post" action="/logout" class="mt-auto">
+	<form method="post" action="/logout">
 		<button
 			type="submit"
 			data-logout
-			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-4 py-3 font-body text-[0.95rem] font-medium text-brand transition hover:bg-mist/60"
+			title="Log out"
+			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-4 py-2.5 font-body text-[0.95rem] font-medium text-brand transition hover:bg-mist/60"
 		>
-			Log out
+			<DashboardIcon name="logout" class="size-5 shrink-0" />
+			<span class={HIDE_WHEN_COLLAPSED}>Log out</span>
 		</button>
 	</form>
 </div>

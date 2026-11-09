@@ -1,0 +1,409 @@
+/**
+ * Client behaviour for the dashboard: confirm modal, toasts, API calls, the schema-driven
+ * edit forms (repeating sections, image upload, validation messages) and delete buttons.
+ */
+
+type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
+
+// ---------------------------------------------------------------------------
+// Toasts and flash messages (shown after a redirect)
+// ---------------------------------------------------------------------------
+
+const FLASH_KEY = 'dr-flash';
+
+export function toast(message: string, kind: 'success' | 'error' = 'success'): void {
+	const region = document.querySelector<HTMLElement>('[data-toast-region]');
+	if (!region) return;
+	const item = document.createElement('div');
+	item.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+	item.dataset.toast = kind;
+	item.className = [
+		'pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-[0_12px_30px_rgb(20_20_20/0.18)]',
+		kind === 'error' ? 'bg-ink text-surface' : 'bg-brand text-surface',
+	].join(' ');
+	item.textContent = message;
+	region.append(item);
+	window.setTimeout(() => item.remove(), kind === 'error' ? 7000 : 4000);
+}
+
+function flash(message: string): void {
+	try {
+		sessionStorage.setItem(FLASH_KEY, message);
+	} catch {
+		/* private mode: the toast is simply skipped */
+	}
+}
+
+// In development the dev server reloads open pages when a data file changes, which can cancel a
+// redirect that was just started. Remember where we were going and finish the trip after any reload.
+const NEXT_KEY = 'dr-next';
+
+function goTo(url: string): void {
+	try {
+		sessionStorage.setItem(NEXT_KEY, url);
+	} catch {
+		/* ignore */
+	}
+	window.location.href = url;
+}
+
+function finishPendingRedirect(): boolean {
+	try {
+		const next = sessionStorage.getItem(NEXT_KEY);
+		if (!next) return false;
+		sessionStorage.removeItem(NEXT_KEY);
+		if (window.location.pathname + window.location.search !== next) {
+			window.location.href = next;
+			return true;
+		}
+	} catch {
+		/* ignore */
+	}
+	return false;
+}
+
+function showFlash(): void {
+	try {
+		const message = sessionStorage.getItem(FLASH_KEY);
+		if (message) {
+			sessionStorage.removeItem(FLASH_KEY);
+			toast(message);
+		}
+	} catch {
+		/* ignore */
+	}
+}
+
+// ---------------------------------------------------------------------------
+// API
+// ---------------------------------------------------------------------------
+
+async function api(method: string, url: string, body?: unknown): Promise<ApiResponse> {
+	try {
+		const response = await fetch(url, {
+			method,
+			headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
+			body: body === undefined ? undefined : JSON.stringify(body),
+		});
+		const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+		if (response.status === 401) {
+			window.location.href = '/login';
+		}
+		return { ok: response.ok, status: response.status, data };
+	} catch {
+		return { ok: false, status: 0, data: { error: 'Could not reach the server. Is it running?' } };
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Confirm modal
+// ---------------------------------------------------------------------------
+
+export function confirmDialog(options: { title: string; message: string; confirmLabel?: string }): Promise<boolean> {
+	const dialog = document.querySelector<HTMLDialogElement>('[data-confirm-dialog]');
+	if (!dialog) return Promise.resolve(window.confirm(options.message));
+	dialog.querySelector('[data-confirm-title]')!.textContent = options.title;
+	dialog.querySelector('[data-confirm-message]')!.textContent = options.message;
+	const confirmButton = dialog.querySelector<HTMLButtonElement>('[data-confirm-yes]')!;
+	confirmButton.textContent = options.confirmLabel ?? 'Delete';
+
+	return new Promise((resolve) => {
+		const finish = (answer: boolean) => {
+			dialog.removeEventListener('close', onClose);
+			if (dialog.open) dialog.close();
+			resolve(answer);
+		};
+		const onClose = () => resolve(dialog.returnValue === 'yes');
+		dialog.returnValue = 'no';
+		dialog.addEventListener('close', onClose, { once: true });
+		confirmButton.onclick = () => {
+			dialog.returnValue = 'yes';
+			dialog.close();
+		};
+		dialog.querySelector<HTMLButtonElement>('[data-confirm-no]')!.onclick = () => finish(false);
+		dialog.showModal();
+		dialog.querySelector<HTMLButtonElement>('[data-confirm-no]')!.focus();
+	});
+}
+
+// ---------------------------------------------------------------------------
+// Delete buttons on list pages
+// ---------------------------------------------------------------------------
+
+function initDeleteButtons(): void {
+	document.addEventListener('click', async (event) => {
+		const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-delete]');
+		if (!button) return;
+		const { collection, id, name, singular } = button.dataset;
+		const confirmed = await confirmDialog({
+			title: `Delete this ${singular ?? 'record'}?`,
+			message: `"${name}" will be permanently removed${button.dataset.public === 'true' ? ' and disappear from your website' : ''}. This cannot be undone.`,
+			confirmLabel: 'Yes, delete',
+		});
+		if (!confirmed) return;
+		button.disabled = true;
+		const result = await api('DELETE', `/api/admin/${collection}/${encodeURIComponent(id ?? '')}`);
+		if (result.ok) {
+			flash(`Deleted "${name}".`);
+			if (button.dataset.after) goTo(button.dataset.after);
+			else window.location.reload();
+		} else {
+			button.disabled = false;
+			toast(String(result.data.error ?? 'Could not delete.'), 'error');
+		}
+	});
+}
+
+// ---------------------------------------------------------------------------
+// Edit forms
+// ---------------------------------------------------------------------------
+
+const scopeOf = (el: Element) => el.closest('[data-scope]');
+const groupScope = (wrapper: Element) => wrapper.querySelector(':scope > fieldset > [data-scope]')!;
+const repeaterOf = (wrapper: Element) => wrapper.querySelector<HTMLElement>(':scope > [data-repeater]')!;
+const itemsOf = (wrapper: Element) => [...repeaterOf(wrapper).querySelectorAll(':scope > [data-items] > [data-item]')];
+const fieldsIn = (scope: Element) =>
+	[...scope.querySelectorAll<HTMLElement>('[data-field]')].filter((el) => scopeOf(el.parentElement ?? el) === scope);
+
+function readScope(scope: Element): Record<string, unknown> {
+	const out: Record<string, unknown> = {};
+	for (const wrapper of fieldsIn(scope)) {
+		const key = wrapper.dataset.key!;
+		switch (wrapper.dataset.type) {
+			case 'boolean':
+				out[key] = wrapper.querySelector<HTMLInputElement>('[data-input]')!.checked;
+				break;
+			case 'image': {
+				const value = (name: string) => wrapper.querySelector<HTMLInputElement>(`[data-image-${name}]`)!.value;
+				out[key] = { src: value('src'), alt: value('alt'), width: value('width'), height: value('height') };
+				break;
+			}
+			case 'group':
+				out[key] = readScope(groupScope(wrapper));
+				break;
+			case 'repeater':
+				out[key] = itemsOf(wrapper).map((item) => readScope(item));
+				break;
+			default:
+				out[key] = wrapper.querySelector<HTMLInputElement>('[data-input]')!.value;
+		}
+	}
+	return out;
+}
+
+function findWrapper(scope: Element, parts: string[]): HTMLElement | null {
+	const [key, ...rest] = parts;
+	const wrapper = fieldsIn(scope).find((el) => el.dataset.key === key);
+	if (!wrapper || rest.length === 0) return wrapper ?? null;
+	const type = wrapper.dataset.type;
+	if (type === 'group') return findWrapper(groupScope(wrapper), rest) ?? wrapper;
+	if (type === 'repeater') {
+		const item = itemsOf(wrapper)[Number(rest[0])];
+		if (!item) return wrapper;
+		return rest.length === 1 ? (item as HTMLElement) : (findWrapper(item, rest.slice(1)) ?? wrapper);
+	}
+	return wrapper; // image.src and similar: show under the image field
+}
+
+function clearErrors(form: HTMLElement): void {
+	form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
+		el.textContent = '';
+		el.hidden = true;
+	});
+	form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+}
+
+function showErrors(form: HTMLElement, errors: Record<string, string>): HTMLElement | null {
+	let first: HTMLElement | null = null;
+	for (const [path, message] of Object.entries(errors)) {
+		const wrapper = findWrapper(form, path.split('.'));
+		const box = wrapper?.querySelector<HTMLElement>(':scope > [data-error]') ?? wrapper?.querySelector<HTMLElement>('[data-error]');
+		if (!wrapper || !box) continue;
+		box.textContent = message;
+		box.hidden = false;
+		wrapper.querySelector('[data-input], [data-image-src]')?.setAttribute('aria-invalid', 'true');
+		first ??= wrapper;
+	}
+	return first;
+}
+
+function renumber(repeater: HTMLElement): void {
+	const label = repeater.dataset.itemLabel ?? 'Item';
+	const items = repeater.querySelectorAll<HTMLElement>(':scope > [data-items] > [data-item]');
+	items.forEach((item, index) => {
+		const title = item.querySelector<HTMLElement>(':scope > [data-item-header] [data-item-title]');
+		if (title) title.textContent = `${label} ${index + 1}`;
+		const up = item.querySelector<HTMLButtonElement>(':scope > [data-item-header] [data-move="up"]');
+		const down = item.querySelector<HTMLButtonElement>(':scope > [data-item-header] [data-move="down"]');
+		if (up) up.disabled = index === 0;
+		if (down) down.disabled = index === items.length - 1;
+	});
+	const empty = repeater.querySelector<HTMLElement>(':scope > [data-empty]');
+	if (empty) empty.hidden = items.length > 0;
+}
+
+async function uploadImage(file: File): Promise<{ src: string; width: number; height: number } | string> {
+	const body = new FormData();
+	body.append('file', file);
+	try {
+		const response = await fetch('/api/admin/upload', { method: 'POST', headers: { 'X-Requested-With': 'dashboard' }, body });
+		const data = (await response.json().catch(() => ({}))) as { src?: string; width?: number; height?: number; error?: string };
+		if (response.ok && data.src) return { src: data.src, width: data.width ?? 0, height: data.height ?? 0 };
+		return data.error ?? 'Upload failed.';
+	} catch {
+		return 'Could not reach the server.';
+	}
+}
+
+function initImageField(wrapper: HTMLElement): void {
+	const src = wrapper.querySelector<HTMLInputElement>('[data-image-src]')!;
+	const preview = wrapper.querySelector<HTMLImageElement>('[data-image-preview]')!;
+	const placeholder = wrapper.querySelector<HTMLElement>('[data-image-placeholder]');
+	const sync = () => {
+		const has = src.value.trim() !== '';
+		preview.hidden = !has;
+		if (has) preview.src = src.value;
+		if (placeholder) placeholder.hidden = has;
+	};
+	src.addEventListener('input', sync);
+	sync();
+
+	const file = wrapper.querySelector<HTMLInputElement>('[data-image-file]')!;
+	file.addEventListener('change', async () => {
+		const chosen = file.files?.[0];
+		if (!chosen) return;
+		const status = wrapper.querySelector<HTMLElement>('[data-image-status]')!;
+		status.textContent = 'Uploading...';
+		const result = await uploadImage(chosen);
+		file.value = '';
+		if (typeof result === 'string') {
+			status.textContent = '';
+			toast(result, 'error');
+			return;
+		}
+		src.value = result.src;
+		wrapper.querySelector<HTMLInputElement>('[data-image-width]')!.value = String(result.width);
+		wrapper.querySelector<HTMLInputElement>('[data-image-height]')!.value = String(result.height);
+		const alt = wrapper.querySelector<HTMLInputElement>('[data-image-alt]')!;
+		if (!alt.value.trim()) alt.focus();
+		status.textContent = 'Uploaded.';
+		sync();
+	});
+}
+
+function initRepeater(wrapper: HTMLElement): void {
+	renumber(wrapper);
+	wrapper.addEventListener('click', (event) => {
+		const target = event.target as HTMLElement;
+		// Only react to this repeater's own controls, not those of a nested repeater.
+		const owner = target.closest<HTMLElement>('[data-repeater]');
+		if (owner !== wrapper) return;
+
+		const addButton = target.closest<HTMLElement>('[data-add]');
+		if (addButton && addButton.parentElement === wrapper) {
+			const template = wrapper.querySelector<HTMLTemplateElement>(':scope > template')!;
+			const fragment = template.content.cloneNode(true) as DocumentFragment;
+			const item = fragment.firstElementChild as HTMLElement;
+			wrapper.querySelector(':scope > [data-items]')!.append(fragment);
+			initNested(item);
+			renumber(wrapper);
+			item.querySelector<HTMLElement>('[data-input]')?.focus();
+			return;
+		}
+
+		const item = target.closest<HTMLElement>('[data-item]');
+		if (!item || item.parentElement?.parentElement !== wrapper) return;
+		if (target.closest('[data-remove]')) {
+			item.remove();
+			renumber(wrapper);
+		} else if (target.closest('[data-move="up"]')) {
+			item.previousElementSibling?.before(item);
+			renumber(wrapper);
+		} else if (target.closest('[data-move="down"]')) {
+			item.nextElementSibling?.after(item);
+			renumber(wrapper);
+		}
+	});
+}
+
+function initNested(root: ParentNode): void {
+	root.querySelectorAll<HTMLElement>('[data-field][data-type="image"]').forEach(initImageField);
+	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));
+}
+
+function initForm(form: HTMLFormElement): void {
+	initNested(form);
+	let dirty = false;
+	form.addEventListener('input', () => (dirty = true));
+	window.addEventListener('beforeunload', (event) => {
+		if (dirty) event.preventDefault();
+	});
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		clearErrors(form);
+		const submit = form.querySelector<HTMLButtonElement>('[data-save]')!;
+		const label = submit.textContent;
+		submit.disabled = true;
+		submit.textContent = 'Saving...';
+
+		const method = form.dataset.method ?? 'POST';
+		const result = await api(method, form.dataset.action!, readScope(form));
+		submit.disabled = false;
+		submit.textContent = label;
+
+		if (result.ok) {
+			dirty = false;
+			flash(form.dataset.savedMessage ?? 'Saved.');
+			const next = form.dataset.afterSave;
+			if (next === 'reload') window.location.reload();
+			else goTo(next ?? '/dashboard');
+			return;
+		}
+		const errors = result.data.errors as Record<string, string> | undefined;
+		if (errors) {
+			const first = showErrors(form, errors);
+			first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			toast('Please fix the highlighted fields.', 'error');
+		} else {
+			toast(String(result.data.error ?? 'Could not save.'), 'error');
+		}
+	});
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar collapse (remembered between visits)
+// ---------------------------------------------------------------------------
+
+const SIDEBAR_KEY = 'dr-sidebar';
+
+function initSidebarToggle(): void {
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]');
+	const apply = (collapsed: boolean) => {
+		document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'open';
+		buttons.forEach((button) => {
+			button.setAttribute('aria-expanded', String(!collapsed));
+			button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+			button.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+		});
+	};
+	apply(document.documentElement.dataset.sidebar === 'collapsed');
+	buttons.forEach((button) =>
+		button.addEventListener('click', () => {
+			const collapsed = document.documentElement.dataset.sidebar !== 'collapsed';
+			apply(collapsed);
+			try {
+				localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'open');
+			} catch {
+				/* not remembered */
+			}
+		}),
+	);
+}
+
+// ---------------------------------------------------------------------------
+
+if (!finishPendingRedirect()) showFlash();
+initDeleteButtons();
+initSidebarToggle();
+document.querySelectorAll<HTMLFormElement>('form[data-content-form]').forEach(initForm);

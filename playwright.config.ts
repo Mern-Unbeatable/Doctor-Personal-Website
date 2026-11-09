@@ -15,6 +15,16 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
+			testIgnore: /dashboard-crud/,
+			use: { ...devices['Desktop Chrome'] },
+		},
+		{
+			// These tests create, edit and delete real content, so they run alone after everything else.
+			name: 'crud',
+			testMatch: /dashboard-crud/,
+			dependencies: ['chromium'],
+			fullyParallel: false,
+			workers: 1,
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],

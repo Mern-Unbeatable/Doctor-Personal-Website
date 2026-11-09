@@ -3,17 +3,31 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import OverviewHero from '../../components/dashboard/OverviewHero.astro';
 import PatientPanel from '../../components/dashboard/PatientPanel.astro';
 import SidePanel from '../../components/dashboard/SidePanel.astro';
+import { buildOverview } from '../../lib/dashboard/overview';
 import { SITE_BRAND } from '../../lib/site/nav';
+import type { BlogPost } from '../../lib/blog/content';
+import { readAppointments, readFresh, readPatients } from '../../lib/store/server';
 
 export const prerender = false;
+
+const [appointments, patients, posts] = await Promise.all([
+	readAppointments(),
+	readPatients(),
+	readFresh<BlogPost[]>('blog'),
+]);
+const overview = buildOverview({ appointments, patients, posts, now: new Date() });
 ---
 
 <DashboardLayout title={`Dashboard | ${SITE_BRAND}`} fit>
 	<div data-dashboard-grid class="grid gap-5 xl:grid-cols-[1fr_19rem]">
 		<div data-dashboard-col class="flex min-w-0 flex-col gap-5">
-			<OverviewHero />
-			<PatientPanel />
+			<OverviewHero
+				visitsToday={overview.visitsToday}
+				pendingTotal={overview.pendingTotal}
+				confirmedToday={overview.confirmedToday}
+			/>
+			<PatientPanel rows={overview.list} consultation={overview.consultation} />
 		</div>
-		<SidePanel />
+		<SidePanel markedDays={overview.markedDays} upcoming={overview.upcoming} dailyRead={overview.dailyRead} />
 	</div>
 </DashboardLayout>

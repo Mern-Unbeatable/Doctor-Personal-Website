@@ -2,10 +2,11 @@
 import { ChevronDown } from '@lucide/svelte';
 import {
 	FAQ_LAYOUT,
-	FAQ_PAGE_ITEMS,
 	FAQ_PAGE_TITLE,
 } from '../../lib/faq/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getFaqItems } from '../../lib/store/collections';
+const FAQ_PAGE_ITEMS = getFaqItems();
 ---
 
 <article

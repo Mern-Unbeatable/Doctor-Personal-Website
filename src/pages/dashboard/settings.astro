@@ -1,135 +1,77 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import ContentForm from '../../components/dashboard/ContentForm.astro';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
 import Panel from '../../components/dashboard/Panel.astro';
-import { BOOK_APPOINTMENT_SCHEDULE } from '../../lib/book-appointment/content';
-import {
-	CONTACT_HOURS,
-	CONTACT_LOCATION,
-	CONTACT_SOCIALS,
-	CONTACT_SUPPORT,
-} from '../../lib/contact/content';
 import { SESSION_MAX_AGE_SECONDS } from '../../lib/auth/session';
+import { CLINIC_FIELDS, clinicToForm } from '../../lib/dashboard/admin-config';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
-import { FOOTER_PROFILE } from '../../lib/footer/content';
 import { SITE_BRAND } from '../../lib/site/nav';
+import type { ClinicSettings } from '../../lib/store/collections';
+import { editingEnabled, readFresh } from '../../lib/store/server';
 
 export const prerender = false;
 
 const email = Astro.locals.doctor?.email ?? '';
 const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
-
-const clinic: { label: string; value: string; href?: string }[] = [
-	{ label: 'Name', value: FOOTER_PROFILE.name },
-	{ label: 'Specialty', value: FOOTER_PROFILE.role },
-	{ label: CONTACT_SUPPORT.email.label.replace(':', ''), value: CONTACT_SUPPORT.email.value, href: CONTACT_SUPPORT.email.href },
-	{ label: CONTACT_SUPPORT.phone.label.replace(':', ''), value: CONTACT_SUPPORT.phone.value, href: CONTACT_SUPPORT.phone.href },
-	{ label: CONTACT_LOCATION.title, value: CONTACT_LOCATION.lines.join(', ') },
-];
+const clinic = await readFresh<ClinicSettings>('clinic');
+const canEdit = editingEnabled();
 ---
 
 <DashboardLayout title={`Settings | ${SITE_BRAND}`}>
 	<PageHeader
 		title="Settings"
-		description="Your clinic details as they appear on the website, and your dashboard account."
-		source="site"
+		description="Your clinic details. They update the contact page, the footer and the booking page on your website."
 	/>
 
-	<div class="grid gap-6 xl:grid-cols-2">
-		<Panel title="Clinic details">
-			<dl data-settings-clinic class="m-0 grid gap-4 text-sm">
-				{
-					clinic.map((item) => (
-						<div class="grid gap-1 sm:grid-cols-[8rem_1fr] sm:gap-4">
-							<dt class="text-muted">{item.label}</dt>
-							<dd class="m-0 text-ink">
-								{item.href ? (
-									<a href={item.href} class="text-brand no-underline hover:underline">
-										{item.value}
-									</a>
-								) : (
-									item.value
-								)}
-							</dd>
-						</div>
-					))
-				}
-			</dl>
-		</Panel>
-
-		<Panel title="Opening hours">
-			<table class="w-full border-collapse text-left text-sm" data-settings-hours>
-				<thead>
-					<tr>
-						{BOOK_APPOINTMENT_SCHEDULE.headers.map((header) => (
-							<th scope="col" class="border-b border-line px-1 py-2 text-xs font-medium uppercase tracking-wide text-muted">
-								{header}
-							</th>
-						))}
-					</tr>
-				</thead>
-				<tbody>
-					{
-						BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => (
-							<tr>
-								<td class="border-b border-line/60 px-1 py-3 text-ink">{row.week}</td>
-								<td class="border-b border-line/60 px-1 py-3 text-ink">{row.place}</td>
-								<td class="border-b border-line/60 px-1 py-3 text-ink">{row.timing}</td>
-							</tr>
-						))
-					}
-				</tbody>
-			</table>
-			<p class="m-0 mt-4 text-xs text-muted">
-				Contact page hours: {CONTACT_HOURS.entries.map((entry) => `${entry.days} ${entry.hours}`).join(' | ')}
+	{
+		!canEdit ? (
+			<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+				This site is running on a read-only host, so editing is turned off here.
 			</p>
-		</Panel>
+		) : null
+	}
 
-		<Panel title="Social links">
-			<ul class="m-0 flex list-none flex-col gap-3 p-0 text-sm">
-				{
-					CONTACT_SOCIALS.map((social) => (
-						<li class="flex items-center justify-between gap-3">
-							<span class="text-ink">{social.label}</span>
-							<a href={social.href} target="_blank" rel="noopener" class="text-brand no-underline hover:underline">
-								{social.href.replace('https://', '')}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</Panel>
+	<div class="grid gap-6 2xl:grid-cols-[1fr_22rem]">
+		<ContentForm
+			fields={CLINIC_FIELDS}
+			values={clinicToForm(clinic)}
+			action="/api/admin/clinic"
+			method="PUT"
+			afterSave="reload"
+			savedMessage="Clinic settings saved."
+			submitLabel="Save settings"
+			disabled={!canEdit}
+		/>
 
-		<Panel title="Your account">
-			<div class="flex items-center gap-4">
-				<img
-					src={DASHBOARD_DOCTOR.avatar}
-					alt=""
-					width="64"
-					height="64"
-					class="size-16 rounded-full object-cover object-top ring-4 ring-mist"
-				/>
-				<div>
-					<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
-					<p data-account-email class="m-0 text-sm text-muted">{email}</p>
+		<aside class="flex flex-col gap-6 self-start 2xl:sticky 2xl:top-8">
+			<Panel title="Your account">
+				<div class="flex items-center gap-4">
+					<img
+						src={DASHBOARD_DOCTOR.avatar}
+						alt=""
+						width="64"
+						height="64"
+						class="size-16 rounded-full object-cover object-top ring-4 ring-mist"
+					/>
+					<div class="min-w-0">
+						<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
+						<p data-account-email class="m-0 truncate text-sm text-muted">{email}</p>
+					</div>
 				</div>
-			</div>
-			<p class="m-0 mt-4 text-sm text-muted">
-				You stay signed in for {sessionHours} hours, then the dashboard asks for your password again. To change the
-				email or password, update the three login values in the server settings.
-			</p>
-			<form method="post" action="/logout" class="mt-5">
-				<button
-					type="submit"
-					class="cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature"
-				>
-					Log out
-				</button>
-			</form>
-		</Panel>
+				<p class="m-0 mt-4 text-sm text-muted">
+					You stay signed in for {sessionHours} hours, then the dashboard asks for your password again. To change the
+					email or password, update the three login values in the server settings.
+				</p>
+				<form method="post" action="/logout" class="mt-5">
+					<button
+						type="submit"
+						class="cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature"
+					>
+						Log out
+					</button>
+				</form>
+			</Panel>
+		</aside>
 	</div>
-
-	<p class="m-0 mt-6 max-w-3xl text-sm text-muted">
-		These details are read from the website's content files. Editing them from the dashboard will arrive with the database.
-	</p>
 </DashboardLayout>

@@ -1,0 +1,180 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+	createRecord,
+	createWebsiteAppointment,
+	deleteRecord,
+	listRecords,
+	saveClinicSettings,
+	updateRecord,
+} from './admin-api';
+import { readFresh } from './server';
+
+let dir = '';
+const dirs: string[] = [];
+
+beforeEach(async () => {
+	dir = await mkdtemp(path.join(tmpdir(), 'dr-data-'));
+	dirs.push(dir);
+	vi.stubEnv('CONTENT_DATA_DIR', dir);
+	vi.stubEnv('VERCEL', '');
+});
+
+afterAll(async () => {
+	vi.unstubAllEnvs();
+	await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
+});
+
+const faq = { question: 'Is parking available?', answer: 'Yes, free parking is behind the clinic.' };
+
+describe('create, update and delete a record', () => {
+	test('creating a FAQ saves it to a file and puts the built-in items first-class alongside it', async () => {
+		const before = (await listRecords('faq')).length;
+		const result = await createRecord('faq', faq);
+		expect(result.status).toBe(201);
+		const saved = JSON.parse(await readFile(path.join(dir, 'faq.json'), 'utf8')) as { id: string; question: string }[];
+		expect(saved).toHaveLength(before + 1);
+		expect(saved.at(-1)?.question).toBe(faq.question);
+		expect(saved.at(-1)?.id).toBe('is-parking-available');
+	});
+
+	test('new blog posts are added at the top', async () => {
+		const result = await createRecord('blog', {
+			titleLead: 'Winter Health:',
+			titleRest: 'Staying Well',
+			date: 'December 1, 2026',
+			readTime: '2 min read',
+			image: { src: '/assets/article-diabetes.webp', alt: 'x', width: 100, height: 100 },
+			intro: 'Tips for the cold months.',
+			sections: [{ heading: 'Layers', body: 'Dress warmly.' }],
+			splitSections: [],
+			listSections: [],
+		});
+		expect(result.status).toBe(201);
+		const posts = await listRecords('blog');
+		expect(posts[0]?.slug).toBe('winter-health-staying-well');
+	});
+
+	test('invalid input is rejected with errors and nothing is written', async () => {
+		const result = await createRecord('faq', { question: '', answer: '' });
+		expect(result.status).toBe(422);
+		expect((result.body as { errors: Record<string, string> }).errors.question).toBeDefined();
+		await expect(readFile(path.join(dir, 'faq.json'), 'utf8')).rejects.toThrow();
+	});
+
+	test('updating changes only that record', async () => {
+		const created = (await createRecord('faq', faq)).body as { id: string };
+		const result = await updateRecord('faq', created.id, { question: faq.question, answer: 'Updated answer.' });
+		expect(result.status).toBe(200);
+		const items = await listRecords('faq');
+		expect(items.find((i) => i.id === created.id)?.answer).toBe('Updated answer.');
+		expect(items.filter((i) => i.id !== created.id).every((i) => i.answer !== 'Updated answer.')).toBe(true);
+	});
+
+	test('updating or deleting a missing record gives 404', async () => {
+		expect((await updateRecord('faq', 'nope', faq)).status).toBe(404);
+		expect((await deleteRecord('faq', 'nope')).status).toBe(404);
+	});
+
+	test('deleting removes the record', async () => {
+		const created = (await createRecord('faq', faq)).body as { id: string };
+		const before = (await listRecords('faq')).length;
+		const result = await deleteRecord('faq', created.id);
+		expect(result.status).toBe(200);
+		expect(await listRecords('faq')).toHaveLength(before - 1);
+	});
+
+	test('an unknown collection is a 404', async () => {
+		expect((await createRecord('secrets', faq)).status).toBe(404);
+	});
+
+	test('two quick saves in a row never lose each other', async () => {
+		const before = (await listRecords('faq')).length;
+		await Promise.all([
+			createRecord('faq', { question: 'Question one?', answer: 'Answer one.' }),
+			createRecord('faq', { question: 'Question two?', answer: 'Answer two.' }),
+			createRecord('faq', { question: 'Question three?', answer: 'Answer three.' }),
+		]);
+		expect(await listRecords('faq')).toHaveLength(before + 3);
+	});
+
+	test('only one fee plan stays highlighted after saving a highlighted one', async () => {
+		const plans = await listRecords('fees');
+		const other = plans.find((p) => !p.featured)!;
+		const full = (await readFresh<Record<string, unknown>[]>('fees')).find((p) => p.id === other.id)!;
+		await updateRecord('fees', other.id, { ...full, featured: true, features: full.features });
+		const after = await listRecords('fees');
+		expect(after.filter((p) => p.featured)).toHaveLength(1);
+	});
+});
+
+describe('editing is switched off on a read-only host', () => {
+	test('writes return 403 when running on Vercel', async () => {
+		vi.stubEnv('VERCEL', '1');
+		const result = await createRecord('faq', faq);
+		expect(result.status).toBe(403);
+		expect((result.body as { error: string }).error).toMatch(/your own computer/i);
+	});
+});
+
+describe('on a read-only host', () => {
+	test('patients and appointments start empty instead of showing demo records', async () => {
+		expect((await listRecords('appointments')).length).toBeGreaterThan(0);
+		vi.stubEnv('VERCEL', '1');
+		expect(await listRecords('appointments')).toEqual([]);
+		expect(await listRecords('patients')).toEqual([]);
+		// website content is still listed, from what was built into the site
+		expect((await listRecords('blog')).length).toBeGreaterThan(0);
+	});
+});
+
+describe('clinic settings', () => {
+	test('saving updates the clinic email and keeps the rest', async () => {
+		const clinic = await readFresh<Record<string, unknown>>('clinic');
+		const result = await saveClinicSettings({ ...clinic, email: 'new@clinic.com' });
+		expect(result.status).toBe(200);
+		const saved = await readFresh<{ email: string; phone: string }>('clinic');
+		expect(saved.email).toBe('new@clinic.com');
+		expect(saved.phone).toBe(clinic.phone);
+	});
+
+	test('a bad email is rejected', async () => {
+		const clinic = await readFresh<Record<string, unknown>>('clinic');
+		expect((await saveClinicSettings({ ...clinic, email: 'nope' })).status).toBe(422);
+	});
+});
+
+describe('appointments from the website form', () => {
+	const request = { name: 'Jane Visitor', email: 'jane@example.com', date: '2026-12-01', service: 'General Medicine Consultation', message: 'Cough for a week', website: '' };
+
+	test('are saved as pending website requests', async () => {
+		const result = await createWebsiteAppointment(request);
+		expect(result.status).toBe(201);
+		const list = await listRecords('appointments');
+		const saved = list.find((a) => a.patient === 'Jane Visitor')!;
+		expect(saved.status).toBe('pending');
+		expect(saved.source).toBe('website');
+		expect(saved.note).toBe('Cough for a week');
+		expect(saved.time).toBe('');
+	});
+
+	test('a filled honeypot is silently dropped', async () => {
+		const before = (await listRecords('appointments')).length;
+		const result = await createWebsiteAppointment({ ...request, website: 'http://spam.example' });
+		expect(result.status).toBe(200);
+		expect(await listRecords('appointments')).toHaveLength(before);
+	});
+
+	test('missing name, bad email and an unknown service are rejected', async () => {
+		expect((await createWebsiteAppointment({ ...request, name: '' })).status).toBe(422);
+		expect((await createWebsiteAppointment({ ...request, email: 'nope' })).status).toBe(422);
+		expect((await createWebsiteAppointment({ ...request, service: 'Hair transplant' })).status).toBe(422);
+	});
+
+	test('on a read-only host the form is told to use email instead', async () => {
+		vi.stubEnv('VERCEL', '1');
+		expect((await createWebsiteAppointment(request)).status).toBe(503);
+	});
+});

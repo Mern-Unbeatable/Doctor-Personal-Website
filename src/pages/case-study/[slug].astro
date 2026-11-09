@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import CaseStudyDetail from '../../components/sections/CaseStudyDetail.astro';
-import { CASE_STUDIES_PAGE } from '../../lib/case-studies/content';
+import { getCaseStudies } from '../../lib/store/collections';
 
 export function getStaticPaths() {
-	return CASE_STUDIES_PAGE.map((study) => ({
+	return getCaseStudies().map((study) => ({
 		params: { slug: study.slug },
 		props: { study },
 	}));

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import {
-	ARTICLES,
+	ARTICLES_COUNT,
 	ARTICLES_CARD_CTA,
 	ARTICLES_CTA,
 	ARTICLES_HEADING,
 	ARTICLES_LAYOUT,
 } from './content';
+import { BLOG_POSTS } from '../blog/content';
 
 describe('articles content', () => {
 	test('exposes Figma heading and CTAs', () => {
@@ -14,7 +15,9 @@ describe('articles content', () => {
 		expect(ARTICLES_CARD_CTA).toBe('Read More');
 	});
 
-	test('defines two article cards with meta', () => {
+	test('shows the two newest blog posts as cards', () => {
+		const ARTICLES = BLOG_POSTS.slice(0, ARTICLES_COUNT);
+		expect(ARTICLES_COUNT).toBe(2);
 		expect(ARTICLES).toHaveLength(2);
 		expect(ARTICLES.map((a) => `${a.titleLead} ${a.titleRest}`)).toEqual([
 			'Understanding Diabetes: Early Signs and Prevention',

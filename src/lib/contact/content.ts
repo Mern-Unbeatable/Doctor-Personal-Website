@@ -55,6 +55,8 @@ export const CONTACT_FORM = {
 	servicePlaceholder: 'Choose Services',
 	messagePlaceholder: 'Message',
 	submitLabel: 'Book Appointment',
+	sendingLabel: 'Sending...',
+	savedNotice: 'Thank you! Your request has been received. The clinic will contact you to confirm your appointment.',
 	sentNotice: 'Your email app should open with the request ready to send. If it does not, email us directly.',
 } as const;
 

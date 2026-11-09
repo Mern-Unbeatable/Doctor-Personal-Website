@@ -1,10 +1,11 @@
 ---
 import {
-	PATIENT_REVIEWS,
 	REVIEWS_HEADING,
 	REVIEWS_LAYOUT,
 } from '../../lib/reviews/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getReviews } from '../../lib/store/collections';
+const PATIENT_REVIEWS = getReviews();
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =

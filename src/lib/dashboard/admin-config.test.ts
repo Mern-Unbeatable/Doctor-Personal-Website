@@ -1,0 +1,179 @@
+import { describe, expect, test } from 'vitest';
+import {
+	getBlogPosts,
+	getCaseStudies,
+	getExpertise,
+	getFaqItems,
+	getFeaturedServices,
+	getFeePlans,
+	getReviews,
+	getServices,
+	getServiceOptions,
+} from '../store/collections';
+import {
+	ADMIN_CONFIGS,
+	blankForm,
+	clinicFromForm,
+	clinicToForm,
+	CLINIC_FIELDS,
+	formatDate,
+	formatTime,
+	getAdminConfig,
+	type AdminConfig,
+} from './admin-config';
+import { cleanValue } from './schema';
+import { getClinic } from '../store/collections';
+
+const ctx = { services: getServiceOptions() };
+
+const seeds: Record<string, readonly { id: string }[]> = {
+	blog: getBlogPosts(),
+	'case-studies': getCaseStudies(),
+	services: getServices(),
+	'featured-services': getFeaturedServices(),
+	expertise: getExpertise(),
+	fees: getFeePlans(),
+	reviews: getReviews(),
+	faq: getFaqItems(),
+};
+
+/** Treat missing and empty optional lists the same when comparing. */
+function normalize(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(normalize);
+	if (value && typeof value === 'object') {
+		return Object.fromEntries(
+			Object.entries(value as Record<string, unknown>)
+				.filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0))
+				.map(([k, v]) => [k, normalize(v)]),
+		);
+	}
+	return value;
+}
+
+describe('admin config registry', () => {
+	test('covers every kind of record with a unique name', () => {
+		const names = ADMIN_CONFIGS.map((c) => c.name);
+		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'reviews', 'faq']);
+		expect(getAdminConfig('blog')?.singular).toBe('blog post');
+		expect(getAdminConfig('nope')).toBeUndefined();
+	});
+
+	test('every config has fields, columns and a description', () => {
+		for (const config of ADMIN_CONFIGS) {
+			expect(config.fields(ctx).length, config.name).toBeGreaterThan(0);
+			expect(config.columns.length, config.name).toBeGreaterThan(1);
+			expect(config.description.length, config.name).toBeGreaterThan(20);
+		}
+	});
+});
+
+describe('every existing website item passes through its own edit form without loss', () => {
+	for (const [name, items] of Object.entries(seeds)) {
+		test(name, () => {
+			const config = getAdminConfig(name) as AdminConfig;
+			const fields = config.fields(ctx);
+			expect(items.length).toBeGreaterThan(0);
+			for (const item of items) {
+				const { value, errors } = cleanValue(fields, config.toForm(item));
+				expect(errors, `${name}:${item.id}`).toEqual({});
+				const rebuilt = config.fromForm(value, item, items);
+				expect(normalize(rebuilt), `${name}:${item.id}`).toEqual(normalize(item));
+			}
+		});
+	}
+});
+
+describe('creating records', () => {
+	test('a new blog post gets a slug, href, title and meta from the form', () => {
+		const config = getAdminConfig('blog') as AdminConfig;
+		const form = {
+			...blankForm(config, ctx),
+			titleLead: 'Sleep Matters:',
+			titleRest: 'A Doctor\'s Guide',
+			date: 'March 1, 2026',
+			readTime: '3 min read',
+			image: { src: '/assets/dr.webp', alt: 'x', width: 10, height: 10 },
+			intro: 'Good sleep protects your heart.',
+			sections: [{ heading: 'Why', body: 'Because.' }],
+		};
+		const { value, errors } = cleanValue(config.fields(ctx), form);
+		expect(errors).toEqual({});
+		const post = config.fromForm(value, undefined, seeds.blog!) as unknown as { slug: string; href: string; title: string; meta: string; id: string };
+		expect(post.slug).toBe('sleep-matters-a-doctor-s-guide');
+		expect(post.href).toBe('/blog/sleep-matters-a-doctor-s-guide');
+		expect(post.title).toBe("Sleep Matters: A Doctor's Guide");
+		expect(post.meta).toBe('March 1, 2026 | 3 min read');
+		expect(post.id).toBe(post.slug);
+	});
+
+	test('a duplicate title gets a numbered slug instead of overwriting', () => {
+		const config = getAdminConfig('faq') as AdminConfig;
+		const existing = seeds.faq![0] as unknown as { question: string };
+		const { value } = cleanValue(config.fields(ctx), { question: existing.question, answer: 'Another answer.' });
+		const created = config.fromForm(value, undefined, seeds.faq!);
+		expect(seeds.faq!.map((f) => f.id)).not.toContain(created.id);
+	});
+
+	test('editing keeps the slug so public links never break', () => {
+		const config = getAdminConfig('blog') as AdminConfig;
+		const post = seeds.blog![0] as unknown as { id: string; slug: string; titleLead: string };
+		const form = { ...config.toForm(post), titleLead: 'A Completely New Headline' };
+		const { value } = cleanValue(config.fields(ctx), form);
+		const updated = config.fromForm(value, post, seeds.blog!) as unknown as { slug: string; href: string };
+		expect(updated.slug).toBe(post.slug);
+		expect(updated.href).toBe(`/blog/${post.slug}`);
+	});
+
+	test('only one fee plan can be highlighted', () => {
+		const config = getAdminConfig('fees') as AdminConfig & { afterSave: NonNullable<AdminConfig['afterSave']> };
+		const plans = getFeePlans().map((p) => ({ ...p }));
+		const target = { ...plans[0]!, featured: true };
+		const next = config.afterSave(plans.map((p) => (p.id === target.id ? target : p)), target);
+		expect(next.filter((p) => (p as unknown as { featured: boolean }).featured)).toHaveLength(1);
+	});
+
+	test('reviews store the rating as a one-decimal string', () => {
+		const config = getAdminConfig('reviews') as AdminConfig;
+		const { value } = cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', role: '', rating: '4.76' });
+		const review = config.fromForm(value, undefined, []) as unknown as { rating: string; role: string };
+		expect(review.rating).toBe('4.8');
+		expect(review.role).toBe('Patient');
+	});
+});
+
+describe('appointments and patients', () => {
+	test('an appointment needs a patient, a service from the list and a date', () => {
+		const config = getAdminConfig('appointments') as AdminConfig;
+		const bad = cleanValue(config.fields(ctx), { patient: '', service: 'Not a service', date: '', status: 'pending' });
+		expect(bad.errors.patient).toBeDefined();
+		expect(bad.errors.service).toBeDefined();
+		expect(bad.errors.date).toBeDefined();
+		const good = cleanValue(config.fields(ctx), { patient: 'Jo', service: ctx.services[0], date: '2026-11-10', time: '09:30', status: 'pending' });
+		expect(good.errors).toEqual({});
+		const created = config.fromForm(good.value, undefined, []) as unknown as { id: string; source: string; createdAt: string };
+		expect(created.id).toMatch(/^apt-/);
+		expect(created.source).toBe('dashboard');
+		expect(created.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+	});
+
+	test('time and date are shown in a friendly format', () => {
+		expect(formatTime('14:30')).toBe('2:30 PM');
+		expect(formatTime('00:05')).toBe('12:05 AM');
+		expect(formatTime('')).toBe('To be set');
+		expect(formatDate('2026-11-09')).toBe('Mon, Nov 9');
+	});
+
+	test('appointments have status tabs', () => {
+		const config = getAdminConfig('appointments') as AdminConfig;
+		expect(config.filter?.options.map((o) => o.value)).toEqual(['pending', 'confirmed', 'completed', 'cancelled']);
+	});
+});
+
+describe('clinic settings form', () => {
+	test('the current clinic settings pass through the form unchanged', () => {
+		const clinic = getClinic();
+		const { value, errors } = cleanValue(CLINIC_FIELDS, clinicToForm(clinic));
+		expect(errors).toEqual({});
+		expect(clinicFromForm(value)).toEqual(clinic);
+	});
+});

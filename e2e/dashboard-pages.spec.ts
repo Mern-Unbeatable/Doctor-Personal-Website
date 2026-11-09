@@ -1,10 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FEE_PLANS } from '../src/lib/fees/content';
-import { BLOG_POSTS } from '../src/lib/blog/content';
-import { PATIENT_REVIEWS } from '../src/lib/reviews/content';
-import { SERVICES_PAGE_CARDS } from '../src/lib/services-page/content';
 import { DASHBOARD_NAV } from '../src/lib/dashboard/content';
-import { SAMPLE_APPOINTMENTS, SAMPLE_PATIENTS } from '../src/lib/dashboard/sample';
+import { ADMIN_CONFIGS } from '../src/lib/dashboard/admin-config';
 
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
@@ -17,102 +13,112 @@ async function signIn(page: Page) {
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
+const labelFor = (href: string) => ADMIN_CONFIGS.find((c) => `/dashboard/${c.name}` === href)?.label ?? 'Settings';
+
 test.describe('dashboard pages', () => {
-	test('every sidebar item opens its own page with a matching heading', async ({ page }) => {
+	test('every sidebar item opens its own page with the right heading and is highlighted', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
 		for (const item of DASHBOARD_NAV.slice(1)) {
-			await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: item.label }).click();
+			await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: item.label, exact: true }).click();
 			await expect(page).toHaveURL(new RegExp(`${item.href}$`));
-			await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText(item.label);
-			await expect(
-				page.locator('[data-dashboard-sidebar] [aria-current="page"]'),
-				`${item.label} is highlighted`,
-			).toHaveText(item.label);
+			await expect(page.locator('[data-dashboard-page-header] h1'), item.label).toHaveText(labelFor(item.href));
+			await expect(page.locator('[data-dashboard-sidebar] [aria-current="page"]'), `${item.label} highlighted`).toHaveText(item.label);
 		}
 	});
 
-	test('private pages are not reachable without signing in', async ({ page }) => {
+	test('the sidebar is grouped into Clinic, Website and Account', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page);
+		const sidebar = page.locator('[data-dashboard-sidebar]');
+		for (const heading of ['Clinic', 'Website', 'Account']) await expect(sidebar.getByText(heading, { exact: true })).toBeVisible();
+	});
+
+	test('every private page and API refuses visitors who are not signed in', async ({ page, request }) => {
 		for (const item of DASHBOARD_NAV) {
-			await page.goto(item.href!);
+			await page.goto(item.href);
 			await expect(page).toHaveURL(/\/login$/);
 		}
+		await page.goto('/dashboard/blog/new');
+		await expect(page).toHaveURL(/\/login$/);
+		expect((await request.get('/api/admin/blog')).status()).not.toBe(200);
 	});
 
 	test('appointments: status tabs and search filter the list', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/appointments');
-		const rows = page.locator('[data-appointment-row]:visible');
-		await expect(rows).toHaveCount(SAMPLE_APPOINTMENTS.length);
+		const rows = page.locator('[data-record-row]:visible');
+		const total = await rows.count();
+		expect(total).toBeGreaterThan(0);
 
-		const pending = SAMPLE_APPOINTMENTS.filter((a) => a.status === 'pending').length;
-		await page.click('[data-filter-tab="pending"]');
-		await expect(rows).toHaveCount(pending);
+		const pendingTab = page.locator('[data-filter-tab="pending"]');
+		const expected = Number((await pendingTab.innerText()).replace(/\D/g, ''));
+		await pendingTab.click();
+		await expect(rows).toHaveCount(expected);
+		await expect(page.locator('[data-record-row]:visible [data-status-badge]:not([data-status-badge="pending"])')).toHaveCount(0);
 
 		await page.click('[data-filter-tab="all"]');
-		await page.fill('[data-filter-search]', 'hypertension');
-		await expect(rows).toHaveCount(1);
-		await expect(rows.first()).toContainText('Robert Hayes');
-
 		await page.fill('[data-filter-search]', 'zzzz-no-match');
 		await expect(rows).toHaveCount(0);
 		await expect(page.locator('[data-filter-empty]')).toBeVisible();
+		await page.fill('[data-filter-search]', '');
+		await expect(rows).toHaveCount(total);
 	});
 
-	test('patients: search finds a patient by name or condition', async ({ page }) => {
+	test('lists have a New button, Edit, Delete and a link to the live page', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/patients');
-		const rows = page.locator('[data-patient-record]:visible');
-		await expect(rows).toHaveCount(SAMPLE_PATIENTS.length);
-		await page.fill('[data-filter-search]', 'asthma');
-		await expect(rows).toHaveCount(1);
-		await expect(rows.first()).toContainText('Susan Myers');
+		await page.goto('/dashboard/blog');
+		await expect(page.locator('[data-new-record]')).toHaveText(/New blog post/);
+		const first = page.locator('[data-record-row]').first();
+		await expect(first.locator('[data-edit]')).toBeVisible();
+		await expect(first.locator('[data-delete]')).toBeVisible();
+		await expect(first.locator('a[title="View on site"]')).toHaveAttribute('href', /^\/blog\//);
 	});
 
-	test('services and fees come from the website content', async ({ page }) => {
+	test('a missing record shows a friendly not-found page', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/services');
-		await expect(page.locator('[data-service-row]')).toHaveCount(SERVICES_PAGE_CARDS.length);
-		await expect(page.locator('[data-fee-plan]')).toHaveCount(FEE_PLANS.length);
-		await expect(page.locator('[data-source-badge="site"]')).toBeVisible();
-		const first = SERVICES_PAGE_CARDS[0]!;
-		await expect(page.locator('[data-service-row] a').first()).toHaveAttribute('href', first.href);
+		const response = await page.goto('/dashboard/blog/does-not-exist');
+		expect(response?.status()).toBe(404);
+		await expect(page.getByText('no longer exists')).toBeVisible();
+		const unknown = await page.goto('/dashboard/not-a-section');
+		expect(unknown?.status()).toBe(404);
 	});
 
-	test('website content lists every blog post with a link to it', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/content');
-		const blog = page.locator('[data-content-group="blog"] [data-content-row]');
-		await expect(blog).toHaveCount(BLOG_POSTS.length);
-		await expect(blog.first().locator('a')).toHaveAttribute('href', BLOG_POSTS[0]!.href);
-	});
-
-	test('reviews show every patient review and the average rating', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/reviews');
-		await expect(page.locator('[data-review-card]')).toHaveCount(PATIENT_REVIEWS.length);
-		await expect(page.locator('[data-dashboard-stat]').nth(1)).toContainText('Average rating');
-	});
-
-	test('settings shows the signed-in email and the clinic details', async ({ page }) => {
+	test('settings shows the signed-in email and the clinic form', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/settings');
 		await expect(page.locator('[data-account-email]')).toHaveText(EMAIL);
-		await expect(page.locator('[data-settings-clinic]')).toContainText('Medicine Specialist');
-		await expect(page.locator('[data-settings-hours]')).toContainText('Monday-Friday');
+		await expect(page.locator('[data-field][data-key="email"]')).toBeVisible();
+		await expect(page.locator('[data-field][data-key="schedule"]')).toBeVisible();
+	});
+
+	test('the edit form lets you add, reorder and remove repeating sections', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/blog/new');
+		const add = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]');
+		const items = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]');
+		await add.click();
+		await add.click();
+		await expect(items).toHaveCount(2);
+		await expect(items.nth(0).locator('[data-item-title]').first()).toHaveText('Section 1');
+		await items.nth(1).locator('[data-field][data-key="heading"] [data-input]').fill('Second');
+		await items.nth(1).locator('[data-move="up"]').first().click();
+		await expect(items.nth(0).locator('[data-field][data-key="heading"] [data-input]').first()).toHaveValue('Second');
+		await expect(items.nth(0).locator('[data-item-title]').first()).toHaveText('Section 1');
+		await items.nth(0).locator('[data-remove]').first().click();
+		await expect(items).toHaveCount(1);
 	});
 
 	test('long pages scroll normally (nothing is clipped) and never overflow sideways', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 700 });
 		await signIn(page);
 		for (const item of DASHBOARD_NAV.slice(1)) {
-			await page.goto(item.href!);
+			await page.goto(item.href);
 			const { sideways, mainBottomVisible } = await page.evaluate(() => {
 				window.scrollTo(0, document.documentElement.scrollHeight);
 				const main = document.querySelector('#main')!.getBoundingClientRect();
 				return {
 					sideways: document.documentElement.scrollWidth > innerWidth,
-					// After scrolling to the end, the bottom of the page content must be on screen.
 					mainBottomVisible: main.bottom <= innerHeight + 1,
 				};
 			});
@@ -121,13 +127,18 @@ test.describe('dashboard pages', () => {
 		}
 	});
 
-	test('on a phone the pages stack and nothing overflows sideways', async ({ page }) => {
+	test('on a phone the pages stack, forms fit, and nothing overflows sideways', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await signIn(page);
-		for (const item of DASHBOARD_NAV.slice(1)) {
-			await page.goto(item.href!);
+		for (const href of [...DASHBOARD_NAV.slice(1).map((i) => i.href), '/dashboard/blog/new', '/dashboard/appointments/new']) {
+			await page.goto(href);
 			const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-			expect(sideways, item.label).toBe(false);
+			expect(sideways, href).toBe(false);
 		}
+		await page.goto('/dashboard/appointments');
+		await page.locator('[data-dashboard-menu] summary').click();
+		await expect(page.locator('[data-dashboard-menu]').getByRole('link', { name: 'Blog', exact: true })).toBeVisible();
+		// Labels must stay visible in the phone menu even if the desktop sidebar was collapsed.
+		await expect(page.locator('[data-dashboard-menu] [data-dashboard-nav-item]').first()).toContainText(/\w/);
 	});
 });

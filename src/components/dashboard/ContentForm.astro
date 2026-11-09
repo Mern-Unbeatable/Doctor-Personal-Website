@@ -1,0 +1,69 @@
+---
+import FieldInput from './FieldInput.astro';
+import type { Field, Values } from '../../lib/dashboard/schema';
+
+interface Props {
+	fields: readonly Field[];
+	values: Values;
+	/** API endpoint the form saves to. */
+	action: string;
+	method?: 'POST' | 'PUT';
+	/** Where to go after saving ("reload" stays on the page). */
+	afterSave: string;
+	savedMessage: string;
+	submitLabel?: string;
+	cancelHref?: string;
+	disabled?: boolean;
+}
+
+const {
+	fields,
+	values,
+	action,
+	method = 'POST',
+	afterSave,
+	savedMessage,
+	submitLabel = 'Save',
+	cancelHref,
+	disabled = false,
+} = Astro.props;
+---
+
+<form
+	data-content-form
+	data-scope
+	data-action={action}
+	data-method={method}
+	data-after-save={afterSave}
+	data-saved-message={savedMessage}
+	novalidate
+	class="flex flex-col gap-5"
+>
+	<div class="flex flex-col gap-6 rounded-3xl bg-surface p-5 xs:p-6 lg:p-8">
+		{fields.map((field) => <FieldInput field={field} value={values[field.key]} disabled={disabled} />)}
+	</div>
+
+	<div
+		data-form-actions
+		class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-card-border/40 bg-surface/95 px-4 py-3 shadow-[0_-8px_24px_rgb(20_20_20/0.06)] backdrop-blur"
+	>
+		{
+			cancelHref ? (
+				<a
+					href={cancelHref}
+					class="rounded-lg border border-card-border bg-transparent px-5 py-2.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60"
+				>
+					Cancel
+				</a>
+			) : null
+		}
+		<button
+			type="submit"
+			data-save
+			disabled={disabled}
+			class="cursor-pointer rounded-lg border-0 bg-brand px-6 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-50"
+		>
+			{submitLabel}
+		</button>
+	</div>
+</form>

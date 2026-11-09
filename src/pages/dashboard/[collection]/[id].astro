@@ -1,0 +1,105 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import ContentForm from '../../../components/dashboard/ContentForm.astro';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import Panel from '../../../components/dashboard/Panel.astro';
+import { blankForm, getAdminConfig } from '../../../lib/dashboard/admin-config';
+import { listRecords } from '../../../lib/store/admin-api';
+import { readFresh } from '../../../lib/store/server';
+import { editingEnabled } from '../../../lib/store/server';
+import type { FeaturedService } from '../../../lib/store/collections';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+const config = getAdminConfig(Astro.params.collection ?? '');
+const id = Astro.params.id ?? '';
+const isNew = id === 'new';
+
+const items = config ? await listRecords(config.name) : [];
+const item = isNew ? undefined : items.find((entry) => entry.id === id);
+const found = Boolean(config && (isNew || item));
+if (!found) Astro.response.status = 404;
+
+const canEdit = editingEnabled();
+const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
+const ctx = { services };
+
+const fields = config ? config.fields(ctx) : [];
+const values = config && found ? (isNew ? blankForm(config, ctx) : config.toForm(item!)) : {};
+const listHref = `/dashboard/${config?.name ?? ''}`;
+const recordName = !config || isNew || !item ? '' : (config.columns.find((c) => c.kind === 'strong') ?? config.columns[0])!.value(item);
+const publicPath = config && item ? config.publicPath?.(item) : undefined;
+const heading = isNew ? `New ${config?.singular}` : `Edit ${config?.singular}`;
+---
+
+<DashboardLayout title={`${found ? heading : 'Not found'} | ${SITE_BRAND}`}>
+	{
+		!config || !found ? (
+			<Panel>
+				<h1 class="m-0 font-display text-2xl font-semibold text-ink">Not found</h1>
+				<p class="mt-2 text-muted">
+					That record no longer exists. <a href={config ? listHref : '/dashboard'} class="text-brand">Go back</a>.
+				</p>
+			</Panel>
+		) : (
+			<>
+				<nav aria-label="Breadcrumb" class="mb-4">
+					<a href={listHref} data-back class="inline-flex items-center gap-2 text-sm font-medium text-brand no-underline hover:underline">
+						<DashboardIcon name="chevrons-left" class="size-4" />
+						{config.label}
+					</a>
+				</nav>
+
+				<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+					<div class="flex flex-col gap-1">
+						<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{heading}</h1>
+						{recordName ? <p class="m-0 text-[0.95rem] text-muted">{recordName}</p> : null}
+					</div>
+					<span class="flex flex-wrap items-center gap-3">
+						{publicPath ? (
+							<a href={publicPath} target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline hover:bg-mist/60">
+								<DashboardIcon name="external" class="size-4" />
+								View on site
+							</a>
+						) : null}
+						{!isNew && canEdit ? (
+							<button
+								type="button"
+								data-delete
+								data-collection={config.name}
+								data-id={item!.id}
+								data-name={recordName}
+								data-singular={config.singular}
+								data-public={config.group === 'website' ? 'true' : 'false'}
+								data-after={listHref}
+								class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 font-body text-sm font-medium text-ink hover:bg-mist/60"
+							>
+								<DashboardIcon name="trash" class="size-4" />
+								Delete
+							</button>
+						) : null}
+					</span>
+				</header>
+
+				{!canEdit ? (
+					<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+						This site is running on a read-only host, so editing is turned off here.
+					</p>
+				) : null}
+
+				<ContentForm
+					fields={fields}
+					values={values}
+					action={isNew ? `/api/admin/${config.name}` : `/api/admin/${config.name}/${encodeURIComponent(item!.id)}`}
+					method={isNew ? 'POST' : 'PUT'}
+					afterSave={listHref}
+					savedMessage={isNew ? `Added the ${config.singular}.` : `Saved your changes to the ${config.singular}.`}
+					submitLabel={isNew ? `Add ${config.singular}` : 'Save changes'}
+					cancelHref={listHref}
+					disabled={!canEdit}
+				/>
+			</>
+		)
+	}
+</DashboardLayout>

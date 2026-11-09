@@ -1,0 +1,171 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import FilterBar from '../../../components/dashboard/FilterBar.astro';
+import FilterScript from '../../../components/dashboard/FilterScript.astro';
+import Panel from '../../../components/dashboard/Panel.astro';
+import StatusBadge from '../../../components/dashboard/StatusBadge.astro';
+import { getAdminConfig } from '../../../lib/dashboard/admin-config';
+import { SITE_LINK, TABLE, TABLE_WRAP, TD, TH } from '../../../lib/dashboard/classes';
+import { listRecords } from '../../../lib/store/admin-api';
+import { COLLECTIONS } from '../../../lib/store/collections';
+import { editingEnabled } from '../../../lib/store/server';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+const config = getAdminConfig(Astro.params.collection ?? '');
+if (!config) Astro.response.status = 404;
+
+const items = config ? await listRecords(config.name) : [];
+const canEdit = editingEnabled();
+const isPrivateData = config ? COLLECTIONS.find((c) => c.name === config.name)?.visibility === 'private' : false;
+const strongColumn = config?.columns.find((column) => column.kind === 'strong') ?? config?.columns[0];
+
+const tabs = config?.filter
+	? config.filter.options.map((option) => ({
+			...option,
+			count: items.filter((item) => config.filter!.of(item) === option.value).length,
+		}))
+	: [];
+---
+
+<DashboardLayout title={`${config?.label ?? 'Not found'} | ${SITE_BRAND}`}>
+	{
+		!config ? (
+			<Panel>
+				<h1 class="m-0 font-display text-2xl font-semibold text-ink">Page not found</h1>
+				<p class="mt-2 text-muted">That section does not exist. Use the menu on the left.</p>
+			</Panel>
+		) : (
+			<>
+				<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+					<div class="flex max-w-3xl flex-col gap-2">
+						<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{config.label}</h1>
+						<p class="m-0 text-[0.95rem] text-muted">{config.description}</p>
+					</div>
+					{canEdit ? (
+						<a
+							href={`/dashboard/${config.name}/new`}
+							data-new-record
+							class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature"
+						>
+							<DashboardIcon name="plus" class="size-4" />
+							New {config.singular}
+						</a>
+					) : null}
+				</header>
+
+				{!canEdit ? (
+					<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+						This site is running on a read-only host, so editing is turned off here. Make changes on your own computer, then deploy.
+					</p>
+				) : null}
+				{isPrivateData ? (
+					<p class="mb-6 rounded-2xl bg-surface px-5 py-3 text-xs text-muted">
+						Stored only on this computer in a private file. It is never committed to git or published on the website.
+					</p>
+				) : null}
+
+				<Panel>
+					{items.length === 0 ? (
+						<div data-empty-state class="flex flex-col items-center gap-3 px-4 py-10 text-center">
+							<span aria-hidden="true" class="grid size-14 place-items-center rounded-full bg-mist text-brand">
+								<DashboardIcon name={config.icon} class="size-6" />
+							</span>
+							<h2 class="m-0 font-display text-xl font-semibold text-ink">No {config.label.toLowerCase()} yet</h2>
+							<p class="m-0 max-w-md text-sm text-muted">When you add one, it appears here{config.publicPath ? ' and on your website' : ''}.</p>
+							{canEdit ? (
+								<a href={`/dashboard/${config.name}/new`} class="mt-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline hover:bg-feature">
+									Add the first {config.singular}
+								</a>
+							) : null}
+						</div>
+					) : (
+						<div data-filter class="flex flex-col gap-5">
+							<FilterBar tabs={tabs} searchLabel={`Search ${config.label.toLowerCase()}`} placeholder={`Search ${config.label.toLowerCase()}`} />
+							<div class={TABLE_WRAP}>
+								<table class={TABLE}>
+									<thead>
+										<tr>
+											{config.columns.map((column) => (
+												<th scope="col" class={TH}>
+													{column.kind === 'thumb' ? <span class="sr-only">{column.label}</span> : column.label}
+												</th>
+											))}
+											<th scope="col" class={`${TH} text-right`}>
+												Actions
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										{items.map((item) => {
+											const name = strongColumn?.value(item) ?? item.id;
+											const publicPath = config.publicPath?.(item);
+											return (
+												<tr
+													data-filter-row
+													data-record-row
+													data-record-id={item.id}
+													data-status={config.filter?.of(item) ?? 'all'}
+													data-text={config.searchText(item).toLowerCase()}
+												>
+													{config.columns.map((column) => (
+														<td class={TD}>
+															{column.kind === 'thumb' ? (
+																<img src={column.value(item)} alt="" width="40" height="40" loading="lazy" class="size-10 rounded-lg object-cover" />
+															) : column.kind === 'badge' ? (
+																<StatusBadge tone={column.tone?.(item) ?? 'published'} label={column.value(item)} />
+															) : column.kind === 'strong' ? (
+																<span class="font-semibold">{column.value(item)}</span>
+															) : (
+																column.value(item)
+															)}
+														</td>
+													))}
+													<td class={`${TD} whitespace-nowrap text-right`}>
+														<span class="inline-flex items-center justify-end gap-2">
+															{publicPath ? (
+																<a href={publicPath} target="_blank" rel="noopener" title="View on site" aria-label={`View ${name} on the website`} class={`${SITE_LINK} grid size-8 place-items-center rounded-lg hover:bg-mist/60`}>
+																	<DashboardIcon name="external" class="size-4" />
+																</a>
+															) : null}
+															{canEdit ? (
+																<>
+																	<a href={`/dashboard/${config.name}/${encodeURIComponent(item.id)}`} data-edit title="Edit" aria-label={`Edit ${name}`} class="grid size-8 place-items-center rounded-lg text-brand no-underline hover:bg-mist/60">
+																		<DashboardIcon name="edit" class="size-4" />
+																	</a>
+																	<button
+																		type="button"
+																		data-delete
+																		data-collection={config.name}
+																		data-id={item.id}
+																		data-name={name}
+																		data-singular={config.singular}
+																		data-public={config.group === 'website' ? 'true' : 'false'}
+																		title="Delete"
+																		aria-label={`Delete ${name}`}
+																		class="grid size-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-ink hover:bg-mist/60"
+																	>
+																		<DashboardIcon name="trash" class="size-4" />
+																	</button>
+																</>
+															) : null}
+														</span>
+													</td>
+												</tr>
+											);
+										})}
+									</tbody>
+								</table>
+							</div>
+							<p data-filter-empty class="m-0 hidden py-6 text-center text-sm text-muted">Nothing matches your search.</p>
+							<p data-filter-count class="m-0 text-xs text-muted" />
+						</div>
+					)}
+				</Panel>
+				<FilterScript />
+			</>
+		)
+	}
+</DashboardLayout>

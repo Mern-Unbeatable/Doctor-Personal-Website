@@ -1,0 +1,193 @@
+---
+import { emptyValue, type Field, type Values } from '../../lib/dashboard/schema';
+import FieldInput from './FieldInput.astro';
+
+interface Props {
+	field: Field;
+	value: unknown;
+	/** Disable every control (read-only mode). */
+	disabled?: boolean;
+}
+
+const { field, value, disabled = false } = Astro.props;
+
+const INPUT_CLASS =
+	'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60';
+
+const asText = (input: unknown): string => (input === undefined || input === null ? '' : String(input));
+const asObject = (input: unknown): Values => (typeof input === 'object' && input !== null ? (input as Values) : {});
+const asList = (input: unknown): unknown[] => (Array.isArray(input) ? input : []);
+
+const label = field.label + (field.required ? ' *' : '');
+const image = field.type === 'image' ? asObject(value) : {};
+---
+
+<div data-field data-key={field.key} data-type={field.type} class="flex flex-col gap-1.5">
+	{
+		field.type === 'boolean' ? (
+			<label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+				<input type="checkbox" data-input checked={value === true} disabled={disabled} class="size-4 accent-brand" />
+				{field.label}
+			</label>
+		) : field.type === 'text' || field.type === 'email' || field.type === 'date' || field.type === 'time' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<input
+					type={field.type}
+					data-input
+					value={asText(value)}
+					placeholder={field.placeholder}
+					maxlength={field.maxLength}
+					disabled={disabled}
+					class={INPUT_CLASS}
+				/>
+			</label>
+		) : field.type === 'textarea' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<textarea data-input rows={field.rows ?? 4} placeholder={field.placeholder} disabled={disabled} class={`${INPUT_CLASS} resize-y leading-relaxed`}>{asText(value)}</textarea>
+			</label>
+		) : field.type === 'number' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<input
+					type="number"
+					data-input
+					value={asText(value)}
+					min={field.min}
+					max={field.max}
+					step={field.step ?? 1}
+					disabled={disabled}
+					class={INPUT_CLASS}
+				/>
+			</label>
+		) : field.type === 'select' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<select data-input disabled={disabled} class={INPUT_CLASS}>
+					{field.options.map((option) => (
+						<option value={option.value} selected={option.value === asText(value)}>
+							{option.label}
+						</option>
+					))}
+				</select>
+			</label>
+		) : field.type === 'lines' || field.type === 'paragraphs' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<textarea
+					data-input
+					rows={field.type === 'lines' ? 5 : 7}
+					placeholder={field.placeholder}
+					disabled={disabled}
+					class={`${INPUT_CLASS} resize-y leading-relaxed`}
+				>{asList(value).join(field.type === 'lines' ? '\n' : '\n\n')}</textarea>
+			</label>
+		) : field.type === 'image' ? (
+			<div class="flex flex-col gap-2">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+					<div class="grid size-32 shrink-0 place-items-center overflow-hidden rounded-xl border border-card-border/40 bg-mist/50 text-xs text-muted">
+						<img data-image-preview alt="" hidden class="size-full object-cover" />
+						<span data-image-placeholder>No image</span>
+					</div>
+					<div class="grid min-w-0 flex-1 gap-2">
+						<span class="flex flex-wrap items-center gap-3">
+							<label class="inline-flex cursor-pointer items-center rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-surface transition hover:bg-feature has-disabled:cursor-not-allowed has-disabled:opacity-60">
+								Upload photo
+								<input type="file" accept="image/*" data-image-file disabled={disabled} class="sr-only" />
+							</label>
+							<span data-image-status class="text-xs text-muted" role="status" />
+						</span>
+						<input
+							type="text"
+							data-image-src
+							value={asText(image.src)}
+							placeholder="/assets/photo.webp or https://..."
+							aria-label={`${field.label} path`}
+							disabled={disabled}
+							class={INPUT_CLASS}
+						/>
+						<input
+							type="text"
+							data-image-alt
+							value={asText(image.alt)}
+							placeholder="Describe the image (for screen readers)"
+							aria-label={`${field.label} description`}
+							disabled={disabled}
+							class={INPUT_CLASS}
+						/>
+						<input type="hidden" data-image-width value={asText(image.width)} />
+						<input type="hidden" data-image-height value={asText(image.height)} />
+					</div>
+				</div>
+			</div>
+		) : field.type === 'group' ? (
+			<fieldset class="m-0 flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
+				<legend class="px-2 text-sm font-semibold text-ink">{label}</legend>
+				<div data-scope class="flex flex-col gap-4">
+					{field.fields.map((child) => (
+						<FieldInput field={child} value={asObject(value)[child.key]} disabled={disabled} />
+					))}
+				</div>
+			</fieldset>
+		) : field.type === 'repeater' ? (
+			<div data-repeater data-item-label={field.itemLabel} class="flex flex-col gap-3">
+				<span class="text-sm font-semibold text-ink">{label}</span>
+				<div data-items class="flex flex-col gap-3">
+					{asList(value).map((item) => (
+						<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
+							<div data-item-header class="flex items-center justify-between gap-3">
+								<span data-item-title class="text-sm font-semibold text-brand" />
+								<span class="flex items-center gap-1.5">
+									<button type="button" data-move="up" disabled={disabled} aria-label="Move up" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
+										&uarr;
+									</button>
+									<button type="button" data-move="down" disabled={disabled} aria-label="Move down" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
+										&darr;
+									</button>
+									<button type="button" data-remove disabled={disabled} class="cursor-pointer rounded-lg border border-card-border/50 bg-transparent px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
+										Remove
+									</button>
+								</span>
+							</div>
+							{field.fields.map((child) => (
+								<FieldInput field={child} value={asObject(item)[child.key]} disabled={disabled} />
+							))}
+						</div>
+					))}
+				</div>
+				<p data-empty hidden={asList(value).length > 0} class="m-0 rounded-xl border border-dashed border-card-border/60 px-4 py-5 text-center text-sm text-muted">
+					Nothing here yet.
+				</p>
+				<button type="button" data-add disabled={disabled} class="w-fit cursor-pointer rounded-lg border border-brand bg-transparent px-4 py-2 text-sm font-medium text-brand transition hover:bg-brand hover:text-surface disabled:cursor-not-allowed disabled:opacity-50">
+					+ Add {field.itemLabel.toLowerCase()}
+				</button>
+				<template>
+					<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
+						<div data-item-header class="flex items-center justify-between gap-3">
+							<span data-item-title class="text-sm font-semibold text-brand" />
+							<span class="flex items-center gap-1.5">
+								<button type="button" data-move="up" aria-label="Move up" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
+									&uarr;
+								</button>
+								<button type="button" data-move="down" aria-label="Move down" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
+									&darr;
+								</button>
+								<button type="button" data-remove class="cursor-pointer rounded-lg border border-card-border/50 bg-transparent px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-mist/60">
+									Remove
+								</button>
+							</span>
+						</div>
+						{field.fields.map((child) => (
+							<FieldInput field={child} value={emptyValue(field.fields)[child.key]} />
+						))}
+					</div>
+				</template>
+			</div>
+		) : null
+	}
+	{field.hint && field.type !== 'boolean' ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
+	{field.type === 'boolean' && field.hint ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
+	<p data-error hidden role="alert" class="m-0 text-sm font-medium text-ink"></p>
+</div>

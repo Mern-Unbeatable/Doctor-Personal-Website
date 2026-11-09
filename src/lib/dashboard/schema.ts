@@ -1,0 +1,203 @@
+/**
+ * One schema describes an editable record. The dashboard renders its form from it,
+ * and the server uses the same schema to validate and clean whatever is submitted.
+ */
+
+type Base = { key: string; label: string; hint?: string; required?: boolean };
+
+export type TextField = Base & {
+	type: 'text' | 'textarea' | 'email' | 'date' | 'time';
+	placeholder?: string;
+	maxLength?: number;
+	rows?: number;
+};
+
+export type Field =
+	| TextField
+	| (Base & { type: 'number'; min?: number; max?: number; step?: number })
+	| (Base & { type: 'select'; options: readonly { value: string; label: string }[] })
+	| (Base & { type: 'boolean' })
+	/** An array of short strings, one per line. */
+	| (Base & { type: 'lines'; placeholder?: string })
+	/** An array of paragraphs, separated by a blank line. */
+	| (Base & { type: 'paragraphs'; placeholder?: string })
+	| (Base & { type: 'image' })
+	| (Base & { type: 'group'; fields: readonly Field[] })
+	| (Base & { type: 'repeater'; fields: readonly Field[]; itemLabel: string; min?: number });
+
+export type Errors = Record<string, string>;
+export type Values = Record<string, unknown>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_MAX = 600;
+const LONG_MAX = 8000;
+
+export function slugify(text: string): string {
+	const slug = text
+		.toLowerCase()
+		.replace(/&/g, ' and ')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+	return slug || 'item';
+}
+
+export function uniqueSlug(base: string, taken: readonly string[]): string {
+	if (!taken.includes(base)) return base;
+	let n = 2;
+	while (taken.includes(`${base}-${n}`)) n += 1;
+	return `${base}-${n}`;
+}
+
+function isSafeImageSrc(src: string): boolean {
+	return /^\/assets\/[\w./-]+$/.test(src) && !src.includes('..') || /^https?:\/\/[^\s]+$/.test(src);
+}
+
+function asString(input: unknown): string {
+	return typeof input === 'string' ? input : input === undefined || input === null ? '' : String(input);
+}
+
+export function emptyValue(fields: readonly Field[]): Values {
+	const out: Values = {};
+	for (const field of fields) {
+		switch (field.type) {
+			case 'boolean':
+				out[field.key] = false;
+				break;
+			case 'number':
+				out[field.key] = field.min ?? 0;
+				break;
+			case 'lines':
+			case 'paragraphs':
+			case 'repeater':
+				out[field.key] = [];
+				break;
+			case 'image':
+				out[field.key] = { src: '', alt: '', width: 0, height: 0 };
+				break;
+			case 'group':
+				out[field.key] = emptyValue(field.fields);
+				break;
+			case 'select':
+				out[field.key] = field.options[0]?.value ?? '';
+				break;
+			default:
+				out[field.key] = '';
+		}
+	}
+	return out;
+}
+
+function splitList(input: unknown, separator: RegExp): string[] {
+	const raw = Array.isArray(input) ? input.map(asString) : asString(input).split(separator);
+	return raw.map((line) => line.trim()).filter(Boolean);
+}
+
+/** Validates `input` against `fields`. Returns the cleaned value and errors keyed by dotted path. */
+export function cleanValue(
+	fields: readonly Field[],
+	input: unknown,
+	path = '',
+): { value: Values; errors: Errors } {
+	const source = (typeof input === 'object' && input !== null ? input : {}) as Values;
+	const value: Values = {};
+	const errors: Errors = {};
+	const at = (key: string) => (path ? `${path}.${key}` : key);
+
+	for (const field of fields) {
+		const raw = source[field.key];
+		const key = at(field.key);
+		const required = (message = `${field.label} is required.`) => {
+			errors[key] = message;
+		};
+
+		switch (field.type) {
+			case 'text':
+			case 'textarea':
+			case 'email':
+			case 'date':
+			case 'time': {
+				const text = asString(raw).trim();
+				const max = field.maxLength ?? (field.type === 'textarea' ? LONG_MAX : DEFAULT_MAX);
+				if (!text && field.required) required();
+				else if (text.length > max) errors[key] = `${field.label} must be at most ${max} characters.`;
+				else if (field.type === 'email' && text && !EMAIL_PATTERN.test(text)) errors[key] = 'Please enter a valid email address.';
+				else if (field.type === 'date' && text && !/^\d{4}-\d{2}-\d{2}$/.test(text)) errors[key] = 'Please choose a valid date.';
+				else if (field.type === 'time' && text && !/^\d{2}:\d{2}$/.test(text)) errors[key] = 'Please choose a valid time.';
+				value[field.key] = text;
+				break;
+			}
+			case 'number': {
+				const text = asString(raw).trim();
+				const number = Number(text);
+				if (!text) {
+					if (field.required) required();
+					value[field.key] = field.min ?? 0;
+				} else if (!Number.isFinite(number)) {
+					errors[key] = `${field.label} must be a number.`;
+					value[field.key] = field.min ?? 0;
+				} else {
+					if ((field.min !== undefined && number < field.min) || (field.max !== undefined && number > field.max)) {
+						errors[key] = `${field.label} must be between ${field.min ?? '-'} and ${field.max ?? '-'}.`;
+					}
+					value[field.key] = number;
+				}
+				break;
+			}
+			case 'select': {
+				const text = asString(raw);
+				if (!field.options.some((option) => option.value === text)) errors[key] = `Please choose a valid ${field.label.toLowerCase()}.`;
+				value[field.key] = text;
+				break;
+			}
+			case 'boolean':
+				value[field.key] = raw === true || raw === 'true' || raw === 'on';
+				break;
+			case 'lines':
+			case 'paragraphs': {
+				const list = splitList(raw, field.type === 'lines' ? /\r?\n/ : /\r?\n\s*\r?\n/);
+				if (field.required && list.length === 0) required();
+				if (list.some((item) => item.length > LONG_MAX)) errors[key] = `${field.label} has an entry that is too long.`;
+				value[field.key] = list;
+				break;
+			}
+			case 'image': {
+				const image = (typeof raw === 'object' && raw !== null ? raw : {}) as Values;
+				const src = asString(image.src).trim();
+				const cleaned = {
+					src,
+					alt: asString(image.alt).trim().slice(0, DEFAULT_MAX),
+					// A pasted link has no known size; use a sensible default so layouts keep their ratio.
+					width: Math.max(0, Math.round(Number(image.width) || 0)) || (src ? 1200 : 0),
+					height: Math.max(0, Math.round(Number(image.height) || 0)) || (src ? 800 : 0),
+				};
+				if (!src) {
+					if (field.required) required(`${field.label} is required.`);
+				} else if (!isSafeImageSrc(src)) {
+					errors[`${key}.src`] = 'Use an uploaded image or a full https:// link.';
+				}
+				value[field.key] = cleaned;
+				break;
+			}
+			case 'group': {
+				const nested = cleanValue(field.fields, raw, key);
+				Object.assign(errors, nested.errors);
+				value[field.key] = nested.value;
+				break;
+			}
+			case 'repeater': {
+				const list = Array.isArray(raw) ? raw : [];
+				const items: Values[] = [];
+				list.forEach((item, index) => {
+					const nested = cleanValue(field.fields, item, `${key}.${index}`);
+					Object.assign(errors, nested.errors);
+					items.push(nested.value);
+				});
+				if (field.required && items.length === 0) required(`Add at least one ${field.itemLabel.toLowerCase()}.`);
+				if (field.min !== undefined && items.length < field.min) errors[key] = `Add at least ${field.min} ${field.itemLabel.toLowerCase()}.`;
+				value[field.key] = items;
+				break;
+			}
+		}
+	}
+	return { value, errors };
+}

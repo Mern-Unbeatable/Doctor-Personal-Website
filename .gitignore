@@ -34,3 +34,8 @@ branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat
 scripts/webp-rename-map.json
+
+# Private clinic records: never committed (patients and appointments)
+data/appointments.json
+data/patients.json
+data/*.tmp

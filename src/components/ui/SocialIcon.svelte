@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { ContactSocialId } from '../../lib/contact/content';
 
 	interface Props {
-		name: ContactSocialId;
+		/** A known network id (x, facebook, instagram, youtube, linkedin); unknown ids render nothing. */
+		name: string;
 		class?: string;
 	}
 

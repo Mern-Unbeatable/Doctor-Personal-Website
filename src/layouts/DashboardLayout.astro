@@ -1,6 +1,7 @@
 ---
 import PrivateLayout from './PrivateLayout.astro';
 import DashboardNav from '../components/dashboard/DashboardNav.astro';
+import ConfirmDialog from '../components/dashboard/ConfirmDialog.astro';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 
 interface Props {
@@ -14,12 +15,19 @@ const currentPath = Astro.url.pathname;
 ---
 
 <PrivateLayout title={title}>
-	<div data-dashboard-shell data-fit={fit ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+	<!-- Apply the remembered sidebar state before first paint so it never flashes open. -->
+	<script is:inline slot="head">
+		try {
+			if (localStorage.getItem('dr-sidebar') === 'collapsed') document.documentElement.dataset.sidebar = 'collapsed';
+		} catch (e) {}
+	</script>
+
+	<div data-dashboard-shell data-fit={fit ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_1fr]">
 		<aside
 			data-dashboard-sidebar
-			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-16 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block"
+			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-8 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block lg:in-data-[sidebar=collapsed]:px-3"
 		>
-			<DashboardNav currentPath={currentPath} />
+			<DashboardNav currentPath={currentPath} collapsible />
 		</aside>
 
 		<div data-dashboard-content class="min-w-0">
@@ -42,25 +50,51 @@ const currentPath = Astro.url.pathname;
 			</main>
 		</div>
 	</div>
+
+	<ConfirmDialog />
+	<div
+		data-toast-region
+		aria-live="polite"
+		class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end"
+	>
+	</div>
+
+	<script>
+		import '../scripts/dashboard-ui';
+	</script>
 </PrivateLayout>
 
 <style is:global>
+	:root {
+		--sidebar-w: 17rem;
+	}
+	html[data-sidebar='collapsed'] {
+		--sidebar-w: 5.25rem;
+	}
+	@media (min-width: 64rem) {
+		[data-dashboard-shell] {
+			transition: grid-template-columns 0.2s ease;
+		}
+	}
+
 	/* No visible scrollbar on the fit-to-window overview and the sidebar; they still scroll with wheel, touch and keys. */
 	html:has([data-fit]),
 	[data-dashboard-sidebar],
+	[data-dashboard-sidebar] nav,
 	[data-patient-rows],
 	[data-consultation-card] {
 		scrollbar-width: none;
 	}
 	html:has([data-fit])::-webkit-scrollbar,
 	[data-dashboard-sidebar]::-webkit-scrollbar,
+	[data-dashboard-sidebar] nav::-webkit-scrollbar,
 	[data-patient-rows]::-webkit-scrollbar,
 	[data-consultation-card]::-webkit-scrollbar {
 		display: none;
 	}
 
 	/*
-	 * Big enough screens: the dashboard fits the window exactly, so the page never scrolls.
+	 * Big enough screens: the overview fits the window exactly, so the page never scrolls.
 	 * Long lists scroll inside their own card instead. Smaller windows scroll normally.
 	 */
 	@media (min-width: 1400px) and (min-height: 700px) {

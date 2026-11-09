@@ -1,6 +1,7 @@
 ---
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import { CONTACT_HEADING, CONTACT_SUBTITLE } from '../../lib/contact/content';
+import { getClinic, getServiceOptions } from '../../lib/store/collections';
 import {
 	BOOK_APPOINTMENT_IMAGE,
 	BOOK_APPOINTMENT_LAYOUT,
@@ -42,6 +43,6 @@ import {
 			</p>
 		</header>
 
-		<AppointmentForm client:visible idPrefix="book" />
+		<AppointmentForm client:visible idPrefix="book" services={getServiceOptions()} email={getClinic().email} />
 	</div>
 </div>

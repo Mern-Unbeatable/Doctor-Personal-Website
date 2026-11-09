@@ -7,10 +7,11 @@ import {
 	CASE_STUDIES_INITIAL_COUNT,
 	CASE_STUDIES_HEADING,
 	CASE_STUDIES_LAYOUT,
-	CASE_STUDIES_PAGE,
 	CASE_STUDIES_SHOW_MORE,
 } from '../../lib/case-studies/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { getCaseStudies } from '../../lib/store/collections';
+const CASE_STUDIES_PAGE = getCaseStudies();
 ---
 
 <section

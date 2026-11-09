@@ -133,7 +133,40 @@ Svelte is used only where interaction needs it (`AppointmentForm`). Everything e
 2. Adjust colors and fonts in `src/styles/global.css` (`@theme`).
 3. Set `PUBLIC_SITE_URL` (or `site` in `astro.config.mjs`) to your production domain.
 4. Replace placeholder contact phone, social profile URLs, and clinic address with real details.
-5. The appointment form opens an email to `CONTACT_SUPPORT.email` in `src/lib/contact/content.ts`. For server-side delivery, swap the `window.location.href` line in `AppointmentForm.svelte` for a request to a form provider.
+5. Booking requests are saved to the doctor dashboard (see below). If the server cannot store them, the form falls back to opening an email to the clinic address.
+
+---
+
+## Doctor dashboard
+
+A private dashboard for the doctor lives at `/login` (it is not linked anywhere on the public site).
+
+**Set the login** (server-side only, never in the code):
+
+```
+node scripts/hash-password.mjs "<a strong password>"
+```
+
+Put the email, the printed hash and the secret in `.env` (see `.env.example`): `DOCTOR_EMAIL`, `DOCTOR_PASSWORD_HASH`, `AUTH_SECRET`.
+
+**What it manages**
+
+| Area | Where it shows up |
+| --- | --- |
+| Blog, case studies, services, home services, expertise, fees, reviews, FAQ | The public website (home page, list pages and detail pages) |
+| Clinic settings (email, phone, address, hours, appointment table, social links) | Contact page, booking page and footer |
+| Appointments and patients | Dashboard only (private) |
+
+Website bookings from the booking and contact forms arrive in **Appointments** as *Pending*.
+
+**How the data is stored**
+
+- Content is saved as JSON files in `data/`. The website reads them at build time, so the site stays static and fast.
+- `data/appointments.json` and `data/patients.json` are **git-ignored** and are never bundled into the website.
+- Uploaded photos are converted to WebP and saved in `public/assets/uploads/`.
+- If a file does not exist yet, the built-in content from `src/lib/**/content.ts` is used. The first save creates it.
+
+**Editing works on your own computer.** Hosts with a read-only disk (such as Vercel) cannot write files, so there the dashboard is read-only and the booking form falls back to email. To publish changes: edit locally, commit the `data/` and `public/assets/uploads/` changes, and deploy. For editing on a live server, replace `src/lib/store/server.ts` with a database; nothing else needs to change.
 
 ---
 
