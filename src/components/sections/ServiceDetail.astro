@@ -69,9 +69,25 @@ const splitImageClass =
 		</div>
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
+			<a
+				href="/services"
+				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand xs:mb-5 xs:text-base"
+			>
+				<svg
+					viewBox="0 0 20 20"
+					class="size-4 shrink-0"
+					aria-hidden="true"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+				>
+					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+				Back to Services
+			</a>
 			<h1
 				id={headingId}
-				class="m-0 max-w-3xl font-display text-[clamp(1.85rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
+				class="m-0 max-w-3xl font-display text-[clamp(1.5rem,4.2vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-ink"
 			>
 				{service.title}
 			</h1>
