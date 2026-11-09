@@ -33,6 +33,8 @@ export type ServicesPageCard = {
 	};
 	/** Full-width approach copy */
 	approach: string;
+	/** Second approach paragraph, shown under the first */
+	approachMore: string;
 	/** List left + image right (Why Choose…) */
 	whyChoose: {
 		heading: string;
@@ -56,6 +58,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'General Medicine Consultation provides comprehensive medical care focused on the diagnosis, treatment, and prevention of adult health conditions.',
 			'Dr. Thomas offers thorough evaluations to understand symptoms, medical history, and overall health, ensuring accurate diagnosis and effective treatment plans.',
+			'Whether you are visiting for the first time or returning for follow-up care, each appointment is unhurried and focused on you. Questions are welcome at every step, so you leave knowing what was found and what happens next.',
 		],
 		includes: [
 			'Comprehensive health assessments',
@@ -63,6 +66,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Management of common illnesses (fever, infections, fatigue, pain)',
 			'Long-term care for chronic diseases',
 			'Preventive health guidance and screenings',
+			'Review of past medical records, test results, and current medications',
+			'Referrals to specialists and trusted diagnostic services when needed',
 		],
 		audience: {
 			items: [
@@ -70,6 +75,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients with ongoing or unexplained health issues',
 				'Individuals managing chronic conditions',
 				'Patients needing routine checkups or medical advice',
+				'Families who want one doctor they can return to for all their health concerns',
 			],
 			image: {
 				src: '/assets/services3.webp',
@@ -80,6 +86,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Each consultation focuses on clear communication and careful listening. Dr. Thomas takes time to explain diagnoses, treatment options, and next steps, helping patients make informed decisions about their health.',
+		approachMore:
+			'Where further tests or specialist input are needed, Dr. Thomas arranges them promptly and brings the results together into one clear plan. Follow-up visits are scheduled so that progress is reviewed and care stays on track.',
 		whyChoose: {
 			heading: 'Why Choose General Medicine Consultation',
 			items: [
@@ -87,6 +95,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Accurate diagnosis and timely treatment',
 				'Focus on prevention and long-term wellness',
 				'Coordinated care for multiple health concerns',
+				'Clear explanations in plain, easy-to-follow language',
 			],
 			image: {
 				src: '/assets/contact.webp',
@@ -110,6 +119,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'Chronic Disease Management supports patients living with long-term conditions through structured monitoring, medication review, and lifestyle guidance.',
 			'Dr. Thomas works with each patient to keep symptoms controlled, reduce complications, and build a care plan that fits daily life.',
+			'Living with a long-term condition is easier with steady, dependable support. Regular reviews help catch changes early, keep treatment effective, and reduce the risk of complications over time.',
 		],
 		includes: [
 			'Regular monitoring and follow-up visits',
@@ -117,6 +127,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Personalized nutrition and activity guidance',
 			'Early detection of complications',
 			'Coordinated care with specialists when needed',
+			'Regular monitoring of blood pressure, blood sugar, and other key measures',
+			'Medication review and adjustment to keep treatment safe and effective',
 		],
 		audience: {
 			items: [
@@ -124,6 +136,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients needing ongoing medication management',
 				'People with multiple chronic conditions',
 				'Anyone seeking a long-term care partnership',
+				'People who want a clear, written plan for managing their condition day to day',
 			],
 			image: {
 				src: '/assets/services4.webp',
@@ -134,6 +147,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Each visit focuses on clear goals and careful listening. Dr. Thomas explains results, adjusts plans when needed, and helps patients stay confident managing day-to-day health.',
+		approachMore:
+			'Care plans are reviewed at every visit and adjusted as your health, routine, and goals change. Patients are encouraged to track their own readings and bring questions, so that managing the condition becomes a shared effort.',
 		whyChoose: {
 			heading: 'Why Choose Chronic Disease Management',
 			items: [
@@ -141,6 +156,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Clear medication and lifestyle guidance',
 				'Early attention to warning signs',
 				'Care coordinated around your full health picture',
+				'Regular check-ins that catch problems early',
 			],
 			image: {
 				src: '/assets/education-credentials.webp',
@@ -164,6 +180,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'Preventive Healthcare focuses on staying well by identifying risks early and guiding healthier daily habits before serious illness develops.',
 			'Dr. Thomas provides screenings, counseling, and clear next steps so patients can protect long-term health with confidence.',
+			'Many serious conditions develop quietly. Preventive care looks for early warning signs and risk factors, so they can be addressed long before they affect your daily life.',
 		],
 		includes: [
 			'Age-appropriate health screenings',
@@ -171,6 +188,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Vaccination and booster guidance',
 			'Early detection of common adult conditions',
 			'Personalized prevention plans',
+			'Personal risk assessment based on age, family history, and lifestyle',
+			'Vaccination advice and guidance on recommended health screenings',
 		],
 		audience: {
 			items: [
@@ -178,6 +197,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'People with a family history of chronic disease',
 				'Patients overdue for routine screenings',
 				'Anyone building a proactive wellness plan',
+				'Anyone with a family history of diabetes, heart disease, or high blood pressure',
 			],
 			image: {
 				src: '/assets/article-preventive-visits.webp',
@@ -188,6 +208,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Prevention visits emphasize listening and clarity. Dr. Thomas reviews your risks, explains screening choices, and outlines practical steps you can take between appointments.',
+		approachMore:
+			'Prevention starts with understanding your own risks. Dr. Thomas explains what the results mean, which habits make the biggest difference, and when to schedule your next check, so that staying healthy feels manageable and practical.',
 		whyChoose: {
 			heading: 'Why Choose Preventive Healthcare',
 			items: [
@@ -195,6 +217,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Plain-language guidance you can act on',
 				'Focus on preventing future complications',
 				'A plan that grows with your health needs',
+				'Early detection that protects long-term health',
 			],
 			image: {
 				src: '/assets/article-prevention-benefits.webp',
@@ -218,6 +241,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'Lifestyle & Wellness Guidance helps patients improve energy, sleep, nutrition, and activity with practical steps that fit real routines.',
 			'Dr. Thomas translates medical goals into clear habits that support weight, stress, and overall well-being over time.',
+			'Small, consistent changes often make the biggest difference to long-term health. Guidance is practical and personal, built around your routine, your preferences, and what you can realistically maintain.',
 		],
 		includes: [
 			'Nutrition and meal-pattern guidance',
@@ -225,6 +249,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Sleep and stress management support',
 			'Weight and metabolic health coaching',
 			'Follow-up to track progress and adjust goals',
+			'Guidance on balanced eating and healthy weight management',
+			'Advice on sleep, stress, and building sustainable daily habits',
 		],
 		audience: {
 			items: [
@@ -232,6 +258,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients managing weight or low energy',
 				'People balancing work stress and sleep',
 				'Anyone wanting medically guided wellness support',
+				'Patients who want realistic, step-by-step advice instead of strict rules',
 			],
 			image: {
 				src: '/assets/about-expertise.webp',
@@ -242,6 +269,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Guidance sessions stay practical and personal. Dr. Thomas listens to your routine, sets realistic goals, and adjusts the plan as your progress and needs change.',
+		approachMore:
+			'Goals are set together and kept small enough to achieve. Progress is reviewed at follow-up visits, and the plan is adjusted so that healthy habits continue to fit into a busy life.',
 		whyChoose: {
 			heading: 'Why Choose Lifestyle & Wellness Guidance',
 			items: [
@@ -249,6 +278,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Medical insight behind every habit tip',
 				'Support for nutrition, sleep, and activity',
 				'Follow-up that keeps momentum going',
+				'Advice tailored to your daily routine and goals',
 			],
 			image: {
 				src: '/assets/services1.webp',
@@ -272,6 +302,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'Diabetes Screening & Management helps detect blood sugar issues early and keep diabetes controlled through monitoring, medication, and lifestyle care.',
 			'Dr. Thomas guides patients through clear targets, follow-up plans, and education that reduce the risk of long-term complications.',
+			'Diabetes is far easier to manage when it is found early. Screening is quick and straightforward, and for those already diagnosed, steady monitoring helps keep blood sugar in a healthy range.',
 		],
 		includes: [
 			'Diabetes risk screening and diagnosis support',
@@ -279,6 +310,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Medication and insulin plan review',
 			'Nutrition and activity counseling for glucose control',
 			'Complication prevention and regular follow-up',
+			'Blood sugar and HbA1c testing, with clear explanation of the results',
+			'Guidance on diet, activity, and safe use of diabetes medication',
 		],
 		audience: {
 			items: [
@@ -286,6 +319,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients newly diagnosed with diabetes',
 				'People struggling to meet glucose targets',
 				'Anyone needing structured diabetes follow-up',
+				'People with symptoms such as increased thirst, frequent urination, or unexplained tiredness',
 			],
 			image: {
 				src: '/assets/article-diabetes-glucose.webp',
@@ -296,6 +330,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Diabetes visits prioritize clarity and partnership. Dr. Thomas reviews numbers with you, explains options, and builds a plan you can maintain between appointments.',
+		approachMore:
+			'Results are explained in simple terms, with a clear target for what to aim for. Regular reviews track your progress, check for early complications, and adjust treatment so that diabetes stays well controlled over the long term.',
 		whyChoose: {
 			heading: 'Why Choose Diabetes Screening & Management',
 			items: [
@@ -303,6 +339,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Medication plans reviewed with care',
 				'Lifestyle support for lasting control',
 				'Focus on preventing long-term complications',
+				'Support for the whole picture: blood sugar, blood pressure, and heart health',
 			],
 			image: {
 				src: '/assets/article-diabetes-risk.webp',
@@ -326,6 +363,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		paragraphs: [
 			'Preventive Health Checkups provide a structured review of vital signs, labs, and risk factors so problems are found while they are still manageable.',
 			'Dr. Thomas reviews results with you in plain language and outlines a clear plan for next steps, screenings, and healthy habits.',
+			'A routine check-up is one of the simplest ways to look after your future health. It gives you a clear picture of where you stand today and a plan for staying well.',
 		],
 		includes: [
 			'Full vital signs and physical assessment',
@@ -333,6 +371,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			'Lab review and interpretation',
 			'Personalized screening schedule',
 			'Action plan for follow-up care',
+			'Blood pressure, heart rate, weight, and body mass index measurements',
+			'Review of results with practical advice on any areas to improve',
 		],
 		audience: {
 			items: [
@@ -340,6 +380,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Patients wanting a full vitals and lab check',
 				'People with new or changing risk factors',
 				'Anyone seeking a clear screening schedule',
+				'Busy professionals who have not had a full health review in a while',
 			],
 			image: {
 				src: '/assets/article-hypertension-risk.webp',
@@ -350,6 +391,8 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		approach:
 			'Checkup visits stay thorough and easy to follow. Dr. Thomas explains findings clearly and maps out what to do next for screenings, lifestyle, and follow-up.',
+		approachMore:
+			'Each check-up ends with a clear summary of your results and a short list of next steps. If anything needs attention, it is explained calmly and followed up, and if everything looks good, you will know when to come back.',
 		whyChoose: {
 			heading: 'Why Choose Preventive Health Checkups',
 			items: [
@@ -357,6 +400,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 				'Results explained in plain language',
 				'A screening plan tailored to you',
 				'Early action before problems grow',
+				'A complete picture of your health in one visit',
 			],
 			image: {
 				src: '/assets/services2.webp',

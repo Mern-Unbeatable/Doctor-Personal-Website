@@ -138,6 +138,15 @@ describe.each(cases)('%s', (_name, component, props) => {
 });
 
 describe('page-level expectations', () => {
+	test('Service detail renders every paragraph, the extra approach paragraph and all list lines', async () => {
+		const service = SERVICES_PAGE_CARDS[0]!;
+		const html = (await render(ServiceDetail, { service })).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+		const lines = [...service.paragraphs, service.approach, service.approachMore, ...service.includes, ...service.audience.items, ...service.whyChoose.items];
+		for (const line of lines) expect(html, line).toContain(line);
+		expect(html.indexOf(service.approach)).toBeLessThan(html.indexOf(service.approachMore));
+	});
+
+
 	test('Education photo on the About page is the graduation portrait', async () => {
 		const html = await render(EducationCredentials);
 		expect(html).toContain('src="/assets/education-certified.webp"');
