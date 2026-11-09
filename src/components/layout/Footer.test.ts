@@ -86,6 +86,7 @@ describe('Footer: light panel', () => {
 		const avatar = openingTag(html, 'data-footer-avatar');
 		expect(avatar).toContain('bg-feature');
 		expect(avatar).toContain('laptop:size-16');
+		expect(avatar).toContain('src="/assets/footerImage.webp"');
 	});
 
 	test('name is semibold, not heavy bold', () => {

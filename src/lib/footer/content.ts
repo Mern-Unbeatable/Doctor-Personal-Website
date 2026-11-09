@@ -15,10 +15,10 @@ export const FOOTER_PROFILE = {
 	name: 'Dr. Thomas',
 	role: 'Medicine Specialist',
 	image: {
-		src: '/assets/dr.webp',
-		alt: 'Portrait of Dr. Thomas',
-		width: 96,
-		height: 96,
+		src: '/assets/footerImage.webp',
+		alt: 'Portrait of Dr. Thomas in a white coat with a stethoscope',
+		width: 66,
+		height: 66,
 	},
 } as const;
 

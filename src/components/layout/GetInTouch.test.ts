@@ -40,15 +40,18 @@ describe('GetInTouch: visual alignment', () => {
 		expect(html).toContain('min-[900px]:translate-y-1.5');
 	});
 
-	test('about variant is not nudged', async () => {
+	test('about variant does not offset the field: both end on the same bottom edge', async () => {
 		const html = await container.renderToString(GetInTouch, { props: { variant: 'about' } });
-		expect(html).not.toContain('min-[900px]:translate-y-1.5');
+		expect(html).not.toContain('--field-h');
+		expect(html).not.toContain('--about-fs');
+		expect(html).not.toContain('min-[900px]:translate-y-[calc');
 	});
 });
 
 describe('GetInTouch: about variant', () => {
-	test('keeps the field centered beside the longer paragraph-style heading', async () => {
+	test('aligns the field to the last line of the paragraph-style heading, not its middle', async () => {
 		const row = rowTag(await container.renderToString(GetInTouch, { props: { variant: 'about' } }));
-		expect(row).toContain('min-[900px]:items-center');
+		expect(row).toContain('min-[900px]:items-end');
+		expect(row).not.toContain('min-[900px]:items-center');
 	});
 });

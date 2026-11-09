@@ -75,7 +75,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 			<div
 				class:list={[
 					'relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-12 laptop:gap-16',
-					isAbout ? 'min-[900px]:items-center' : 'min-[900px]:items-end',
+					'min-[900px]:items-end',
 				]}
 			>
 				<h2
@@ -98,7 +98,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 					</span>
 				</h2>
 
-				<!-- Default: nudged down so the field meets the glyphs of the last line, not its taller line box -->
+				<!-- Default: nudged down so the field meets the glyphs of the last line. About: no offset, so the paragraph's last line ends on the field's bottom edge. -->
 				<div
 					class:list={[
 						'relative w-full max-w-76 xs:max-w-88 min-[900px]:max-w-100 laptop:max-w-108',

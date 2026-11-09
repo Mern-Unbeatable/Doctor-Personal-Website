@@ -42,3 +42,33 @@ test.describe('Get in touch banner', () => {
 		expect(field!.y).toBeGreaterThan(heading!.y + heading!.height - 1);
 	});
 });
+
+/** The paragraph's last line must end where the field ends (their bottom edges line up). */
+const BOTTOM_TOLERANCE_PX = 8;
+
+for (const width of [900, 1020, 1400, 1920]) {
+	test(`About banner: the paragraph ends level with the bottom of the phone field at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/about');
+		await page.locator('#get-in-touch-heading').scrollIntoViewIfNeeded();
+		await page.evaluate(() => document.fonts.ready);
+
+		const { textBottom, fieldBottom, lines } = await page.evaluate(() => {
+			const heading = document.querySelector('#get-in-touch-heading')!;
+			// Measure the text itself (text nodes), not the block boxes that wrap it.
+			const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+			const rects: DOMRect[] = [];
+			for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+				if (!n.textContent?.trim()) continue;
+				const range = document.createRange();
+				range.selectNodeContents(n);
+				rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+			}
+			const lastLineBottom = Math.max(...rects.map((r) => r.bottom));
+			const field = document.querySelector('#get-in-touch form')!.getBoundingClientRect();
+			return { textBottom: lastLineBottom, fieldBottom: field.bottom, lines: rects.length };
+		});
+		expect(lines).toBeGreaterThan(1);
+		expect(Math.abs(fieldBottom - textBottom)).toBeLessThanOrEqual(BOTTOM_TOLERANCE_PX);
+	});
+}
