@@ -442,6 +442,8 @@ export const BLOG_LAYOUT = {
 	heroHeadingId: 'blog-page-heading',
 	gridSectionId: 'blog-grid',
 	detailSectionId: 'blog-detail',
+	/** Figma blog card photo: 326 x 307 frame (width / height). */
+	cardImageAspect: '326 / 307',
 } as const;
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
