@@ -75,6 +75,18 @@ describe('Footer: connect strip', () => {
 	});
 });
 
+describe('Footer: email placeholder', () => {
+	test('the placeholder is a soft, faded hint rather than solid white text', () => {
+		const input = openingTag(html, 'id="footer-email"');
+		expect(input).toContain('placeholder:text-white/60');
+		expect(input).not.toContain('placeholder:text-white/85');
+	});
+
+	test('what the visitor types stays fully white', () => {
+		expect(openingTag(html, 'id="footer-email"')).toContain(' text-white ');
+	});
+});
+
 describe('Footer: light panel', () => {
 	test('panel is a mint inset card, 12px from the shell edge', () => {
 		const panel = openingTag(html, 'data-footer-panel');
