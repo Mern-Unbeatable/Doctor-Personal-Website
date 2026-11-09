@@ -1,0 +1,117 @@
+/**
+ * Dashboard content. The figures below are SAMPLE data until the appointments backend exists;
+ * every export is shaped so a database query can replace it without touching the components.
+ */
+
+/** The clinic is California-based; dates and greetings follow this zone, not the server's. */
+export const CLINIC_TIME_ZONE = 'America/Los_Angeles';
+
+export const DASHBOARD_DOCTOR = {
+	name: 'Dr. Thomas',
+	role: 'Medicine Specialist',
+	avatar: '/assets/footerImage.webp',
+	heroImage: {
+		src: '/assets/doctor.webp',
+		alt: 'Dr. Thomas in a white coat',
+		width: 1344,
+		height: 1800,
+	},
+} as const;
+
+export interface DashboardNavItem {
+	label: string;
+	icon: 'grid' | 'calendar' | 'users' | 'stethoscope' | 'file' | 'star' | 'mail' | 'settings';
+	/** Only built modules have an href; the rest render as "Soon". */
+	href?: string;
+}
+
+export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
+	{ label: 'Dashboard', icon: 'grid', href: '/dashboard' },
+	{ label: 'Appointments', icon: 'calendar' },
+	{ label: 'Patients', icon: 'users' },
+	{ label: 'Services & Fees', icon: 'stethoscope' },
+	{ label: 'Blog & Case Studies', icon: 'file' },
+	{ label: 'Patient Reviews', icon: 'star' },
+	{ label: 'Messages', icon: 'mail' },
+	{ label: 'Settings', icon: 'settings' },
+];
+
+export function getGreeting(hour: number): string {
+	if (hour >= 5 && hour < 12) return 'Good Morning';
+	if (hour >= 12 && hour < 17) return 'Good Afternoon';
+	return 'Good Evening';
+}
+
+export function percentChange(current: number, previous: number): { value: number; direction: 'up' | 'down' } {
+	if (previous === 0) return { value: 0, direction: 'up' };
+	const delta = ((current - previous) / previous) * 100;
+	return { value: Math.round(Math.abs(delta)), direction: delta >= 0 ? 'up' : 'down' };
+}
+
+export const DASHBOARD_STATS = {
+	visitsToday: 104,
+	newPatients: { count: 40, previous: 36 },
+	oldPatients: { count: 64, previous: 80 },
+} as const;
+
+export interface DashboardPatient {
+	name: string;
+	initials: string;
+	visit: string;
+	time: string;
+	tone: 'mint' | 'steel' | 'sand';
+}
+
+export const DASHBOARD_PATIENTS: readonly DashboardPatient[] = [
+	{ name: 'Stacy Mitchell', initials: 'SM', visit: 'Weekly Visit', time: '9:15 AM', tone: 'mint' },
+	{ name: 'Amy Dunham', initials: 'AD', visit: 'Routine Checkup', time: '9:30 AM', tone: 'steel' },
+	{ name: 'Demi Joan', initials: 'DJ', visit: 'Report', time: '9:50 AM', tone: 'sand' },
+	{ name: 'Susan Myers', initials: 'SM', visit: 'Weekly Visit', time: '10:15 AM', tone: 'mint' },
+];
+
+export const DASHBOARD_CONSULTATION = {
+	patient: 'Denzel White',
+	initials: 'DW',
+	detail: 'Male - 26 Years 3 Months',
+	symptoms: ['Fever', 'Cough', 'Heart Burn'],
+	lastChecked: 'Dr Everly on 21 April 2023',
+	observation: 'High fever and cough at normal hemoglobin levels.',
+	prescription: 'Paracetamol - 2 times a day. Diazepam - Day and Night before meal.',
+} as const;
+
+export const DASHBOARD_UPCOMING = {
+	title: 'Monthly doctor’s meet',
+	when: '8 April, 2023 | 04:00 PM',
+} as const;
+
+export const DASHBOARD_DAILY_READ = {
+	kicker: 'Daily read',
+	title: 'Equitable medical education with efforts toward real change',
+	image: {
+		src: '/assets/article-care-plan.webp',
+		alt: 'Clinician reviewing a care plan',
+		width: 3543,
+		height: 2362,
+	},
+} as const;
+
+export const WEEKDAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const;
+
+export interface MonthGrid {
+	label: string;
+	weeks: (number | null)[][];
+	today: number | null;
+}
+
+/** Sunday-first month grid; `month` is 0-based. `todayDate` marks today inside that month. */
+export function buildMonth(year: number, month: number, todayDate?: number): MonthGrid {
+	const first = new Date(Date.UTC(year, month, 1));
+	const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+	const cells: (number | null)[] = Array.from({ length: first.getUTCDay() }, () => null);
+	for (let day = 1; day <= daysInMonth; day++) cells.push(day);
+	while (cells.length % 7 !== 0) cells.push(null);
+	const weeks: (number | null)[][] = [];
+	for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+	const label = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first);
+	return { label, weeks, today: todayDate ?? null };
+}

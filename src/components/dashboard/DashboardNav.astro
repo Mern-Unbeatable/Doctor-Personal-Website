@@ -1,0 +1,73 @@
+---
+import DashboardIcon from './DashboardIcon.astro';
+import { DASHBOARD_DOCTOR, DASHBOARD_NAV } from '../../lib/dashboard/content';
+
+interface Props {
+	currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const path = currentPath.replace(/\/$/, '') || '/';
+---
+
+<div class="flex h-full flex-col gap-6">
+	<div class="flex flex-col items-center gap-2 pt-2 text-center">
+		<img
+			src={DASHBOARD_DOCTOR.avatar}
+			alt=""
+			width="96"
+			height="96"
+			data-dashboard-avatar
+			class="size-20 rounded-full object-cover object-top ring-4 ring-mist"
+		/>
+		<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
+		<p class="m-0 text-sm text-muted">{DASHBOARD_DOCTOR.role}</p>
+	</div>
+
+	<nav aria-label="Dashboard" class="flex flex-col gap-1">
+		{
+			DASHBOARD_NAV.map((item) => {
+				const active = item.href === path;
+				const base = 'flex items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] no-underline';
+				return item.href ? (
+					<a
+						href={item.href}
+						data-dashboard-nav-item
+						aria-current={active ? 'page' : undefined}
+						class:list={[
+							base,
+							'transition',
+							active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
+						]}
+					>
+						<DashboardIcon name={item.icon} />
+						{item.label}
+					</a>
+				) : (
+					<span
+						data-dashboard-nav-item
+						data-soon
+						aria-disabled="true"
+						class:list={[base, 'cursor-not-allowed text-muted']}
+					>
+						<DashboardIcon name={item.icon} />
+						<span class="flex-1">{item.label}</span>
+						<span class="rounded-full bg-mist px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-brand">
+							Soon
+						</span>
+					</span>
+				);
+			})
+		}
+	</nav>
+
+	<form method="post" action="/logout" class="mt-auto">
+		<button
+			type="submit"
+			data-logout
+			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-4 py-3 font-body text-[0.95rem] font-medium text-brand transition hover:bg-mist/60"
+		>
+			Log out
+		</button>
+	</form>
+</div>

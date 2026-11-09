@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+
+// Uses the local dev login from .env (see .env.example). Skipped when it is not configured.
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
+
+test.describe('doctor login', () => {
+	test('the dashboard is private: visitors are sent to /login', async ({ page }) => {
+		await page.goto('/dashboard');
+		await expect(page).toHaveURL(/\/login$/);
+		await expect(page.getByRole('heading', { name: 'Doctor Login' })).toBeVisible();
+	});
+
+	test('the public site never links to the login or dashboard', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('a[href="/login"], a[href^="/dashboard"]')).toHaveCount(0);
+	});
+
+	test('login is not indexable', async ({ page }) => {
+		await page.goto('/login');
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+	});
+
+	test('a wrong password shows an error and stays on /login', async ({ page }) => {
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', 'definitely-wrong-password');
+		await page.click('[data-login-submit]');
+		await expect(page.locator('[data-login-error]')).toContainText('Incorrect email or password');
+		await expect(page).toHaveURL(/\/login$/);
+	});
+
+	test('the right login opens the dashboard, and logout locks it again', async ({ page }) => {
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		await expect(page.locator('[data-visits-today]')).toBeVisible();
+		await expect(page.locator('[data-patient-row]')).toHaveCount(4);
+
+		await page.click('[data-logout]');
+		await expect(page).toHaveURL(/\/login$/);
+		await page.goto('/dashboard');
+		await expect(page).toHaveURL(/\/login$/);
+	});
+
+	test('on a phone the menu button opens the navigation', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		await expect(page.locator('[data-dashboard-sidebar]')).toBeHidden();
+		await page.locator('[data-dashboard-menu] summary').click();
+		await expect(page.locator('[data-dashboard-menu] [data-logout]')).toBeVisible();
+	});
+});

@@ -1,0 +1,64 @@
+---
+import {
+	DASHBOARD_DOCTOR,
+	DASHBOARD_STATS,
+	CLINIC_TIME_ZONE,
+	getGreeting,
+	percentChange,
+} from '../../lib/dashboard/content';
+
+const hour = Number(
+	new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: CLINIC_TIME_ZONE }).format(new Date()),
+);
+const greeting = getGreeting(hour % 24);
+const lastName = DASHBOARD_DOCTOR.name;
+
+const chips = [
+	{ label: 'New Patients', ...DASHBOARD_STATS.newPatients },
+	{ label: 'Old Patients', ...DASHBOARD_STATS.oldPatients },
+].map((chip) => ({ ...chip, change: percentChange(chip.count, chip.previous) }));
+---
+
+<section data-dashboard-overview aria-labelledby="overview-title" class="flex flex-col gap-5">
+	<h1 id="overview-title" class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold text-ink">
+		{greeting}, <span class="text-brand">{lastName}!</span>
+	</h1>
+
+	<div
+		data-dashboard-hero
+		class="relative min-h-[15rem] overflow-hidden rounded-3xl bg-feature p-5 text-surface xs:p-6 lg:p-8"
+	>
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-hero-core opacity-40"></div>
+		<div class="relative z-10 max-w-[62%] xs:max-w-[58%]">
+			<p class="m-0 text-base font-medium text-surface/90 xs:text-lg">Visits for Today</p>
+			<p data-visits-today class="m-0 mt-1 font-display text-[clamp(3rem,9vw,5rem)] font-semibold leading-none">
+				{DASHBOARD_STATS.visitsToday}
+			</p>
+			<div class="mt-5 flex flex-wrap gap-3">
+				{
+					chips.map((chip) => (
+						<div data-stat-chip class="rounded-2xl bg-white/20 px-4 py-3 backdrop-blur-sm">
+							<p class="m-0 text-sm text-surface/90">{chip.label}</p>
+							<p class="m-0 mt-1 flex items-center gap-2">
+								<span class="font-display text-3xl font-semibold leading-none">{chip.count}</span>
+								<span
+									data-stat-change={chip.change.direction}
+									class="rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-brand"
+								>
+									{chip.change.direction === 'up' ? '↑' : '↓'} {chip.change.value}%
+								</span>
+							</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+		<img
+			src={DASHBOARD_DOCTOR.heroImage.src}
+			alt={DASHBOARD_DOCTOR.heroImage.alt}
+			width={DASHBOARD_DOCTOR.heroImage.width}
+			height={DASHBOARD_DOCTOR.heroImage.height}
+			class="pointer-events-none absolute bottom-0 right-0 h-[96%] w-auto max-w-[48%] object-contain object-bottom"
+		/>
+	</div>
+</section>

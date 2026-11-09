@@ -1,0 +1,19 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import OverviewHero from '../../components/dashboard/OverviewHero.astro';
+import PatientPanel from '../../components/dashboard/PatientPanel.astro';
+import SidePanel from '../../components/dashboard/SidePanel.astro';
+import { SITE_BRAND } from '../../lib/site/nav';
+
+export const prerender = false;
+---
+
+<DashboardLayout title={`Dashboard | ${SITE_BRAND}`}>
+	<div class="grid gap-5 xl:grid-cols-[1fr_19rem]">
+		<div class="flex min-w-0 flex-col gap-5">
+			<OverviewHero />
+			<PatientPanel />
+		</div>
+		<SidePanel />
+	</div>
+</DashboardLayout>

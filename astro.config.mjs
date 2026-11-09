@@ -11,7 +11,10 @@ const site = process.env.PUBLIC_SITE_URL || 'https://www.drkamrul.com';
 export default defineConfig({
 	site,
 	adapter: vercel(),
-	integrations: [svelte(), sitemap()],
+	integrations: [
+		svelte(),
+		sitemap({ filter: (page) => !/\/(login|logout|dashboard)(\/|$)/.test(page) }),
+	],
 	prefetch: {
 		prefetchAll: true,
 		defaultStrategy: 'viewport',
