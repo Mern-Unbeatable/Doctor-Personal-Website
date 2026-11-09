@@ -34,6 +34,21 @@ describe('GetInTouch: default banner', () => {
 	});
 });
 
+describe('GetInTouch: heading weight', () => {
+	const headingTag = (html: string) => html.match(/<h2[^>]*id="get-in-touch-heading"[^>]*>/)![0];
+
+	test('the home banner heading is semibold, not heavy bold', async () => {
+		const tag = headingTag(await container.renderToString(GetInTouch));
+		expect(tag).toContain('font-semibold');
+		expect(tag).not.toContain('font-bold');
+	});
+
+	test('the About banner heading keeps its semibold weight', async () => {
+		const tag = headingTag(await container.renderToString(GetInTouch, { props: { variant: 'about' } }));
+		expect(tag).toContain('font-semibold');
+	});
+});
+
 describe('GetInTouch: visual alignment', () => {
 	test('default field is nudged down to the visual centre of the last heading line', async () => {
 		const html = await container.renderToString(GetInTouch);
