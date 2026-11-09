@@ -9,8 +9,8 @@ export const prerender = false;
 ---
 
 <DashboardLayout title={`Dashboard | ${SITE_BRAND}`}>
-	<div class="grid gap-5 xl:grid-cols-[1fr_19rem]">
-		<div class="flex min-w-0 flex-col gap-5">
+	<div data-dashboard-grid class="grid gap-5 xl:grid-cols-[1fr_19rem]">
+		<div data-dashboard-col class="flex min-w-0 flex-col gap-5">
 			<OverviewHero />
 			<PatientPanel />
 		</div>

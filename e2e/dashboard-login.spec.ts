@@ -80,6 +80,25 @@ test.describe('doctor login', () => {
 		expect(gap).toBeLessThanOrEqual(26);
 	});
 
+	test('on a normal desktop window the dashboard fits and the page itself never scrolls', async ({ page }) => {
+		for (const [width, height] of [
+			[1650, 950],
+			[1440, 900],
+			[1440, 760],
+			[1920, 1080],
+		] as const) {
+			await page.setViewportSize({ width, height });
+			await page.goto('/login');
+			await page.fill('input[name=email]', EMAIL);
+			await page.fill('input[name=password]', PASSWORD);
+			await page.click('[data-login-submit]');
+			await expect(page).toHaveURL(/\/dashboard$/);
+			const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+			expect(overflow, `${width}x${height}`).toBeLessThanOrEqual(0);
+			await page.click('[data-logout]');
+		}
+	});
+
 	test('on a phone the menu button opens the navigation', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/login');

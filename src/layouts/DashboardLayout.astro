@@ -12,15 +12,15 @@ const currentPath = Astro.url.pathname;
 ---
 
 <PrivateLayout title={title}>
-	<div class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+	<div data-dashboard-shell class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
 		<aside
 			data-dashboard-sidebar
-			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-8 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block"
+			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-5 py-16 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block"
 		>
 			<DashboardNav currentPath={currentPath} />
 		</aside>
 
-		<div class="min-w-0">
+		<div data-dashboard-content class="min-w-0">
 			<header class="sticky top-0 z-20 bg-surface shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden">
 				<details data-dashboard-menu class="group">
 					<summary
@@ -35,9 +35,78 @@ const currentPath = Astro.url.pathname;
 				</details>
 			</header>
 
-			<main id="main" class="p-4 xs:p-5 lg:p-8">
+			<main id="main" data-dashboard-main class="p-4 xs:p-5 lg:p-16">
 				<slot />
 			</main>
 		</div>
 	</div>
 </PrivateLayout>
+
+<style is:global>
+	/* Dashboard only: no visible scrollbar. The page and sidebar still scroll with wheel, touch and keys. */
+	html,
+	[data-dashboard-sidebar],
+	[data-patient-rows],
+	[data-consultation-card] {
+		scrollbar-width: none;
+	}
+	html::-webkit-scrollbar,
+	[data-dashboard-sidebar]::-webkit-scrollbar,
+	[data-patient-rows]::-webkit-scrollbar,
+	[data-consultation-card]::-webkit-scrollbar {
+		display: none;
+	}
+
+	/*
+	 * Big enough screens: the dashboard fits the window exactly, so the page never scrolls.
+	 * Long lists scroll inside their own card instead. Smaller windows scroll normally.
+	 */
+	@media (min-width: 1400px) and (min-height: 700px) {
+		[data-dashboard-shell],
+		[data-dashboard-content] {
+			height: 100dvh;
+			overflow: hidden;
+		}
+		[data-dashboard-main] {
+			height: 100%;
+			box-sizing: border-box;
+			padding-block: clamp(1.5rem, 6vh, 4rem);
+		}
+		[data-dashboard-grid] {
+			height: 100%;
+			grid-template-rows: minmax(0, 1fr);
+		}
+		[data-dashboard-col],
+		[data-dashboard-side] {
+			min-height: 0;
+		}
+		[data-dashboard-panels] {
+			flex: 1 1 0;
+			min-height: 0;
+			grid-template-rows: minmax(0, 1fr);
+		}
+		[data-patient-list],
+		[data-consultation] {
+			min-height: 0;
+			overflow: hidden;
+		}
+		[data-patient-rows] {
+			flex: 1 1 0;
+			min-height: 0 !important;
+			overflow-y: auto;
+		}
+		[data-consultation-card] {
+			min-height: 0;
+			overflow-y: auto;
+		}
+		[data-dashboard-read] {
+			flex: 1 1 0;
+			min-height: 0;
+		}
+		[data-dashboard-read] img {
+			aspect-ratio: auto;
+			flex: 1 1 0;
+			height: 0;
+		}
+	}
+</style>

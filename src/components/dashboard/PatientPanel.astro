@@ -18,7 +18,7 @@ const maxRows = DASHBOARD_PATIENTS.length;
 const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
 ---
 
-<section class="grid flex-1 gap-5 min-[1400px]:grid-cols-[1fr_1.25fr]">
+<section data-dashboard-panels class="grid flex-1 gap-5 min-[1400px]:grid-cols-[1fr_1.25fr]">
 	<div data-patient-list class="flex flex-col rounded-3xl bg-surface p-5 xs:p-6">
 		<div class="flex items-center justify-between gap-3">
 			<h2 class="m-0 font-display text-xl font-semibold text-ink">Patient List</h2>
