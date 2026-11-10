@@ -21,45 +21,52 @@ const chips = [
 ---
 
 <section data-dashboard-overview aria-labelledby="overview-title" class="flex flex-col gap-3">
-	<h1 id="overview-title" class="m-0 pb-12 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-none text-ink">
+	<!-- The big gap under the heading is only for wide screens, where the photo rises above the card. -->
+	<h1 id="overview-title" class="m-0 font-display text-[clamp(1.375rem,5.5vw,2.25rem)] font-semibold leading-tight text-ink sm:pb-12 sm:leading-none">
 		{greeting}, <span class="text-brand">{DASHBOARD_DOCTOR.name}!</span>
 	</h1>
 
-	<div
-		data-dashboard-hero
-		class="relative min-h-[16rem] rounded-3xl bg-feature p-5 text-surface xs:p-6 lg:p-8"
-	>
+	<!--
+		Phone (under 640px): the number and the photo sit side by side, and the two chips share a row underneath,
+		so the photo can never cover them. From 640px up the photo is placed on the right and rises above the card.
+	-->
+	<div data-dashboard-hero class="relative rounded-3xl bg-feature p-4 text-surface xs:p-5 sm:min-h-64 sm:p-6 lg:p-8">
 		<div aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-3xl bg-hero-core opacity-40"></div>
-		<div class="relative z-10 max-w-[62%] xs:max-w-[58%]">
-			<p class="m-0 text-base font-medium text-surface/90 xs:text-lg">Visits for Today</p>
-			<p data-visits-today class="m-0 mt-1 font-display text-[clamp(3rem,9vw,5rem)] font-semibold leading-none">
-				{visitsToday}
-			</p>
-			<div class="mt-5 flex flex-wrap gap-3">
+
+		<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 sm:block">
+			<div class="relative z-10 min-w-0 sm:max-w-[58%]">
+				<p class="m-0 text-base font-medium text-surface/90 xs:text-lg">Visits for Today</p>
+				<p data-visits-today class="m-0 mt-1 font-display text-[clamp(3rem,9vw,5rem)] font-semibold leading-none">
+					{visitsToday}
+				</p>
+			</div>
+
+			<img
+				src={DASHBOARD_DOCTOR.heroImage.src}
+				alt={DASHBOARD_DOCTOR.heroImage.alt}
+				width={DASHBOARD_DOCTOR.heroImage.width}
+				height={DASHBOARD_DOCTOR.heroImage.height}
+				data-dashboard-hero-image
+				class="pointer-events-none col-start-2 row-start-1 h-32 w-auto max-w-30 self-end object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_70%,transparent)] xs:h-36 xs:max-w-34 sm:absolute sm:bottom-0 sm:right-6 sm:h-[146%] sm:max-w-[56%] sm:[clip-path:inset(0_round_0_0_1.5rem_1.5rem)] sm:[mask-image:none]"
+			/>
+
+			<div class="relative z-10 col-span-2 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:max-w-[58%] sm:flex-wrap sm:gap-3">
 				{
 					chips.map((chip) => (
 						<a
 							href={chip.href}
 							data-stat-chip
-							class="rounded-2xl bg-white/20 px-4 py-3 text-surface no-underline backdrop-blur-sm transition hover:bg-white/30"
+							class="min-w-0 rounded-2xl bg-white/20 px-3 py-2.5 text-surface no-underline backdrop-blur-sm transition hover:bg-white/30 sm:px-4 sm:py-3"
 						>
-							<p class="m-0 text-sm text-surface/90">{chip.label}</p>
-							<p class="m-0 mt-1 flex items-center gap-2">
-								<span class="font-display text-3xl font-semibold leading-none">{chip.count}</span>
-								<span class="rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-brand">{chip.badge}</span>
+							<p class="m-0 text-xs leading-tight text-surface/90 sm:text-sm">{chip.label}</p>
+							<p class="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+								<span class="font-display text-2xl font-semibold leading-none sm:text-3xl">{chip.count}</span>
+								<span class="rounded-md bg-surface px-1.5 py-0.5 text-[0.7rem] font-medium text-brand sm:px-2 sm:text-xs">{chip.badge}</span>
 							</p>
 						</a>
 					))
 				}
 			</div>
 		</div>
-		<img
-			src={DASHBOARD_DOCTOR.heroImage.src}
-			alt={DASHBOARD_DOCTOR.heroImage.alt}
-			width={DASHBOARD_DOCTOR.heroImage.width}
-			height={DASHBOARD_DOCTOR.heroImage.height}
-			data-dashboard-hero-image
-			class="pointer-events-none absolute bottom-0 right-6 h-[146%] w-auto max-w-[56%] object-contain object-bottom [clip-path:inset(0_round_0_0_1.5rem_1.5rem)]"
-		/>
 	</div>
 </section>

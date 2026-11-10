@@ -34,7 +34,7 @@ const details = consultation
 	: [];
 ---
 
-<section data-dashboard-panels class="grid flex-1 gap-5 min-[1400px]:grid-cols-[1fr_1.25fr]">
+<section data-dashboard-panels class="grid flex-1 grid-cols-[minmax(0,1fr)] gap-5 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
 	<div data-patient-list class="flex flex-col rounded-3xl bg-surface p-5 xs:p-6">
 		<div class="flex items-center justify-between gap-3">
 			<h2 class="m-0 font-display text-xl font-semibold text-ink">Patient List</h2>
@@ -62,8 +62,8 @@ const details = consultation
 		</div>
 		<ul
 			data-patient-rows
-			class="m-0 mt-4 flex list-none flex-col content-start gap-4 p-0"
-			style={`min-height: ${listMinHeight}`}
+			class="m-0 mt-4 flex list-none flex-col content-start gap-4 p-0 sm:min-h-(--rows-min)"
+			style={`--rows-min: ${listMinHeight}`}
 		>
 			{
 				rows.map((row) => (

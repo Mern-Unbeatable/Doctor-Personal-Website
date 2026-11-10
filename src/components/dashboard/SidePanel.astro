@@ -41,7 +41,7 @@ const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
 					month.weeks.map((week) => (
 						<tr>
 							{week.map((day) => (
-								<td class="p-0.5">
+								<td class="p-px xs:p-0.5">
 									{day ? (
 										<span
 											aria-current={day === month.today ? 'date' : undefined}
@@ -49,7 +49,7 @@ const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
 											data-has-visits={markedDays.includes(day) ? '' : undefined}
 											title={markedDays.includes(day) ? 'Has appointments' : undefined}
 											class:list={[
-												'relative mx-auto grid size-8 place-items-center rounded-full',
+												'relative mx-auto grid size-7 place-items-center rounded-full xs:size-8',
 												day === month.today ? 'bg-brand font-semibold text-surface' : 'text-ink',
 											]}
 										>
