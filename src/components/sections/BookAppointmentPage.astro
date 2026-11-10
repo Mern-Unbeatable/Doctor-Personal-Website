@@ -67,8 +67,9 @@ const clinic = getClinic();
 			</h2>
 
 			<div class="overflow-x-auto">
-				<table class="w-full border-separate border-spacing-y-3 text-left">
-					<thead>
+				<!-- Under 480px each row becomes a card: day and time on one line, the place under the day. -->
+				<table class="w-full border-separate border-spacing-y-3 text-left max-[30rem]:block">
+					<thead class="max-[30rem]:sr-only">
 						<tr data-schedule-row class="bg-surface text-ink">
 							{
 								BOOK_APPOINTMENT_SCHEDULE.headers.map((header, index) => (
@@ -88,17 +89,17 @@ const clinic = getClinic();
 							}
 						</tr>
 					</thead>
-					<tbody>
+					<tbody class="max-[30rem]:grid max-[30rem]:gap-3">
 						{
 							clinic.schedule.map((row) => (
-								<tr data-schedule-row class="bg-surface text-ink-deep">
-									<td data-schedule-cell class={`rounded-l-xl ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
+								<tr data-schedule-row class="bg-surface text-ink-deep max-[30rem]:grid max-[30rem]:grid-cols-[minmax(0,1fr)_auto] max-[30rem]:gap-x-3 max-[30rem]:gap-y-1 max-[30rem]:rounded-xl max-[30rem]:px-4 max-[30rem]:py-3.5">
+									<td data-schedule-cell class={`rounded-l-xl ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug max-[30rem]:col-start-1 max-[30rem]:row-start-1 max-[30rem]:p-0 xs:max-[30rem]:px-0 xs:max-[30rem]:py-0 max-[30rem]:font-medium max-[30rem]:whitespace-nowrap`}>
 										{row.week}
 									</td>
-									<td data-schedule-cell class={`${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
+									<td data-schedule-cell class={`${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug max-[30rem]:col-span-2 max-[30rem]:row-start-2 max-[30rem]:p-0 xs:max-[30rem]:px-0 xs:max-[30rem]:py-0 max-[30rem]:text-[0.9rem] max-[30rem]:text-ink-deep/80`}>
 										{row.place}
 									</td>
-									<td data-schedule-cell class={`rounded-r-xl text-right ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug`}>
+									<td data-schedule-cell class={`rounded-r-xl text-right ${'m-0 px-3 py-3.5 xs:px-5 xs:py-4 md:px-7'} font-body text-[clamp(0.95rem,1.4vw,1.125rem)] font-normal leading-snug max-[30rem]:col-start-2 max-[30rem]:row-start-1 max-[30rem]:p-0 xs:max-[30rem]:px-0 xs:max-[30rem]:py-0 max-[30rem]:whitespace-nowrap`}>
 										{row.timing}
 									</td>
 								</tr>

@@ -23,7 +23,7 @@
 			</dt>
 			<dd
 				data-stat-label
-				class="m-0 mt-2 font-body text-[0.9375rem] font-normal leading-snug text-brand/80 md:text-base"
+				class="m-0 mt-2 font-body text-[0.9375rem] font-normal leading-snug text-brand/80 max-md:whitespace-nowrap max-[26rem]:text-[0.8125rem] md:text-base"
 			>
 				{item.label}
 			</dd>

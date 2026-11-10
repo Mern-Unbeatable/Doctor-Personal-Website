@@ -22,7 +22,7 @@ const controlClass =
 		<!-- Panel: right padding is dropped on laptop so the cards bleed off the edge (Figma) -->
 		<div
 			data-reviews-panel
-			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.25rem] laptop:py-25 laptop:pr-0 laptop:pl-[clamp(2rem,3.2vw,2.6rem)]"
+			class="relative overflow-hidden rounded-[1.75rem] bg-feature px-5 py-8 text-white xs:rounded-4xl xs:px-6 xs:py-10 md:px-8 md:py-12 laptop:rounded-[2.25rem] laptop:py-25 laptop:pr-8 laptop:pl-[clamp(2rem,3.2vw,2.6rem)] min-[80rem]:pr-0"
 		>
 			<!-- Heartbeat line: thick pale pulse from the panel edge, behind the heading and buttons -->
 			<svg
@@ -97,7 +97,7 @@ const controlClass =
 							PATIENT_REVIEWS.map((review) => (
 								<article
 									data-carousel-card
-									class="flex w-[min(100%,38.75rem)] shrink-0 snap-start flex-col justify-between rounded-[1.75rem] bg-surface p-6 text-ink xs:p-8 laptop:p-12 laptop:pb-8"
+									class="flex w-full shrink-0 snap-start flex-col justify-between laptop:w-[min(100%,38.75rem)] rounded-[1.75rem] bg-surface p-6 text-ink xs:p-8 laptop:p-12 laptop:pb-8"
 								>
 									<p
 										data-review-quote

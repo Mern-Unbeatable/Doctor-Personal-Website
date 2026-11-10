@@ -69,8 +69,34 @@ test('Navbar Contact button is a small-radius outlined button, not a pill', asyn
 	expect(cta).not.toContain('rounded-full');
 });
 
-test('Navbar mobile menu button follows the same small radius', async () => {
-	const summary = tagWith(await renderNavbar(), 'data-navbar-menu');
-	expect(summary).toContain('rounded-lg');
-	expect(summary).not.toContain('rounded-full');
+test('Navbar mobile menu button follows the same small radius and is a real, labelled toggle', async () => {
+	const toggle = tagWith(await renderNavbar(), 'data-mobile-nav-toggle');
+	expect(toggle).toContain('rounded-lg');
+	expect(toggle).not.toContain('rounded-full');
+	expect(toggle).toContain('<button');
+	expect(toggle).toContain('aria-expanded="false"');
+	expect(toggle).toContain('aria-controls="mobile-nav"');
+	expect(toggle).toContain('aria-label="Open menu"');
+	expect(toggle).toContain('size-11'); // 44px tap target
+	expect(toggle).toContain('md:hidden');
+});
+
+test('Navbar mobile menu is a card that lists every page and starts closed', async () => {
+	const html = await renderNavbar();
+	const panel = tagWith(html, 'data-mobile-nav-panel');
+	expect(panel).toContain('id="mobile-nav"');
+	expect(panel).toContain('md:hidden');
+	expect(panel).not.toMatch(/\sdata-open[\s=>]/); // closed until opened
+	expect(panel).toContain('invisible');
+	const mobile = html.slice(html.indexOf('data-mobile-nav-panel'));
+	for (const link of SITE_NAV_LINKS) expect(mobile).toContain(`href="${link.href}"`);
+	expect(mobile).toContain('aria-label="Mobile"');
+	expect(mobile).toContain(SITE_CONTACT_CTA.label);
+});
+
+test('Navbar mobile menu has no old <details> dropdown and the desktop links are unchanged', async () => {
+	const html = await renderNavbar();
+	expect(html).not.toContain('<details');
+	expect(html).not.toContain('data-navbar-menu');
+	expect(html.match(/data-navbar-link/g)).toHaveLength(SITE_NAV_LINKS.length);
 });

@@ -90,7 +90,7 @@ const controlClass =
 					>
 						{
 							SERVICES_CARDS.map((card) => (
-								<article data-carousel-card class="w-[min(85vw,24rem)] shrink-0 snap-start">
+								<article data-carousel-card class="w-full shrink-0 snap-start md:w-[calc((100%-1.625rem)/2)] laptop:w-96">
 									<a href={card.href} class="group flex h-full flex-col gap-4 no-underline">
 										<figure
 											data-services-image

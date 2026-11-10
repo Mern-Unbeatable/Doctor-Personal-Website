@@ -66,17 +66,17 @@ const { embedded = false } = Astro.props;
 								<!-- Figma label bar: light rounded bar, dark text + large inset dark arrow badge -->
 								<div
 									data-service-label
-									class="flex flex-1 items-center justify-between gap-4 rounded-2xl bg-surface p-2 pl-5 xs:pl-6"
+									class="flex flex-1 items-center justify-between gap-4 rounded-2xl bg-surface p-2 pl-5 xs:pl-6 laptop:max-[1279px]:gap-3"
 								>
 									<span
 										data-service-title
-										class="min-w-0 font-body text-lg font-normal leading-snug text-ink xs:text-xl laptop:text-[1.375rem]"
+										class="min-w-0 font-body text-lg font-normal leading-snug text-ink xs:text-xl laptop:text-[1.375rem] laptop:max-[1279px]:text-lg"
 									>
 										{card.title}
 									</span>
 									<span
 										data-arrow-badge
-										class="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature"
+										class="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature laptop:max-[1279px]:size-12"
 										aria-hidden="true"
 									>
 										<svg class="size-6" viewBox="0 0 24 24" fill="none">

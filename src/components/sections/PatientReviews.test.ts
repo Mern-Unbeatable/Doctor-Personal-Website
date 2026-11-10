@@ -49,7 +49,9 @@ describe('PatientReviews: panel', () => {
 	test('panel is tall and lets the cards bleed off the right edge on laptop widths', () => {
 		const panel = openingTag(html, 'data-reviews-panel');
 		expect(panel).toContain('laptop:py-25');
-		expect(panel).toContain('laptop:pr-0');
+		expect(panel).toContain('min-[80rem]:pr-0');
+		// a small laptop keeps a gap so the card never touches the panel edge
+		expect(panel).toContain('laptop:pr-8');
 	});
 
 	test('heartbeat line is a thick pale pulse starting at the panel edge', () => {

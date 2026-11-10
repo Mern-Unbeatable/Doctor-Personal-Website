@@ -23,7 +23,7 @@ for (const width of SINGLE_LINE_WIDTHS) {
 	});
 }
 
-test('hero title stays on one line from tablet width up, and wraps on phones', async ({ page }) => {
+test('hero title stays on one line from tablet width up, and on phones too (same as the desktop name)', async ({ page }) => {
 	await page.goto('/');
 	await page.evaluate(() => document.fonts.ready);
 	const lineCount = async (width: number) => {
@@ -36,5 +36,5 @@ test('hero title stays on one line from tablet width up, and wraps on phones', a
 		});
 	};
 	expect(await lineCount(1428)).toBe(1);
-	expect(await lineCount(375)).toBeGreaterThan(1);
+	for (const w of [425, 375, 320]) expect(await lineCount(w), `${w}px`).toBe(1);
 });

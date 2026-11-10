@@ -32,7 +32,7 @@ const sectionBlockClass = 'mt-[clamp(2.75rem,5.5vw,4rem)] w-full';
 const splitRowClass =
 	'flex flex-col items-stretch gap-8 md:gap-10 laptop:flex-row laptop:items-center laptop:justify-between laptop:gap-x-[clamp(2.5rem,5vw,4.5rem)]';
 const splitCopyClass =
-	'flex w-full flex-col justify-center laptop:w-fit laptop:max-w-xl laptop:shrink-0';
+	'flex w-full flex-col justify-center laptop:w-fit laptop:min-w-0 laptop:max-w-xl';
 const splitMediaClass =
 	'm-0 mx-auto w-full max-w-md laptop:mx-0 laptop:w-[min(46%,32rem)] laptop:max-w-none laptop:shrink-0';
 const splitImageClass =
@@ -45,7 +45,7 @@ const splitImageClass =
 	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
 >
 	<div
-		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] min-h-[calc(clamp(9rem,15vw,11rem)+clamp(2.75rem,7vw,4.75rem)+clamp(7.5rem,15vw,12rem))]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[calc(clamp(1.5rem,3.5vw,3rem)+1rem)] min-h-[calc(clamp(9rem,15vw,11rem)+clamp(2.75rem,7vw,4.75rem)+clamp(7.5rem,15vw,12rem))]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"

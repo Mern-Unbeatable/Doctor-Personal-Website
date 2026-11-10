@@ -30,7 +30,7 @@ function isActiveNav(href: string) {
 		<div
 			data-navbar-bar
 			class:list={[
-				'flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(20_20_20/0.08)] md:px-6',
+				'relative flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(20_20_20/0.08)] md:px-6',
 				isOverlay ? '' : 'mt-6 mb-3',
 			]}
 		>
@@ -65,16 +65,43 @@ function isActiveNav(href: string) {
 				}
 			</nav>
 
-			<details class="relative md:hidden">
-				<summary
-					data-navbar-menu
-					class="list-none rounded-lg border border-brand-soft px-3 py-2 text-sm font-normal text-ink marker:content-none [&::-webkit-details-marker]:hidden"
+			<!-- On a phone these two sit together on the right; from tablet width the wrapper disappears. -->
+			<div class="flex shrink-0 items-center gap-2 md:contents">
+				<!-- The Contact button joins the bar from 425px; on smaller phones it lives in the menu. -->
+				<ButtonLink
+					href={SITE_CONTACT_CTA.href}
+					label={SITE_CONTACT_CTA.label}
+					shortLabel={SITE_CONTACT_CTA.shortLabel}
+					variant="outline"
+					class="shrink-0 max-[424px]:hidden"
+				/>
+
+				<button
+					type="button"
+					data-mobile-nav-toggle
+					aria-expanded="false"
+					aria-controls="mobile-nav"
+					aria-label="Open menu"
+					class="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-brand-soft bg-transparent text-ink transition hover:bg-brand hover:text-surface aria-expanded:border-brand aria-expanded:bg-brand aria-expanded:text-surface md:hidden"
 				>
-					Menu
-				</summary>
+					<svg viewBox="0 0 24 24" class="size-5 group-aria-expanded:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+						<path d="M4 7h16M4 12h16M4 17h16"></path>
+					</svg>
+					<svg viewBox="0 0 24 24" class="hidden size-5 group-aria-expanded:block" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+						<path d="M6 6l12 12M18 6 6 18"></path>
+					</svg>
+				</button>
+			</div>
+
+			<!-- Phone menu: a card that drops from the bar. Tapping outside it, Escape, or choosing a page closes it. -->
+			<div
+				id="mobile-nav"
+				data-mobile-nav-panel
+				class="invisible absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 -translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-150 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 md:hidden"
+			>
 				<nav
-					class="absolute right-0 top-[calc(100%+0.5rem)] z-50 flex min-w-44 flex-col gap-1 rounded-2xl border border-line bg-white p-2 shadow-lg"
 					aria-label="Mobile"
+					class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-[0_18px_40px_rgb(20_20_20/0.16)]"
 				>
 					{
 						SITE_NAV_LINKS.map((link) => {
@@ -84,26 +111,68 @@ function isActiveNav(href: string) {
 									href={link.href}
 									aria-current={active ? 'page' : undefined}
 									class:list={[
-										'rounded-xl px-3 py-2 text-sm no-underline hover:bg-surface',
-										active ? 'font-bold text-ink' : 'font-medium text-ink-deep',
+										'flex min-h-11 items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-base no-underline transition',
+										active ? 'bg-brand font-medium text-surface' : 'font-normal text-ink hover:bg-mist/60',
 									]}
 									data-astro-prefetch
 								>
 									{link.label}
+									<svg viewBox="0 0 24 24" class:list={['size-4 shrink-0', active ? 'opacity-90' : 'opacity-40']} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="m9 6 6 6-6 6"></path>
+									</svg>
 								</a>
 							);
 						})
 					}
+					<div class="mt-1 border-t border-line pt-3 min-[425px]:hidden">
+						<ButtonLink href={SITE_CONTACT_CTA.href} label={SITE_CONTACT_CTA.label} variant="primary" class="w-full" />
+					</div>
 				</nav>
-			</details>
-
-			<ButtonLink
-				href={SITE_CONTACT_CTA.href}
-				label={SITE_CONTACT_CTA.label}
-				shortLabel={SITE_CONTACT_CTA.shortLabel}
-				variant="outline"
-				class="shrink-0"
-			/>
+			</div>
 		</div>
 	</Container>
 </header>
+
+<script>
+	/** Phone menu behaviour. Listeners sit on the document, so they survive client-side page swaps. */
+	const query = (selector: string) => document.querySelector<HTMLElement>(selector);
+	const isOpen = () => query('[data-mobile-nav-panel]')?.hasAttribute('data-open') ?? false;
+
+	function setOpen(open: boolean) {
+		const panel = query('[data-mobile-nav-panel]');
+		const toggle = query('[data-mobile-nav-toggle]');
+		if (!panel || !toggle) return;
+		panel.toggleAttribute('data-open', open);
+		toggle.setAttribute('aria-expanded', String(open));
+		toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+	}
+
+	document.addEventListener('click', (event) => {
+		const target = event.target as Element | null;
+		if (!target) return;
+		if (target.closest('[data-mobile-nav-toggle]')) {
+			setOpen(!isOpen());
+		} else if (isOpen() && (!target.closest('[data-mobile-nav-panel]') || target.closest('[data-mobile-nav-panel] a[href]'))) {
+			// a tap anywhere outside the card, or on one of its links
+			setOpen(false);
+		}
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && isOpen()) {
+			setOpen(false);
+			query('[data-mobile-nav-toggle]')?.focus();
+		}
+	});
+
+	// Growing the window to tablet width switches to the inline links, so close the card.
+	window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+		if (event.matches) setOpen(false);
+	});
+
+	// Tells tests (and anything else) the menu is wired up; the page swap replaces <html>'s attributes, so set it again.
+	const ready = () => document.documentElement.setAttribute('data-nav-ready', '');
+	ready();
+	document.addEventListener('astro:after-swap', ready);
+	document.addEventListener('astro:page-load', ready);
+</script>

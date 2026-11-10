@@ -158,7 +158,7 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 							</div>
 						</div>
 
-						<ul class="m-0 mt-8 flex list-none flex-wrap items-center gap-4 p-0">
+						<ul class="m-0 mt-8 flex list-none flex-wrap items-center gap-4 p-0 max-[479px]:mt-6 max-[479px]:gap-3">
 							{
 								FOOTER_SOCIALS.map((social) => (
 									<li>
@@ -167,11 +167,11 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 											target="_blank"
 											rel="noopener noreferrer"
 											aria-label={social.label}
-											class="inline-flex size-13 items-center justify-center rounded-xl border border-brand-soft bg-transparent text-ink transition hover:bg-white/60 laptop:size-13.5"
+											class="inline-flex size-13 items-center justify-center rounded-xl border border-brand-soft bg-transparent text-ink transition hover:bg-white/60 laptop:size-13.5 max-[479px]:size-10 max-[479px]:rounded-lg"
 										>
 											<svg
 												data-social-glyph
-												class="size-6"
+												class="size-6 max-[479px]:size-5"
 												viewBox="0 0 24 24"
 												fill="currentColor"
 												aria-hidden="true"
