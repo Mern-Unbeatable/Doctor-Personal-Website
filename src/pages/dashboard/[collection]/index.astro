@@ -84,7 +84,7 @@ const tabs = config?.filter
 							The roles keep it a table for assistive technology while it is laid out as cards.
 						-->
 						<div class="relative laptop:overflow-x-auto">
-							<table role="table" class="block w-full laptop:table laptop:min-w-[40rem] laptop:border-collapse laptop:text-left laptop:text-sm">
+							<table role="table" class="block w-full laptop:table laptop:min-w-160top:border-collapse laptop:text-left laptop:text-sm">
 								<thead role="rowgroup" class="sr-only laptop:not-sr-only laptop:table-header-group">
 									<tr role="row">
 										{columns.map((column) => (
@@ -118,7 +118,7 @@ const tabs = config?.filter
 														</td>
 													) : column === strongColumn ? (
 														<td role="cell" class:list={[thumbColumn ? 'col-start-2 row-start-1 self-center' : 'col-span-2', 'min-w-0 laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle']}>
-															<span data-record-title class="break-words font-display text-lg font-semibold leading-snug text-ink laptop:font-body laptop:text-sm laptop:leading-normal">{name}</span>
+															<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink laptop:font-body laptop:text-sm laptop:leading-normal">{name}</span>
 														</td>
 													) : column.kind === 'badge' ? (
 														<td role="cell" data-label={column.label} class="order-1 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 before:text-sm before:text-muted before:content-[attr(data-label)] laptop:before:content-none laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
@@ -128,7 +128,7 @@ const tabs = config?.filter
 														</td>
 													) : (
 														<td role="cell" data-label={column.label} class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] laptop:before:content-none laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
-															<span class="line-clamp-3 min-w-0 break-words text-ink">{column.value(item)}</span>
+															<span class="line-clamp-3 min-w-0 wrap-break-word text-ink">{column.value(item)}</span>
 														</td>
 													),
 												)}
