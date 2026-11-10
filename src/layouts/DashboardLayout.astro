@@ -124,6 +124,12 @@ const currentPath = Astro.url.pathname;
 		animation-duration: 0.14s;
 	}
 
+	/* While a menu or a confirm dialog is open, the page behind it stays put. */
+	html:has(dialog[open]),
+	html:has(dialog[open]) body {
+		overflow: hidden;
+	}
+
 	/*
 	 * No visible scrollbars in the dashboard, so the layout never changes width between pages. Everything still
 	 * scrolls with the wheel, touch and keyboard.

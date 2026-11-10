@@ -333,6 +333,47 @@ test.describe('dashboard pages', () => {
 		await expect(page.locator('[data-mobile-drawer]')).toBeHidden();
 	});
 
+	test('while the phone menu is open the page behind it does not scroll, and scrolls again once it closes', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 600 });
+		await signIn(page);
+		await page.goto('/dashboard/blog/new'); // a long page
+		const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1500);
+
+		await openMenu(page);
+		await expect(page.locator('[data-mobile-drawer]')).toBeVisible();
+		// Scroll over the dimmed page and over the menu itself.
+		await page.mouse.move(375, 300);
+		await page.mouse.wheel(0, 700);
+		await page.mouse.move(120, 300);
+		await page.mouse.wheel(0, 700);
+		await page.waitForTimeout(300);
+		expect(await scrollY()).toBe(0);
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+
+		await page.keyboard.press('Escape');
+		await expect(page.locator('[data-mobile-drawer]')).toBeHidden();
+		await page.mouse.move(200, 300);
+		await page.mouse.wheel(0, 700);
+		await expect.poll(scrollY).toBeGreaterThan(300);
+	});
+
+	test('the page behind the delete confirmation does not scroll either', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 500 });
+		await signIn(page);
+		await page.goto('/dashboard/appointments');
+		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
+		await page.locator('[data-record-row] [data-delete]').first().click();
+		await expect(page.locator('[data-confirm-dialog]')).toBeVisible();
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+		await page.mouse.move(300, 250);
+		await page.mouse.wheel(0, 600);
+		await page.waitForTimeout(250);
+		expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
+		await page.keyboard.press('Escape');
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+	});
+
 	test('on a very short phone screen the menu list scrolls while Log out stays reachable', async ({ page }) => {
 		await page.setViewportSize({ width: 360, height: 520 });
 		await signIn(page);
