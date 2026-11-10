@@ -44,6 +44,7 @@ export type NavIcon =
 	| 'chevrons-left'
 	| 'chevrons-right'
 	| 'edit'
+	| 'menu'
 	| 'trash';
 
 export interface DashboardNavItem {

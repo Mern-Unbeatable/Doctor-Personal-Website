@@ -2,6 +2,7 @@
 import PrivateLayout from './PrivateLayout.astro';
 import DashboardNav from '../components/dashboard/DashboardNav.astro';
 import ConfirmDialog from '../components/dashboard/ConfirmDialog.astro';
+import DashboardIcon from '../components/dashboard/DashboardIcon.astro';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 
 interface Props {
@@ -31,18 +32,21 @@ const currentPath = Astro.url.pathname;
 		</aside>
 
 		<div data-dashboard-content class="min-w-0">
-			<header class="sticky top-0 z-20 bg-surface shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden">
-				<details data-dashboard-menu class="group">
-					<summary
-						class="flex cursor-pointer list-none items-center justify-between px-4 py-3 marker:hidden [&::-webkit-details-marker]:hidden"
-					>
-						<span class="font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</span>
-						<span class="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-surface">Menu</span>
-					</summary>
-					<div class="max-h-[80dvh] overflow-y-auto border-t border-line p-4">
-						<DashboardNav currentPath={currentPath} />
-					</div>
-				</details>
+			<header
+				data-mobile-bar
+				class="sticky top-0 z-20 flex items-center justify-between bg-surface px-4 py-3 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden"
+			>
+				<span class="font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</span>
+				<button
+					type="button"
+					data-mobile-menu-open
+					aria-haspopup="dialog"
+					aria-controls="mobile-drawer"
+					class="inline-flex cursor-pointer items-center gap-2 rounded-lg border-0 bg-brand px-3 py-1.5 font-body text-sm font-medium text-surface"
+				>
+					<DashboardIcon name="menu" class="size-4" />
+					Menu
+				</button>
 			</header>
 
 			<main id="main" data-dashboard-main class="p-4 xs:p-5 lg:p-16">
@@ -50,6 +54,28 @@ const currentPath = Astro.url.pathname;
 			</main>
 		</div>
 	</div>
+
+	<!-- Phone menu: slides in from the left over the page, with the page dimmed behind it. -->
+	<dialog
+		id="mobile-drawer"
+		data-mobile-drawer
+		aria-label="Dashboard menu"
+		class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,20rem)] max-w-none -translate-x-full overflow-hidden border-0 bg-surface p-0 text-ink shadow-[12px_0_40px_rgb(20_20_20/0.25)] transition-transform duration-200 ease-out backdrop:bg-ink/50 backdrop:backdrop-blur-[2px] open:translate-x-0 starting:open:-translate-x-full lg:hidden"
+	>
+		<div class="relative h-full px-4 pb-5 pt-4">
+			<button
+				type="button"
+				data-mobile-menu-close
+				aria-label="Close menu"
+				class="absolute right-3 top-3 z-10 grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-surface text-muted transition hover:bg-mist/60 hover:text-brand"
+			>
+				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<path d="M6 6l12 12M18 6 6 18"></path>
+				</svg>
+			</button>
+			<DashboardNav currentPath={currentPath} />
+		</div>
+	</dialog>
 
 	<ConfirmDialog />
 	<div

@@ -114,7 +114,8 @@ test.describe('doctor login', () => {
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-dashboard-sidebar]')).toBeHidden();
-		await page.locator('[data-dashboard-menu] summary').click();
-		await expect(page.locator('[data-dashboard-menu] [data-logout]')).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
+		await page.locator('[data-mobile-menu-open]').click();
+		await expect(page.locator('[data-mobile-drawer] [data-logout]')).toBeVisible();
 	});
 });

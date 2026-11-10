@@ -13,6 +13,12 @@ async function signIn(page: Page) {
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
+/** Opens the phone menu once the page's scripts are live (a click before that would do nothing). */
+async function openMenu(page: Page) {
+	await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
+	await page.locator('[data-mobile-menu-open]').click();
+}
+
 const labelFor = (href: string) => ADMIN_CONFIGS.find((c) => `/dashboard/${c.name}` === href)?.label ?? 'Settings';
 
 test.describe('dashboard pages', () => {
@@ -264,9 +270,88 @@ test.describe('dashboard pages', () => {
 			expect(sideways, href).toBe(false);
 		}
 		await page.goto('/dashboard/appointments');
-		await page.locator('[data-dashboard-menu] summary').click();
-		await expect(page.locator('[data-dashboard-menu]').getByRole('link', { name: 'Blog', exact: true })).toBeVisible();
+		await openMenu(page);
+		await expect(page.locator('[data-mobile-drawer]').getByRole('link', { name: 'Blog', exact: true })).toBeVisible();
 		// Labels must stay visible in the phone menu even if the desktop sidebar was collapsed.
-		await expect(page.locator('[data-dashboard-menu] [data-dashboard-nav-item]').first()).toContainText(/\w/);
+		await expect(page.locator('[data-mobile-drawer] [data-dashboard-nav-item]').first()).toContainText(/\w/);
+	});
+
+	test('on a phone the menu slides in from the left over the page, with every item reachable', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await signIn(page);
+		await page.goto('/dashboard/appointments');
+		const drawer = page.locator('[data-mobile-drawer]');
+		await expect(drawer).toBeHidden();
+		const mainTop = (await page.locator('#main').boundingBox())!.y;
+
+		await openMenu(page);
+		await expect(drawer).toBeVisible();
+		await expect.poll(async () => Math.round((await drawer.boundingBox())!.x)).toBe(0);
+		const box = (await drawer.boundingBox())!;
+		expect(box.y).toBe(0);
+		expect(Math.round(box.height)).toBe(844);
+		expect(box.width).toBeLessThanOrEqual(390 * 0.9);
+		expect(box.width).toBeGreaterThan(250);
+		// It floats above the page: the page underneath did not move.
+		expect((await page.locator('#main').boundingBox())!.y).toBe(mainTop);
+
+		// Every item down to Settings and Log out is on screen, nothing is cut off.
+		for (const name of ['Dashboard', 'Appointments', 'Patients', 'Blog', 'FAQ', 'Settings']) {
+			const link = drawer.getByRole('link', { name, exact: true });
+			await expect(link).toBeVisible();
+			const linkBox = (await link.boundingBox())!;
+			expect(linkBox.y + linkBox.height, name).toBeLessThanOrEqual(844);
+		}
+		const logout = (await drawer.locator('[data-logout]').boundingBox())!;
+		expect(logout.y + logout.height).toBeLessThanOrEqual(844);
+		await expect(drawer.getByRole('link', { name: 'Appointments', exact: true })).toHaveAttribute('aria-current', 'page');
+	});
+
+	test('the phone menu closes with Escape, the close button, or a tap outside, and after choosing a page', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await signIn(page);
+		const drawer = page.locator('[data-mobile-drawer]');
+		const open = page.locator('[data-mobile-menu-open]');
+
+		await openMenu(page);
+		await expect(drawer).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(drawer).toBeHidden();
+
+		await open.click();
+		await drawer.locator('[data-mobile-menu-close]').click();
+		await expect(drawer).toBeHidden();
+
+		await open.click();
+		await expect(drawer).toBeVisible();
+		await page.mouse.click(385, 400); // the dimmed page to the right of the menu
+		await expect(drawer).toBeHidden();
+
+		await open.click();
+		await drawer.getByRole('link', { name: 'Fees', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+		await expect(page.locator('[data-mobile-drawer]')).toBeHidden();
+	});
+
+	test('on a very short phone screen the menu list scrolls while Log out stays reachable', async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 520 });
+		await signIn(page);
+		await openMenu(page);
+		const drawer = page.locator('[data-mobile-drawer]');
+		await expect(drawer.locator('[data-logout]')).toBeVisible();
+		const logout = (await drawer.locator('[data-logout]').boundingBox())!;
+		expect(logout.y + logout.height).toBeLessThanOrEqual(520);
+		const scrolls = await drawer.locator('[data-dashboard-nav]').evaluate((el) => el.scrollHeight > el.clientHeight);
+		expect(scrolls).toBe(true);
+	});
+
+	test('growing the window to desktop width closes the phone menu', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await signIn(page);
+		await openMenu(page);
+		await expect(page.locator('[data-mobile-drawer]')).toBeVisible();
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await expect(page.locator('[data-mobile-drawer]')).toBeHidden();
+		await expect(page.locator('[data-dashboard-sidebar]')).toBeVisible();
 	});
 });

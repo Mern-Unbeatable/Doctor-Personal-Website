@@ -419,6 +419,36 @@ function initSidebarToggle(): void {
 }
 
 // ---------------------------------------------------------------------------
+// Phone menu drawer
+// ---------------------------------------------------------------------------
+
+function initMobileDrawer(): void {
+	const drawer = document.querySelector<HTMLDialogElement>('[data-mobile-drawer]');
+	const openButton = document.querySelector<HTMLButtonElement>('[data-mobile-menu-open]');
+	if (!drawer || !openButton) return;
+
+	const close = () => {
+		if (drawer.open) drawer.close();
+	};
+	openButton.addEventListener('click', () => {
+		if (!drawer.open) drawer.showModal();
+		drawer.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+	});
+	drawer.querySelector('[data-mobile-menu-close]')?.addEventListener('click', close);
+	// A tap on the dimmed page (the dialog's backdrop) closes it.
+	drawer.addEventListener('click', (event) => {
+		if (event.target === drawer) close();
+	});
+	drawer.addEventListener('click', (event) => {
+		if ((event.target as HTMLElement).closest('a[href]')) close();
+	});
+	// The desktop sidebar takes over from the drawer at the large breakpoint.
+	window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+		if (event.matches) close();
+	});
+}
+
+// ---------------------------------------------------------------------------
 // Menu scroll position: on a short window the menu scrolls, and each page load would reset it.
 // ---------------------------------------------------------------------------
 
@@ -449,4 +479,7 @@ if (!finishPendingRedirect()) showFlash();
 initDeleteButtons();
 initSidebarToggle();
 initNavScroll();
+initMobileDrawer();
 document.querySelectorAll<HTMLFormElement>('form[data-content-form]').forEach(initForm);
+// Lets tests (and anything else) know the page's buttons are now live.
+document.documentElement.dataset.dashboardReady = '';
