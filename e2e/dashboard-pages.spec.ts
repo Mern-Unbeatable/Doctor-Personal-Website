@@ -3,7 +3,7 @@ import { DASHBOARD_NAV } from '../src/lib/dashboard/content';
 import { ADMIN_CONFIGS } from '../src/lib/dashboard/admin-config';
 
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
+const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 async function signIn(page: Page) {
 	await page.goto('/login');

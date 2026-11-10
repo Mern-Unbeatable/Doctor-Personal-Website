@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // Uses the local dev login from .env (see .env.example). Skipped when it is not configured.
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
+const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 test.describe('doctor login', () => {
 	test('the dashboard is private: visitors are sent to /login', async ({ page }) => {

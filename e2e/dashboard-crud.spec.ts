@@ -10,7 +10,7 @@ import sharp from 'sharp';
  */
 
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? 'Thomas@Clinic2026';
+const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 const dataDir = path.join(process.cwd(), 'data');
 const uploadDir = path.join(process.cwd(), 'public', 'assets', 'uploads');
