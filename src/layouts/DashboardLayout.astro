@@ -124,6 +124,11 @@ const currentPath = Astro.url.pathname;
 		animation-duration: 0.14s;
 	}
 
+	/* Filtered-out or off-page rows stay hidden, even where a breakpoint sets their display. */
+	[data-filter-row][hidden] {
+		display: none !important;
+	}
+
 	/* While a menu or a confirm dialog is open, the page behind it stays put. */
 	html:has(dialog[open]),
 	html:has(dialog[open]) body {

@@ -185,7 +185,7 @@ test.describe('dashboard pages', () => {
 		const first = page.locator('[data-record-row]').first();
 		await expect(first.locator('[data-edit]')).toBeVisible();
 		await expect(first.locator('[data-delete]')).toBeVisible();
-		await expect(first.locator('a[title="View on site"]')).toHaveAttribute('href', /^\/blog\//);
+		await expect(first.locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', /^\/blog\//);
 	});
 
 	test('a missing record shows a friendly not-found page', async ({ page }) => {

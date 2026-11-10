@@ -597,7 +597,7 @@ const patients: AdminConfig<Patient> = {
 	name: 'patients',
 	label: 'Patients',
 	singular: 'patient',
-	description: 'Patient records. Stored only on this computer, never published to the website.',
+	description: 'Patient records, kept private. They are never shown on the website.',
 	group: 'clinic',
 	icon: 'users',
 	newestFirst: true,

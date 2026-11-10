@@ -172,6 +172,8 @@ test.describe('other content shows up on the website', () => {
 		await page.locator('[data-confirm-yes]').click();
 		await expect(page).toHaveURL(/\/dashboard\/reviews$/);
 		await page.goto('/dashboard/faq');
+		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
+		await page.fill('[data-filter-search]', UNIQUE);
 		await page.locator('[data-record-row]', { hasText: UNIQUE }).locator('[data-delete]').click();
 		await page.locator('[data-confirm-yes]').click();
 		await expect(page.locator('[data-record-row]', { hasText: UNIQUE })).toHaveCount(0);
@@ -183,7 +185,7 @@ test.describe('other content shows up on the website', () => {
 		const featuredBefore = page.locator('[data-status-badge="confirmed"]');
 		await expect(featuredBefore).toHaveCount(1);
 		const other = page.locator('[data-record-row]').filter({ hasNot: page.locator('[data-status-badge="confirmed"]') }).first();
-		const name = (await other.locator('td').first().innerText()).trim();
+		const name = (await other.locator('[data-record-title]').innerText()).trim();
 		await other.locator('[data-edit]').click();
 		const toggle = page.locator('[data-field][data-key="featured"] [data-input]');
 		await toggle.check();
