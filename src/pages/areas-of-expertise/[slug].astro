@@ -3,14 +3,10 @@ import Layout from '../../layouts/Layout.astro';
 import ExpertiseDetail from '../../components/sections/ExpertiseDetail.astro';
 import { getExpertise } from '../../lib/store/collections';
 
-export function getStaticPaths() {
-	return getExpertise().map((item) => ({
-		params: { slug: item.slug },
-		props: { item },
-	}));
-}
+export const prerender = false;
 
-const { item } = Astro.props;
+const item = getExpertise().find((entry) => entry.slug === Astro.params.slug);
+if (!item) return Astro.rewrite('/404');
 ---
 
 <Layout

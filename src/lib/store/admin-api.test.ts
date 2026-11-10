@@ -115,7 +115,7 @@ describe('editing is switched off on a read-only host', () => {
 		vi.stubEnv('VERCEL', '1');
 		const result = await createRecord('faq', faq);
 		expect(result.status).toBe(403);
-		expect((result.body as { error: string }).error).toMatch(/your own computer/i);
+		expect((result.body as { error: string }).error).toMatch(/turned off/i);
 	});
 });
 

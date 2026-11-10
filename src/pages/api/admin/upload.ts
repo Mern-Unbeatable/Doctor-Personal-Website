@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { slugify } from '../../../lib/dashboard/schema';
+import { uploadDir } from '../../../lib/store/paths';
 import { editingEnabled } from '../../../lib/store/server';
 import { isDashboardRequest, jsonError } from '../../../lib/store/http';
 
@@ -11,10 +12,10 @@ export const prerender = false;
 const MAX_BYTES = 12 * 1024 * 1024;
 const MAX_WIDTH = 2000;
 
-/** Saves an uploaded photo as a compressed WebP under /public/assets/uploads and returns its path and size. */
+/** Saves an uploaded photo as a compressed WebP in the uploads folder and returns its path and size. */
 export const POST: APIRoute = async ({ request }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
-	if (!editingEnabled()) return jsonError(403, 'Uploading is only available when the site runs on your own computer.');
+	if (!editingEnabled()) return jsonError(403, 'Uploading is turned off on this server.');
 
 	const form = await request.formData().catch(() => null);
 	const file = form?.get('file');
@@ -32,7 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
 
 		const base = slugify(file.name.replace(/\.[^.]+$/, '')).slice(0, 40);
 		const name = `${base}-${Math.random().toString(36).slice(2, 8)}.webp`;
-		const dir = path.join(process.cwd(), 'public', 'assets', 'uploads');
+		const dir = uploadDir();
 		await mkdir(dir, { recursive: true });
 		await writeFile(path.join(dir, name), data);
 

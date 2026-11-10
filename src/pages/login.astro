@@ -1,6 +1,6 @@
 ---
 import PrivateLayout from '../layouts/PrivateLayout.astro';
-import { loadAuthConfig } from '../lib/auth/server';
+import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
 import {
 	checkCredentials,
 	createRateLimiter,
@@ -46,7 +46,7 @@ if (Astro.request.method === 'POST') {
 		limiter.reset(client);
 		Astro.cookies.set(SESSION_COOKIE, signSession(config.email, config.secret), {
 			httpOnly: true,
-			secure: import.meta.env.PROD,
+			secure: isSecureRequest(Astro.request),
 			sameSite: 'lax',
 			path: '/',
 			maxAge: SESSION_MAX_AGE_SECONDS,

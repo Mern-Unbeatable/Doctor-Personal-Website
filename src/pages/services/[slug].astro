@@ -3,14 +3,10 @@ import Layout from '../../layouts/Layout.astro';
 import ServiceDetail from '../../components/sections/ServiceDetail.astro';
 import { getServices } from '../../lib/store/collections';
 
-export function getStaticPaths() {
-	return getServices().map((service) => ({
-		params: { slug: service.slug },
-		props: { service },
-	}));
-}
+export const prerender = false;
 
-const { service } = Astro.props;
+const service = getServices().find((entry) => entry.slug === Astro.params.slug);
+if (!service) return Astro.rewrite('/404');
 ---
 
 <Layout

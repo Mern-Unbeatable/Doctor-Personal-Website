@@ -2,7 +2,7 @@
 
 **Doctor-Personal-Website** is a production-ready foundation for a medical professional's personal brand site. It ships a clean layout shell with navigation, a static content section, and footer so you can launch fast and replace the placeholder UI with your own design.
 
-Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Optimized for static delivery and deployable to **Vercel**.
+Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Server-rendered on Node and deployed with Docker (Coolify).
 
 ---
 
@@ -12,10 +12,10 @@ Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Optimize
 | --- | --- |
 | **Product** | Doctor-Personal-Website |
 | **Type** | Personal / professional medical website starter |
-| **Architecture** | Static-first Astro + optional Svelte islands |
+| **Architecture** | Astro server rendering (Node) + optional Svelte islands |
 | **Styling** | Tailwind CSS v4 |
 | **Quality** | Vitest · Playwright · GitHub Actions CI |
-| **Deploy** | Vercel adapter |
+| **Deploy** | Docker on Coolify (`@astrojs/node`, standalone) |
 
 ---
 
@@ -24,7 +24,7 @@ Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Optimize
 - Full multi-page site: home, about, services, blog, case studies, expertise, FAQ, contact, booking, legal pages
 - Shared `Layout` with SEO basics (canonical URL, Open Graph, Twitter cards)
 - Tailwind design tokens centralized in `src/styles/global.css`
-- Security and cache headers declared in `vercel.json` (applied by Vercel at the edge)
+- Security headers sent by the app on every response (`src/lib/site/security.ts`)
 - Appointment form with validation that opens a prefilled email (works without a backend)
 - Sitemap generation and `robots.txt`
 - Accessible skip link and semantic landmarks
@@ -40,7 +40,7 @@ Built with **Astro**, **Svelte**, **Tailwind CSS**, and **TypeScript**. Optimize
 | [Svelte 5](https://svelte.dev) | Interactive islands when required |
 | [Tailwind CSS v4](https://tailwindcss.com) | Utility-first styling |
 | [TypeScript](https://www.typescriptlang.org) | Typed application code |
-| [@astrojs/vercel](https://docs.astro.build/en/guides/deploy/vercel/) | Production deployment |
+| [@astrojs/node](https://docs.astro.build/en/guides/integrations-guide/node/) | Production server |
 | [@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/) | SEO sitemap |
 | [Vitest](https://vitest.dev) | Unit and component tests |
 | [Playwright](https://playwright.dev) | End-to-end browser tests |
@@ -99,10 +99,10 @@ Doctor-Personal-Website/
 │   │   ├── <feature>/content.ts   # Copy + data, one module per feature, each with tests
 │   │   ├── contact/appointment.ts # Form validation + mailto builder
 │   │   └── ui/             # Shared class strings and the carousel script
-│   ├── pages/              # Routes; dynamic pages receive items via getStaticPaths props
+│   ├── pages/              # Routes (all server-rendered); detail pages look their record up by slug
 │   └── styles/             # Tailwind v4 theme tokens (colors, breakpoints, hero layers)
 ├── e2e/                    # Playwright specs
-├── vercel.json             # Response headers and caching
+├── Dockerfile              # Production image (Coolify)
 ├── .github/workflows/      # CI (type check, unit, build, e2e)
 └── astro.config.mjs
 ```
@@ -161,12 +161,28 @@ Website bookings from the booking and contact forms arrive in **Appointments** a
 
 **How the data is stored**
 
-- Content is saved as JSON files in `data/`. The website reads them at build time, so the site stays static and fast.
+- Content is saved as JSON files in `data/` (or `CONTENT_DATA_DIR`). Pages read them when they are rendered, so a save shows on the website straight away, with no rebuild.
 - `data/appointments.json` and `data/patients.json` are **git-ignored** and are never bundled into the website.
 - Uploaded photos are converted to WebP and saved in `public/assets/uploads/`.
 - If a file does not exist yet, the built-in content from `src/lib/**/content.ts` is used. The first save creates it.
 
-**Editing works on your own computer.** Hosts with a read-only disk (such as Vercel) cannot write files, so there the dashboard is read-only and the booking form falls back to email. To publish changes: edit locally, commit the `data/` and `public/assets/uploads/` changes, and deploy. For editing on a live server, replace `src/lib/store/server.ts` with a database; nothing else needs to change.
+**Editing needs a disk that persists.** On Coolify, mount one persistent volume at `/app/data`: it holds saved content, private records and uploaded photos. On a read-only host (such as Vercel) the dashboard is read-only and the booking form falls back to email. For several servers, replace `src/lib/store/server.ts` with a database; nothing else needs to change.
+
+---
+
+## Deploy on Coolify
+
+1. **New resource** > your GitHub repository > branch `main`.
+2. **Build pack: Dockerfile** (not Railpack, not Static). **Port: 3000.**
+3. **Persistent Storage:** add a volume with destination `/app/data`.
+4. **Environment variables** (see `.env.example`):
+   - `DOCTOR_EMAIL`, `DOCTOR_PASSWORD_HASH`, `AUTH_SECRET` (run `node scripts/hash-password.mjs "<password>"`)
+   - `PUBLIC_SITE_URL` (your https address; tick **Build Variable** as well)
+   - optional `ALLOWED_HOSTS` (your domain), `CONTENT_EDITING=off` to lock editing
+5. **Domains:** attach a domain so Coolify issues an https certificate. The doctor logs in at `/login`.
+6. **Health check:** path `/healthz`.
+
+The login cookie is marked *Secure* only when the visitor used https, so a first test over a plain `http://` address still works.
 
 ---
 
@@ -188,10 +204,10 @@ All four must pass before the quality gate succeeds.
 **GitHub About description** (192 / 350 characters):
 
 ```text
-Doctor-Personal-Website: personal site for a medical professional. Astro + Svelte + Tailwind + TypeScript starter with navbar, static section, and footer. Vitest, Playwright, and Vercel-ready.
+Doctor-Personal-Website: personal site for a medical professional. Astro + Svelte + Tailwind + TypeScript with a private doctor dashboard. Vitest, Playwright, and Docker-ready.
 ```
 
-**Suggested topics:** `doctor-personal-website` · `astro` · `svelte` · `tailwindcss` · `typescript` · `medical` · `personal-website` · `vercel`
+**Suggested topics:** `doctor-personal-website` · `astro` · `svelte` · `tailwindcss` · `typescript` · `medical` · `personal-website` · `docker`
 
 ---
 
@@ -200,7 +216,7 @@ Doctor-Personal-Website: personal site for a medical professional. Astro + Svelt
 - [Astro documentation](https://docs.astro.build)
 - [Svelte documentation](https://svelte.dev/docs/svelte/getting-started)
 - [Tailwind CSS documentation](https://tailwindcss.com/docs)
-- [Astro on Vercel](https://docs.astro.build/en/guides/deploy/vercel/)
+- [Astro Node adapter](https://docs.astro.build/en/guides/integrations-guide/node/)
 
 ---
 

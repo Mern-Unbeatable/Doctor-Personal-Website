@@ -3,14 +3,10 @@ import Layout from '../../layouts/Layout.astro';
 import CaseStudyDetail from '../../components/sections/CaseStudyDetail.astro';
 import { getCaseStudies } from '../../lib/store/collections';
 
-export function getStaticPaths() {
-	return getCaseStudies().map((study) => ({
-		params: { slug: study.slug },
-		props: { study },
-	}));
-}
+export const prerender = false;
 
-const { study } = Astro.props;
+const study = getCaseStudies().find((entry) => entry.slug === Astro.params.slug);
+if (!study) return Astro.rewrite('/404');
 ---
 
 <Layout

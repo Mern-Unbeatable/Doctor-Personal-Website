@@ -14,7 +14,7 @@ export interface ApiResult {
 const ok = (body: Record<string, unknown> = { ok: true }, status = 200): ApiResult => ({ status, body });
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}): ApiResult => ({ status, body: { error, ...extra } });
 
-const READ_ONLY = 'Editing is only available when the site runs on your own computer. Save changes locally, then deploy.';
+const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or CONTENT_EDITING=off).';
 
 async function contextFor() {
 	const featured = await readFresh<FeaturedService[]>('featured-services');

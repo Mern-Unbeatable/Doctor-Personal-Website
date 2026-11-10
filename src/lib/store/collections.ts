@@ -1,3 +1,5 @@
+import { readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { BLOG_POSTS, type BlogPost } from '../blog/content';
 import { BOOK_APPOINTMENT_SCHEDULE } from '../book-appointment/content';
 import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
@@ -9,12 +11,12 @@ import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { SERVICES_CARDS } from '../services/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
+import { dataDir } from './paths';
 
 /**
- * Website content lives in /data/*.json. The dashboard writes those files, the website reads
- * them (statically, at build time), and when no file exists the built-in content is used.
- * Public collections are committed with the project; private ones (patients, appointments)
- * are git-ignored and only ever read on the server at request time.
+ * Website content lives in data/*.json (or CONTENT_DATA_DIR). The dashboard writes those files, the website
+ * reads them when a page is rendered, and when no file exists the built-in content is used.
+ * Private collections (patients, appointments) are git-ignored and only ever read by the dashboard.
  */
 
 export type Visibility = 'public' | 'private';
@@ -48,20 +50,38 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Public collections: bundled at build time, hot-reloaded in dev.
+// Public collections: read from disk when a page is rendered, so a dashboard save shows up at once.
 // ---------------------------------------------------------------------------
 
-// Private records are excluded here on purpose: they must never be bundled into the website.
-const files = import.meta.glob(['/data/*.json', '!/data/appointments.json', '!/data/patients.json'], {
-	eager: true,
-	import: 'default',
-}) as Record<string, unknown>;
+const cache = new Map<string, { stamp: string; value: unknown }>();
+
+/**
+ * The saved copy of a public collection, or undefined when none has been saved (or it is damaged).
+ * Only public collections are ever returned: patient and appointment files are never read here.
+ * Parsed files are cached until their modification time changes.
+ */
+export function readSavedCollection(name: string): unknown {
+	const info = COLLECTIONS.find((collection) => collection.name === name);
+	if (!info || info.visibility !== 'public') return undefined;
+	const file = path.join(dataDir(), info.file);
+	try {
+		const stats = statSync(file);
+		const stamp = `${stats.mtimeMs}:${stats.size}`;
+		const hit = cache.get(file);
+		if (hit?.stamp === stamp) return hit.value;
+		const value = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+		cache.set(file, { stamp, value });
+		return value;
+	} catch {
+		return undefined;
+	}
+}
 
 /** Under Vitest this always returns the seed, so tests never depend on local edits. */
 export function loadCollection<T>(name: string, seed: T): T {
 	if (import.meta.env.MODE === 'test') return seed;
-	const hit = files[`/data/${name}.json`];
-	return hit === undefined ? seed : (hit as T);
+	const saved = readSavedCollection(name);
+	return saved === undefined ? seed : (saved as T);
 }
 
 /** The built-in content, used until a collection is first saved from the dashboard. */

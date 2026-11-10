@@ -37,15 +37,8 @@ describe('collection registry', () => {
 	});
 });
 
-describe('private data is never bundled into the website', () => {
-	test('the website data glob excludes every private collection file', () => {
-		const source = readFileSync('src/lib/store/collections.ts', 'utf8');
-		const privateFiles = COLLECTIONS.filter((c) => c.visibility === 'private').map((c) => c.file);
-		expect(privateFiles.length).toBeGreaterThan(0);
-		for (const file of privateFiles) expect(source, file).toContain(`'!/data/${file}'`);
-	});
-
-	test('the private files are also ignored by git', () => {
+describe('private data stays out of the website', () => {
+	test('private records are git-ignored', () => {
 		const ignore = readFileSync('.gitignore', 'utf8');
 		for (const c of COLLECTIONS.filter((x) => x.visibility === 'private')) expect(ignore, c.file).toContain(`data/${c.file}`);
 	});

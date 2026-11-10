@@ -13,3 +13,12 @@ export const PRIVATE_HEADERS = {
 	'Cache-Control': 'private, no-store',
 	'X-Robots-Tag': 'noindex, nofollow',
 } as const;
+
+/**
+ * True when the visitor reached us over https, directly or through a reverse proxy that says so.
+ * The "Secure" cookie flag needs this: a Secure cookie set over plain http is dropped by the browser.
+ */
+export function isSecureRequest(request: Request): boolean {
+	if (new URL(request.url).protocol === 'https:') return true;
+	return (request.headers.get('x-forwarded-proto') ?? '').split(',')[0]?.trim().toLowerCase() === 'https';
+}

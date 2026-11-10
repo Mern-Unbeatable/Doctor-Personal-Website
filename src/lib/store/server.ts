@@ -1,15 +1,16 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { COLLECTIONS, SEEDS, loadCollection, type Appointment, type Patient } from './collections';
+import { dataDir } from './paths';
 import { seedAppointments, seedPatients } from './private-seeds';
 
 /** Server-only file access for the dashboard. Never import this from client code. */
 
-export const dataDir = (): string => process.env.CONTENT_DATA_DIR ?? path.join(process.cwd(), 'data');
+export { dataDir };
 
 /**
  * Editing writes files on the computer running the site. A host with a read-only disk
- * (such as Vercel) cannot do that, so editing is switched off there.
+ * (such as Vercel) cannot do that, so editing is switched off there. Set CONTENT_EDITING=off to lock it.
  */
 export function editingEnabled(): boolean {
 	return !process.env.VERCEL && process.env.CONTENT_EDITING !== 'off';
