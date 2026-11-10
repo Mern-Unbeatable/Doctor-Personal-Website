@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
 /** Server-only helpers for the doctor's private dashboard login. */
 
@@ -7,21 +7,28 @@ export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 const MIN_SECRET_LENGTH = 32;
 const SCRYPT_KEY_LENGTH = 64;
 
+/** The doctor's login. Give either `password` (plain text from DOCTOR_PASSWORD) or `passwordHash`. */
 export interface AuthConfig {
 	email: string;
-	passwordHash: string;
+	password?: string;
+	passwordHash?: string;
 	secret: string;
 }
 
 type Env = Record<string, string | undefined>;
 
-/** Reads the doctor's login from environment variables; null when it is not fully set up. */
+/**
+ * Reads the doctor's login from environment variables; null when it is not fully set up.
+ * DOCTOR_PASSWORD (plain text) is the simple way; DOCTOR_PASSWORD_HASH still works, and the plain
+ * password wins when both are set. The password is never trimmed, so spaces in it count.
+ */
 export function getAuthConfig(env: Env): AuthConfig | null {
 	const email = env.DOCTOR_EMAIL?.trim().toLowerCase();
-	const passwordHash = env.DOCTOR_PASSWORD_HASH?.trim();
+	const password = env.DOCTOR_PASSWORD && env.DOCTOR_PASSWORD.trim() !== '' ? env.DOCTOR_PASSWORD : undefined;
+	const passwordHash = env.DOCTOR_PASSWORD_HASH?.trim() || undefined;
 	const secret = env.AUTH_SECRET?.trim();
-	if (!email || !passwordHash || !secret || secret.length < MIN_SECRET_LENGTH) return null;
-	return { email, passwordHash, secret };
+	if (!email || !(password || passwordHash) || !secret || secret.length < MIN_SECRET_LENGTH) return null;
+	return { email, password, passwordHash, secret };
 }
 
 function derive(password: string, salt: Buffer): Promise<Buffer> {
@@ -46,9 +53,17 @@ export async function verifyPassword(password: string, stored: string): Promise<
 	return timingSafeEqual(actual, expected);
 }
 
+/** Constant-time comparison of two strings of any length. */
+function sameText(a: string, b: string): boolean {
+	return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+}
+
 /** Checks both fields, always doing the password work so timing does not reveal a wrong email. */
 export async function checkCredentials(config: AuthConfig, email: string, password: string): Promise<boolean> {
-	const passwordOk = await verifyPassword(password, config.passwordHash);
+	const passwordOk =
+		config.password !== undefined
+			? sameText(password, config.password)
+			: await verifyPassword(password, config.passwordHash ?? '');
 	const emailOk = email.trim().toLowerCase() === config.email;
 	return passwordOk && emailOk;
 }

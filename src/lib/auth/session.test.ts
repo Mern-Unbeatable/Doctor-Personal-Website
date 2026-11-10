@@ -77,6 +77,32 @@ describe('checkCredentials', () => {
 	});
 });
 
+describe('plain DOCTOR_PASSWORD (no hash needed)', () => {
+	test('is enough on its own, together with the email and a long secret', () => {
+		const config = getAuthConfig({ DOCTOR_EMAIL: 'Dr@Gmail.com', DOCTOR_PASSWORD: '123456', AUTH_SECRET: SECRET });
+		expect(config).toMatchObject({ email: 'dr@gmail.com', password: '123456' });
+		expect(getAuthConfig({ DOCTOR_EMAIL: 'dr@gmail.com', DOCTOR_PASSWORD: '123456', AUTH_SECRET: 'short' })).toBeNull();
+		expect(getAuthConfig({ DOCTOR_EMAIL: 'dr@gmail.com', DOCTOR_PASSWORD: '   ', AUTH_SECRET: SECRET })).toBeNull();
+	});
+
+	test('logs in with the exact password and email, and nothing else', async () => {
+		const config = { email: 'dr@gmail.com', password: '123456', secret: SECRET };
+		expect(await checkCredentials(config, 'DR@gmail.com', '123456')).toBe(true);
+		expect(await checkCredentials(config, 'dr@gmail.com', '1234567')).toBe(false);
+		expect(await checkCredentials(config, 'dr@gmail.com', '12345')).toBe(false);
+		expect(await checkCredentials(config, 'dr@gmail.com', '')).toBe(false);
+		expect(await checkCredentials(config, 'other@gmail.com', '123456')).toBe(false);
+	});
+
+	test('the plain password wins when both are set, and a hash still works on its own', async () => {
+		const both = getAuthConfig({ DOCTOR_EMAIL: 'dr@gmail.com', DOCTOR_PASSWORD: 'plain-one', DOCTOR_PASSWORD_HASH: await hashPassword('hashed-one'), AUTH_SECRET: SECRET })!;
+		expect(await checkCredentials(both, 'dr@gmail.com', 'plain-one')).toBe(true);
+		expect(await checkCredentials(both, 'dr@gmail.com', 'hashed-one')).toBe(false);
+		const hashOnly = getAuthConfig({ DOCTOR_EMAIL: 'dr@gmail.com', DOCTOR_PASSWORD_HASH: await hashPassword('hashed-one'), AUTH_SECRET: SECRET })!;
+		expect(await checkCredentials(hashOnly, 'dr@gmail.com', 'hashed-one')).toBe(true);
+	});
+});
+
 describe('rate limiter', () => {
 	test('blocks after the limit, then recovers when the window passes', () => {
 		const limiter = createRateLimiter(3, 1000);

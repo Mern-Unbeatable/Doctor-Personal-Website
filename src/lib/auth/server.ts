@@ -4,6 +4,7 @@ import { getAuthConfig, type AuthConfig } from './session';
 export function loadAuthConfig(): AuthConfig | null {
 	return getAuthConfig({
 		DOCTOR_EMAIL: process.env.DOCTOR_EMAIL ?? import.meta.env.DOCTOR_EMAIL,
+		DOCTOR_PASSWORD: process.env.DOCTOR_PASSWORD ?? import.meta.env.DOCTOR_PASSWORD,
 		DOCTOR_PASSWORD_HASH: process.env.DOCTOR_PASSWORD_HASH ?? import.meta.env.DOCTOR_PASSWORD_HASH,
 		AUTH_SECRET: process.env.AUTH_SECRET ?? import.meta.env.AUTH_SECRET,
 	});
