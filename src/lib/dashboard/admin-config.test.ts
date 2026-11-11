@@ -24,7 +24,9 @@ import {
 import { cleanValue } from './schema';
 import { getClinic } from '../store/collections';
 
-const ctx = { services: getServiceOptions() };
+/** The pages a home service card can open: every service page and every expertise page. */
+const pages = [...getServices().map((s) => ({ value: s.href, label: s.title })), ...getExpertise().map((e) => ({ value: e.href, label: e.title }))];
+const ctx = { services: getServiceOptions(), pages };
 
 const seeds: Record<string, readonly { id: string }[]> = {
 	blog: getBlogPosts(),

@@ -188,7 +188,7 @@ test.describe('pagination', () => {
 		const total = await cards(page).count();
 		expect(total, 'demo data has more than one page').toBeGreaterThan(PAGE_SIZE);
 		await expect(visibleCards(page)).toHaveCount(PAGE_SIZE);
-		await expect(summary(page)).toHaveText(`Showing 1–${PAGE_SIZE} of ${total}`);
+		await expect(summary(page)).toHaveText(`Showing 1 - ${PAGE_SIZE} of ${total}`);
 		await expect(pager(page)).toBeVisible();
 		const nav = page.getByRole('navigation', { name: 'Pagination' });
 		await expect(nav).toBeVisible();
@@ -236,7 +236,7 @@ test.describe('pagination', () => {
 		const firstTitle = await visibleCards(page).first().locator('[data-record-title]').innerText();
 
 		await nav.getByRole('button', { name: 'Next page' }).click();
-		await expect(summary(page)).toHaveText(`Showing ${PAGE_SIZE + 1}–${Math.min(total, PAGE_SIZE * 2)} of ${total}`);
+		await expect(summary(page)).toHaveText(`Showing ${PAGE_SIZE + 1} - ${Math.min(total, PAGE_SIZE * 2)} of ${total}`);
 		await expect(visibleCards(page)).toHaveCount(Math.min(PAGE_SIZE, total - PAGE_SIZE));
 		await expect(visibleCards(page).first().locator('[data-record-title]')).not.toHaveText(firstTitle);
 		await expect(nav.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
@@ -247,7 +247,7 @@ test.describe('pagination', () => {
 
 		await nav.getByRole('button', { name: 'Previous page' }).click();
 		await nav.getByRole('button', { name: 'Page 1' }).click();
-		await expect(summary(page)).toHaveText(`Showing 1–${PAGE_SIZE} of ${total}`);
+		await expect(summary(page)).toHaveText(`Showing 1 - ${PAGE_SIZE} of ${total}`);
 		await expect(visibleCards(page).first().locator('[data-record-title]')).toHaveText(firstTitle);
 	});
 
@@ -261,7 +261,7 @@ test.describe('pagination', () => {
 		const pendingTab = page.locator('[data-filter-tab="pending"]');
 		const pending = Number((await pendingTab.innerText()).replace(/\D/g, ''));
 		await pendingTab.click();
-		await expect(summary(page)).toHaveText(`Showing 1–${pending} of ${pending}`);
+		await expect(summary(page)).toHaveText(`Showing 1 - ${pending} of ${pending}`);
 		await expect(visibleCards(page)).toHaveCount(pending);
 		await expect(pager(page)).toBeHidden(); // one page only: no pager
 
@@ -274,7 +274,7 @@ test.describe('pagination', () => {
 		await expect(summary(page)).toHaveText('');
 
 		await page.fill('[data-filter-search]', '');
-		await expect(summary(page)).toContainText(`Showing 1–${PAGE_SIZE}`);
+		await expect(summary(page)).toContainText(`Showing 1 - ${PAGE_SIZE}`);
 	});
 
 	test('a list that fits on one page has no pager and shows everything', async ({ page }) => {

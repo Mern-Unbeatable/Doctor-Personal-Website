@@ -59,7 +59,11 @@ test.describe('blog: create, edit, delete', () => {
 		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
 		await page.fill('[data-field][data-key="readTime"] [data-input]', '3 min read');
 		const image = page.locator('[data-field][data-key="image"]');
-		await image.locator('[data-image-src]').fill('/assets/article-diabetes.webp');
+		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does
+		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
+			el.value = '/assets/article-diabetes.webp';
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		});
 		await image.locator('[data-image-alt]').fill('A doctor talking about sleep');
 		await page.fill('[data-field][data-key="intro"] [data-input]', 'Good sleep protects your heart and your mood.');
 

@@ -89,12 +89,13 @@ const image = field.type === 'image' ? asObject(value) : {};
 				<textarea data-input hidden disabled={disabled} tabindex="-1" aria-hidden="true">{asList(value).join('\n')}</textarea>
 				<ul data-lines-list class="m-0 flex list-none flex-col gap-2 p-0">
 					{(translating ? asList(reference) : asList(value).length > 0 ? asList(value) : ['']).map((item, index) => (
-						<li data-line-row class="flex items-center gap-2">
+						<li data-line-row class:list={['flex gap-2', translating ? 'flex-col gap-1' : 'items-center']}>
+							{translating ? <span data-reference class="text-xs text-muted">{asText(item)}</span> : null}
 							<input
 								type="text"
 								data-line
 								value={translating ? asText(asList(value)[index]) : asText(item)}
-								placeholder={translating ? asText(item) : field.placeholder ?? 'Item'}
+								placeholder={translating ? 'বাংলা' : field.placeholder ?? 'Item'}
 								aria-label={`${field.label} ${index + 1}`}
 								disabled={disabled}
 								class={INPUT_CLASS}
@@ -151,7 +152,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 							<span data-image-status class="text-xs text-muted" role="status" />
 						</span>
 						<input
-							type="text"
+							type="hidden"
 							data-image-src
 							value={asText(image.src)}
 							placeholder="/assets/photo.webp or https://..."
@@ -242,7 +243,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 			</div>
 		) : null
 	}
-	{translating && referenceText !== '' && !('fields' in field) ? <p data-reference class="m-0 line-clamp-3 whitespace-pre-line text-xs text-muted"><span class="font-medium text-brand">English:</span> {referenceText}</p> : null}
+	{translating && referenceText !== '' && !('fields' in field) && field.type !== 'lines' ? <p data-reference class="m-0 line-clamp-3 whitespace-pre-line text-xs text-muted"><span class="font-medium text-brand">English:</span> {referenceText}</p> : null}
 	{field.hint && field.type !== 'boolean' ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
 	{field.type === 'boolean' && field.hint ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
 	<p data-error hidden role="alert" class="m-0 text-sm font-medium text-ink"></p>

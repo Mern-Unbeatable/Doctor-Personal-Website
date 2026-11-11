@@ -10,7 +10,7 @@ import { localePath } from '../../../lib/i18n/locale';
 import { listRecords } from '../../../lib/store/admin-api';
 import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
-import type { FeaturedService } from '../../../lib/store/collections';
+import { getExpertise, getServices, type FeaturedService } from '../../../lib/store/collections';
 import { SITE_BRAND } from '../../../lib/site/nav';
 
 export const prerender = false;
@@ -26,7 +26,11 @@ if (!found) Astro.response.status = 404;
 
 const canEdit = editingEnabled();
 const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
-const ctx = { services };
+const pages = [
+	...getServices().map((s) => ({ value: s.href, label: `Service: ${s.title}` })),
+	...getExpertise().map((e) => ({ value: e.href, label: `Expertise: ${e.title}` })),
+];
+const ctx = { services, pages };
 
 // A record with a Bangla version is edited in two tabs: English (the record) and Bangla (its translation).
 const hasBangla = Boolean(config?.bn) && !isNew;
@@ -61,7 +65,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 		) : (
 			<>
 				<nav aria-label="Breadcrumb" class="mb-4">
-					<a href={listHref} data-back class="inline-flex items-center gap-2 text-sm font-medium text-brand no-underline hover:underline">
+					<a href={listHref} data-back class="inline-flex items-center gap-2 text-sm font-medium text-brand no-underline transition hover:text-feature">
 						<DashboardIcon name="chevrons-left" class="size-4" />
 						{config.label}
 					</a>

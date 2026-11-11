@@ -21,6 +21,8 @@ export interface Column<T> {
 export interface AdminContext {
 	/** Service names for the appointment dropdown. */
 	services: readonly string[];
+	/** The pages a home service card can open (service and expertise pages), as a ready list to choose from. */
+	pages?: readonly { value: string; label: string }[];
 }
 
 export interface AdminConfig<T extends { id: string } = { id: string }> {
@@ -63,7 +65,7 @@ const imageField = (key = 'image', label = 'Image', required = true): Field => (
 	label,
 	type: 'image',
 	required,
-	hint: 'Upload a photo (it is converted to a fast WebP) or paste a link.',
+	hint: 'Click Upload photo to choose a picture. It is resized automatically.',
 });
 
 type TextExtra = Partial<Omit<TextField, 'type' | 'key' | 'label'>>;
@@ -125,7 +127,7 @@ const altGroup = (): Field => ({
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
 const rows = (key: string, label: string, itemLabel: string, fields: Field[]): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields });
 
-const SAME_LINES = 'Each box is the Bangla of the English item shown above it. To add or remove an item, do it in the English tab first; its Bangla box then appears here.';
+const SAME_LINES = 'To add or remove an item, use the English tab.';
 
 const BANGLA_FORMS: Record<string, BanglaForm> = {
 	blog: {
@@ -412,9 +414,9 @@ const featuredServices: AdminConfig<FeaturedService> = {
 	description: 'The service cards in the carousel on the home page. They also fill the booking form dropdown.',
 	group: 'website',
 	icon: 'stethoscope',
-	fields: () => [
+	fields: (ctx) => [
 		text('title', 'Title', { required: true, hint: 'Also shown in the booking form dropdown.' }),
-		text('href', 'Link', { required: true, placeholder: '/services/general-medicine-consultation', hint: 'A page on this website, starting with /' }),
+		{ key: 'href', label: 'Page it opens', type: 'select', required: true, options: ctx.pages ?? [], hint: 'The page that opens when a visitor clicks this card.' },
 		imageField(),
 	],
 	toForm: (s) => ({ title: s.title, href: s.href, image: s.image }),

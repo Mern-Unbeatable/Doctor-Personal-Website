@@ -80,7 +80,7 @@
 
 			if (summary) {
 				const range = pageRange(page, matches.length, size);
-				summary.textContent = matches.length === 0 ? '' : `Showing ${range.from}–${range.to} of ${range.total}`;
+				summary.textContent = matches.length === 0 ? '' : `Showing ${range.from} - ${range.to} of ${range.total}`;
 			}
 			empty?.classList.toggle('hidden', matches.length > 0);
 			drawPager(pages);
