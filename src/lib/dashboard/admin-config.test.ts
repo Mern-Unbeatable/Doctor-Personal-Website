@@ -132,6 +132,21 @@ describe('creating records', () => {
 		expect(next.filter((p) => (p as unknown as { featured: boolean }).featured)).toHaveLength(1);
 	});
 
+	test('a fee plan button asks only for its text; the link is kept automatically', () => {
+		const config = getAdminConfig('fees') as AdminConfig;
+		const cta = config.fields(ctx).find((f) => f.key === 'cta') as unknown as { fields: { key: string }[] };
+		expect(cta.fields.map((f) => f.key)).toEqual(['label']);
+
+		// a new plan opens the booking form
+		const created = config.fromForm({ name: 'Plan', price: '$10', period: '/visit', features: ['A'], cta: { label: 'Start' } }, undefined, []) as unknown as { cta: { label: string; href: string } };
+		expect(created.cta).toEqual({ label: 'Start', href: '/book-appointment' });
+
+		// an existing plan keeps whatever link it already has
+		const plan = { ...getFeePlans()[0]!, cta: { label: 'Old', href: '/contact' } };
+		const updated = config.fromForm({ ...config.toForm(plan), cta: { label: 'New' } }, plan, [plan]) as unknown as { cta: { label: string; href: string } };
+		expect(updated.cta).toEqual({ label: 'New', href: '/contact' });
+	});
+
 	test('reviews store the rating as a one-decimal string', () => {
 		const config = getAdminConfig('reviews') as AdminConfig;
 		const { value } = cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', role: '', rating: '4.76' });

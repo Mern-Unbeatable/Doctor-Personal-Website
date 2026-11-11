@@ -125,7 +125,7 @@ const altGroup = (): Field => ({
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
 const rows = (key: string, label: string, itemLabel: string, fields: Field[]): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields });
 
-const SAME_LINES = 'One item per line, in the same order as the English list.';
+const SAME_LINES = 'Each box is the Bangla of the English item shown above it. To add or remove an item, do it in the English tab first; its Bangla box then appears here.';
 
 const BANGLA_FORMS: Record<string, BanglaForm> = {
 	blog: {
@@ -516,10 +516,11 @@ const fees: AdminConfig<FeePlan> = {
 			key: 'cta',
 			label: 'Button',
 			type: 'group',
-			fields: [text('label', 'Button text', { required: true, placeholder: 'Book Appointment' }), text('href', 'Button link', { required: true, placeholder: '/book-appointment' })],
+			// The button always opens the booking form, so the doctor only writes its text; the link is kept automatically.
+			fields: [text('label', 'Button text', { required: true, placeholder: 'Book Appointment' })],
 		},
 	],
-	toForm: (p) => ({ name: p.name, price: p.price, period: p.period, featured: p.featured, includesLabel: p.includesLabel, features: p.features, cta: p.cta }),
+	toForm: (p) => ({ name: p.name, price: p.price, period: p.period, featured: p.featured, includesLabel: p.includesLabel, features: p.features, cta: { label: p.cta.label } }),
 	fromForm: (v, existing, all) => {
 		const name = asString(v.name);
 		return {
@@ -530,7 +531,7 @@ const fees: AdminConfig<FeePlan> = {
 			featured: v.featured === true,
 			includesLabel: asString(v.includesLabel) || "What's included:",
 			features: asArray(v.features),
-			cta: v.cta as FeePlan['cta'],
+			cta: { label: asString((v.cta as { label?: unknown } | undefined)?.label), href: existing?.cta.href || '/book-appointment' },
 		};
 	},
 	afterSave: (items, saved) => (saved.featured ? items.map((p) => (p.id === saved.id ? p : { ...p, featured: false })) : items),
