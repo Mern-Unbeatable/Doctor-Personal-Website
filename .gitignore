@@ -39,3 +39,6 @@ scripts/webp-rename-map.json
 data/appointments.json
 data/patients.json
 data/*.tmp
+
+# live content saved from the dashboard (kept on the server, never committed)
+/data/

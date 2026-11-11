@@ -511,7 +511,7 @@ const fees: AdminConfig<FeePlan> = {
 		text('period', 'Per', { required: true, placeholder: '/visit' }),
 		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'Only one plan can be highlighted.' },
 		text('includesLabel', 'List heading', { placeholder: "What's included:" }),
-		{ ...lines('features', 'What is included'), required: true },
+		{ ...lines('features', 'What is included (the + list on the card)', 'One item per line. Each line becomes one + item on this plan card on the home page.'), required: true },
 		{
 			key: 'cta',
 			label: 'Button',
@@ -537,7 +537,7 @@ const fees: AdminConfig<FeePlan> = {
 	columns: [
 		{ label: 'Plan', kind: 'strong', value: (p) => p.name },
 		{ label: 'Price', value: (p) => `${p.price}${p.period}` },
-		{ label: 'Features', value: (p) => `${p.features.length} items` },
+		{ label: 'What is included', value: (p) => p.features.join(', ') },
 		{ label: 'Highlight', kind: 'badge', value: (p) => (p.featured ? 'Featured' : '-'), tone: (p) => (p.featured ? 'confirmed' : 'cancelled') },
 	],
 	searchText: (p) => `${p.name} ${p.price}`,
