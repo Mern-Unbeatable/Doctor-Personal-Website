@@ -16,8 +16,7 @@ export const siteBn: Loose<typeof Site> = {
 };
 
 export const heroBn: Loose<typeof Hero> = {
-	HERO_TITLE: 'ডা. টমাসকে জানুন',
-	HERO_IMAGE: { alt: 'সাদা অ্যাপ্রন ও চশমা পরা হাস্যোজ্জ্বল ডা. টমাস, হাতে ক্লিপবোর্ড ও কলম' },
+	HERO_TITLE: 'ডা. টমাসকে জানুন',	HERO_IMAGE: { alt: 'সাদা অ্যাপ্রন ও চশমা পরা হাস্যোজ্জ্বল ডা. টমাস, হাতে ক্লিপবোর্ড ও কলম' },
 	HERO_PRIMARY_CTA: { label: 'অ্যাপয়েন্টমেন্ট নিন' },
 	HERO_STATS: [
 		{ value: '১০ হাজার+', label: 'সন্তুষ্ট রোগী' },
