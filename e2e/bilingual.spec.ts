@@ -56,9 +56,11 @@ test.describe('Bangla website', () => {
 
 	test('the navigation bar fits at every phone and tablet width, in both languages', async ({ page }) => {
 		for (const path of ['/', '/bn', '/bn/about']) {
+			await page.goto(path);
+			// Text sizes depend on the web fonts, so measure once they have loaded.
+			await page.evaluate(() => document.fonts.ready);
 			for (const width of [320, 360, 375, 390, 425, 440, 460, 480, 600, 768, 1020]) {
 				await page.setViewportSize({ width, height: 800 });
-				await page.goto(path);
 				const result = await page.evaluate(() => {
 					const bar = document.querySelector('[data-navbar-bar]')!.getBoundingClientRect();
 					const parts = [...document.querySelectorAll('[data-navbar-bar] a, [data-navbar-bar] button, [data-lang-switch]')].filter((el) => (el as HTMLElement).offsetParent !== null);
@@ -71,6 +73,52 @@ test.describe('Bangla website', () => {
 				expect(result.outside, `${path} at ${width}px`).toEqual([]);
 				expect(result.sideways, `${path} at ${width}px`).toBe(false);
 			}
+		}
+	});
+
+	test('the menu links stay exactly in the middle of the bar from laptop width, in both languages, with the switch at the right end', async ({ page }) => {
+		for (const path of ['/about', '/bn/about', '/', '/bn']) {
+			await page.goto(path);
+			// Text sizes depend on the web fonts, so measure once they have loaded.
+			await page.evaluate(() => document.fonts.ready);
+			for (const width of [1920, 1440, 1280, 1020]) {
+				await page.setViewportSize({ width, height: 800 });
+				const r = await page.evaluate(() => {
+					const bar = document.querySelector('[data-navbar-bar]')!.getBoundingClientRect();
+					const links = [...document.querySelectorAll('nav[aria-label] [data-navbar-link]')].filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect());
+					const left = Math.min(...links.map((l) => l.left));
+					const right = Math.max(...links.map((l) => l.right));
+					const switcher = document.querySelector('[data-lang-switch]')!.getBoundingClientRect();
+					const contact = document.querySelector('[data-navbar-bar] a[href$="/contact"]')!.getBoundingClientRect();
+					const brand = document.querySelector('[data-navbar-brand]')!.getBoundingClientRect();
+					return {
+						offCentre: Math.abs((left + right) / 2 - (bar.left + bar.right) / 2),
+						gapToSwitch: switcher.left - right,
+						gapToBrand: left - brand.right,
+						switchBeforeContact: switcher.right <= contact.left,
+						contactAtEnd: bar.right - contact.right,
+					};
+				});
+				const label = path + ' at ' + width + 'px';
+				expect(r.offCentre, label + ': links centred').toBeLessThanOrEqual(1.5);
+				expect(r.gapToSwitch, label + ': links clear of the switch').toBeGreaterThanOrEqual(24);
+				expect(r.gapToBrand, label + ': links clear of the name').toBeGreaterThanOrEqual(8);
+				expect(r.switchBeforeContact, label).toBe(true);
+				expect(r.contactAtEnd, label + ': Contact keeps its edge').toBeGreaterThanOrEqual(11);
+			}
+		}
+	});
+
+	test('on a tablet the links, the switch and Contact fit side by side without touching', async ({ page }) => {
+		for (const path of ['/about', '/bn/about']) {
+			await page.setViewportSize({ width: 768, height: 800 });
+			await page.goto(path);
+			const gap = await page.evaluate(() => {
+				const links = [...document.querySelectorAll('nav[aria-label] [data-navbar-link]')].filter((e) => (e as HTMLElement).offsetParent).map((e) => e.getBoundingClientRect());
+				const right = Math.max(...links.map((l) => l.right));
+				return document.querySelector('[data-lang-switch]')!.getBoundingClientRect().left - right;
+			});
+			expect(gap, path).toBeGreaterThanOrEqual(8);
 		}
 	});
 

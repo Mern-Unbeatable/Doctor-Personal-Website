@@ -39,7 +39,9 @@ function isActiveNav(href: string) {
 		<div
 			data-navbar-bar
 			class:list={[
-				'relative flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(20_20_20/0.08)] md:px-6',
+				// From laptop width the bar is three columns (name | links | language + Contact) so the links stay exactly in the middle,
+				// however wide the right-hand group is.
+				'relative flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 shadow-[0_8px_24px_rgb(20_20_20/0.08)] md:px-6 laptop:grid laptop:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
 				isOverlay ? '' : 'mt-6 mb-3',
 			]}
 		>
@@ -75,7 +77,7 @@ function isActiveNav(href: string) {
 			</nav>
 
 			<!-- On a phone these two sit together on the right; the language switch and Contact button stay together at the right end. -->
-			<div class="flex shrink-0 items-center gap-2 md:gap-3">
+			<div class="flex shrink-0 items-center gap-2 md:gap-3 laptop:justify-self-end">
 				<!-- Language: the current one is a solid pill, the other one is a link to the same page. -->
 				<div
 					role="group"
@@ -106,13 +108,13 @@ function isActiveNav(href: string) {
 					}
 				</div>
 
-				<!-- The Contact button joins the bar from 460px (it needs the room once the language switch is there); on smaller phones it lives in the menu. -->
+				<!-- The Contact button joins the bar from 480px (it needs the room once the language switch is there); on smaller phones it lives in the menu. -->
 				<ButtonLink
 					href={SITE_CONTACT_CTA.href}
 					label={SITE_CONTACT_CTA.label}
 					shortLabel={SITE_CONTACT_CTA.shortLabel}
 					variant="outline"
-					class="shrink-0 max-[459px]:hidden"
+					class="shrink-0 max-[479px]:hidden"
 				/>
 
 				<button
@@ -165,7 +167,7 @@ function isActiveNav(href: string) {
 							);
 						})
 					}
-					<div class="mt-1 border-t border-line pt-3 min-[460px]:hidden">
+					<div class="mt-1 border-t border-line pt-3 min-[480px]:hidden">
 						<ButtonLink href={SITE_CONTACT_CTA.href} label={SITE_CONTACT_CTA.label} variant="primary" class="w-full" />
 					</div>
 				</nav>

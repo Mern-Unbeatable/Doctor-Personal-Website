@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 const WIDTHS = [1440, 1020, 768, 425, 375, 320] as const;
 const PHONES = [425, 375, 320] as const;
 /** The Contact button sits in the bar from this width; below it, it lives in the menu (the language switch needs the room). */
-const CONTACT_IN_BAR_FROM = 460;
+const CONTACT_IN_BAR_FROM = 480;
 
 type Rect = { x: number; y: number; width: number; height: number };
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
