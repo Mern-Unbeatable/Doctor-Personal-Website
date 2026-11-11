@@ -4,7 +4,7 @@ import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as articlesBase from '../../lib/articles/content';
 import { articlesBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getBlogPosts } from '../../lib/store/collections';
 const { ARTICLES_COUNT, ARTICLES_CARD_CTA, ARTICLES_CTA, ARTICLES_HEADING, ARTICLES_LAYOUT } = content(Astro, articlesBase, articlesBn);
 
@@ -24,7 +24,7 @@ const META_SEPARATOR = ' | ';
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10 laptop:mb-12">
 			<h2
 				id={ARTICLES_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,3.8vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{ARTICLES_HEADING}
 			</h2>

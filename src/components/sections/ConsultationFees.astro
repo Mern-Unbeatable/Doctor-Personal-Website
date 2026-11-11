@@ -4,7 +4,7 @@ import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as feesBase from '../../lib/fees/content';
 import { feesBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFeePlans } from '../../lib/store/collections';
 const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, splitPrice } = content(Astro, feesBase, feesBn);
 const locale = getLocale(Astro);
@@ -20,7 +20,7 @@ const FEE_PLANS = getFeePlans(locale);
 		<header class="mx-auto mb-12 max-w-2xl text-center md:mb-14 laptop:mb-20">
 			<h2
 				id={FEES_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2.25rem,4vw,3.8rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{FEES_HEADING}
 			</h2>

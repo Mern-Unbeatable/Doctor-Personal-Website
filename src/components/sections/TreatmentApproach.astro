@@ -5,7 +5,7 @@ import { content } from '../../lib/i18n/use';
  */
 import * as treatmentBase from '../../lib/treatment-approach/content';
 import { treatmentBn } from '../../lib/i18n/bn/home';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_LAYOUT, TREATMENT_APPROACH_PARAGRAPHS } = content(Astro, treatmentBase, treatmentBn);
 ---
 
@@ -18,7 +18,7 @@ const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_LAYOUT, TREATMENT_APPROAC
 		<div class="w-full">
 			<h2
 				id={TREATMENT_APPROACH_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2.25rem,4.5vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{TREATMENT_APPROACH_HEADING}
 			</h2>

@@ -6,7 +6,7 @@ import AppointmentForm from '../ui/AppointmentForm.svelte';
 import SocialIcon from '../ui/SocialIcon.svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { emailHref, getClinic, getServiceChoices, phoneHref } from '../../lib/store/collections';
 const { CONTACT_HEADING, CONTACT_HOURS, CONTACT_IMAGE, CONTACT_LAYOUT, CONTACT_LOCATION, CONTACT_SUBTITLE, CONTACT_SUPPORT, CONTACT_FORM } = content(Astro, contactBase, contactBn);
 const locale = getLocale(Astro);
@@ -126,7 +126,7 @@ const ui = getUi(Astro);
 				<header class="mb-8 shrink-0 laptop:mb-12">
 					<h2
 						id={CONTACT_LAYOUT.headingId}
-						class="m-0 font-display text-[clamp(1.85rem,3.4vw,3rem)] font-bold leading-none tracking-[-0.03em] text-surface"
+						class:list={[SECTION_HEADING, 'text-surface']}
 					>
 						{CONTACT_HEADING}
 					</h2>

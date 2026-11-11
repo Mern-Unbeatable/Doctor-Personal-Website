@@ -3,7 +3,7 @@ import { content } from '../../lib/i18n/use';
 import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
 import * as whyChooseBase from '../../lib/why-choose/content';
 import { whyChooseBn } from '../../lib/i18n/bn/home';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, WHY_CHOOSE_LAYOUT } = content(Astro, whyChooseBase, whyChooseBn);
 ---
 
@@ -18,7 +18,7 @@ const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, WHY_CHOOSE_
 		>
 			<h2
 				id={WHY_CHOOSE_LAYOUT.headingId}
-				class="m-0 max-w-[14ch] font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{WHY_CHOOSE_HEADING}
 			</h2>

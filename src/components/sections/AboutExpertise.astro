@@ -6,7 +6,7 @@ import { content } from '../../lib/i18n/use';
  */
 import * as aboutBase from '../../lib/about/content';
 import { aboutBn } from '../../lib/i18n/bn/home';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 const { ABOUT_EXPERTISE_HEADING, ABOUT_EXPERTISE_IMAGE, ABOUT_EXPERTISE_INTRO, ABOUT_EXPERTISE_ITEMS, ABOUT_EXPERTISE_LAYOUT } = content(Astro, aboutBase, aboutBn);
 ---
 
@@ -22,7 +22,7 @@ const { ABOUT_EXPERTISE_HEADING, ABOUT_EXPERTISE_IMAGE, ABOUT_EXPERTISE_INTRO, A
 			<div class="flex w-full flex-col justify-center laptop:flex-1">
 				<h2
 					id={ABOUT_EXPERTISE_LAYOUT.headingId}
-					class="m-0 font-display text-[clamp(1.85rem,3.8vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink"
+					class:list={[SECTION_HEADING, 'text-ink']}
 				>
 					{ABOUT_EXPERTISE_HEADING}
 				</h2>

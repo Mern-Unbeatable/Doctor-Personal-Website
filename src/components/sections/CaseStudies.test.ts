@@ -1,3 +1,4 @@
+import { SECTION_HEADING } from '../../lib/ui/classes';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
@@ -40,10 +41,9 @@ describe('CaseStudies: header', () => {
 		expect(html).toContain(CASE_STUDIES_HEADING);
 	});
 
-	test('heading is medium-weight, not heavy bold', () => {
+	test('heading uses the one shared section-heading style', () => {
 		const tag = openingTag(html, `id="${CASE_STUDIES_LAYOUT.headingId}"`);
-		expect(tag).toContain('font-semibold');
-		expect(tag).not.toContain('font-bold');
+		expect(tag).toContain(SECTION_HEADING);
 	});
 
 	test('"More Case Study" is one dark button with an inline arrow, no inset badge', () => {

@@ -4,7 +4,7 @@ import { getLocale } from '../../lib/i18n/locale';
 import { content } from '../../lib/i18n/use';
 import * as reviewsBase from '../../lib/reviews/content';
 import { reviewsBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getReviews } from '../../lib/store/collections';
 const { REVIEWS_HEADING, REVIEWS_LAYOUT } = content(Astro, reviewsBase, reviewsBn);
 const locale = getLocale(Astro);
@@ -53,7 +53,7 @@ const ui = getUi(Astro);
 				<div class="flex shrink-0 flex-col justify-between gap-8 laptop:w-[min(34%,23rem)]">
 					<h2
 						id={REVIEWS_LAYOUT.headingId}
-						class="m-0 font-display text-[clamp(2rem,3.4vw,3rem)] font-semibold leading-[1.17] tracking-[-0.03em] text-surface"
+						class:list={[SECTION_HEADING, 'text-surface']}
 					>
 						{REVIEWS_HEADING.line1}<br />{REVIEWS_HEADING.line2}
 					</h2>

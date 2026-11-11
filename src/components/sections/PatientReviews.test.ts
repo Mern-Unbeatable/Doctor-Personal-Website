@@ -1,3 +1,4 @@
+import { SECTION_HEADING } from '../../lib/ui/classes';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
@@ -39,11 +40,10 @@ describe('PatientReviews: panel', () => {
 		expect(html).toContain(REVIEWS_HEADING.line2);
 	});
 
-	test('heading is mint and semibold, not heavy white bold', () => {
+	test('heading is mint and uses the one shared section-heading style', () => {
 		const tag = openingTag(html, `id="${REVIEWS_LAYOUT.headingId}"`);
 		expect(tag).toContain('text-surface');
-		expect(tag).toContain('font-semibold');
-		expect(tag).not.toContain('font-bold');
+		expect(tag).toContain(SECTION_HEADING);
 	});
 
 	test('panel is tall and lets the cards bleed off the right edge on laptop widths', () => {

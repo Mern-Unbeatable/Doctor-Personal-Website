@@ -65,7 +65,7 @@ export const contactBn: Loose<typeof Contact> = {
 	},
 	CONTACT_PAGE_TITLE: 'যোগাযোগ',
 	CONTACT_PAGE_CARDS: [
-		{ label: 'যোগাযোগ করুন—আমি আছি সাহায্যের জন্য' },
+		{ label: 'যোগাযোগ করুন, আমি আছি সাহায্যের জন্য' },
 		{ label: 'নির্দ্বিধায় ইমেইল করুন' },
 		{ label: 'আমাকে কোথায় খুঁজে পাবেন?', value: 'ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র' },
 	],

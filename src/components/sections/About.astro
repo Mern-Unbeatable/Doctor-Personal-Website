@@ -3,7 +3,7 @@ import { content } from '../../lib/i18n/use';
 import ButtonLink from '../ui/ButtonLink.svelte';
 import * as aboutBase from '../../lib/about/content';
 import { aboutBn } from '../../lib/i18n/bn/home';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 const { ABOUT_CTA, ABOUT_DESCRIPTION, ABOUT_HEADING, ABOUT_IMAGE, ABOUT_LAYOUT } = content(Astro, aboutBase, aboutBn);
 ---
 
@@ -36,7 +36,7 @@ const { ABOUT_CTA, ABOUT_DESCRIPTION, ABOUT_HEADING, ABOUT_IMAGE, ABOUT_LAYOUT }
 			>
 				<h2
 					id={ABOUT_LAYOUT.headingId}
-					class="m-0 font-display text-[clamp(2.75rem,5vw,3.75rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+					class:list={[SECTION_HEADING, 'text-ink']}
 				>
 					{ABOUT_HEADING}
 				</h2>

@@ -4,7 +4,7 @@ import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as expertiseBase from '../../lib/expertise/content';
 import { expertiseBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getExpertise } from '../../lib/store/collections';
 const { EXPERTISE_CTA, EXPERTISE_HEADING, EXPERTISE_LAYOUT } = content(Astro, expertiseBase, expertiseBn);
 const locale = getLocale(Astro);
@@ -20,7 +20,7 @@ const EXPERTISE_CARDS = getExpertise(locale).slice(0, 3);
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-12 laptop:mb-20">
 			<h2
 				id={EXPERTISE_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,4vw,3.8rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{EXPERTISE_HEADING}
 			</h2>

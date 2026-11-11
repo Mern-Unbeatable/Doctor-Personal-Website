@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as faqBase from '../../lib/faq/content';
 import { faqBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFaqItems } from '../../lib/store/collections';
 const { FAQ_CTA, FAQ_DEFAULT_OPEN_ID, FAQ_HEADING, FAQ_LAYOUT } = content(Astro, faqBase, faqBn);
 const locale = getLocale(Astro);
@@ -25,7 +25,7 @@ const FAQ_ITEMS = getFaqItems(locale).slice(0, 4);
 			<div class="flex flex-col items-start gap-8">
 				<h2
 					id={FAQ_LAYOUT.headingId}
-					class="m-0 font-display text-[clamp(2rem,3.1vw,3rem)] font-bold leading-none tracking-[-0.03em] text-ink"
+					class:list={[SECTION_HEADING, 'text-ink']}
 				>
 					{FAQ_HEADING}
 				</h2>

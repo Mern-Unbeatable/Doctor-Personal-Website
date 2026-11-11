@@ -4,7 +4,7 @@ import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as casesBase from '../../lib/case-studies/content';
 import { casesBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getCaseStudies } from '../../lib/store/collections';
 const { CASE_STUDIES_CARD_CTA, CASE_STUDIES_CTA, CASE_STUDIES_HEADING, CASE_STUDIES_LAYOUT } = content(Astro, casesBase, casesBn);
 const locale = getLocale(Astro);
@@ -20,7 +20,7 @@ const CASE_STUDIES = getCaseStudies(locale).slice(0, 2);
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-10 laptop:mb-12">
 			<h2
 				id={CASE_STUDIES_LAYOUT.headingId}
-				class="m-0 font-display text-[clamp(2rem,3.8vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] text-ink"
+				class:list={[SECTION_HEADING, 'text-ink']}
 			>
 				{CASE_STUDIES_HEADING}
 			</h2>

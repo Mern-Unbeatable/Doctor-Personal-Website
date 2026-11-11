@@ -1,3 +1,4 @@
+import { SECTION_HEADING } from '../../lib/ui/classes';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
@@ -44,10 +45,9 @@ describe('ReadArticles: header', () => {
 		expect(html).toContain(ARTICLES_HEADING);
 	});
 
-	test('heading is medium-weight, not heavy bold', () => {
+	test('heading uses the one shared section-heading style', () => {
 		const tag = openingTag(html, `id="${ARTICLES_LAYOUT.headingId}"`);
-		expect(tag).toContain('font-semibold');
-		expect(tag).not.toContain('font-bold');
+		expect(tag).toContain(SECTION_HEADING);
 	});
 
 	test('"Read More" is one dark button with an inline arrow, no inset badge', () => {

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as about from '../../about/content';
 import * as book from '../../book-appointment/content';
@@ -193,5 +195,25 @@ describe('spelling and punctuation rules (Bangla Academy)', () => {
 
 	test('the word for "heart disease" is spelled the same way everywhere', () => {
 		for (const { path, text } of everything) expect(text.includes('হৃদ্রোগ'), path).toBe(false);
+	});
+});
+
+describe('no long dashes in the website text', () => {
+	/** Source files that hold text visitors read: the content modules, the translations and the page components. */
+	function sourceFiles(dir: string): string[] {
+		return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+			const full = path.join(dir, entry.name);
+			if (entry.isDirectory()) return entry.name === 'dashboard' ? [] : sourceFiles(full);
+			return /\.(ts|astro|svelte)$/.test(entry.name) && !/\.test\./.test(entry.name) ? [full] : [];
+		});
+	}
+
+	test('neither English nor Bangla uses an em dash or an en dash (it reads like machine-written text)', () => {
+		const files = [...sourceFiles('src/lib'), ...sourceFiles('src/components'), ...sourceFiles('src/pages')].filter(
+			(file) => !file.includes(`${path.sep}dashboard${path.sep}`),
+		);
+		expect(files.length).toBeGreaterThan(50);
+		const offenders = files.filter((file) => /[\u2013\u2014]/.test(readFileSync(file, 'utf8')));
+		expect(offenders).toEqual([]);
 	});
 });

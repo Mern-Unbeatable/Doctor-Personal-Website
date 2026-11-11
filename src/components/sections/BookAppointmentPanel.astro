@@ -1,4 +1,5 @@
 ---
+import { SECTION_HEADING } from '../../lib/ui/classes';
 import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import * as contactBase from '../../lib/contact/content';
@@ -36,7 +37,7 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 		<header class="mb-5 shrink-0 xs:mb-6">
 			<h2
 				id={BOOK_APPOINTMENT_LAYOUT.formId}
-				class="m-0 font-display text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-none tracking-[-0.03em]"
+				class:list={[SECTION_HEADING]}
 			>
 				{CONTACT_HEADING}
 			</h2>

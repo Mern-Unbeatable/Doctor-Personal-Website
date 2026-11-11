@@ -5,7 +5,7 @@ import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as servicesBase from '../../lib/services/content';
 import { servicesBn } from '../../lib/i18n/bn/pages';
-import { SITE_CONTAINER } from '../../lib/ui/classes';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFeaturedServices } from '../../lib/store/collections';
 const { SERVICES_DESCRIPTION, SERVICES_HEADING, SERVICES_LAYOUT } = content(Astro, servicesBase, servicesBn);
 const locale = getLocale(Astro);
@@ -37,7 +37,7 @@ const ui = getUi(Astro);
 					<div>
 						<h2
 							id={SERVICES_LAYOUT.headingId}
-							class="m-0 font-display text-[clamp(2.25rem,3.8vw,3.65rem)] font-bold leading-tight tracking-[-0.03em] text-surface"
+							class:list={[SECTION_HEADING, 'text-surface']}
 						>
 							{SERVICES_HEADING.line1}<br />{SERVICES_HEADING.line2}
 						</h2>
