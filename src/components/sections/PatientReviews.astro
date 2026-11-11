@@ -1,15 +1,19 @@
 ---
-import {
-	REVIEWS_HEADING,
-	REVIEWS_LAYOUT,
-} from '../../lib/reviews/content';
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
+import * as reviewsBase from '../../lib/reviews/content';
+import { reviewsBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getReviews } from '../../lib/store/collections';
-const PATIENT_REVIEWS = getReviews();
+const { REVIEWS_HEADING, REVIEWS_LAYOUT } = content(Astro, reviewsBase, reviewsBn);
+const locale = getLocale(Astro);
+const PATIENT_REVIEWS = getReviews(locale);
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =
 	'inline-flex size-14 items-center justify-center rounded-lg text-surface transition xs:size-16';
+const ui = getUi(Astro);
 ---
 
 <section
@@ -54,12 +58,12 @@ const controlClass =
 						{REVIEWS_HEADING.line1}<br />{REVIEWS_HEADING.line2}
 					</h2>
 
-					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label="Patient reviews carousel">
+					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label={ui.carousel.reviews}>
 						<button
 							type="button"
 							data-carousel-prev
 							class:list={[controlClass, 'border border-surface/80 bg-transparent hover:bg-white/10']}
-							aria-label="Previous review"
+							aria-label={ui.carousel.previousReview}
 						>
 							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path
@@ -74,7 +78,7 @@ const controlClass =
 							type="button"
 							data-carousel-next
 							class:list={[controlClass, 'bg-brand hover:bg-brand/85']}
-							aria-label="Next review"
+							aria-label={ui.carousel.nextReview}
 						>
 							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path

@@ -27,6 +27,9 @@ const tabs = config?.filter
 			count: items.filter((item) => config.filter!.of(item) === option.value).length,
 		}))
 	: [];
+
+/** True when the record already has Bangla text saved. */
+const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON.stringify((item as { bn?: unknown }).bn ?? ''));
 ---
 
 <DashboardLayout title={`${config?.label ?? 'Not found'} | ${SITE_BRAND}`}>
@@ -119,6 +122,11 @@ const tabs = config?.filter
 													) : column === strongColumn ? (
 														<td role="cell" class:list={[thumbColumn ? 'col-start-2 row-start-1 self-center' : 'col-span-2', 'min-w-0 laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle']}>
 															<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink laptop:font-body laptop:text-sm laptop:leading-normal">{name}</span>
+															{hasBangla(item) ? (
+																<span data-bangla-badge lang="bn" title="This record has a Bangla version" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-brand">
+																	বাংলা
+																</span>
+															) : null}
 														</td>
 													) : column.kind === 'badge' ? (
 														<td role="cell" data-label={column.label} class="order-1 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 before:text-sm before:text-muted before:content-[attr(data-label)] laptop:before:content-none laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">

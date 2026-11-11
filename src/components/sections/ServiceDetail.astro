@@ -1,22 +1,26 @@
 ---
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
+import { content } from '../../lib/i18n/use';
 /**
  * Service detail page - Figma layout shared by every service.
  * Split rows match BlogDetail exactly (perfect UI reference).
  */
 import type { ServicesPageCard } from '../../lib/services-page/content';
-import {
-	SERVICES_DETAIL_APPROACH_HEADING,
-	SERVICES_DETAIL_AUDIENCE_HEADING,
-	SERVICES_DETAIL_INCLUDES_HEADING,
-	SERVICES_PAGE_LAYOUT,
-} from '../../lib/services-page/content';
+import * as servicesPageBase from '../../lib/services-page/content';
+import { servicesPageBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { SERVICES_DETAIL_APPROACH_HEADING, SERVICES_DETAIL_AUDIENCE_HEADING, SERVICES_DETAIL_INCLUDES_HEADING, SERVICES_PAGE_LAYOUT } = content(Astro, servicesPageBase, servicesPageBn);
 
 interface Props {
+	/** Shown on a Bangla page whose long text is still English. */
+	untranslated?: boolean;
 	service: ServicesPageCard;
 }
 
-const { service } = Astro.props;
+const { service, untranslated = false } = Astro.props;
+const locale = getLocale(Astro);
+const ui = getUi(Astro);
 const headingId = `${service.id}-heading`;
 const bodyClass =
 	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
@@ -70,7 +74,7 @@ const splitImageClass =
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
 			<a
-				href="/services"
+				href={localePath('/services', locale)}
 				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand xs:mb-5 xs:text-base"
 			>
 				<svg
@@ -83,7 +87,7 @@ const splitImageClass =
 				>
 					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
 				</svg>
-				Back to Services
+				{ui.back.services}
 			</a>
 			<h1
 				id={headingId}
@@ -91,6 +95,13 @@ const splitImageClass =
 			>
 				{service.title}
 			</h1>
+			{
+				untranslated ? (
+					<p data-untranslated-notice class="m-0 mt-4 max-w-3xl rounded-xl bg-white/60 px-4 py-2.5 text-sm text-ink">
+						{ui.notTranslated}
+					</p>
+				) : null
+			}
 		</div>
 	</div>
 

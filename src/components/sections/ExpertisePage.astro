@@ -1,11 +1,16 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 /**
  * Areas of Expertise page - mist title + 2×3 card grid (Figma).
  */
-import { EXPERTISE_HEADING, EXPERTISE_LAYOUT } from '../../lib/expertise/content';
+import * as expertiseBase from '../../lib/expertise/content';
+import { expertiseBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getExpertise } from '../../lib/store/collections';
-const EXPERTISE_PAGE_CARDS = getExpertise();
+const { EXPERTISE_HEADING, EXPERTISE_LAYOUT } = content(Astro, expertiseBase, expertiseBn);
+const locale = getLocale(Astro);
+const EXPERTISE_PAGE_CARDS = getExpertise(locale);
 ---
 
 <section

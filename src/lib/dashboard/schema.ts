@@ -23,7 +23,14 @@ export type Field =
 	| (Base & { type: 'paragraphs'; placeholder?: string })
 	| (Base & { type: 'image' })
 	| (Base & { type: 'group'; fields: readonly Field[] })
-	| (Base & { type: 'repeater'; fields: readonly Field[]; itemLabel: string; min?: number });
+	| (Base & {
+			type: 'repeater';
+			fields: readonly Field[];
+			itemLabel: string;
+			min?: number;
+			/** The rows cannot be added, removed or moved (a translation follows the English rows one to one). */
+			fixed?: boolean;
+	  });
 
 export type Errors = Record<string, string>;
 export type Values = Record<string, unknown>;
@@ -200,4 +207,38 @@ export function cleanValue(
 		}
 	}
 	return { value, errors };
+}
+
+const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const objectOf = (value: unknown): Values => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Values) : {});
+
+/**
+ * The values to show in a translation form: what is already saved in `saved`, and empty everywhere else.
+ * A repeating section always has one row per row of the English text (`reference`), so rows line up.
+ */
+export function shapeTranslation(fields: readonly Field[], saved: unknown, reference: unknown): Values {
+	const bn = objectOf(saved);
+	const en = objectOf(reference);
+	const out: Values = {};
+	for (const field of fields) {
+		const value = bn[field.key];
+		switch (field.type) {
+			case 'lines':
+			case 'paragraphs':
+				out[field.key] = arrayOf(value).filter((item) => typeof item === 'string');
+				break;
+			case 'group':
+				out[field.key] = shapeTranslation(field.fields, value, en[field.key]);
+				break;
+			case 'repeater': {
+				const savedRows = arrayOf(value);
+				const rows = field.fixed ? arrayOf(en[field.key]).length : savedRows.length;
+				out[field.key] = Array.from({ length: rows }, (_, index) => shapeTranslation(field.fields, savedRows[index], arrayOf(en[field.key])[index]));
+				break;
+			}
+			default:
+				out[field.key] = typeof value === 'string' ? value : '';
+		}
+	}
+	return out;
 }

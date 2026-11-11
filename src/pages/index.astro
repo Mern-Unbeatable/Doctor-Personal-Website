@@ -1,7 +1,10 @@
 ---
+import { getUi } from '../lib/i18n/ui';
+import { content } from '../lib/i18n/use';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/sections/Hero.astro';
-import { HERO_IMAGE } from '../lib/hero/content';
+import * as heroBase from '../lib/hero/content';
+import { heroBn } from '../lib/i18n/bn/home';
 import About from '../components/sections/About.astro';
 import WhyChooseMe from '../components/sections/WhyChooseMe.astro';
 import AreasOfExpertise from '../components/sections/AreasOfExpertise.astro';
@@ -12,11 +15,13 @@ import CaseStudies from '../components/sections/CaseStudies.astro';
 import Faq from '../components/sections/Faq.astro';
 import PatientReviews from '../components/sections/PatientReviews.astro';
 import ReadArticles from '../components/sections/ReadArticles.astro';
+const { HERO_IMAGE } = content(Astro, heroBase, heroBn);
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Dr. Thomas | Medicine Specialist"
-	description="Meet Dr. Thomas — MBBS, FCPS (Medicine). Personalized internal medicine, chronic care, and preventive health."
+	title={ui.pages.home.title}
+	description={ui.pages.home.description}
 	withNavbar={false}
 	preloadImage={HERO_IMAGE.src}
 >

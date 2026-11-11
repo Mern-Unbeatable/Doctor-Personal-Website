@@ -1,3 +1,4 @@
+import { LOCALES, localePath } from '../i18n/locale';
 import { getBlogPosts, getCaseStudies, getExpertise, getServices } from '../store/collections';
 
 const STATIC_PATHS = ['/', '/about', '/services', '/blog', '/case-study', '/areas-of-expertise', '/faq', '/contact', '/book-appointment', '/privacy', '/terms'];
@@ -10,8 +11,19 @@ export function getSitemapPaths(): string[] {
 
 const escapeXml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** Every page is listed in English and in Bangla, and each entry points at both, so search engines show the right one. */
 export function buildSitemap(origin: string, paths: readonly string[]): string {
 	const base = origin.replace(/\/+$/, '');
-	const urls = paths.map((p) => `\t<url><loc>${escapeXml(base + p)}</loc></url>`).join('\n');
-	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+	const entries = paths.flatMap((path) => {
+		const addresses = LOCALES.map((locale) => ({ locale, url: escapeXml(base + localePath(path, locale)) }));
+		const links = addresses.map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('');
+		return addresses.map(({ url }) => `\t<url><loc>${url}</loc>${links}</url>`);
+	});
+	const lines = [
+		'<?xml version="1.0" encoding="UTF-8"?>',
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+		...entries,
+		'</urlset>',
+	];
+	return `${lines.join('\n')}\n`;
 }

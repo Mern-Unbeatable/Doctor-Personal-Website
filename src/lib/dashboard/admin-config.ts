@@ -45,6 +45,17 @@ export interface AdminConfig<T extends { id: string } = { id: string }> {
 	afterSave?: (items: T[], saved: T) => T[];
 	/** Prefix used when a new record gets an id that is not derived from its title. */
 	randomIdPrefix?: string;
+	/**
+	 * The Bangla version of the record: the text fields only, written like the record itself, so the saved
+	 * `bn` can be laid straight over the English record. Nothing here is required.
+	 */
+	bn?: BanglaForm;
+}
+
+export interface BanglaForm {
+	fields: Field[];
+	/** Fills in anything that follows from the other Bangla text (a full headline, for example). */
+	normalize?: (value: Values) => Values;
 }
 
 const imageField = (key = 'image', label = 'Image', required = true): Field => ({
@@ -99,6 +110,81 @@ const asString = (value: unknown): string => (typeof value === 'string' ? value 
 const asArray = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const slugsOf = (items: readonly { slug?: string; id: string }[], except?: string) =>
 	items.filter((item) => item.id !== except).map((item) => item.slug ?? item.id);
+
+// ---------------------------------------------------------------------------
+// Bangla forms: only the text, in the same shape as the record
+// ---------------------------------------------------------------------------
+
+const altGroup = (): Field => ({
+	key: 'image',
+	label: 'Image description',
+	type: 'group',
+	fields: [text('alt', 'Description (read aloud by screen readers)')],
+});
+
+/** Rows that follow the English rows one to one, so none can be added or removed here. */
+const rows = (key: string, label: string, itemLabel: string, fields: Field[]): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields });
+
+const SAME_LINES = 'One item per line, in the same order as the English list.';
+
+const BANGLA_FORMS: Record<string, BanglaForm> = {
+	blog: {
+		fields: [
+			text('titleLead', 'Title (bold part)'),
+			text('titleRest', 'Title (light part)'),
+			text('meta', 'Date and read time', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫ | ৪ মিনিটের পাঠ' }),
+			area('intro', 'Introduction'),
+			altGroup(),
+			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), area('body', 'Text')]),
+			rows('splitSections', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
+			rows('listSections', 'List sections', 'List section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence')]),
+		],
+		normalize: (value) => ({ ...value, title: [value.titleLead, value.titleRest].filter((part) => typeof part === 'string' && part !== '').join(' ') }),
+	},
+	'case-studies': {
+		fields: [
+			text('title', 'Title'),
+			altGroup(),
+			rows('sections', 'Sections', 'Section', [text('heading', 'Heading'), area('body', 'Text'), area('more', 'More text')]),
+			{ key: 'plan', label: 'Treatment plan', type: 'group', fields: [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'Plan items', SAME_LINES), altGroup()] },
+			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), area('body', 'Text'), area('more', 'More text')]),
+		],
+	},
+	services: {
+		fields: [
+			text('title', 'Service name'),
+			altGroup(),
+			{ key: 'paragraphs', label: 'Introduction paragraphs', type: 'paragraphs', hint: 'Separate paragraphs with a blank line, in the same order as the English.' },
+			lines('includes', 'What this service includes', SAME_LINES),
+			{ key: 'audience', label: 'Who this service is for', type: 'group', fields: [lines('items', 'List items', SAME_LINES), altGroup()] },
+			area('approach', 'Consultation approach'),
+			area('approachMore', 'Consultation approach (second paragraph)'),
+			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
+		],
+	},
+	'featured-services': { fields: [text('title', 'Title'), altGroup()] },
+	expertise: {
+		fields: [
+			text('title', 'Title'),
+			altGroup(),
+			area('intro', 'Introduction'),
+			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), area('body', 'Text')]),
+			rows('splits', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
+			{ key: 'note', label: 'Closing note', type: 'group', fields: [text('heading', 'Heading'), area('body', 'Text')] },
+		],
+	},
+	fees: {
+		fields: [
+			text('name', 'Plan name'),
+			text('period', 'Per'),
+			text('includesLabel', 'List heading'),
+			lines('features', 'What is included', SAME_LINES),
+			{ key: 'cta', label: 'Button', type: 'group', fields: [text('label', 'Button text')] },
+		],
+	},
+	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
+	faq: { fields: [text('question', 'Question'), area('answer', 'Answer')] },
+};
 
 function ensureSlug(title: string, existing: { slug: string } | undefined, all: readonly { slug: string; id: string }[]): string {
 	return existing?.slug ?? uniqueSlug(slugify(title), slugsOf(all));
@@ -683,6 +769,13 @@ export const CLINIC_FIELDS: Field[] = [
 	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
 ];
 
+/** Bangla for the clinic details: the address, the opening hours and the appointment table. */
+export const CLINIC_BN_FIELDS: Field[] = [
+	lines('location', 'Address', SAME_LINES),
+	rows('hours', 'Contact page hours', 'Row', [text('days', 'Days'), text('hours', 'Hours')]),
+	rows('schedule', 'Appointment timing table', 'Row', [text('week', 'Days'), text('place', 'Place'), text('timing', 'Timing')]),
+];
+
 export function clinicToForm(clinic: ClinicSettings): Values {
 	return { ...clinic };
 }
@@ -701,6 +794,8 @@ export function clinicFromForm(values: Values): ClinicSettings {
 
 // ---------------------------------------------------------------------------
 
+const withBangla = (config: AdminConfig): AdminConfig => (BANGLA_FORMS[config.name] ? { ...config, bn: BANGLA_FORMS[config.name] } : config);
+
 export const ADMIN_CONFIGS = [
 	appointments,
 	patients,
@@ -712,7 +807,7 @@ export const ADMIN_CONFIGS = [
 	fees,
 	reviews,
 	faq,
-] as unknown as readonly AdminConfig[];
+].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 
 export function getAdminConfig(name: string): AdminConfig | undefined {
 	return ADMIN_CONFIGS.find((config) => config.name === name);

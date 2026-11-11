@@ -1,20 +1,23 @@
 ---
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
 /**
  * Privacy Policy - mist title + intro + policy sections (Figma).
  */
-import {
-	PRIVACY_INTRO,
-	PRIVACY_LAYOUT,
-	PRIVACY_PAGE_TITLE,
-	PRIVACY_SECTIONS,
-} from '../../lib/privacy/content';
+import * as privacyBase from '../../lib/privacy/content';
+import { privacyBn } from '../../lib/i18n/bn/pages';
+import { content } from '../../lib/i18n/use';
+
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { PRIVACY_INTRO, PRIVACY_LAYOUT, PRIVACY_PAGE_TITLE, PRIVACY_SECTIONS } = content(Astro, privacyBase, privacyBn);
 
 const bodyClass =
 	'm-0 font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
 const headingClass =
 	'm-0 font-display text-[clamp(1.25rem,2.2vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink';
 const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
+const locale = getLocale(Astro);
+const ui = getUi(Astro);
 ---
 
 <article
@@ -53,6 +56,13 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 			>
 				{PRIVACY_PAGE_TITLE}
 			</h1>
+			{
+				locale === 'bn' ? (
+					<p data-untranslated-notice class="m-0 mt-4 max-w-3xl rounded-xl bg-white/60 px-4 py-2.5 text-sm text-ink">
+						{ui.notTranslated}
+					</p>
+				) : null
+			}
 		</div>
 	</div>
 
@@ -92,7 +102,7 @@ const sectionClass = 'mt-[clamp(2.25rem,4.5vw,3.25rem)]';
 									<p class={bodyClass}>
 										Website use is also governed by our{' '}
 										<a
-											href="/terms"
+											href={localePath('/terms', locale)}
 											class="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 transition hover:decoration-slate-500"
 										>
 											Terms &amp; Conditions

@@ -1,18 +1,23 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import ExpertiseDetail from '../../components/sections/ExpertiseDetail.astro';
-import { getExpertise } from '../../lib/store/collections';
+import { getExpertise, hasBanglaBody } from '../../lib/store/collections';
 
 export const prerender = false;
 
-const item = getExpertise().find((entry) => entry.slug === Astro.params.slug);
+const ui = getUi(Astro);
+
+const locale = getLocale(Astro);
+const item = getExpertise(locale).find((entry) => entry.slug === Astro.params.slug);
 if (!item) return Astro.rewrite('/404');
 ---
 
 <Layout
-	title={`${item.title} | Dr. Thomas`}
+	title={`${item.title} | ${ui.siteName}`}
 	description={item.intro}
 	navbarPlacement="overlay"
 >
-	<ExpertiseDetail item={item} />
+	<ExpertiseDetail item={item} untranslated={locale === 'bn' && !hasBanglaBody('expertise', item.id)} />
 </Layout>

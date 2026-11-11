@@ -1,18 +1,23 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import CaseStudyDetail from '../../components/sections/CaseStudyDetail.astro';
-import { getCaseStudies } from '../../lib/store/collections';
+import { getCaseStudies, hasBanglaBody } from '../../lib/store/collections';
 
 export const prerender = false;
 
-const study = getCaseStudies().find((entry) => entry.slug === Astro.params.slug);
+const ui = getUi(Astro);
+
+const locale = getLocale(Astro);
+const study = getCaseStudies(locale).find((entry) => entry.slug === Astro.params.slug);
 if (!study) return Astro.rewrite('/404');
 ---
 
 <Layout
-	title={`${study.title} | Dr. Thomas`}
+	title={`${study.title} | ${ui.siteName}`}
 	description={study.sections[0]?.body ?? study.title}
 	navbarPlacement="overlay"
 >
-	<CaseStudyDetail study={study} />
+	<CaseStudyDetail study={study} untranslated={locale === 'bn' && !hasBanglaBody('case-studies', study.id)} />
 </Layout>

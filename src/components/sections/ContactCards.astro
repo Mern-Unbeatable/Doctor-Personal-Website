@@ -1,13 +1,16 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
+import { emailHref, getClinic, phoneHref } from '../../lib/store/collections';
+import { content } from '../../lib/i18n/use';
 /**
  * Contact page - three Figma info cards (phone, email, location).
  */
-import {
-	CONTACT_PAGE_CARDS,
-	CONTACT_PAGE_LAYOUT,
-	type ContactPageCard,
-} from '../../lib/contact/content';
+import type { ContactPageCard } from '../../lib/contact/content';
+import * as contactBase from '../../lib/contact/content';
+import { contactBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { CONTACT_PAGE_CARDS, CONTACT_PAGE_LAYOUT } = content(Astro, contactBase, contactBn);
 
 interface Props {
 	embedded?: boolean;
@@ -29,11 +32,19 @@ function iconPath(icon: ContactPageCard['icon']): string {
 			return 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z';
 	}
 }
+const ui = getUi(Astro);
+const clinic = getClinic(getLocale(Astro));
+/** The details on the cards are the clinic's own, so a change in the dashboard shows here too. */
+const cards = CONTACT_PAGE_CARDS.map((card) => {
+	if (card.id === 'phone') return { ...card, value: clinic.phone, href: phoneHref(clinic.phone) };
+	if (card.id === 'email') return { ...card, value: clinic.email, href: emailHref(clinic.email) };
+	return { ...card, value: clinic.location.join(', ') };
+});
 ---
 
 <section
 	id={CONTACT_PAGE_LAYOUT.cardsSectionId}
-	aria-label="Contact details"
+	aria-label={ui.labels.contactDetails}
 	class:list={[embedded ? 'w-full' : 'w-full bg-surface pb-[clamp(3rem,7vw,5rem)]']}
 >
 	<div class={SITE_CONTAINER}>
@@ -42,7 +53,7 @@ function iconPath(icon: ContactPageCard['icon']): string {
 			role="list"
 		>
 			{
-				CONTACT_PAGE_CARDS.map((card) => (
+				cards.map((card) => (
 					<li class="min-w-0">
 						<article class="relative flex h-full min-h-58 flex-col overflow-hidden rounded-[1.75rem] bg-feature p-6 text-white xs:min-h-62 xs:rounded-4xl xs:p-7 laptop:min-h-66 laptop:rounded-[2.25rem] laptop:p-8">
 							{/*

@@ -1,12 +1,14 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import CaseStudiesPage from '../components/sections/CaseStudiesPage.astro';
 import Faq from '../components/sections/Faq.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Case Study | Dr. Thomas"
-	description="Case studies from Dr. Thomas on diabetes care, chronic conditions, and preventive wellness."
+	title={ui.pages.caseStudy.title}
+	description={ui.pages.caseStudy.description}
 	navbarPlacement="overlay"
 >
 	<CaseStudiesPage />

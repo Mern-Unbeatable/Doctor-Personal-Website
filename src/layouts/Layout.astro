@@ -5,6 +5,8 @@ import Navbar from '../components/layout/Navbar.astro';
 import Footer from '../components/layout/Footer.astro';
 import GetInTouch from '../components/layout/GetInTouch.astro';
 import BackToTop from '../components/layout/BackToTop.astro';
+import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../lib/i18n/locale';
+import { uiFor } from '../lib/i18n/ui';
 
 interface Props {
 	title?: string;
@@ -21,8 +23,8 @@ interface Props {
 }
 
 const {
-	title = 'Dr. Thomas | Medicine Specialist',
-	description = 'Internal medicine care with Dr. Thomas — consultations, chronic disease management, and preventive health.',
+	title,
+	description,
 	withNavbar = true,
 	navbarPlacement = 'page',
 	withGetInTouch = true,
@@ -33,35 +35,45 @@ const {
 	preloadImage,
 } = Astro.props;
 
+const locale = getLocale(Astro);
+const ui = uiFor(locale);
+const pageTitle = title ?? ui.pages.home.title;
+const pageDescription = description ?? ui.pages.home.description;
+/** The page's English address (/about), whichever language it is shown in. */
+const basePath = Astro.locals.pathname ?? splitLocale(Astro.url.pathname).path;
+
 const siteOrigin = Astro.site ?? Astro.url.origin;
-const canonical = new URL(Astro.url.pathname, siteOrigin).href;
+const canonical = new URL(localePath(basePath, locale), siteOrigin).href;
+const alternates = [...LOCALES.map((code) => ({ code, href: new URL(alternatePath(basePath, code), siteOrigin).href })), { code: 'x-default', href: new URL(basePath, siteOrigin).href }];
 const ogImageUrl = new URL(ogImage, siteOrigin).href;
-const siteName = 'Dr. Thomas';
+const siteName = ui.siteName;
 ---
 
 <!doctype html>
-<html lang="en" class="h-full scroll-smooth">
+<html lang={locale} class="h-full scroll-smooth">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content={description} />
+		<meta name="description" content={pageDescription} />
 		<link rel="canonical" href={canonical} />
+		{alternates.map((alt) => <link rel="alternate" hreflang={alt.code} href={alt.href} />)}
 		{preloadImage ? (
 			<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
 		) : null}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={siteName} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
+		<meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:image" content={ogImageUrl} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
 		<meta name="twitter:image" content={ogImageUrl} />
-		<title>{title}</title>
+		<title>{pageTitle}</title>
 		<ClientRouter />
 	</head>
 	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink">
@@ -69,7 +81,7 @@ const siteName = 'Dr. Thomas';
 			href="#main"
 			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-surface"
 		>
-			Skip to content
+			{ui.skipToContent}
 		</a>
 		<div class="relative flex min-h-dvh w-full flex-col">
 			{withNavbar ? <Navbar placement={navbarPlacement} /> : null}

@@ -1,17 +1,20 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	SERVICES_DESCRIPTION,
-	SERVICES_HEADING,
-	SERVICES_LAYOUT,
-} from '../../lib/services/content';
+import * as servicesBase from '../../lib/services/content';
+import { servicesBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFeaturedServices } from '../../lib/store/collections';
-const SERVICES_CARDS = getFeaturedServices();
+const { SERVICES_DESCRIPTION, SERVICES_HEADING, SERVICES_LAYOUT } = content(Astro, servicesBase, servicesBn);
+const locale = getLocale(Astro);
+const SERVICES_CARDS = getFeaturedServices(locale);
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =
 	'inline-flex size-14 items-center justify-center rounded-lg text-surface transition xs:size-16 laptop:size-17.5';
+const ui = getUi(Astro);
 ---
 
 <section
@@ -46,11 +49,11 @@ const controlClass =
 						</p>
 					</div>
 
-					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label="Services carousel">
+					<div class="flex items-center gap-6 laptop:gap-8" role="group" aria-label={ui.carousel.services}>
 						<button
 							type="button"
 							class:list={[controlClass, 'border border-surface/80 bg-transparent hover:bg-white/10']}
-							aria-label="Previous services"
+							aria-label={ui.carousel.previousServices}
 							data-carousel-prev
 						>
 							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -66,7 +69,7 @@ const controlClass =
 						<button
 							type="button"
 							class:list={[controlClass, 'bg-brand hover:bg-brand/85']}
-							aria-label="Next services"
+							aria-label={ui.carousel.nextServices}
 							data-carousel-next
 						>
 							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">

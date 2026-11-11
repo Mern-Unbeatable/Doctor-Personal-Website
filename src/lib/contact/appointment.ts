@@ -13,12 +13,22 @@ export type AppointmentErrors = Partial<Record<AppointmentField, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateAppointment(request: AppointmentRequest): AppointmentErrors {
+export type ValidationMessages = { name: string; email: string; emailInvalid: string; service: string };
+
+const ENGLISH_MESSAGES: ValidationMessages = {
+	name: 'Please enter your name.',
+	email: 'Please enter your email.',
+	emailInvalid: 'Please enter a valid email address.',
+	service: 'Please choose a service.',
+};
+
+/** `messages` lets the form show the errors in the visitor's language. */
+export function validateAppointment(request: AppointmentRequest, messages: ValidationMessages = ENGLISH_MESSAGES): AppointmentErrors {
 	const errors: AppointmentErrors = {};
-	if (!request.name.trim()) errors.name = 'Please enter your name.';
-	if (!request.email.trim()) errors.email = 'Please enter your email.';
-	else if (!EMAIL_PATTERN.test(request.email.trim())) errors.email = 'Please enter a valid email address.';
-	if (!request.service) errors.service = 'Please choose a service.';
+	if (!request.name.trim()) errors.name = messages.name;
+	if (!request.email.trim()) errors.email = messages.email;
+	else if (!EMAIL_PATTERN.test(request.email.trim())) errors.email = messages.emailInvalid;
+	if (!request.service) errors.service = messages.service;
 	return errors;
 }
 

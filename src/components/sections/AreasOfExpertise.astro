@@ -1,13 +1,14 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	EXPERTISE_CTA,
-	EXPERTISE_HEADING,
-	EXPERTISE_LAYOUT,
-} from '../../lib/expertise/content';
+import * as expertiseBase from '../../lib/expertise/content';
+import { expertiseBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getExpertise } from '../../lib/store/collections';
-const EXPERTISE_CARDS = getExpertise().slice(0, 3);
+const { EXPERTISE_CTA, EXPERTISE_HEADING, EXPERTISE_LAYOUT } = content(Astro, expertiseBase, expertiseBn);
+const locale = getLocale(Astro);
+const EXPERTISE_CARDS = getExpertise(locale).slice(0, 3);
 ---
 
 <section

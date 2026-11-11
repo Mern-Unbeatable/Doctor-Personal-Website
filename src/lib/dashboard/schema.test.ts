@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cleanValue, emptyValue, slugify, uniqueSlug, type Field } from './schema';
+import { cleanValue, emptyValue, shapeTranslation, slugify, uniqueSlug, type Field } from './schema';
 
 const fields: Field[] = [
 	{ key: 'title', label: 'Title', type: 'text', required: true, maxLength: 20 },
@@ -120,5 +120,35 @@ describe('emptyValue', () => {
 		expect(blank.box).toEqual({ heading: '' });
 		expect(blank.rows).toEqual([]);
 		expect(blank.image).toEqual({ src: '', alt: '', width: 0, height: 0 });
+	});
+});
+
+describe('shapeTranslation (the Bangla form)', () => {
+	const bnFields: Field[] = [
+		{ key: 'title', label: 'Title', type: 'text' },
+		{ key: 'items', label: 'Items', type: 'lines' },
+		{ key: 'image', label: 'Image', type: 'group', fields: [{ key: 'alt', label: 'Description', type: 'text' }] },
+		{ key: 'sections', label: 'Sections', type: 'repeater', itemLabel: 'Section', fixed: true, fields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+	];
+	const english = { title: 'T', items: ['a', 'b'], image: { alt: 'x' }, sections: [{ heading: 'h1' }, { heading: 'h2' }, { heading: 'h3' }] };
+
+	test('uses the saved Bangla where there is some, and leaves the rest empty', () => {
+		const shaped = shapeTranslation(bnFields, { title: 'শিরোনাম', sections: [{ heading: 'এক' }] }, english);
+		expect(shaped).toEqual({ title: 'শিরোনাম', items: [], image: { alt: '' }, sections: [{ heading: 'এক' }, { heading: '' }, { heading: '' }] });
+	});
+
+	test('has one row per English item, however little Bangla was saved', () => {
+		expect((shapeTranslation(bnFields, undefined, english).sections as unknown[]).length).toBe(3);
+		expect((shapeTranslation(bnFields, { sections: [{}, {}, {}, { heading: 'extra' }] }, english).sections as unknown[]).length).toBe(3);
+	});
+
+	test('survives missing or odd input', () => {
+		expect(() => shapeTranslation(bnFields, 'nope', null)).not.toThrow();
+		expect(shapeTranslation(bnFields, null, {}).title).toBe('');
+	});
+
+	test('a Bangla form can be saved half empty: nothing is required', () => {
+		const { errors } = cleanValue(bnFields, shapeTranslation(bnFields, undefined, english));
+		expect(errors).toEqual({});
 	});
 });

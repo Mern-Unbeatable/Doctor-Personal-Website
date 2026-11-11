@@ -1,0 +1,34 @@
+---
+interface Props {
+	/** The address of the page without ?lang (the English tab is this address; the Bangla tab adds ?lang=bn). */
+	href: string;
+	current: 'en' | 'bn';
+}
+
+const { href, current } = Astro.props;
+
+const TABS = [
+	{ code: 'en', label: 'English', address: href },
+	{ code: 'bn', label: 'বাংলা (Bangla)', address: `${href}?lang=bn` },
+] as const;
+---
+
+<div role="tablist" aria-label="Language of this content" data-language-tabs class="mb-5 inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
+	{
+		TABS.map((tab) => (
+			<a
+				role="tab"
+				href={tab.address}
+				data-language-tab={tab.code}
+				aria-selected={tab.code === current ? 'true' : 'false'}
+				lang={tab.code}
+				class:list={[
+					'rounded-lg px-4 py-2 text-sm no-underline transition',
+					tab.code === current ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
+				]}
+			>
+				{tab.label}
+			</a>
+		))
+	}
+</div>

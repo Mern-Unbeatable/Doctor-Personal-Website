@@ -13,6 +13,7 @@ import {
 	getReviews,
 	getServices,
 	getCaseStudies,
+	getServiceChoices,
 	getServiceOptions,
 	loadCollection,
 } from './collections';
@@ -46,13 +47,14 @@ describe('private data stays out of the website', () => {
 
 describe('getters fall back to the built-in content when no data file exists', () => {
 	test('blog, case studies, services, expertise, fees, reviews and faq', () => {
-		expect(getBlogPosts()).toBe(BLOG_POSTS);
+		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
+		expect(getBlogPosts().some((p) => 'bn' in p)).toBe(false);
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
 		expect(getServices().length).toBe(6);
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
 		expect(getFeePlans().length).toBe(3);
 		expect(getReviews().length).toBeGreaterThanOrEqual(3);
-		expect(getFaqItems()).toBe(FAQ_PAGE_ITEMS);
+		expect(getFaqItems().map((f) => f.question)).toEqual(FAQ_PAGE_ITEMS.map((f) => f.question));
 	});
 
 	test('the booking dropdown is built from the featured services', () => {
@@ -68,6 +70,46 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(clinic.schedule.length).toBeGreaterThan(0);
 		expect(clinic.contactSocials.map((s) => s.id)).toContain('x');
 		expect(clinic.footerSocials.map((s) => s.id)).toContain('linkedin');
+	});
+});
+
+describe('Bangla', () => {
+	test('every built-in blog post, FAQ, fee plan, review, service and area has Bangla text', () => {
+		for (const [name, list] of Object.entries({
+			blog: getBlogPosts('bn'),
+			faq: getFaqItems('bn'),
+			fees: getFeePlans('bn'),
+			reviews: getReviews('bn'),
+			services: getServices('bn'),
+			expertise: getExpertise('bn'),
+			cases: getCaseStudies('bn'),
+			featured: getFeaturedServices('bn'),
+		})) {
+			expect(list.length, name).toBeGreaterThan(0);
+			for (const item of list) expect(JSON.stringify(item).match(/[ঀ-৿]/), `${name}:${item.id}`).not.toBeNull();
+		}
+	});
+
+	test('Bangla links point at /bn and the English links are untouched', () => {
+		expect(getBlogPosts('bn')[0]!.href.startsWith('/bn/blog/')).toBe(true);
+		expect(getBlogPosts('en')[0]!.href.startsWith('/blog/')).toBe(true);
+	});
+
+	test('the booking dropdown keeps the English name as its value and shows the visitor language as the label', () => {
+		const english = getServiceChoices('en');
+		const bangla = getServiceChoices('bn');
+		expect(bangla.map((c) => c.value)).toEqual(english.map((c) => c.value));
+		expect(english.every((c) => c.value === c.label)).toBe(true);
+		expect(bangla.every((c) => /[ঀ-৿]/.test(c.label))).toBe(true);
+	});
+
+	test('the clinic opening hours are written out in Bangla, and the phone and email are not changed', () => {
+		const en = getClinic('en');
+		const bn = getClinic('bn');
+		expect(bn.hours[0]!.hours).toContain('সকাল');
+		expect(bn.email).toBe(en.email);
+		expect(bn.phone).toBe(en.phone);
+		expect('bn' in en).toBe(false);
 	});
 });
 

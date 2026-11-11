@@ -1,16 +1,25 @@
 ---
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
+import { content } from '../../lib/i18n/use';
 /**
  * Expertise detail - shared layout: mist title, hero image, intro, sections.
  */
 import type { ExpertiseCard } from '../../lib/expertise/content';
-import { EXPERTISE_LAYOUT, EXPERTISE_PAGE_PATH } from '../../lib/expertise/content';
+import * as expertiseBase from '../../lib/expertise/content';
+import { expertiseBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { EXPERTISE_LAYOUT, EXPERTISE_PAGE_PATH } = content(Astro, expertiseBase, expertiseBn);
 
 interface Props {
+	/** Shown on a Bangla page whose long text is still English. */
+	untranslated?: boolean;
 	item: ExpertiseCard;
 }
 
-const { item } = Astro.props;
+const { item, untranslated = false } = Astro.props;
+const locale = getLocale(Astro);
+const ui = getUi(Astro);
 const headingId = `${item.id}-heading`;
 const bodyClass =
 	'm-0 w-full font-body text-[clamp(1rem,1.55vw,1.125rem)] font-normal leading-[1.7] tracking-[-0.01em] text-ink';
@@ -63,7 +72,7 @@ const listItemClass =
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
 			<a
-				href={EXPERTISE_PAGE_PATH}
+				href={localePath(EXPERTISE_PAGE_PATH, locale)}
 				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand xs:mb-5 xs:text-base"
 			>
 				<svg
@@ -76,7 +85,7 @@ const listItemClass =
 				>
 					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
 				</svg>
-				Back to Areas of Expertise
+				{ui.back.expertise}
 			</a>
 			<h1
 				id={headingId}
@@ -84,6 +93,13 @@ const listItemClass =
 			>
 				{item.title}
 			</h1>
+			{
+				untranslated ? (
+					<p data-untranslated-notice class="m-0 mt-4 max-w-3xl rounded-xl bg-white/60 px-4 py-2.5 text-sm text-ink">
+						{ui.notTranslated}
+					</p>
+				) : null
+			}
 		</div>
 	</div>
 

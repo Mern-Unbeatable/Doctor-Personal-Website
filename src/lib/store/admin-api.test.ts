@@ -178,3 +178,65 @@ describe('appointments from the website form', () => {
 		expect((await createWebsiteAppointment(request)).status).toBe(503);
 	});
 });
+
+describe('Bangla versions', () => {
+	test('saving Bangla stores it beside the English and changes nothing else', async () => {
+		const before = (await listRecords('faq'))[0]!;
+		const result = await updateRecord('faq', before.id, { question: 'নতুন প্রশ্ন?', answer: 'নতুন উত্তর।' }, 'bn');
+		expect(result.status).toBe(200);
+		const after = (await listRecords('faq')).find((item) => item.id === before.id)!;
+		expect(after.bn).toEqual({ question: 'নতুন প্রশ্ন?', answer: 'নতুন উত্তর।' });
+		expect(after.question).toBe(before.question);
+		expect(after.answer).toBe(before.answer);
+	});
+
+	test('editing the English later keeps the saved Bangla', async () => {
+		const [first] = await listRecords('faq');
+		await updateRecord('faq', first!.id, { question: 'নাম', answer: 'উত্তর' }, 'bn');
+		await updateRecord('faq', first!.id, { question: 'Changed English question?', answer: 'Changed English answer.' });
+		const after = (await listRecords('faq')).find((item) => item.id === first!.id)!;
+		expect(after.question).toBe('Changed English question?');
+		expect(after.bn).toMatchObject({ question: 'নাম' });
+	});
+
+	test('a half-empty Bangla form is saved: empty text simply stays English', async () => {
+		const [first] = await listRecords('faq');
+		const result = await updateRecord('faq', first!.id, { question: 'শুধু প্রশ্ন', answer: '' }, 'bn');
+		expect(result.status).toBe(200);
+		expect(((await listRecords('faq')).find((i) => i.id === first!.id)!.bn as { answer: string }).answer).toBe('');
+	});
+
+	test('a blog post gets its full Bangla headline from the two parts', async () => {
+		const [post] = await listRecords('blog');
+		await updateRecord('blog', post!.id, { titleLead: 'শিরোনাম:', titleRest: 'বাকি অংশ', intro: 'ভূমিকা' }, 'bn');
+		const saved = (await listRecords('blog')).find((i) => i.id === post!.id)!;
+		expect((saved.bn as { title: string }).title).toBe('শিরোনাম: বাকি অংশ');
+	});
+
+	test('private records have no Bangla version', async () => {
+		const [appointment] = await listRecords('appointments');
+		const result = await updateRecord('appointments', appointment!.id, { patient: 'x' }, 'bn');
+		expect(result.status).toBe(400);
+	});
+
+	test('an unknown language is refused', async () => {
+		const [first] = await listRecords('faq');
+		expect((await updateRecord('faq', first!.id, {}, 'fr' as never)).status).toBe(400);
+	});
+
+	test('the clinic address and hours can be written in Bangla, and the English save keeps them', async () => {
+		const clinic = await readFresh<Record<string, unknown>>('clinic');
+		const bn = await saveClinicSettings({ location: ['ঢাকা'], hours: [{ days: 'শনি', hours: 'সকাল ১০টা' }], schedule: [] }, 'bn');
+		expect(bn.status).toBe(200);
+		await saveClinicSettings({ ...clinic, phone: '+1 555 000 1111' });
+		const saved = await readFresh<{ phone: string; bn: { location: string[] } }>('clinic');
+		expect(saved.phone).toBe('+1 555 000 1111');
+		expect(saved.bn.location).toEqual(['ঢাকা']);
+	});
+
+	test('on a read-only host the Bangla save is refused like every other save', async () => {
+		vi.stubEnv('VERCEL', '1');
+		const [first] = await listRecords('faq');
+		expect((await updateRecord('faq', first!.id, { question: 'x', answer: 'y' }, 'bn')).status).toBe(403);
+	});
+});

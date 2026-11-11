@@ -1,3 +1,4 @@
+import { splitLocale } from '../../lib/i18n/locale';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
@@ -130,7 +131,8 @@ describe.each(cases)('%s', (_name, component, props) => {
 			expect(ids.has(target), `missing #${target}`).toBe(true);
 		}
 		for (const [, href] of html.matchAll(/\bhref="(\/[^"]*)"/g)) {
-			const path = href.split(/[?#]/)[0].replace(/\/$/, '') || '/';
+			// A Bangla link (/bn/about) is the same route as the English one (/about).
+			const path = splitLocale(href.split(/[?#]/)[0].replace(/\/$/, '') || '/').path;
 			if (path.startsWith('/assets') || path.startsWith('/_astro') || path === '/favicon.svg') continue;
 			expect(KNOWN_ROUTES.has(path), `broken internal link: ${href}`).toBe(true);
 		}

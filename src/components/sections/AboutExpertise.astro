@@ -1,16 +1,13 @@
 ---
+import { content } from '../../lib/i18n/use';
 /**
  * About page - Areas of Expertise.
  * Same layout rhythm as Education & Credentials; image on the right.
  */
-import {
-	ABOUT_EXPERTISE_HEADING,
-	ABOUT_EXPERTISE_IMAGE,
-	ABOUT_EXPERTISE_INTRO,
-	ABOUT_EXPERTISE_ITEMS,
-	ABOUT_EXPERTISE_LAYOUT,
-} from '../../lib/about/content';
+import * as aboutBase from '../../lib/about/content';
+import { aboutBn } from '../../lib/i18n/bn/home';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { ABOUT_EXPERTISE_HEADING, ABOUT_EXPERTISE_IMAGE, ABOUT_EXPERTISE_INTRO, ABOUT_EXPERTISE_ITEMS, ABOUT_EXPERTISE_LAYOUT } = content(Astro, aboutBase, aboutBn);
 ---
 
 <section

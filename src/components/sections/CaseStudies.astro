@@ -1,14 +1,14 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	CASE_STUDIES_CARD_CTA,
-	CASE_STUDIES_CTA,
-	CASE_STUDIES_HEADING,
-	CASE_STUDIES_LAYOUT,
-} from '../../lib/case-studies/content';
+import * as casesBase from '../../lib/case-studies/content';
+import { casesBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getCaseStudies } from '../../lib/store/collections';
-const CASE_STUDIES = getCaseStudies().slice(0, 2);
+const { CASE_STUDIES_CARD_CTA, CASE_STUDIES_CTA, CASE_STUDIES_HEADING, CASE_STUDIES_LAYOUT } = content(Astro, casesBase, casesBn);
+const locale = getLocale(Astro);
+const CASE_STUDIES = getCaseStudies(locale).slice(0, 2);
 ---
 
 <section

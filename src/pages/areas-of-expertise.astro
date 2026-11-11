@@ -1,12 +1,14 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import ExpertisePage from '../components/sections/ExpertisePage.astro';
 import Faq from '../components/sections/Faq.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Areas of Expertise | Dr. Thomas"
-	description="Areas of expertise from Dr. Thomas - hypertension, heart and thyroid, respiratory, diabetes, preventive screenings, and gastrointestinal care."
+	title={ui.pages.expertise.title}
+	description={ui.pages.expertise.description}
 	navbarPlacement="overlay"
 >
 	<ExpertisePage />

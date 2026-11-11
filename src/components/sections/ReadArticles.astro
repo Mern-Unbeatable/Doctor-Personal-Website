@@ -1,16 +1,15 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	ARTICLES_COUNT,
-	ARTICLES_CARD_CTA,
-	ARTICLES_CTA,
-	ARTICLES_HEADING,
-	ARTICLES_LAYOUT,
-} from '../../lib/articles/content';
+import * as articlesBase from '../../lib/articles/content';
+import { articlesBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getBlogPosts } from '../../lib/store/collections';
+const { ARTICLES_COUNT, ARTICLES_CARD_CTA, ARTICLES_CTA, ARTICLES_HEADING, ARTICLES_LAYOUT } = content(Astro, articlesBase, articlesBn);
 
-const ARTICLES = getBlogPosts().slice(0, ARTICLES_COUNT);
+const locale = getLocale(Astro);
+const ARTICLES = getBlogPosts(locale).slice(0, ARTICLES_COUNT);
 
 /** "January 27, 2025 | 4 min read" -> ["January 27, 2025", "4 min read"]. */
 const META_SEPARATOR = ' | ';

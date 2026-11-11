@@ -1,6 +1,7 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
-import { clinicFromForm, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
+import { clinicFromForm, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
 import { cleanValue } from '../dashboard/schema';
+import { isLocale, type Locale } from '../i18n/locale';
 import type { Appointment, ClinicSettings, FeaturedService } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
@@ -52,10 +53,13 @@ export async function createRecord(name: string, body: unknown): Promise<ApiResu
 	});
 }
 
-export async function updateRecord(name: string, id: string, body: unknown): Promise<ApiResult> {
+/** `language` "bn" saves the Bangla version of the record; the default saves the English record itself. */
+export async function updateRecord(name: string, id: string, body: unknown, language: Locale = 'en'): Promise<ApiResult> {
+	if (!isLocale(language)) return fail(400, 'Unknown language.');
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const config = withConfig(name);
 	if (isResult(config)) return config;
+	if (language === 'bn') return saveBangla(name, id, config, body);
 	const { value, errors } = cleanValue(config.fields(await contextFor()), body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 
@@ -64,10 +68,32 @@ export async function updateRecord(name: string, id: string, body: unknown): Pro
 		const existing = items.find((item) => item.id === id);
 		if (!existing) return fail(404, 'That record no longer exists.');
 		const updated = config.fromForm(value, existing, items);
+		// The Bangla version is not part of the English form, so it must survive an English edit.
+		if ('bn' in existing) (updated as Item & { bn?: unknown }).bn = (existing as Item & { bn?: unknown }).bn;
 		let next = items.map((item) => (item.id === id ? updated : item));
 		if (config.afterSave) next = config.afterSave(next, updated);
 		await writeCollection(name, next);
 		return ok({ id: updated.id, item: updated });
+	});
+}
+
+/** Saves the Bangla text of one record. Only the text fields of the Bangla form are kept. */
+async function saveBangla(name: string, id: string, config: AdminConfig, body: unknown): Promise<ApiResult> {
+	if (!config.bn) return fail(400, 'This content has no Bangla version.');
+	const { value, errors } = cleanValue(config.bn.fields, body);
+	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
+	const bn = config.bn.normalize ? config.bn.normalize(value) : value;
+
+	return withCollection(name, async () => {
+		const items = await readFresh<Item[]>(name);
+		const existing = items.find((item) => item.id === id);
+		if (!existing) return fail(404, 'That record no longer exists.');
+		const updated = { ...existing, bn };
+		await writeCollection(
+			name,
+			items.map((item) => (item.id === id ? updated : item)),
+		);
+		return ok({ id, item: updated });
 	});
 }
 
@@ -86,12 +112,16 @@ export async function deleteRecord(name: string, id: string): Promise<ApiResult>
 	});
 }
 
-export async function saveClinicSettings(body: unknown): Promise<ApiResult> {
+export async function saveClinicSettings(body: unknown, language: Locale = 'en'): Promise<ApiResult> {
+	if (!isLocale(language)) return fail(400, 'Unknown language.');
 	if (!editingEnabled()) return fail(403, READ_ONLY);
-	const { value, errors } = cleanValue(CLINIC_FIELDS, body);
+	const bangla = language === 'bn';
+	const { value, errors } = cleanValue(bangla ? CLINIC_BN_FIELDS : CLINIC_FIELDS, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 	return withCollection('clinic', async () => {
-		const clinic: ClinicSettings = clinicFromForm(value);
+		const current = await readFresh<ClinicSettings>('clinic');
+		// An English save keeps the saved Bangla; a Bangla save keeps the English.
+		const clinic: ClinicSettings = bangla ? { ...current, bn: value } : { ...clinicFromForm(value), ...('bn' in current ? { bn: current.bn } : {}) };
 		await writeCollection('clinic', clinic);
 		return ok({ item: clinic });
 	});

@@ -1,12 +1,16 @@
 ---
+import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
-import { CONTACT_HEADING, CONTACT_SUBTITLE } from '../../lib/contact/content';
-import { getClinic, getServiceOptions } from '../../lib/store/collections';
-import {
-	BOOK_APPOINTMENT_IMAGE,
-	BOOK_APPOINTMENT_LAYOUT,
-} from '../../lib/book-appointment/content';
-
+import * as contactBase from '../../lib/contact/content';
+import { contactBn } from '../../lib/i18n/bn/pages';
+import { getClinic, getServiceChoices } from '../../lib/store/collections';
+import { getLocale } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
+import * as bookBase from '../../lib/book-appointment/content';
+import { bookBn } from '../../lib/i18n/bn/pages';
+const { CONTACT_FORM, CONTACT_HEADING, CONTACT_SUBTITLE } = content(Astro, contactBase, contactBn);
+const locale = getLocale(Astro);
+const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookBase, bookBn);
 ---
 
 <div
@@ -43,6 +47,13 @@ import {
 			</p>
 		</header>
 
-		<AppointmentForm client:visible idPrefix="book" services={getServiceOptions()} email={getClinic().email} />
+		<AppointmentForm
+			client:visible
+			idPrefix="book"
+			choices={getServiceChoices(locale)}
+			labels={CONTACT_FORM}
+			messages={getUi(Astro).validation}
+			email={getClinic().email}
+		/>
 	</div>
 </div>

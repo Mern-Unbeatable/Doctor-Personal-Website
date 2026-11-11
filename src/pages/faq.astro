@@ -1,11 +1,13 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import FaqPage from '../components/sections/FaqPage.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="FAQ | Dr. Thomas"
-	description="Answers to common questions about booking, visits, services, and care with Dr. Thomas."
+	title={ui.pages.faq.title}
+	description={ui.pages.faq.description}
 	navbarPlacement="overlay"
 >
 	<FaqPage />

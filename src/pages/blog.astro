@@ -1,11 +1,13 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import BlogHero from '../components/sections/BlogHero.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Blog | Dr. Thomas"
-	description="Health articles and insights from Dr. Thomas - diabetes, blood pressure, chronic care, and prevention."
+	title={ui.pages.blog.title}
+	description={ui.pages.blog.description}
 	navbarPlacement="overlay"
 >
 	<BlogHero />

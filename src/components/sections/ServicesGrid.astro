@@ -1,26 +1,30 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 /**
  * Services page grid - Figma 3×2 cards inside feature panel.
  * Each card is a rounded photo plus a separate light label bar with a dark arrow badge.
  */
-import {
-	SERVICES_PAGE_INTRO,
-	SERVICES_PAGE_LAYOUT,
-} from '../../lib/services-page/content';
+import * as servicesPageBase from '../../lib/services-page/content';
+import { servicesPageBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getServices } from '../../lib/store/collections';
-const SERVICES_PAGE_CARDS = getServices();
+const { SERVICES_PAGE_INTRO, SERVICES_PAGE_LAYOUT } = content(Astro, servicesPageBase, servicesPageBn);
+const locale = getLocale(Astro);
+const SERVICES_PAGE_CARDS = getServices(locale);
 
 interface Props {
 	embedded?: boolean;
 }
 
 const { embedded = false } = Astro.props;
+const ui = getUi(Astro);
 ---
 
 <section
 	id={SERVICES_PAGE_LAYOUT.gridSectionId}
-	aria-label="Service offerings"
+	aria-label={ui.labels.serviceOfferings}
 	class:list={['w-full', !embedded && 'bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
 >
 	<div class={SITE_CONTAINER}>

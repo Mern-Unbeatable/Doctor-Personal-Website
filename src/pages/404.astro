@@ -1,17 +1,17 @@
 ---
+import { getUi } from '../lib/i18n/ui';
+import { content } from '../lib/i18n/use';
 import Layout from '../layouts/Layout.astro';
-import {
-	NOT_FOUND_BODY,
-	NOT_FOUND_CODE,
-	NOT_FOUND_CTA,
-	NOT_FOUND_TITLE,
-} from '../lib/not-found/content';
+import * as notFoundBase from '../lib/not-found/content';
+import { notFoundBn } from '../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../lib/ui/classes';
+const { NOT_FOUND_BODY, NOT_FOUND_CODE, NOT_FOUND_CTA, NOT_FOUND_TITLE } = content(Astro, notFoundBase, notFoundBn);
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Page not found | Dr. Thomas"
-	description="This page is missing. Head back to the Dr. Thomas homepage."
+	title={ui.pages.notFound.title}
+	description={ui.pages.notFound.description}
 	withNavbar={false}
 	withGetInTouch={false}
 	withFooter={false}

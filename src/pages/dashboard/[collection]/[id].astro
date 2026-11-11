@@ -2,8 +2,11 @@
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 import ContentForm from '../../../components/dashboard/ContentForm.astro';
 import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import LanguageTabs from '../../../components/dashboard/LanguageTabs.astro';
 import Panel from '../../../components/dashboard/Panel.astro';
 import { blankForm, getAdminConfig } from '../../../lib/dashboard/admin-config';
+import { shapeTranslation } from '../../../lib/dashboard/schema';
+import { localePath } from '../../../lib/i18n/locale';
 import { listRecords } from '../../../lib/store/admin-api';
 import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
@@ -25,12 +28,25 @@ const canEdit = editingEnabled();
 const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
 const ctx = { services };
 
-const fields = config ? config.fields(ctx) : [];
-const values = config && found ? (isNew ? blankForm(config, ctx) : config.toForm(item!)) : {};
+// A record with a Bangla version is edited in two tabs: English (the record) and Bangla (its translation).
+const hasBangla = Boolean(config?.bn) && !isNew;
+const language = hasBangla && Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
+
+const fields = language === 'bn' ? config!.bn!.fields : config ? config.fields(ctx) : [];
+const values =
+	language === 'bn'
+		? shapeTranslation(config!.bn!.fields, item!.bn, item)
+		: config && found
+			? isNew
+				? blankForm(config, ctx)
+				: config.toForm(item!)
+			: {};
 const listHref = `/dashboard/${config?.name ?? ''}`;
 const recordName = !config || isNew || !item ? '' : (config.columns.find((c) => c.kind === 'strong') ?? config.columns[0])!.value(item);
-const publicPath = config && item ? config.publicPath?.(item) : undefined;
+const englishPath = config && item ? config.publicPath?.(item) : undefined;
+const publicPath = englishPath && language === 'bn' ? localePath(englishPath, 'bn') : englishPath;
 const heading = isNew ? `New ${config?.singular}` : `Edit ${config?.singular}`;
+const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 ---
 
 <DashboardLayout title={`${found ? heading : 'Not found'} | ${SITE_BRAND}`}>
@@ -88,14 +104,36 @@ const heading = isNew ? `New ${config?.singular}` : `Edit ${config?.singular}`;
 					</p>
 				) : null}
 
+				{hasBangla ? <LanguageTabs href={recordHref} current={language} /> : null}
+				{
+					language === 'bn' ? (
+						<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
+							Write the Bangla version of the text below. The English text is shown under each field to translate from. Anything you leave empty
+							appears in English on the Bangla website.
+						</p>
+					) : null
+				}
+
 				<ContentForm
 					fields={fields}
 					values={values}
-					action={isNew ? `/api/admin/${config.name}` : `/api/admin/${config.name}/${encodeURIComponent(item!.id)}`}
+					reference={language === 'bn' ? (item as Record<string, unknown>) : undefined}
+					language={language}
+					action={
+						isNew
+							? `/api/admin/${config.name}`
+							: `/api/admin/${config.name}/${encodeURIComponent(item!.id)}${language === 'bn' ? '?lang=bn' : ''}`
+					}
 					method={isNew ? 'POST' : 'PUT'}
-					afterSave={listHref}
-					savedMessage={isNew ? `Added the ${config.singular}.` : `Saved your changes to the ${config.singular}.`}
-					submitLabel={isNew ? `Add ${config.singular}` : 'Save changes'}
+					afterSave={language === 'bn' ? `${recordHref}?lang=bn` : listHref}
+					savedMessage={
+						language === 'bn'
+							? 'Bangla version saved.'
+							: isNew
+								? `Added the ${config.singular}.`
+								: `Saved your changes to the ${config.singular}.`
+					}
+					submitLabel={language === 'bn' ? 'Save Bangla version' : isNew ? `Add ${config.singular}` : 'Save changes'}
 					cancelHref={listHref}
 					disabled={!canEdit}
 				/>

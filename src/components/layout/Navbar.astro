@@ -1,7 +1,12 @@
 ---
+import { content } from '../../lib/i18n/use';
 import Container from './Container.astro';
 import ButtonLink from '../ui/ButtonLink.svelte';
-import { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } from '../../lib/site/nav';
+import * as siteBase from '../../lib/site/nav';
+import { siteBn } from '../../lib/i18n/bn/home';
+import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../../lib/i18n/locale';
+import { uiFor } from '../../lib/i18n/ui';
+const { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } = content(Astro, siteBase, siteBn);
 
 interface Props {
 	placement?: 'page' | 'overlay';
@@ -9,10 +14,14 @@ interface Props {
 
 const { placement = 'page' } = Astro.props;
 const isOverlay = placement === 'overlay';
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const locale = getLocale(Astro);
+const ui = uiFor(locale);
+/** The page's English address, so the same page is "current" in every language. */
+const basePath = Astro.locals.pathname ?? splitLocale(Astro.url.pathname).path;
+const currentPath = basePath.replace(/\/$/, '') || '/';
 
 function isActiveNav(href: string) {
-	const path = href.split('#')[0] || '/';
+	const path = splitLocale(href.split('#')[0] || '/').path;
 	if (path === '/') return currentPath === '/';
 	return currentPath === path || currentPath.startsWith(`${path}/`);
 }
@@ -35,7 +44,7 @@ function isActiveNav(href: string) {
 			]}
 		>
 			<a
-				href="/"
+				href={localePath('/', locale)}
 				data-navbar-brand
 				class="shrink-0 font-display text-lg font-semibold tracking-tight text-ink no-underline xs:text-xl laptop:text-[1.375rem]"
 				data-astro-prefetch
@@ -43,7 +52,7 @@ function isActiveNav(href: string) {
 				{SITE_BRAND}
 			</a>
 
-			<nav class="hidden items-center gap-2 md:flex laptop:gap-5" aria-label="Primary">
+			<nav class="hidden items-center gap-2 md:flex laptop:gap-5" aria-label={ui.nav.primary}>
 				{
 					SITE_NAV_LINKS.map((link) => {
 						const active = isActiveNav(link.href);
@@ -67,13 +76,43 @@ function isActiveNav(href: string) {
 
 			<!-- On a phone these two sit together on the right; from tablet width the wrapper disappears. -->
 			<div class="flex shrink-0 items-center gap-2 md:contents">
-				<!-- The Contact button joins the bar from 425px; on smaller phones it lives in the menu. -->
+				<!-- Language: the current one is a solid pill, the other one is a link to the same page. -->
+				<div
+					role="group"
+					aria-label={ui.nav.language}
+					data-lang-switch
+					class="inline-flex shrink-0 items-center rounded-lg border border-brand-soft p-0.5 text-sm"
+				>
+					{
+						LOCALES.map((code) => {
+							const current = code === locale;
+							return current ? (
+								<span lang={code} aria-current="true" data-lang={code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">
+									{LOCALE_INFO[code].short}
+								</span>
+							) : (
+								<a
+									href={alternatePath(basePath, code)}
+									hreflang={code}
+									lang={code}
+									data-lang={code}
+									title={LOCALE_INFO[code].name}
+									class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15"
+								>
+									{LOCALE_INFO[code].short}
+								</a>
+							);
+						})
+					}
+				</div>
+
+				<!-- The Contact button joins the bar from 460px (it needs the room once the language switch is there); on smaller phones it lives in the menu. -->
 				<ButtonLink
 					href={SITE_CONTACT_CTA.href}
 					label={SITE_CONTACT_CTA.label}
 					shortLabel={SITE_CONTACT_CTA.shortLabel}
 					variant="outline"
-					class="shrink-0 max-[424px]:hidden"
+					class="shrink-0 max-[459px]:hidden"
 				/>
 
 				<button
@@ -81,7 +120,9 @@ function isActiveNav(href: string) {
 					data-mobile-nav-toggle
 					aria-expanded="false"
 					aria-controls="mobile-nav"
-					aria-label="Open menu"
+					aria-label={ui.nav.openMenu}
+					data-label-open={ui.nav.openMenu}
+					data-label-close={ui.nav.closeMenu}
 					class="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-brand-soft bg-transparent text-ink transition hover:bg-brand hover:text-surface aria-expanded:border-brand aria-expanded:bg-brand aria-expanded:text-surface md:hidden"
 				>
 					<svg viewBox="0 0 24 24" class="size-5 group-aria-expanded:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -100,7 +141,7 @@ function isActiveNav(href: string) {
 				class="invisible absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 -translate-y-1 opacity-0 transition-[opacity,translate,visibility] duration-150 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 md:hidden"
 			>
 				<nav
-					aria-label="Mobile"
+					aria-label={ui.nav.mobile}
 					class="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-3 shadow-[0_18px_40px_rgb(20_20_20/0.16)]"
 				>
 					{
@@ -124,7 +165,7 @@ function isActiveNav(href: string) {
 							);
 						})
 					}
-					<div class="mt-1 border-t border-line pt-3 min-[425px]:hidden">
+					<div class="mt-1 border-t border-line pt-3 min-[460px]:hidden">
 						<ButtonLink href={SITE_CONTACT_CTA.href} label={SITE_CONTACT_CTA.label} variant="primary" class="w-full" />
 					</div>
 				</nav>
@@ -144,7 +185,7 @@ function isActiveNav(href: string) {
 		if (!panel || !toggle) return;
 		panel.toggleAttribute('data-open', open);
 		toggle.setAttribute('aria-expanded', String(open));
-		toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+		toggle.setAttribute('aria-label', (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '');
 	}
 
 	document.addEventListener('click', (event) => {

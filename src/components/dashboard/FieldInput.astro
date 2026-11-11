@@ -7,9 +7,11 @@ interface Props {
 	value: unknown;
 	/** Disable every control (read-only mode). */
 	disabled?: boolean;
+	/** The English text being translated: shown as a placeholder and as a hint under the field. */
+	reference?: unknown;
 }
 
-const { field, value, disabled = false } = Astro.props;
+const { field, value, disabled = false, reference } = Astro.props;
 
 const INPUT_CLASS =
 	'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60';
@@ -19,6 +21,14 @@ const asObject = (input: unknown): Values => (typeof input === 'object' && input
 const asList = (input: unknown): unknown[] => (Array.isArray(input) ? input : []);
 
 const label = field.label + (field.required ? ' *' : '');
+
+/** The English text shown beside a translation field (a list becomes its lines). */
+const referenceText = (() => {
+	if (reference === undefined || reference === null) return '';
+	if (Array.isArray(reference)) return reference.filter((item) => typeof item === 'string').join(field.type === 'paragraphs' ? '\n\n' : '\n');
+	return typeof reference === 'string' ? reference : '';
+})();
+const translating = reference !== undefined;
 const image = field.type === 'image' ? asObject(value) : {};
 ---
 
@@ -36,7 +46,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 					type={field.type}
 					data-input
 					value={asText(value)}
-					placeholder={field.placeholder}
+					placeholder={translating ? referenceText : field.placeholder}
 					maxlength={field.maxLength}
 					disabled={disabled}
 					class={INPUT_CLASS}
@@ -45,7 +55,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 		) : field.type === 'textarea' ? (
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>
-				<textarea data-input rows={field.rows ?? 4} placeholder={field.placeholder} disabled={disabled} class={`${INPUT_CLASS} resize-y leading-relaxed`}>{asText(value)}</textarea>
+				<textarea data-input rows={field.rows ?? 4} placeholder={translating ? referenceText : field.placeholder} disabled={disabled} class={`${INPUT_CLASS} resize-y leading-relaxed`}>{asText(value)}</textarea>
 			</label>
 		) : field.type === 'number' ? (
 			<label class="flex flex-col gap-1.5">
@@ -78,7 +88,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 				<textarea
 					data-input
 					rows={field.type === 'lines' ? 5 : 7}
-					placeholder={field.placeholder}
+					placeholder={translating ? referenceText : field.placeholder}
 					disabled={disabled}
 					class={`${INPUT_CLASS} resize-y leading-relaxed`}
 				>{asList(value).join(field.type === 'lines' ? '\n' : '\n\n')}</textarea>
@@ -127,7 +137,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 				<legend class="px-2 text-sm font-semibold text-ink">{label}</legend>
 				<div data-scope class="flex flex-col gap-4">
 					{field.fields.map((child) => (
-						<FieldInput field={child} value={asObject(value)[child.key]} disabled={disabled} />
+						<FieldInput field={child} value={asObject(value)[child.key]} disabled={disabled} reference={translating ? asObject(reference)[child.key] : undefined} />
 					))}
 				</div>
 			</fieldset>
@@ -135,10 +145,11 @@ const image = field.type === 'image' ? asObject(value) : {};
 			<div data-repeater data-item-label={field.itemLabel} class="flex flex-col gap-3">
 				<span class="text-sm font-semibold text-ink">{label}</span>
 				<div data-items class="flex flex-col gap-3">
-					{asList(value).map((item) => (
+					{asList(value).map((item, rowIndex) => (
 						<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
 							<div data-item-header class="flex items-center justify-between gap-3">
 								<span data-item-title class="text-sm font-semibold text-brand" />
+								{field.fixed ? null : (
 								<span class="flex items-center gap-1.5">
 									<button type="button" data-move="up" disabled={disabled} aria-label="Move up" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
 										&uarr;
@@ -150,9 +161,10 @@ const image = field.type === 'image' ? asObject(value) : {};
 										Remove
 									</button>
 								</span>
+								)}
 							</div>
 							{field.fields.map((child) => (
-								<FieldInput field={child} value={asObject(item)[child.key]} disabled={disabled} />
+								<FieldInput field={child} value={asObject(item)[child.key]} disabled={disabled} reference={translating ? asObject(asList(reference)[rowIndex])[child.key] : undefined} />
 							))}
 						</div>
 					))}
@@ -160,10 +172,12 @@ const image = field.type === 'image' ? asObject(value) : {};
 				<p data-empty hidden={asList(value).length > 0} class="m-0 rounded-xl border border-dashed border-card-border/60 px-4 py-5 text-center text-sm text-muted">
 					Nothing here yet.
 				</p>
-				<button type="button" data-add disabled={disabled} class="w-fit cursor-pointer rounded-lg border border-brand bg-transparent px-4 py-2 text-sm font-medium text-brand transition hover:bg-brand hover:text-surface disabled:cursor-not-allowed disabled:opacity-50">
-					+ Add {field.itemLabel.toLowerCase()}
-				</button>
-				<template>
+				{field.fixed ? null : (
+					<button type="button" data-add disabled={disabled} class="w-fit cursor-pointer rounded-lg border border-brand bg-transparent px-4 py-2 text-sm font-medium text-brand transition hover:bg-brand hover:text-surface disabled:cursor-not-allowed disabled:opacity-50">
+						+ Add {field.itemLabel.toLowerCase()}
+					</button>
+				)}
+				{field.fixed ? null : <template>
 					<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
 						<div data-item-header class="flex items-center justify-between gap-3">
 							<span data-item-title class="text-sm font-semibold text-brand" />
@@ -183,10 +197,11 @@ const image = field.type === 'image' ? asObject(value) : {};
 							<FieldInput field={child} value={emptyValue(field.fields)[child.key]} />
 						))}
 					</div>
-				</template>
+				</template>}
 			</div>
 		) : null
 	}
+	{translating && referenceText !== '' && !('fields' in field) ? <p data-reference class="m-0 line-clamp-3 whitespace-pre-line text-xs text-muted"><span class="font-medium text-brand">English:</span> {referenceText}</p> : null}
 	{field.hint && field.type !== 'boolean' ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
 	{field.type === 'boolean' && field.hint ? <p class="m-0 text-xs text-muted">{field.hint}</p> : null}
 	<p data-error hidden role="alert" class="m-0 text-sm font-medium text-ink"></p>

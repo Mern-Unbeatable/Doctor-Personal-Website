@@ -1,13 +1,15 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import ContactHero from '../components/sections/ContactHero.astro';
 import ContactInfo from '../components/sections/ContactInfo.astro';
 import Faq from '../components/sections/Faq.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Contact Me | Dr. Thomas"
-	description="Reach Dr. Thomas by phone, email, or visit - California-based Internal Medicine care."
+	title={ui.pages.contact.title}
+	description={ui.pages.contact.description}
 	navbarPlacement="overlay"
 >
 	<ContactHero />

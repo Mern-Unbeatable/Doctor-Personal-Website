@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree/wght.css";
+/* Bangla letters. The file is only downloaded by a page that actually shows Bangla text. */
+@import "@fontsource-variable/noto-sans-bengali/index.css";
 
 /* Skip layout work for offscreen sections — big win on long pages */
 @layer base {
@@ -21,9 +23,9 @@
 	--breakpoint-laptop: 63.75rem; /* 1020px */
 
 	/* Acumin when Adobe kit is added; Figtree Variable loads now so text matches Figma weight/size */
-	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-display: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-body: acumin-pro, "Acumin Pro", "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-body: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 
 	--color-mist: #b5c9cc;
 	--color-mist-light: #c0d4d6;
@@ -54,4 +56,19 @@
 
 @utility bg-hero-mist-fade {
 	background-image: linear-gradient(to bottom,transparent 0%,rgb(226 240 240/0.18) 28%,rgb(226 240 240/0.55) 58%,rgb(226 240 240/0.88) 82%,#E2F0F0 100%);
+}
+
+/*
+ * Bangla pages. Joined letters and the marks above and below them need more room than Latin text,
+ * and the tight (negative) letter spacing used in the English design would squeeze them together.
+ * These rules are outside any layer, so they win over the Tailwind classes on purpose.
+ */
+html[lang='bn'] body {
+	line-height: 1.8;
+}
+html[lang='bn'] :is(h1, h2, h3, h4) {
+	line-height: 1.4;
+}
+html[lang='bn'] * {
+	letter-spacing: normal;
 }

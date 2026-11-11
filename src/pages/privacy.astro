@@ -1,11 +1,13 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import PrivacyPage from '../components/sections/PrivacyPage.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Privacy Policy | Dr. Thomas"
-	description="How Dr. Thomas collects, uses, and protects personal information on this website."
+	title={ui.pages.privacy.title}
+	description={ui.pages.privacy.description}
 	navbarPlacement="overlay"
 >
 	<PrivacyPage />

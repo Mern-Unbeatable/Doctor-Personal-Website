@@ -1,18 +1,23 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import ServiceDetail from '../../components/sections/ServiceDetail.astro';
-import { getServices } from '../../lib/store/collections';
+import { getServices, hasBanglaBody } from '../../lib/store/collections';
 
 export const prerender = false;
 
-const service = getServices().find((entry) => entry.slug === Astro.params.slug);
+const ui = getUi(Astro);
+
+const locale = getLocale(Astro);
+const service = getServices(locale).find((entry) => entry.slug === Astro.params.slug);
 if (!service) return Astro.rewrite('/404');
 ---
 
 <Layout
-	title={`${service.title} | Dr. Thomas`}
+	title={`${service.title} | ${ui.siteName}`}
 	description={service.paragraphs[0]}
 	navbarPlacement="overlay"
 >
-	<ServiceDetail service={service} />
+	<ServiceDetail service={service} untranslated={locale === 'bn' && !hasBanglaBody('services', service.id)} />
 </Layout>

@@ -11,6 +11,9 @@ import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { SERVICES_CARDS } from '../services/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
+import { clinicBn, RECORD_TRANSLATIONS } from '../i18n/bn/records';
+import { localizeObject, localizeRecords } from '../i18n/localize';
 import { dataDir } from './paths';
 
 /**
@@ -84,25 +87,36 @@ export function loadCollection<T>(name: string, seed: T): T {
 	return saved === undefined ? seed : (saved as T);
 }
 
-/** The built-in content, used until a collection is first saved from the dashboard. */
-export const SEEDS: Record<string, unknown> = {
-	blog: BLOG_POSTS,
-	'case-studies': CASE_STUDIES_PAGE,
-	services: SERVICES_PAGE_CARDS,
-	'featured-services': SERVICES_CARDS,
-	expertise: EXPERTISE_PAGE_CARDS,
-	fees: FEE_PLANS,
-	reviews: PATIENT_REVIEWS,
-	faq: FAQ_PAGE_ITEMS,
+/** The built-in items with their built-in Bangla attached as `bn`, the same way the dashboard stores it. */
+function withBangla<T extends { id: string }>(items: readonly T[], translations: Record<string, unknown>): T[] {
+	return items.map((item) => (translations[item.id] ? { ...item, bn: translations[item.id] } : item));
+}
+
+const SEEDED = {
+	blog: withBangla(BLOG_POSTS, RECORD_TRANSLATIONS.blog),
+	'case-studies': withBangla(CASE_STUDIES_PAGE, RECORD_TRANSLATIONS['case-studies']),
+	services: withBangla(SERVICES_PAGE_CARDS, RECORD_TRANSLATIONS.services),
+	'featured-services': withBangla(SERVICES_CARDS as readonly FeaturedService[], RECORD_TRANSLATIONS['featured-services']),
+	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
+	fees: withBangla(FEE_PLANS, RECORD_TRANSLATIONS.fees),
+	reviews: withBangla(PATIENT_REVIEWS, RECORD_TRANSLATIONS.reviews),
+	faq: withBangla(FAQ_PAGE_ITEMS, RECORD_TRANSLATIONS.faq),
 };
 
-export const getBlogPosts = (): readonly BlogPost[] => loadCollection('blog', BLOG_POSTS);
-export const getCaseStudies = (): readonly CaseStudy[] => loadCollection('case-studies', CASE_STUDIES_PAGE);
-export const getServices = (): readonly ServicesPageCard[] => loadCollection('services', SERVICES_PAGE_CARDS);
-export const getExpertise = (): readonly ExpertiseCard[] => loadCollection('expertise', EXPERTISE_PAGE_CARDS);
-export const getFeePlans = (): readonly FeePlan[] => loadCollection('fees', FEE_PLANS);
-export const getReviews = (): readonly PatientReview[] => loadCollection('reviews', PATIENT_REVIEWS);
-export const getFaqItems = (): readonly FaqItem[] => loadCollection('faq', FAQ_PAGE_ITEMS);
+/** The built-in content, used until a collection is first saved from the dashboard. */
+export const SEEDS: Record<string, unknown> = { ...SEEDED };
+
+/** A saved list in the visitor's language. English is the default, so the dashboard and tests are unaffected. */
+const records = <T extends { id: string }>(name: string, seed: readonly T[], locale: Locale): readonly T[] =>
+	localizeRecords(loadCollection<readonly T[]>(name, seed), locale);
+
+export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost[] => records('blog', SEEDED.blog, locale);
+export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
+export const getServices = (locale: Locale = DEFAULT_LOCALE): readonly ServicesPageCard[] => records('services', SEEDED.services, locale);
+export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
+export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
+export const getReviews = (locale: Locale = DEFAULT_LOCALE): readonly PatientReview[] => records('reviews', SEEDED.reviews, locale);
+export const getFaqItems = (locale: Locale = DEFAULT_LOCALE): readonly FaqItem[] => records('faq', SEEDED.faq, locale);
 
 export type FeaturedService = {
 	id: string;
@@ -111,11 +125,30 @@ export type FeaturedService = {
 	image: { src: string; alt: string; width: number; height: number };
 };
 
-export const getFeaturedServices = (): readonly FeaturedService[] =>
-	loadCollection<readonly FeaturedService[]>('featured-services', SERVICES_CARDS);
+export const getFeaturedServices = (locale: Locale = DEFAULT_LOCALE): readonly FeaturedService[] =>
+	records('featured-services', SEEDED['featured-services'], locale);
 
-/** The booking dropdown lists the same services the home page features. */
+type TranslatedCollection = 'blog' | 'services' | 'case-studies' | 'expertise';
+
+/** The body fields that hold an item's long text; if none has Bangla, the page is shown in English with a notice. */
+const LONG_TEXT_FIELDS = ['sections', 'paragraphs', 'includes', 'closing'];
+
+/** True when the saved Bangla of an item covers its long text (not just the title and the introduction). */
+export function hasBanglaBody(name: TranslatedCollection, id: string): boolean {
+	const list = loadCollection<readonly { id: string; bn?: Record<string, unknown> }[]>(name, SEEDED[name] as never);
+	const bn = list.find((item) => item.id === id)?.bn;
+	return !!bn && LONG_TEXT_FIELDS.some((field) => Array.isArray(bn[field]) && (bn[field] as unknown[]).length > 0);
+}
+
+/** The booking dropdown lists the same services the home page features (in English: that is what is saved). */
 export const getServiceOptions = (): string[] => getFeaturedServices().map((service) => service.title);
+
+/** The same dropdown for a visitor: the saved English name as the value, the visitor's language as the label. */
+export const getServiceChoices = (locale: Locale = DEFAULT_LOCALE): { value: string; label: string }[] => {
+	const english = getFeaturedServices();
+	const shown = getFeaturedServices(locale);
+	return english.map((service, index) => ({ value: service.title, label: shown[index]?.title ?? service.title }));
+};
 
 export type Social = { id: string; label: string; href: string };
 
@@ -128,6 +161,8 @@ export type ClinicSettings = {
 	schedule: { week: string; place: string; timing: string }[];
 	contactSocials: Social[];
 	footerSocials: Social[];
+	/** Bangla text for the fields above (written in the dashboard). */
+	bn?: unknown;
 };
 
 const CLINIC_SEED: ClinicSettings = {
@@ -138,11 +173,13 @@ const CLINIC_SEED: ClinicSettings = {
 	schedule: BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => ({ ...row })),
 	contactSocials: CONTACT_SOCIALS.map((social) => ({ ...social })),
 	footerSocials: FOOTER_SOCIALS.map((social) => ({ ...social })),
+	bn: clinicBn,
 };
 
 SEEDS.clinic = CLINIC_SEED;
 
-export const getClinic = (): ClinicSettings => loadCollection('clinic', CLINIC_SEED);
+export const getClinic = (locale: Locale = DEFAULT_LOCALE): ClinicSettings =>
+	localizeObject(loadCollection('clinic', CLINIC_SEED), locale);
 
 export const emailHref = (email: string): string => `mailto:${email}`;
 export const phoneHref = (phone: string): string => `tel:${phone.replace(/[^+\d]/g, '')}`;

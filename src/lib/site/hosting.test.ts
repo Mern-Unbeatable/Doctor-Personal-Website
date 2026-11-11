@@ -46,9 +46,25 @@ describe('sitemap', () => {
 	test('builds valid XML with absolute, escaped addresses', () => {
 		const xml = buildSitemap('https://clinic.example/', ['/', '/blog/a&b']);
 		expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-		expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+		expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
 		expect(xml).toContain('<loc>https://clinic.example/</loc>');
 		expect(xml).toContain('<loc>https://clinic.example/blog/a&amp;b</loc>');
 		expect(xml.trim().endsWith('</urlset>')).toBe(true);
+	});
+
+	test('lists every page in English and in Bangla, each pointing at the other language', () => {
+		const xml = buildSitemap('https://clinic.example', ['/', '/blog']);
+		for (const loc of ['https://clinic.example/', 'https://clinic.example/bn', 'https://clinic.example/blog', 'https://clinic.example/bn/blog']) {
+			expect(xml).toContain('<loc>' + loc + '</loc>');
+		}
+		expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+		expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://clinic.example/blog"/>');
+		expect(xml).toContain('<xhtml:link rel="alternate" hreflang="bn" href="https://clinic.example/bn/blog"/>');
+		expect((xml.match(/<url>/g) ?? []).length).toBe(4);
+	});
+
+	test('never lists private pages in either language', () => {
+		const xml = buildSitemap('https://clinic.example', getSitemapPaths());
+		expect(xml).not.toMatch(/\/(dashboard|login|logout|api)/);
 	});
 });

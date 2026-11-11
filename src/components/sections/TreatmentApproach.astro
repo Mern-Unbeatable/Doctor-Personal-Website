@@ -1,13 +1,12 @@
 ---
+import { content } from '../../lib/i18n/use';
 /**
  * About page - Treatment Approach (Figma: heading + two paragraphs).
  */
-import {
-	TREATMENT_APPROACH_HEADING,
-	TREATMENT_APPROACH_LAYOUT,
-	TREATMENT_APPROACH_PARAGRAPHS,
-} from '../../lib/treatment-approach/content';
+import * as treatmentBase from '../../lib/treatment-approach/content';
+import { treatmentBn } from '../../lib/i18n/bn/home';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_LAYOUT, TREATMENT_APPROACH_PARAGRAPHS } = content(Astro, treatmentBase, treatmentBn);
 ---
 
 <section

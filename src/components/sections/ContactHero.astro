@@ -1,11 +1,14 @@
 ---
+import { content } from '../../lib/i18n/use';
 /**
  * Contact page hero - mist band + centered title like Blog/Services;
  * cards sit where About hero image starts.
  */
-import { CONTACT_PAGE_LAYOUT, CONTACT_PAGE_TITLE } from '../../lib/contact/content';
+import * as contactBase from '../../lib/contact/content';
+import { contactBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import ContactCards from './ContactCards.astro';
+const { CONTACT_PAGE_LAYOUT, CONTACT_PAGE_TITLE } = content(Astro, contactBase, contactBn);
 ---
 
 <section

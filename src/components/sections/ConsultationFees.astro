@@ -1,14 +1,14 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	FEES_HEADING,
-	FEES_LAYOUT,
-	FEES_SUBTITLE,
-	splitPrice,
-} from '../../lib/fees/content';
+import * as feesBase from '../../lib/fees/content';
+import { feesBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFeePlans } from '../../lib/store/collections';
-const FEE_PLANS = getFeePlans();
+const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, splitPrice } = content(Astro, feesBase, feesBn);
+const locale = getLocale(Astro);
+const FEE_PLANS = getFeePlans(locale);
 ---
 
 <section

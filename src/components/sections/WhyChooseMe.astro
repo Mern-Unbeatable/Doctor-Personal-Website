@@ -1,12 +1,10 @@
 ---
+import { content } from '../../lib/i18n/use';
 import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
-import {
-	WHY_CHOOSE_CAPTION,
-	WHY_CHOOSE_FEATURES,
-	WHY_CHOOSE_HEADING,
-	WHY_CHOOSE_LAYOUT,
-} from '../../lib/why-choose/content';
+import * as whyChooseBase from '../../lib/why-choose/content';
+import { whyChooseBn } from '../../lib/i18n/bn/home';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, WHY_CHOOSE_LAYOUT } = content(Astro, whyChooseBase, whyChooseBn);
 ---
 
 <section

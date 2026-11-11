@@ -1,17 +1,26 @@
 ---
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
+import { content } from '../../lib/i18n/use';
 /**
  * Blog detail page - Figma: title, featured image, intro + body sections.
  * Optional splitSections: list + image blocks (early signs, risk factors…).
  */
 import type { BlogPost } from '../../lib/blog/content';
-import { BLOG_LAYOUT } from '../../lib/blog/content';
+import * as blogBase from '../../lib/blog/content';
+import { blogBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { BLOG_LAYOUT } = content(Astro, blogBase, blogBn);
 
 interface Props {
+	/** Shown on a Bangla page whose long text is still English. */
+	untranslated?: boolean;
 	post: BlogPost;
 }
 
-const { post } = Astro.props;
+const { post, untranslated = false } = Astro.props;
+const locale = getLocale(Astro);
+const ui = getUi(Astro);
 const headingId = `${post.id}-heading`;
 const splits = post.splitSections ?? [];
 const listBlocks = post.listSections ?? [];
@@ -64,7 +73,7 @@ const splitImageClass =
 
 		<div class={`relative z-10 ${SITE_CONTAINER}`}>
 			<a
-				href="/blog"
+				href={localePath('/blog', locale)}
 				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand xs:mb-5 xs:text-base"
 			>
 				<svg
@@ -77,7 +86,7 @@ const splitImageClass =
 				>
 					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
 				</svg>
-				Back to Blog
+				{ui.back.blog}
 			</a>
 			<h1
 				id={headingId}
@@ -85,6 +94,13 @@ const splitImageClass =
 			>
 				{post.title}
 			</h1>
+			{
+				untranslated ? (
+					<p data-untranslated-notice class="m-0 mt-4 max-w-3xl rounded-xl bg-white/60 px-4 py-2.5 text-sm text-ink">
+						{ui.notTranslated}
+					</p>
+				) : null
+			}
 		</div>
 	</div>
 

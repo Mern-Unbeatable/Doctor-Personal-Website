@@ -137,6 +137,22 @@ Svelte is used only where interaction needs it (`AppointmentForm`). Everything e
 
 ---
 
+## Languages (English and Bangla)
+
+The whole public website exists in English and in Bangla. English lives at the normal address (`/about`), Bangla under `/bn` (`/bn/about`). Visitors switch with the **EN | বাং** button in the navigation bar, which keeps them on the same page.
+
+- **One page, two languages.** There are no duplicated pages: the middleware (`src/middleware.ts`) serves `/bn/...` with the English route and sets the language, and each page reads it (`getLocale`). Links, `<html lang>`, canonical and `hreflang` tags and the sitemap follow the language automatically.
+- **Static text** (home, about, footer, forms, headings) is translated in `src/lib/i18n/bn/`. Each file is a partial copy of the English content module, so only the text that differs is written. Anything missing stays English, so a half-translated page is never broken.
+- **Short interface texts** (page titles, screen-reader labels, form errors) are in `src/lib/i18n/ui.ts`; a test checks that Bangla has exactly the same keys as English.
+- **Items the doctor manages** (blog, case studies, services, areas of expertise, fees, reviews, FAQ, clinic hours and address) carry their Bangla in a `bn` field. In the dashboard every such record has an **English | বাংলা** tab; the Bangla tab shows the English text under each field to translate from, and empty fields simply stay English on the Bangla page.
+- **Still English:** the long text of the blog posts, case studies, services and areas of expertise (their titles and introductions are Bangla; the page says so), and the Privacy Policy and Terms (legal text should be reviewed before it is translated). Add them from the dashboard, or in `src/lib/i18n/bn/records.ts`.
+- **Spelling.** The Bangla text follows the Bangla Academy rules (for example হৃদরোগ without a hosh-chihno). `src/lib/i18n/bn/content.test.ts` guards the main ones: no zero-width joiners, a danda at the end of every sentence, the doctor always written ডা. টমাস.
+- **Font.** Noto Sans Bengali is loaded only on pages that show Bangla letters.
+
+Adding a page: write it once, take its words from `getUi(Astro)` or `content(Astro, base, bangla)`, and add its Bangla.
+
+---
+
 ## Doctor dashboard
 
 A private dashboard for the doctor lives at `/login` (it is not linked anywhere on the public site).

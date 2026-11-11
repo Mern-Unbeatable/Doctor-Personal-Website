@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const WIDTHS = [1440, 1020, 768, 425, 375, 320] as const;
 const PHONES = [425, 375, 320] as const;
+/** The Contact button sits in the bar from this width; below it, it lives in the menu (the language switch needs the room). */
+const CONTACT_IN_BAR_FROM = 460;
 
 type Rect = { x: number; y: number; width: number; height: number };
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -67,7 +69,7 @@ test.describe('navbar', () => {
 			const box = (await toggle.boundingBox())!;
 			expect(box.width, 'tap target width').toBeGreaterThanOrEqual(40);
 			expect(box.height, 'tap target height').toBeGreaterThanOrEqual(40);
-			await expect(page.locator('[data-navbar-bar] a[href="/contact"]:visible')).toHaveCount(width >= 425 ? 1 : 0);
+			await expect(page.locator('[data-navbar-bar] a[href="/contact"]:visible')).toHaveCount(width >= CONTACT_IN_BAR_FROM ? 1 : 0);
 			await expect(page.locator('[data-mobile-nav-panel]')).toBeHidden();
 		});
 
@@ -79,7 +81,7 @@ test.describe('navbar', () => {
 			await expect(page.locator('[data-mobile-nav-toggle]')).toHaveAttribute('aria-expanded', 'true');
 			for (const name of ['Home', 'About', 'Blog', 'Services']) await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
 			await expect(panel.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-			if (width < 425) await expect(panel.getByRole('link', { name: /Contact/ })).toBeVisible();
+			if (width < CONTACT_IN_BAR_FROM) await expect(panel.getByRole('link', { name: /Contact/ })).toBeVisible();
 			else await expect(page.locator('[data-navbar-bar] > div:not([data-mobile-nav-panel]) a[href="/contact"]')).toBeVisible();
 			const box = (await panel.boundingBox())!;
 			expect(box.x, 'panel left').toBeGreaterThanOrEqual(8);

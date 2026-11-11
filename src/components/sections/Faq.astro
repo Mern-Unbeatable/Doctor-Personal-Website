@@ -1,15 +1,15 @@
 ---
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 import { ChevronDown, ChevronRight } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import {
-	FAQ_CTA,
-	FAQ_DEFAULT_OPEN_ID,
-	FAQ_HEADING,
-	FAQ_LAYOUT,
-} from '../../lib/faq/content';
+import * as faqBase from '../../lib/faq/content';
+import { faqBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFaqItems } from '../../lib/store/collections';
-const FAQ_ITEMS = getFaqItems().slice(0, 4);
+const { FAQ_CTA, FAQ_DEFAULT_OPEN_ID, FAQ_HEADING, FAQ_LAYOUT } = content(Astro, faqBase, faqBn);
+const locale = getLocale(Astro);
+const FAQ_ITEMS = getFaqItems(locale).slice(0, 4);
 ---
 
 <section

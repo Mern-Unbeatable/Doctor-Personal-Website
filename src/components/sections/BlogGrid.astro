@@ -1,17 +1,18 @@
 ---
+import { getUi } from '../../lib/i18n/ui';
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
 /**
  * Blog page grid - Figma 2x2 cards (photo | text card + slim Read More bar) + Show More.
  * When embedded in BlogHero, spacing matches About hero image start.
  */
-import {
-	BLOG_CARD_CTA,
-	BLOG_INITIAL_COUNT,
-	BLOG_LAYOUT,
-	BLOG_SHOW_MORE,
-} from '../../lib/blog/content';
+import * as blogBase from '../../lib/blog/content';
+import { blogBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getBlogPosts } from '../../lib/store/collections';
-const BLOG_POSTS = getBlogPosts();
+const { BLOG_CARD_CTA, BLOG_INITIAL_COUNT, BLOG_LAYOUT, BLOG_SHOW_MORE } = content(Astro, blogBase, blogBn);
+const locale = getLocale(Astro);
+const BLOG_POSTS = getBlogPosts(locale);
 
 interface Props {
 	embedded?: boolean;
@@ -21,11 +22,12 @@ const { embedded = false } = Astro.props;
 
 /** "January 27, 2025 | 4 min read" -> ["January 27, 2025", "4 min read"]. */
 const META_SEPARATOR = ' | ';
+const ui = getUi(Astro);
 ---
 
 <section
 	id={BLOG_LAYOUT.gridSectionId}
-	aria-label="Blog articles"
+	aria-label={ui.labels.blogArticles}
 	class:list={['w-full', !embedded && 'bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
 >
 	<div class={SITE_CONTAINER}>

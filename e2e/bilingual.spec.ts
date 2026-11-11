@@ -1,0 +1,202 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const BANGLA = /[ঀ-৿]/;
+
+const PAGES = [
+	['/bn', 'ডা. টমাস | মেডিসিন বিশেষজ্ঞ'],
+	['/bn/about', 'পরিচিতি | ডা. টমাস'],
+	['/bn/blog', 'ব্লগ | ডা. টমাস'],
+	['/bn/services', 'সেবাসমূহ | ডা. টমাস'],
+	['/bn/faq', 'সচরাচর জিজ্ঞাসা | ডা. টমাস'],
+	['/bn/contact', 'যোগাযোগ | ডা. টমাস'],
+	['/bn/book-appointment', 'স্বাস্থ্য পরীক্ষার সময় নিন | ডা. টমাস'],
+	['/bn/case-study', 'কেস স্টাডি | ডা. টমাস'],
+	['/bn/areas-of-expertise', 'বিশেষজ্ঞতার ক্ষেত্র | ডা. টমাস'],
+	['/bn/privacy', 'গোপনীয়তা নীতি | ডা. টমাস'],
+	['/bn/terms', 'শর্তাবলি | ডা. টমাস'],
+] as const;
+
+async function english(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const out: string[] = [];
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		while (walker.nextNode()) {
+			const node = walker.currentNode;
+			const parent = node.parentElement;
+			if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName)) continue;
+			const text = (node.textContent ?? '').trim();
+			if (/[A-Za-z]{3,}/.test(text) && !/[ঀ-৿]/.test(text)) out.push(text);
+		}
+		return out.filter((t) => !/^MBBS, FCPS \(Medicine\)$|@|^Website$/.test(t));
+	});
+}
+
+test.describe('Bangla website', () => {
+	for (const [path, title] of PAGES) {
+		test(`${path} is Bangla: language, title, one heading, no sideways scroll`, async ({ page }) => {
+			for (const width of [1440, 390]) {
+				await page.setViewportSize({ width, height: 900 });
+				const response = await page.goto(path);
+				expect(response?.status()).toBe(200);
+				await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+				await expect(page).toHaveTitle(title);
+				await expect(page.locator('main h1').first()).toHaveText(BANGLA);
+				const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+				expect(sideways, `${path} at ${width}px`).toBe(false);
+			}
+		});
+	}
+
+	test('the pages that are fully translated show no English text', async ({ page }) => {
+		for (const path of ['/bn', '/bn/about', '/bn/blog', '/bn/services', '/bn/faq', '/bn/contact', '/bn/book-appointment', '/bn/case-study', '/bn/areas-of-expertise']) {
+			await page.goto(path);
+			expect(await english(page), path).toEqual([]);
+		}
+	});
+
+	test('the navigation bar fits at every phone and tablet width, in both languages', async ({ page }) => {
+		for (const path of ['/', '/bn', '/bn/about']) {
+			for (const width of [320, 360, 375, 390, 425, 440, 460, 480, 600, 768, 1020]) {
+				await page.setViewportSize({ width, height: 800 });
+				await page.goto(path);
+				const result = await page.evaluate(() => {
+					const bar = document.querySelector('[data-navbar-bar]')!.getBoundingClientRect();
+					const parts = [...document.querySelectorAll('[data-navbar-bar] a, [data-navbar-bar] button, [data-lang-switch]')].filter((el) => (el as HTMLElement).offsetParent !== null);
+					const outside = parts.filter((el) => {
+						const r = el.getBoundingClientRect();
+						return r.right > bar.right - 8 || r.left < bar.left + 8;
+					}).map((el) => el.textContent?.trim().slice(0, 12));
+					return { outside, sideways: document.documentElement.scrollWidth > innerWidth };
+				});
+				expect(result.outside, `${path} at ${width}px`).toEqual([]);
+				expect(result.sideways, `${path} at ${width}px`).toBe(false);
+			}
+		}
+	});
+
+	test('a page that does not exist is a Bangla 404', async ({ page }) => {
+		const response = await page.goto('/bn/no-such-page');
+		expect(response?.status()).toBe(404);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+		await expect(page).toHaveTitle('পাতাটি পাওয়া যায়নি | ডা. টমাস');
+	});
+
+	test('every link inside the Bangla pages stays in Bangla', async ({ page }) => {
+		for (const path of ['/bn', '/bn/about', '/bn/blog', '/bn/faq', '/bn/contact']) {
+			await page.goto(path);
+			const hrefs = await page.$$eval('main a[href^="/"], footer a[href^="/"], header a[href^="/"]', (links) =>
+				links
+					.filter((a) => !a.hasAttribute('data-lang') && !(a as HTMLAnchorElement).getAttribute('href')!.startsWith('/assets'))
+					.map((a) => a.getAttribute('href')!),
+			);
+			expect(hrefs.length, path).toBeGreaterThan(3);
+			for (const href of hrefs) {
+				if (href.startsWith('#')) continue;
+				expect(href.startsWith('/bn'), `${path} -> ${href}`).toBe(true);
+			}
+		}
+	});
+
+	test('a Bangla blog post has a Bangla title and tells the reader the long text is still English', async ({ page }) => {
+		await page.goto('/bn/blog/understanding-diabetes-early-signs-and-prevention');
+		await expect(page.locator('main h1')).toHaveText('ডায়াবেটিস বোঝা: প্রাথমিক লক্ষণ ও প্রতিরোধ');
+		await expect(page.locator('[data-untranslated-notice]')).toContainText('বাংলা সংস্করণ');
+		await expect(page.getByRole('link', { name: 'ব্লগে ফিরে যান' })).toHaveAttribute('href', '/bn/blog');
+
+		await page.goto('/blog/understanding-diabetes-early-signs-and-prevention');
+		await expect(page.locator('[data-untranslated-notice]')).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Back to Blog' })).toHaveAttribute('href', '/blog');
+	});
+
+	test('the blog list links to Bangla posts, and the "Show More" button speaks Bangla', async ({ page }) => {
+		await page.goto('/bn/blog');
+		await expect(page.locator('a[data-blog-card], [data-blog-card] a').first()).toHaveAttribute('href', /^\/bn\/blog\//);
+		await expect(page.locator('[data-blog-show-more]')).toHaveText(/আরও দেখুন/);
+	});
+});
+
+test.describe('language switch', () => {
+	test('English to Bangla and back keeps you on the same page', async ({ page }) => {
+		await page.goto('/about');
+		await expect(page.locator('[data-lang-switch] [aria-current="true"]')).toHaveText('EN');
+		await page.locator('[data-lang-switch] a[hreflang="bn"]').click();
+		await expect(page).toHaveURL(/\/bn\/about$/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+		await expect(page.locator('[data-lang-switch] [aria-current="true"]')).toHaveText('বাং');
+
+		await page.locator('[data-lang-switch] a[hreflang="en"]').click();
+		await expect(page).toHaveURL(/\/about$/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	});
+
+	test('on a phone the switch sits in the bar and works', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 });
+		await page.goto('/');
+		const switcher = page.locator('[data-lang-switch]');
+		await expect(switcher).toBeVisible();
+		const box = (await switcher.boundingBox())!;
+		expect(box.x + box.width).toBeLessThanOrEqual(375);
+		await switcher.locator('a[hreflang="bn"]').click();
+		await expect(page).toHaveURL(/\/bn$/);
+		await expect(page.locator('main h1')).toHaveText(/ডা\. টমাস/);
+	});
+
+	test('the same section is highlighted in the menu in both languages', async ({ page }) => {
+		for (const path of ['/blog', '/bn/blog']) {
+			await page.goto(path);
+			await expect(page.locator('[data-navbar-link][aria-current="page"]').first()).toBeVisible();
+		}
+	});
+
+	test('search engines are told about both languages', async ({ page }) => {
+		await page.goto('/faq');
+		await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/faq$/);
+		await expect(page.locator('link[rel="alternate"][hreflang="bn"]')).toHaveAttribute('href', /\/bn\/faq$/);
+		await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', /\/faq$/);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/faq$/);
+		await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+
+		await page.goto('/bn/faq');
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/bn\/faq$/);
+		await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/faq$/);
+		await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'bn_BD');
+	});
+
+	test('the sitemap lists both languages', async ({ request }) => {
+		const xml = await (await request.get('/sitemap.xml')).text();
+		expect(xml).toContain('/bn/about</loc>');
+		expect(xml).toContain('hreflang="bn"');
+	});
+});
+
+test.describe('booking form in Bangla', () => {
+	test('labels, errors and the service list are Bangla, but the saved service name stays English', async ({ page }) => {
+		let saved: Record<string, string> | undefined;
+		await page.route('**/api/appointments', async (route) => {
+			saved = route.request().postDataJSON();
+			await route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"apt-test"}' });
+		});
+		await page.goto('/bn/book-appointment');
+		const form = page.locator('form[action^="mailto:"]');
+		await form.scrollIntoViewIfNeeded();
+		await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+
+		await expect(form.getByPlaceholder('নাম')).toBeVisible();
+		await expect(form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ })).toBeVisible();
+
+		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
+		await expect(form.getByText('অনুগ্রহ করে আপনার নাম লিখুন।')).toBeVisible();
+		await expect(form.getByText('অনুগ্রহ করে একটি সেবা বেছে নিন।')).toBeVisible();
+
+		const options = await form.locator('select[name="service"] option').allInnerTexts();
+		expect(options.slice(1).every((label) => BANGLA.test(label))).toBe(true);
+
+		await form.getByPlaceholder('নাম').fill('রহিম উদ্দিন');
+		await form.getByPlaceholder('ইমেইল').fill('rahim@example.com');
+		await form.locator('select[name="service"]').selectOption({ index: 1 });
+		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
+		await expect(form.getByRole('status')).toContainText('ধন্যবাদ');
+		expect(saved?.service).toBe('General Medicine Consultation');
+		expect(saved?.name).toBe('রহিম উদ্দিন');
+	});
+});

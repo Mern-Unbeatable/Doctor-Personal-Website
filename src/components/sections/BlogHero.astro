@@ -1,11 +1,14 @@
 ---
+import { content } from '../../lib/i18n/use';
 /**
  * Blog page hero - same mist band + title position as About;
  * grid starts where About hero image starts.
  */
-import { BLOG_LAYOUT, BLOG_PAGE_TITLE } from '../../lib/blog/content';
+import * as blogBase from '../../lib/blog/content';
+import { blogBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import BlogGrid from './BlogGrid.astro';
+const { BLOG_LAYOUT, BLOG_PAGE_TITLE } = content(Astro, blogBase, blogBn);
 ---
 
 <section

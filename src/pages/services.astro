@@ -1,11 +1,13 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import ServicesIntro from '../components/sections/ServicesIntro.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Services | Dr. Thomas"
-	description="Personalized medical services from Dr. Thomas - consultations, chronic care, prevention, and wellness guidance."
+	title={ui.pages.services.title}
+	description={ui.pages.services.description}
 	navbarPlacement="overlay"
 >
 	<ServicesIntro />

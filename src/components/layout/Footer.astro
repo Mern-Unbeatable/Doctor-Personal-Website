@@ -1,15 +1,15 @@
 ---
-import {
-	FOOTER_COLUMNS,
-	FOOTER_CONNECT,
-	FOOTER_COPYRIGHT_SUFFIX,
-	FOOTER_EMAIL,
-	FOOTER_LAYOUT,
-	FOOTER_PROFILE,
-} from '../../lib/footer/content';
+import { getLocale } from '../../lib/i18n/locale';
+import { content } from '../../lib/i18n/use';
+import { getUi } from '../../lib/i18n/ui';
+import * as footerBase from '../../lib/footer/content';
+import { footerBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getClinic } from '../../lib/store/collections';
-const FOOTER_SOCIALS = getClinic().footerSocials;
+const { FOOTER_COLUMNS, FOOTER_CONNECT, FOOTER_COPYRIGHT_SUFFIX, FOOTER_EMAIL, FOOTER_LAYOUT, FOOTER_PROFILE } = content(Astro, footerBase, footerBn);
+const locale = getLocale(Astro);
+const ui = getUi(Astro);
+const FOOTER_SOCIALS = getClinic(locale).footerSocials;
 
 const year = 2026;
 
@@ -33,7 +33,7 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 
 <footer
 	id={FOOTER_LAYOUT.sectionId}
-	aria-label="Site"
+	aria-label={ui.footerLabel}
 	class="relative isolate w-full overflow-hidden bg-surface pb-[clamp(1.5rem,4vw,2.75rem)] pt-[clamp(2.5rem,6vw,4.5rem)]"
 >
 	<!-- Figma backdrop: faint stripes with the mist deepening toward the bottom -->
@@ -110,7 +110,7 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 						<button
 							type="submit"
 							class="ml-3 inline-flex shrink-0 items-center justify-center text-white transition hover:opacity-80"
-							aria-label="Submit email"
+							aria-label={ui.submitEmail}
 						>
 							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<path

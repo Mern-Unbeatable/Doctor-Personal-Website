@@ -1,15 +1,13 @@
 ---
+import { content } from '../../lib/i18n/use';
 /**
  * Shared “Get in touch” strip - used site-wide via Layout.
  * Optional props override defaults from content module.
  */
-import {
-	GET_IN_TOUCH_ABOUT_HEADING,
-	GET_IN_TOUCH_FORM,
-	GET_IN_TOUCH_HEADING,
-	GET_IN_TOUCH_LAYOUT,
-} from '../../lib/get-in-touch/content';
+import * as getInTouchBase from '../../lib/get-in-touch/content';
+import { getInTouchBn } from '../../lib/i18n/bn/home';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
+const { GET_IN_TOUCH_ABOUT_HEADING, GET_IN_TOUCH_FORM, GET_IN_TOUCH_HEADING, GET_IN_TOUCH_LAYOUT } = content(Astro, getInTouchBase, getInTouchBn);
 
 interface Props {
 	variant?: 'default' | 'about';

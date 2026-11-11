@@ -2,6 +2,7 @@
 	import { Calendar, ChevronDown } from '@lucide/svelte';
 	import ArrowUpRight from './ArrowUpRight.svelte';
 	import { CONTACT_FORM, CONTACT_SERVICE_OPTIONS, CONTACT_SUPPORT } from '../../lib/contact/content';
+	import type { ValidationMessages } from '../../lib/contact/appointment';
 	import {
 		buildAppointmentMailto,
 		validateAppointment,
@@ -13,8 +14,12 @@
 	interface Props {
 		/** Prefix for element ids so several forms can coexist on one page. */
 		idPrefix: string;
-		/** Services offered in the dropdown (from the dashboard). */
-		services?: readonly string[];
+		/** Services offered in the dropdown: the saved name as the value, the visitor's language as the label. */
+		choices?: readonly { value: string; label: string }[];
+		/** The words on the form, in the visitor's language. */
+		labels?: typeof CONTACT_FORM;
+		/** The error messages, in the visitor's language. */
+		messages?: ValidationMessages;
 		/** Clinic email, used only by the email fallback. */
 		email?: string;
 		/** Where requests are saved. */
@@ -23,7 +28,9 @@
 
 	let {
 		idPrefix,
-		services = CONTACT_SERVICE_OPTIONS,
+		choices = CONTACT_SERVICE_OPTIONS.map((name) => ({ value: name, label: name })),
+		labels = CONTACT_FORM,
+		messages = undefined,
 		email = CONTACT_SUPPORT.email.value,
 		saveUrl = '/api/appointments',
 	}: Props = $props();
@@ -44,7 +51,7 @@
 			]),
 		) as AppointmentRequest;
 
-		errors = validateAppointment(request);
+		errors = validateAppointment(request, messages);
 		sent = '';
 		if (Object.keys(errors).length > 0) return;
 
@@ -90,7 +97,7 @@
 		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 	</div>
 
-	<label class="sr-only" for="{idPrefix}-name">{CONTACT_FORM.namePlaceholder}</label>
+	<label class="sr-only" for="{idPrefix}-name">{labels.namePlaceholder}</label>
 	<input
 		id="{idPrefix}-name"
 		name="name"
@@ -99,14 +106,14 @@
 		required
 		aria-invalid={errors.name ? 'true' : undefined}
 		aria-describedby={errors.name ? `${idPrefix}-name-error` : undefined}
-		placeholder={CONTACT_FORM.namePlaceholder}
+		placeholder={labels.namePlaceholder}
 		class={FORM_FIELD_CLASS}
 	/>
 	{#if errors.name}
 		<p id="{idPrefix}-name-error" class="m-0 text-sm text-white" role="alert">{errors.name}</p>
 	{/if}
 
-	<label class="sr-only" for="{idPrefix}-email">{CONTACT_FORM.emailPlaceholder}</label>
+	<label class="sr-only" for="{idPrefix}-email">{labels.emailPlaceholder}</label>
 	<input
 		id="{idPrefix}-email"
 		name="email"
@@ -115,7 +122,7 @@
 		required
 		aria-invalid={errors.email ? 'true' : undefined}
 		aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
-		placeholder={CONTACT_FORM.emailPlaceholder}
+		placeholder={labels.emailPlaceholder}
 		class={FORM_FIELD_CLASS}
 	/>
 	{#if errors.email}
@@ -123,12 +130,12 @@
 	{/if}
 
 	<div class="relative shrink-0">
-		<label class="sr-only" for="{idPrefix}-date">{CONTACT_FORM.datePlaceholder}</label>
+		<label class="sr-only" for="{idPrefix}-date">{labels.datePlaceholder}</label>
 		<input
 			id="{idPrefix}-date"
 			name="date"
 			type={dateFocused ? 'date' : 'text'}
-			placeholder={CONTACT_FORM.datePlaceholder}
+			placeholder={labels.datePlaceholder}
 			onfocus={() => (dateFocused = true)}
 			onblur={(e) => {
 				if (!e.currentTarget.value) dateFocused = false;
@@ -141,7 +148,7 @@
 	</div>
 
 	<div class="relative shrink-0">
-		<label class="sr-only" for="{idPrefix}-service">{CONTACT_FORM.servicePlaceholder}</label>
+		<label class="sr-only" for="{idPrefix}-service">{labels.servicePlaceholder}</label>
 		<select
 			id="{idPrefix}-service"
 			name="service"
@@ -151,10 +158,10 @@
 			class="{FORM_FIELD_CLASS} appearance-none pr-12"
 		>
 			<option value="" disabled selected class="bg-feature text-ink">
-				{CONTACT_FORM.servicePlaceholder}
+				{labels.servicePlaceholder}
 			</option>
-			{#each services as option}
-				<option value={option} class="bg-feature text-ink">{option}</option>
+			{#each choices as option}
+				<option value={option.value} class="bg-feature text-ink">{option.label}</option>
 			{/each}
 		</select>
 		<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
@@ -165,12 +172,12 @@
 		<p id="{idPrefix}-service-error" class="m-0 text-sm text-white" role="alert">{errors.service}</p>
 	{/if}
 
-	<label class="sr-only" for="{idPrefix}-message">{CONTACT_FORM.messagePlaceholder}</label>
+	<label class="sr-only" for="{idPrefix}-message">{labels.messagePlaceholder}</label>
 	<textarea
 		id="{idPrefix}-message"
 		name="message"
 		rows="4"
-		placeholder={CONTACT_FORM.messagePlaceholder}
+		placeholder={labels.messagePlaceholder}
 		class="{FORM_FIELD_CLASS} min-h-32 flex-1 resize-none"
 	></textarea>
 
@@ -179,17 +186,17 @@
 		disabled={sending}
 		class="mt-1.5 inline-flex disabled:cursor-wait disabled:opacity-70 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85"
 	>
-		{sending ? CONTACT_FORM.sendingLabel : CONTACT_FORM.submitLabel}
+		{sending ? labels.sendingLabel : labels.submitLabel}
 		<ArrowUpRight class="size-4" />
 	</button>
 
 	<!-- Screen-reader live region stays in the DOM; the visible note only appears once sent. -->
 	<p class="sr-only" role="status" aria-live="polite">
-		{sent === 'saved' ? CONTACT_FORM.savedNotice : sent === 'email' ? CONTACT_FORM.sentNotice : ''}
+		{sent === 'saved' ? labels.savedNotice : sent === 'email' ? labels.sentNotice : ''}
 	</p>
 	{#if sent}
 		<p class="m-0 text-sm text-white" data-form-result={sent} aria-hidden="true">
-			{sent === 'saved' ? CONTACT_FORM.savedNotice : CONTACT_FORM.sentNotice}
+			{sent === 'saved' ? labels.savedNotice : labels.sentNotice}
 		</p>
 	{/if}
 </form>

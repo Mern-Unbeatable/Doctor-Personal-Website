@@ -1,12 +1,14 @@
 ---
+import { getUi } from '../lib/i18n/ui';
 import Layout from '../layouts/Layout.astro';
 import BookAppointmentPage from '../components/sections/BookAppointmentPage.astro';
 import Faq from '../components/sections/Faq.astro';
+const ui = getUi(Astro);
 ---
 
 <Layout
-	title="Schedule a check-up | Dr. Thomas"
-	description="Book an appointment with Dr. Thomas - clinic hours, location, and contact form."
+	title={ui.pages.book.title}
+	description={ui.pages.book.description}
 	navbarPlacement="overlay"
 >
 	<BookAppointmentPage />
