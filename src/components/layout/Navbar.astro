@@ -177,6 +177,63 @@ function isActiveNav(href: string) {
 </header>
 
 <script>
+	/**
+	 * Scroll behaviour of the floating bar (the home hero and the pages that use the overlay bar).
+	 * Scrolling down: the bar behaves as it always did and scrolls away with the page.
+	 * Scrolling up: the bar slides back in at the top of the screen and stays there until the top of the page is reached,
+	 * where it is exactly in its normal place again. Scrolling down again slides it away.
+	 */
+	let lastY = window.scrollY;
+	let leaveTimer = 0;
+	let ticking = false;
+	const header = () => document.querySelector<HTMLElement>('header[data-placement="overlay"]');
+	const SCROLL_UP_DISTANCE = 6;
+
+	function stopLeaving(el: HTMLElement) {
+		window.clearTimeout(leaveTimer);
+		el.removeAttribute('data-leaving');
+	}
+
+	function onScroll() {
+		ticking = false;
+		const el = header();
+		if (!el) return;
+		const y = Math.max(0, window.scrollY);
+		const dy = y - lastY;
+		const floating = el.hasAttribute('data-floating');
+		if (y <= 0) {
+			// back at the top: the bar is in its normal place
+			stopLeaving(el);
+			el.removeAttribute('data-floating');
+		} else if (dy < -SCROLL_UP_DISTANCE && y > el.offsetHeight && !floating) {
+			stopLeaving(el);
+			el.setAttribute('data-floating', '');
+		} else if (dy > SCROLL_UP_DISTANCE && floating && !el.hasAttribute('data-leaving') && !isOpen()) {
+			// scrolling down again: slide away, then give the bar back to the page
+			el.setAttribute('data-leaving', '');
+			leaveTimer = window.setTimeout(() => {
+				el.removeAttribute('data-floating');
+				el.removeAttribute('data-leaving');
+			}, 220);
+		} else if (dy < -SCROLL_UP_DISTANCE && el.hasAttribute('data-leaving')) {
+			stopLeaving(el);
+		}
+		if (Math.abs(dy) > SCROLL_UP_DISTANCE || y <= 0) lastY = y;
+	}
+
+	window.addEventListener(
+		'scroll',
+		() => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(onScroll);
+		},
+		{ passive: true },
+	);
+	document.addEventListener('astro:after-swap', () => {
+		lastY = window.scrollY;
+	});
+
 	/** Phone menu behaviour. Listeners sit on the document, so they survive client-side page swaps. */
 	const query = (selector: string) => document.querySelector<HTMLElement>(selector);
 	const isOpen = () => query('[data-mobile-nav-panel]')?.hasAttribute('data-open') ?? false;
@@ -219,3 +276,31 @@ function isActiveNav(href: string) {
 	document.addEventListener('astro:after-swap', ready);
 	document.addEventListener('astro:page-load', ready);
 </script>
+
+<style is:global>
+	/* Floating bar: fixed at the top of the screen while the visitor scrolls up (see the script above). */
+	header[data-placement="overlay"][data-floating] {
+		position: fixed;
+		animation: navbar-slide-in 220ms ease-out;
+	}
+	header[data-placement="overlay"][data-leaving] {
+		transform: translateY(-110%);
+		transition: transform 200ms ease-in;
+	}
+	@keyframes navbar-slide-in {
+		from {
+			transform: translateY(-110%);
+		}
+		to {
+			transform: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		header[data-placement="overlay"][data-floating] {
+			animation: none;
+		}
+		header[data-placement="overlay"][data-leaving] {
+			transition: none;
+		}
+	}
+</style>

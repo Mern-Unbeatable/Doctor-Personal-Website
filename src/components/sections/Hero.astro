@@ -1,6 +1,5 @@
 ---
 import { getLocale } from '../../lib/i18n/locale';
-import Navbar from '../layout/Navbar.astro';
 import ButtonLink from '../ui/ButtonLink.svelte';
 import StatGroup from '../ui/StatGroup.svelte';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
@@ -35,7 +34,6 @@ const { HERO_CREDENTIALS, HERO_IMAGE, HERO_PRIMARY_CTA, HERO_STATS, HERO_TITLE }
 		aria-hidden="true"
 		class="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-[42%] bg-hero-mist-fade"
 	></div>
-	<Navbar placement="overlay" />
 
 	<div
 		class="pointer-events-none absolute inset-x-0 top-[36%] z-1 w-full -translate-y-1/2 max-md:relative max-md:top-auto max-md:pt-34 max-md:translate-y-0"

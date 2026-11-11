@@ -155,9 +155,9 @@ describe('page-level expectations', () => {
 		expect(html).toContain('loading="lazy"');
 	});
 
-	test('Hero renders the shared navbar overlay with a single h1', async () => {
+	test('Hero has a single h1 and no navbar of its own (the page layout renders the bar, so it can float above every section)', async () => {
 		const html = await render(Hero);
-		expect(html).toContain('data-placement="overlay"');
+		expect(html).not.toContain('data-placement=');
 		expect(html.match(/<h1\b/g)).toHaveLength(1);
 	});
 
