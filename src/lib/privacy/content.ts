@@ -137,6 +137,13 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
 	},
 ] as const;
 
+/** The "Related Policies" sentence: the words around the link to the Terms page. */
+export const PRIVACY_RELATED = {
+	before: 'Website use is also governed by our',
+	link: 'Terms & Conditions',
+	after: '. Please review that page for rules on accessing and using this site.',
+};
+
 export const PRIVACY_LAYOUT = {
 	sectionId: 'privacy',
 	headingId: 'privacy-heading',

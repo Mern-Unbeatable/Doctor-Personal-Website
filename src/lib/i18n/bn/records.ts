@@ -7,11 +7,15 @@ import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
 import type { ClinicSettings, FeaturedService } from '../../store/collections';
 import type { Loose } from '../localize';
+import { blogLongBn } from './long-blog';
+import { caseStudiesLongBn } from './long-cases';
+import { expertiseLongBn } from './long-expertise';
+import { servicesLongBn } from './long-services';
 
 /**
  * Built-in Bangla for the items that ship with the site, keyed by item id.
  * They are attached to the items as their `bn` field, so the doctor sees and edits the same text in the dashboard.
- * Long article text that is not translated yet stays English until it is added there.
+ * The long text of the blog, services, areas of expertise and case studies is in the long-*.ts files next to this one.
  */
 
 type By<T> = Record<string, Loose<T>>;
@@ -25,7 +29,7 @@ const featuredServicesBn: By<FeaturedService> = {
 	'respiratory-care': { title: 'শ্বাসতন্ত্রের সেবা ও সহায়তা', image: { alt: 'স্টেথোস্কোপ দিয়ে রোগীর ফুসফুসের শব্দ শুনছেন চিকিৎসক' } },
 };
 
-const servicesBn: By<ServicesPageCard> = {
+const servicesShortBn: By<ServicesPageCard> = {
 	'general-medicine': {
 		image: { alt: 'ক্লিনিকের ডেস্কে রোগীর সঙ্গে নোট দেখছেন চিকিৎসক' },
 		title: 'সাধারণ মেডিসিন পরামর্শ',
@@ -58,7 +62,7 @@ const servicesBn: By<ServicesPageCard> = {
 	},
 };
 
-const expertiseBn: By<ExpertiseCard> = {
+const expertiseShortBn: By<ExpertiseCard> = {
 	hypertension: {
 		image: { alt: 'ডিজিটাল মনিটরে রোগীর রক্তচাপ মাপছেন চিকিৎসক' },
 		title: 'উচ্চ রক্তচাপের ব্যবস্থাপনা',
@@ -91,7 +95,7 @@ const expertiseBn: By<ExpertiseCard> = {
 	},
 };
 
-const caseStudiesBn: By<CaseStudy> = {
+const caseStudiesShortBn: By<CaseStudy> = {
 	'diabetes-management': {
 		image: { alt: 'রোগীর আঙুলে পালস অক্সিমিটার লাগাচ্ছেন চিকিৎসাকর্মী' }, title: 'সমন্বিত ডায়াবেটিস ব্যবস্থাপনা' },
 	'type2-diabetes': {
@@ -106,7 +110,7 @@ const caseStudiesBn: By<CaseStudy> = {
 		image: { alt: 'থাইরয়েড পরীক্ষার সময় রোগীর গলা পরীক্ষা করছেন চিকিৎসক' }, title: 'থাইরয়েডের সেবায় শক্তি ফিরে পাওয়া' },
 };
 
-const blogBn: By<BlogPost> = {
+const blogIntroBn: By<BlogPost> = {
 	'diabetes-prevention': {
 		image: { alt: 'ক্লিনিকের স্ক্রিনে ডায়াবেটিস সেবার দিকনির্দেশনা তুলে ধরছেন চিকিৎসক' },
 		titleLead: 'ডায়াবেটিস বোঝা:',
@@ -156,6 +160,16 @@ const blogBn: By<BlogPost> = {
 		intro: 'থাইরয়েড গলার ছোট একটি গ্রন্থি, যা শক্তি, ওজন, দেহের তাপমাত্রা ও মেজাজ নিয়ন্ত্রণে সাহায্য করে। এটি খুব ধীরে বা খুব দ্রুত কাজ করলে লক্ষণগুলো সাধারণ ক্লান্তি বা মানসিক চাপের মতো দেখাতে পারে, আর সে কারণেই থাইরয়েডের সমস্যা প্রায়ই চোখ এড়িয়ে যায়।',
 	},
 };
+
+/** Title, date and introduction from this file, the full article text from long-blog.ts. */
+function withLong<T>(short: By<T>, long: By<T>): By<T> {
+	return Object.fromEntries(Object.entries(short).map(([id, item]) => [id, { ...item, ...long[id] }]));
+}
+
+const blogBn = withLong(blogIntroBn, blogLongBn);
+const servicesBn = withLong(servicesShortBn, servicesLongBn);
+const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
+const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
 
 const feesBn: By<FeePlan> = {
 	basic: {

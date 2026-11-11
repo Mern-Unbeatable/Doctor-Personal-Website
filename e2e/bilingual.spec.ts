@@ -145,15 +145,58 @@ test.describe('Bangla website', () => {
 		}
 	});
 
-	test('a Bangla blog post has a Bangla title and tells the reader the long text is still English', async ({ page }) => {
+	test('a Bangla blog post is fully Bangla: title, headings and body, with no "still English" notice', async ({ page }) => {
 		await page.goto('/bn/blog/understanding-diabetes-early-signs-and-prevention');
 		await expect(page.locator('main h1')).toHaveText('ডায়াবেটিস বোঝা: প্রাথমিক লক্ষণ ও প্রতিরোধ');
-		await expect(page.locator('[data-untranslated-notice]')).toContainText('বাংলা সংস্করণ');
+		await expect(page.getByText('ডায়াবেটিস কী?').first()).toBeVisible();
+		await expect(page.locator('[data-untranslated-notice]')).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'ব্লগে ফিরে যান' })).toHaveAttribute('href', '/bn/blog');
 
 		await page.goto('/blog/understanding-diabetes-early-signs-and-prevention');
 		await expect(page.locator('[data-untranslated-notice]')).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'Back to Blog' })).toHaveAttribute('href', '/blog');
+	});
+
+	test('every Bangla detail page, the privacy page and the terms page have no English sentence and no notice', async ({ page }) => {
+		const lists = ['/bn/blog', '/bn/services', '/bn/areas-of-expertise', '/bn/case-study'];
+		const detail: string[] = [];
+		for (const list of lists) {
+			await page.goto(list);
+			const hrefs = await page.$$eval(`main a[href^="${list}/"]`, (links) => links.map((a) => a.getAttribute('href')!));
+			detail.push(...new Set(hrefs));
+		}
+		// 6 blog posts, 6 case studies, 6 services, 6 areas of expertise
+		expect(detail.length).toBeGreaterThanOrEqual(24);
+
+		for (const path of [...detail, '/bn/privacy', '/bn/terms']) {
+			await page.goto(path);
+			await expect(page.locator('[data-untranslated-notice]'), path).toHaveCount(0);
+			const text = await page.locator('#main').innerText();
+			// four or more English words in a row would be an English sentence
+			const english = text.match(/[A-Za-z]{3,}(?:[ \t]+[A-Za-z]{2,}){3,}/g) ?? [];
+			expect(english, `${path} still has English text`).toEqual([]);
+			expect(text.length, path).toBeGreaterThan(600);
+		}
+	});
+
+	test('the long Bangla pages do not scroll sideways at any width', async ({ page }) => {
+		const paths = ['/bn/privacy', '/bn/terms'];
+		for (const list of ['/bn/blog', '/bn/services', '/bn/areas-of-expertise', '/bn/case-study']) {
+			await page.goto(list);
+			// the first and the last page of each kind
+			const hrefs = [...new Set(await page.$$eval(`main a[href^="${list}/"]`, (links) => links.map((a) => a.getAttribute('href')!)))];
+			paths.push(hrefs[0]!, hrefs[hrefs.length - 1]!);
+		}
+		for (const width of [1440, 1024, 768, 425, 375, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			for (const path of paths) {
+				const response = await page.goto(path);
+				expect(response?.status(), path).toBe(200);
+				await page.evaluate(() => document.fonts.ready);
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+				expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+			}
+		}
 	});
 
 	test('the blog list links to Bangla posts, and the "Show More" button speaks Bangla', async ({ page }) => {

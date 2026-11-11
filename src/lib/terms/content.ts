@@ -150,6 +150,13 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 	},
 ] as const;
 
+/** The "Privacy & Data Protection" sentence: the words around the link to the Privacy Policy page. */
+export const TERMS_PRIVACY = {
+	before: 'Your personal information is handled according to our',
+	link: 'Privacy Policy',
+	after: '. By using this website, you consent to the collection and use of data as described on the Privacy Policy page.',
+};
+
 export const TERMS_LAYOUT = {
 	sectionId: 'terms',
 	headingId: 'terms-heading',

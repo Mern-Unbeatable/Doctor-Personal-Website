@@ -173,9 +173,10 @@ describe('spelling and punctuation rules (Bangla Academy)', () => {
 
 	test('a full sentence ends with the Bangla danda, or a question mark', () => {
 		for (const { path, text } of everything) {
-			// Image descriptions are phrases, not sentences.
-			if (text.length < 70 || !BANGLA.test(text) || path.endsWith('.alt')) continue;
-			expect(/[।?!]$/.test(text), `${path}: ${text.slice(-20)}`).toBe(true);
+			// Image descriptions and list items are phrases, not sentences (the English list items have no full stop either).
+			if (text.length < 70 || !BANGLA.test(text) || path.endsWith('.alt') || /\.(items|features|includes)\[\d+\](\.body)?$/.test(path)) continue;
+			// a line that introduces a list ends with a colon, like the English
+			expect(/[।?!:]$/.test(text), `${path}: ${text.slice(-20)}`).toBe(true);
 		}
 	});
 
