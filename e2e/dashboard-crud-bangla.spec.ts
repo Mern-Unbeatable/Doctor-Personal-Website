@@ -149,7 +149,8 @@ test.describe('Bangla tab', () => {
 		await signIn(page);
 		await page.goto('/dashboard/settings?lang=bn');
 		await expect(page.locator('[data-field][data-key="location"] [data-reference]')).toContainText('California');
-		await field(page, 'location').fill('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)');
+		// the address is a list field: one box per line
+		await page.locator('[data-field][data-key="location"] [data-line]').first().fill('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
 

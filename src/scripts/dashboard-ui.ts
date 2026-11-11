@@ -326,6 +326,63 @@ function initRepeater(wrapper: HTMLElement): void {
 	});
 }
 
+/**
+ * List fields ("one item per line"): each item is its own input with a remove button and an "Add item" button.
+ * A hidden textarea keeps the value as lines, so saving works exactly as before. Listeners sit on the document,
+ * so rows inside repeater items that are added later work too.
+ */
+function syncLines(editor: HTMLElement): void {
+	const textarea = editor.querySelector<HTMLTextAreaElement>(':scope > textarea[data-input]');
+	if (!textarea) return;
+	const rows = [...editor.querySelectorAll<HTMLInputElement>(':scope > [data-lines-list] > [data-line-row] > [data-line]')];
+	const translating = !editor.querySelector(':scope > [data-lines-add]');
+	// A translation keeps one line per English row (an empty row stays empty); an English list drops empty rows.
+	textarea.value = (translating ? rows.map((input) => input.value) : rows.map((input) => input.value.trim()).filter(Boolean)).join('\n');
+}
+
+function addLine(editor: HTMLElement, after?: Element | null): void {
+	const template = editor.querySelector<HTMLTemplateElement>(':scope > template[data-line-template]');
+	const list = editor.querySelector<HTMLElement>(':scope > [data-lines-list]');
+	if (!template || !list) return;
+	const row = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+	if (after) after.after(row);
+	else list.append(row);
+	row.querySelector<HTMLInputElement>('[data-line]')?.focus();
+}
+
+document.addEventListener('input', (event) => {
+	const editor = (event.target as Element | null)?.closest<HTMLElement>('[data-lines-editor]');
+	if (editor && (event.target as Element).matches('[data-line]')) syncLines(editor);
+});
+
+document.addEventListener('click', (event) => {
+	const target = event.target as Element | null;
+	const editor = target?.closest<HTMLElement>('[data-lines-editor]');
+	if (!target || !editor) return;
+	if (target.closest('[data-lines-add]')) {
+		addLine(editor);
+		syncLines(editor);
+	} else if (target.closest('[data-line-remove]')) {
+		const row = target.closest('[data-line-row]')!;
+		const list = row.parentElement!;
+		// the last row is cleared instead of removed, so there is always one to type in
+		if (list.children.length === 1) row.querySelector<HTMLInputElement>('[data-line]')!.value = '';
+		else row.remove();
+		syncLines(editor);
+		editor.dispatchEvent(new Event('input', { bubbles: true }));
+	}
+});
+
+// Enter in an item starts the next one (instead of saving the whole form).
+document.addEventListener('keydown', (event) => {
+	const target = event.target as HTMLElement | null;
+	if (event.key !== 'Enter' || !target?.matches('[data-line]')) return;
+	const editor = target.closest<HTMLElement>('[data-lines-editor]');
+	if (!editor) return;
+	event.preventDefault();
+	if (editor.querySelector(':scope > [data-lines-add]')) addLine(editor, target.closest('[data-line-row]'));
+});
+
 function initNested(root: ParentNode): void {
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="image"]').forEach(initImageField);
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));

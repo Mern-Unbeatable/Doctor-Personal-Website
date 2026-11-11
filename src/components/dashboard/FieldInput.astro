@@ -82,16 +82,57 @@ const image = field.type === 'image' ? asObject(value) : {};
 					))}
 				</select>
 			</label>
-		) : field.type === 'lines' || field.type === 'paragraphs' ? (
+		) : field.type === 'lines' ? (
+			<div data-lines-editor class="flex flex-col gap-2">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				{/* The real value: one item per line. The rows below keep it in sync (see dashboard-ui.ts). */}
+				<textarea data-input hidden disabled={disabled} tabindex="-1" aria-hidden="true">{asList(value).join('\n')}</textarea>
+				<ul data-lines-list class="m-0 flex list-none flex-col gap-2 p-0">
+					{(translating ? asList(reference) : asList(value).length > 0 ? asList(value) : ['']).map((item, index) => (
+						<li data-line-row class="flex items-center gap-2">
+							<input
+								type="text"
+								data-line
+								value={translating ? asText(asList(value)[index]) : asText(item)}
+								placeholder={translating ? asText(item) : field.placeholder ?? 'Item'}
+								aria-label={`${field.label} ${index + 1}`}
+								disabled={disabled}
+								class={INPUT_CLASS}
+							/>
+							{!translating && !disabled ? (
+								<button type="button" data-line-remove aria-label="Remove item" title="Remove item" class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-red-200 bg-transparent text-red-600 transition hover:bg-red-50">
+									<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+								</button>
+							) : null}
+						</li>
+					))}
+				</ul>
+				{!translating && !disabled ? (
+					<>
+						<template data-line-template>
+							<li data-line-row class="flex items-center gap-2">
+								<input type="text" data-line placeholder={field.placeholder ?? 'Item'} class={INPUT_CLASS} />
+								<button type="button" data-line-remove aria-label="Remove item" title="Remove item" class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-red-200 bg-transparent text-red-600 transition hover:bg-red-50">
+									<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+								</button>
+							</li>
+						</template>
+						<button type="button" data-lines-add class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-card-border/60 bg-transparent px-3 py-2 font-body text-sm font-medium text-ink transition hover:bg-mist/60">
+							<span aria-hidden="true">+</span> Add item
+						</button>
+					</>
+				) : null}
+			</div>
+		) : field.type === 'paragraphs' ? (
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>
 				<textarea
 					data-input
-					rows={field.type === 'lines' ? 5 : 7}
+					rows={7}
 					placeholder={translating ? referenceText : field.placeholder}
 					disabled={disabled}
 					class={`${INPUT_CLASS} resize-y leading-relaxed`}
-				>{asList(value).join(field.type === 'lines' ? '\n' : '\n\n')}</textarea>
+				>{asList(value).join('\n\n')}</textarea>
 			</label>
 		) : field.type === 'image' ? (
 			<div class="flex flex-col gap-2">
