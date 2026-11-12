@@ -111,6 +111,8 @@ export const PORTAL_BN: PortalText = {
 	'staff.overview.none': 'ডাক্তার এখনও আপনাকে কোনো এলাকায় প্রবেশাধিকার দেননি।',
 	'staff.overview.open': 'খুলুন',
 	'staff.unknown.title': 'এই নম্বরটি নিবন্ধিত নয়',
+	'staff.unknown.demo': 'প্রদর্শনীর জন্য এই নম্বরগুলো নিবন্ধিত আছে: {numbers}',
+	'staff.access.title': 'আপনার প্রবেশাধিকার',
 	'staff.unknown.body': 'ডাক্তার এই ফোন নম্বরটি কম্পাউন্ডার হিসেবে যোগ করেননি। অনুগ্রহ করে ডাক্তারকে যোগ করতে বলুন।',
 	'staff.inactive.title': 'আপনার অ্যাকাউন্ট বন্ধ আছে',
 	'staff.inactive.body': 'ডাক্তার আপাতত আপনার অ্যাকাউন্ট বন্ধ রেখেছেন। অনুগ্রহ করে ডাক্তারকে আবার চালু করতে বলুন।',

@@ -161,6 +161,10 @@
 			{/if}
 		</div>
 
+		{#if role === 'staff'}
+			<p data-signin-demo-hint class="m-0 font-body text-xs leading-relaxed text-muted">{text.staffDemoHint}</p>
+		{/if}
+
 		<button type="submit" data-phone-submit class={PRIMARY_BUTTON}>{text.phone.submit}</button>
 	</form>
 {:else if step === 'otp'}

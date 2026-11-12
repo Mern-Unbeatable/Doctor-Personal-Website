@@ -12,6 +12,7 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { markAllRead, markRead, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, savePortal, type PortalData } from '../../lib/portal/store';
+	import type { IconName } from '../../lib/portal/icons';
 	import type { PortalText } from '../../lib/portal/text';
 
 	interface Props {
@@ -29,6 +30,7 @@
 
 	type Section = 'overview' | 'documents' | 'notifications' | 'consult';
 	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'consult'];
+	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', consult: 'users' };
 	const SAMPLE_SLOT_INDEX = 2;
 	const RECENT_COUNT = 5;
 
@@ -71,7 +73,7 @@
 	);
 
 	const items = $derived(
-		SECTIONS.map((id) => ({ id, label: text[`patient.nav.${id}`], badge: id === 'notifications' ? unread : undefined })),
+		SECTIONS.map((id) => ({ id, label: text[`patient.nav.${id}`], icon: SECTION_ICONS[id], badge: id === 'notifications' ? unread : undefined })),
 	);
 
 	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));

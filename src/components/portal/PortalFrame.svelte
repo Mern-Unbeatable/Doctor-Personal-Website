@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
+	import { ICON_PATHS } from '../../lib/portal/icons';
 	import type { NavItem } from '../../lib/portal/nav';
 	import type { PortalText } from '../../lib/portal/text';
 
 	/**
 	 * The frame of the patient and compounder dashboards, drawn like the doctor dashboard: a white sidebar with the
-	 * person, the menu and Sign out on the left (a strip across the top on a phone), the page on the mist background.
+	 * person, the menu and Sign out on the left (it can be collapsed to icons), a strip across the top on a phone, and
+	 * the page on the mist background.
 	 */
 	interface Props {
 		text: PortalText;
@@ -36,21 +38,65 @@
 		{ code: 'en', short: 'EN' },
 		{ code: 'bn', short: 'বাং' },
 	] as const;
+	const STORAGE_KEY = 'portal-sidebar';
+	const EXPANDED_WIDTH = '18rem';
+	const COLLAPSED_WIDTH = '4.75rem';
+
+	function remembered(): boolean {
+		try {
+			return localStorage.getItem(STORAGE_KEY) === 'collapsed';
+		} catch {
+			return false;
+		}
+	}
+
+	let collapsed = $state(remembered());
+
+	function toggle() {
+		collapsed = !collapsed;
+		try {
+			localStorage.setItem(STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
+		} catch {
+			/* not remembered: it still works for this visit */
+		}
+	}
+
+	const sidebarWidth = $derived(collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH);
+	/** Hides something on a wide screen when the sidebar is collapsed. A phone never collapses. */
+	const hideWhenCollapsed = $derived(collapsed ? 'lg:hidden' : '');
 </script>
 
-<div data-mock-dashboard={dashboard} class="min-h-dvh lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
+{#snippet icon(name: keyof typeof ICON_PATHS, size = 'size-[1.15rem]')}
+	<svg viewBox="0 0 24 24" class="{size} shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS[name]} /></svg>
+{/snippet}
+
+<div data-mock-dashboard={dashboard} style={`--portal-sidebar: ${sidebarWidth}`} class="min-h-dvh lg:grid lg:grid-cols-[var(--portal-sidebar)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200">
 	<aside
 		data-portal-sidebar
-		class="flex min-w-0 flex-col gap-3 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]"
+		class={[
+			'flex min-w-0 flex-col gap-3 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
+			collapsed && 'lg:px-2.5',
+		]}
 	>
-		<div class="flex items-center gap-3 lg:flex-col lg:gap-1.5 lg:text-center">
-			<span class="grid size-12 shrink-0 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light lg:size-20" aria-hidden="true">
-				<svg viewBox="0 0 24 24" class="size-6 lg:size-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+		<div class={['relative flex items-center gap-3 lg:flex-col lg:gap-1.5 lg:text-center', collapsed && 'lg:gap-3']}>
+			<button
+				type="button"
+				data-portal-sidebar-toggle
+				aria-expanded={!collapsed}
+				aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+				title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+				onclick={toggle}
+				class="absolute right-0 top-0 hidden size-8 cursor-pointer items-center justify-center rounded-lg border border-card-border/50 bg-transparent text-muted transition hover:bg-mist/60 hover:text-brand lg:flex {collapsed ? 'lg:static' : ''}"
+			>
+				{@render icon(collapsed ? 'chevrons-right' : 'chevrons-left', 'size-4')}
+			</button>
+			<span class={['grid size-12 shrink-0 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light', collapsed ? 'lg:size-11 lg:ring-2' : 'lg:size-20']} aria-hidden="true">
+				<svg viewBox="0 0 24 24" class={['size-6', collapsed ? 'lg:size-5' : 'lg:size-9']} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 					<circle cx="12" cy="8" r="4"></circle>
 					<path d="M4 20a8 8 0 0 1 16 0"></path>
 				</svg>
 			</span>
-			<div class="min-w-0 flex-1 leading-tight lg:flex-none">
+			<div class={['min-w-0 flex-1 leading-tight lg:flex-none', hideWhenCollapsed]}>
 				<p class="m-0 wrap-break-word font-display text-lg font-semibold text-ink">{displayName ?? phone}</p>
 				<p class="m-0 wrap-break-word text-sm text-muted">{title}</p>
 			</div>
@@ -64,16 +110,20 @@
 							<button
 								type="button"
 								{...{ [navName]: item.id }}
+								title={item.label}
+								aria-label={item.label}
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[7px]',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[7px]',
+									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}
 							>
-								<span class="whitespace-nowrap">{item.label}</span>
+								<span class="max-lg:hidden">{@render icon(item.icon)}</span>
+								<span data-portal-label class={['whitespace-nowrap', hideWhenCollapsed]}>{item.label}</span>
 								{#if item.badge}
-									<span data-badge class="grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface">{item.badge}</span>
+									<span data-badge class={['grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface lg:ml-auto', collapsed && 'lg:absolute lg:right-1 lg:top-0.5 lg:ml-0 lg:min-w-4 lg:px-1 lg:text-[0.65rem] lg:leading-4']}>{item.badge}</span>
 								{/if}
 							</button>
 						</li>
@@ -83,7 +133,7 @@
 		{/if}
 
 		<div class="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
-			<div role="group" aria-label={text['portal.language']} class="inline-flex w-fit items-center self-start rounded-lg lg:self-center border border-brand-soft p-0.5 text-sm">
+			<div role="group" aria-label={text['portal.language']} class={['inline-flex w-fit items-center self-start rounded-lg border border-brand-soft p-0.5 text-sm lg:self-center', hideWhenCollapsed]}>
 				{#each LANGUAGES as language (language.code)}
 					{#if language.code === locale}
 						<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
@@ -92,8 +142,18 @@
 					{/if}
 				{/each}
 			</div>
-			<a href={homeHref} data-portal-home class="rounded-xl px-3 py-2 text-center font-body text-[0.92rem] text-brand no-underline transition hover:bg-mist/60">{text['portal.backToSite']}</a>
-			<button type="button" data-mock-sign-out onclick={onSignOut} class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-2 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60">{text['portal.signOut']}</button>
+			<a href={homeHref} data-portal-home class={['rounded-xl px-3 py-2 text-center font-body text-[0.92rem] text-brand no-underline transition hover:bg-mist/60', hideWhenCollapsed]}>{text['portal.backToSite']}</a>
+			<button
+				type="button"
+				data-mock-sign-out
+				title={text['portal.signOut']}
+				aria-label={text['portal.signOut']}
+				onclick={onSignOut}
+				class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-2 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
+			>
+				<span class="max-lg:hidden">{@render icon('logout')}</span>
+				<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>
+			</button>
 		</div>
 	</aside>
 

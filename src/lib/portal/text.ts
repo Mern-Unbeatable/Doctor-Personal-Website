@@ -115,6 +115,8 @@ export const PORTAL_EN = {
 	'staff.overview.none': 'The doctor has not given you access to any area yet.',
 	'staff.overview.open': 'Open',
 	'staff.unknown.title': 'This number is not registered',
+	'staff.unknown.demo': 'For the demonstration, these numbers are registered: {numbers}',
+	'staff.access.title': 'Your access',
 	'staff.unknown.body': 'The doctor has not added this phone number as a compounder. Please ask the doctor to add it.',
 	'staff.inactive.title': 'Your account is switched off',
 	'staff.inactive.body': 'The doctor has switched your account off for now. Please ask the doctor to turn it on again.',

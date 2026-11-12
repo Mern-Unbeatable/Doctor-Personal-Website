@@ -73,6 +73,8 @@ export interface LoginText {
 		demoNote: string;
 	};
 	success: { title: string; body: string; doctorNote: string; continue: string };
+	/** Shown on the compounder sign-in page: which numbers work in the demonstration. */
+	staffDemoHint: string;
 	dashboard: { welcome: string; signedInAs: string; signOut: string; comingSoon: string };
 }
 
@@ -155,6 +157,7 @@ export const UI_EN: Ui = {
 			resent: 'A new code has been sent.',
 			demoNote: 'Demo only: no message is sent. Use the code 123456.',
 		},
+		staffDemoHint: 'Demonstration: the numbers 01711000001 (active) and 01811000002 (switched off) are registered. The doctor adds more on the Compounders page.',
 		success: {
 			title: 'You are signed in',
 			body: 'Your number has been verified.',
@@ -310,6 +313,7 @@ export const UI_BN: Ui = {
 			resent: 'নতুন একটি কোড পাঠানো হয়েছে।',
 			demoNote: 'শুধু প্রদর্শনের জন্য: কোনো বার্তা পাঠানো হয় না। কোড ১২৩৪৫৬ দিন।',
 		},
+		staffDemoHint: 'প্রদর্শনী: ০১৭১১০০০০০১ (সক্রিয়) ও ০১৮১১০০০০০২ (বন্ধ) নম্বর দুটি নিবন্ধিত আছে। ডাক্তার কম্পাউন্ডার পাতা থেকে আরও যোগ করতে পারেন।',
 		success: {
 			title: 'আপনি লগইন করেছেন',
 			body: 'আপনার নম্বর যাচাই হয়েছে।',

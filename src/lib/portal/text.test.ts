@@ -31,7 +31,8 @@ describe('dashboard words in English and Bangla', () => {
 	test('a full sentence ends with the Bangla danda, a question mark or a colon', () => {
 		for (const [key, text] of Object.entries(PORTAL_BN)) {
 			if (text.length < 40 || NOT_WORDS.has(key)) continue;
-			expect(/[।?!:]$|\.\.\.$|"$/.test(text), `${key}: ${text.slice(-12)}`).toBe(true);
+			// a text that ends with a {marker} is a list that is filled in (for example the demo numbers)
+			expect(/[।?!:]$|\.\.\.$|"$|\}$/.test(text), `${key}: ${text.slice(-12)}`).toBe(true);
 		}
 	});
 
