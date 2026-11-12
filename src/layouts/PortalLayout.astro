@@ -1,0 +1,29 @@
+---
+import '../styles/global.css';
+import { getLocale } from '../lib/i18n/locale';
+
+/**
+ * The page of the patient and compounder dashboards. Like the doctor dashboard it has no public website bar or footer:
+ * the dashboard draws its own sidebar. The language follows the address (/patient or /bn/patient).
+ */
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+const locale = getLocale(Astro);
+---
+
+<!doctype html>
+<html lang={locale} class="h-full">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>{title}</title>
+	</head>
+	<body class="m-0 min-h-dvh bg-mist-light font-body text-[1rem] leading-normal text-ink">
+		<slot />
+	</body>
+</html>

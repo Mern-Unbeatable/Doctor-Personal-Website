@@ -4,11 +4,89 @@ import { getLocale, type Locale } from './locale';
 
 type PageText = { title: string; description: string };
 
+export interface BookingText {
+	type: string;
+	offline: string;
+	online: string;
+	chamber: string;
+	chamberPlaceholder: string;
+	location: string;
+	date: string;
+	datePlaceholder: string;
+	dateWaiting: string;
+	time: string;
+	timeWaiting: string;
+	fee: string;
+	phone: string;
+	errors: { chamber: string; date: string; time: string };
+}
+
+export interface HomeSectionsText {
+	packages: { label: string; offline: string; online: string; heading: string };
+	consultation: {
+		offlineTitle: string;
+		offlineHint: string;
+		onlineTitle: string;
+		onlineHint: string;
+		perVisit: string;
+		perSession: string;
+		chambers: string;
+	};
+	videos: { heading: string; play: string };
+}
+
+export interface LoginRoleText {
+	title: string;
+	hint: string;
+}
+
+export interface LoginText {
+	trigger: string;
+	menuLabel: string;
+	roles: { doctor: LoginRoleText; patient: LoginRoleText; staff: LoginRoleText };
+	/** {role} is replaced by the role title. */
+	pageHeading: string;
+	pageIntro: string;
+	chooseRole: string;
+	phone: {
+		country: string;
+		number: string;
+		placeholder: string;
+		submit: string;
+		errorEmpty: string;
+		errorInvalid: string;
+	};
+	otp: {
+		heading: string;
+		/** {phone} is replaced by the number. */
+		sent: string;
+		changeNumber: string;
+		/** {n} is the box number. */
+		digit: string;
+		verify: string;
+		errorIncomplete: string;
+		errorWrong: string;
+		resend: string;
+		/** {s} is the seconds left. */
+		resendIn: string;
+		resent: string;
+		demoNote: string;
+	};
+	success: { title: string; body: string; doctorNote: string; continue: string };
+	dashboard: { welcome: string; signedInAs: string; signOut: string; comingSoon: string };
+}
+
 export interface Ui {
 	siteName: string;
 	skipToContent: string;
 	backToTop: string;
 	nav: { primary: string; mobile: string; openMenu: string; closeMenu: string; language: string };
+	/** Login: the navbar button, the role options, the phone and code screens and the placeholder dashboards. */
+	login: LoginText;
+	/** Home page sections added with the offline / online packages and the video cards. */
+	sections: HomeSectionsText;
+	/** The booking form: consultation type, chamber, date, time and fee. */
+	booking: BookingText;
 	footerLabel: string;
 	submitEmail: string;
 	labels: { blogArticles: string; contactDetails: string; socialLinks: string; serviceOfferings: string };
@@ -45,6 +123,80 @@ export const UI_EN: Ui = {
 	skipToContent: 'Skip to content',
 	backToTop: 'Back to top',
 	nav: { primary: 'Primary', mobile: 'Mobile', openMenu: 'Open menu', closeMenu: 'Close menu', language: 'Language' },
+	login: {
+		trigger: 'Login',
+		menuLabel: 'Choose how you sign in',
+		roles: {
+			doctor: { title: 'Consultant / Doctor', hint: 'Manage the clinic and the website' },
+			patient: { title: 'Patient / User', hint: 'Appointments, prescriptions and documents' },
+			staff: { title: 'Compounder / Staff', hint: 'Appointments and assigned work' },
+		},
+		pageHeading: 'Sign in as {role}',
+		pageIntro: 'Enter your mobile number. We will send you a one-time code.',
+		chooseRole: 'Choose how you want to sign in',
+		phone: {
+			country: 'Country code',
+			number: 'Mobile number',
+			placeholder: '01XXXXXXXXX',
+			submit: 'Continue',
+			errorEmpty: 'Please enter your mobile number.',
+			errorInvalid: 'This mobile number does not look right. Please check it and try again.',
+		},
+		otp: {
+			heading: 'Enter the code',
+			sent: 'We sent a 6-digit code to {phone}.',
+			changeNumber: 'Change number',
+			digit: 'Digit {n}',
+			verify: 'Verify',
+			errorIncomplete: 'Please enter all 6 digits.',
+			errorWrong: 'This code is not correct. Please try again.',
+			resend: 'Resend code',
+			resendIn: 'Resend code in {s}s',
+			resent: 'A new code has been sent.',
+			demoNote: 'Demo only: no message is sent. Use the code 123456.',
+		},
+		success: {
+			title: 'You are signed in',
+			body: 'Your number has been verified.',
+			doctorNote: 'The clinic dashboard will ask for the doctor password next.',
+			continue: 'Go to dashboard',
+		},
+		dashboard: {
+			welcome: 'Welcome',
+			signedInAs: 'Signed in with {phone}',
+			signOut: 'Sign out',
+			comingSoon: 'This dashboard is being built. It will appear here soon.',
+		},
+	},
+	sections: {
+		packages: { label: 'Package type', offline: 'Offline', online: 'Online', heading: 'Packages' },
+		consultation: {
+			offlineTitle: 'Offline Consultation',
+			offlineHint: 'In person at the chamber',
+			onlineTitle: 'Online Video Consultation',
+			onlineHint: 'From home, by video call',
+			perVisit: '/visit',
+			perSession: '/session',
+			chambers: 'Chambers',
+		},
+		videos: { heading: 'Health Videos', play: 'Play video: {title}' },
+	},
+	booking: {
+		type: 'Consultation type',
+		offline: 'Offline (at the chamber)',
+		online: 'Online video',
+		chamber: 'Chamber',
+		chamberPlaceholder: 'Choose a chamber',
+		location: 'Location',
+		date: 'Appointment date',
+		datePlaceholder: 'Choose a date',
+		dateWaiting: 'Choose a chamber first',
+		time: 'Available time',
+		timeWaiting: 'Choose a date to see the times',
+		fee: 'Consultation fee',
+		phone: 'Phone number (optional)',
+		errors: { chamber: 'Please choose a chamber.', date: 'Please choose a date.', time: 'Please choose a time.' },
+	},
 	footerLabel: 'Site',
 	submitEmail: 'Submit email',
 	labels: {
@@ -126,6 +278,80 @@ export const UI_BN: Ui = {
 	skipToContent: 'মূল বিষয়বস্তুতে যান',
 	backToTop: 'উপরে ফিরে যান',
 	nav: { primary: 'প্রধান মেনু', mobile: 'মোবাইল মেনু', openMenu: 'মেনু খুলুন', closeMenu: 'মেনু বন্ধ করুন', language: 'ভাষা' },
+	login: {
+		trigger: 'লগইন',
+		menuLabel: 'কীভাবে লগইন করবেন, বেছে নিন',
+		roles: {
+			doctor: { title: 'পরামর্শক / ডাক্তার', hint: 'ক্লিনিক ও ওয়েবসাইট পরিচালনা করুন' },
+			patient: { title: 'রোগী / ব্যবহারকারী', hint: 'অ্যাপয়েন্টমেন্ট, প্রেসক্রিপশন ও নথি' },
+			staff: { title: 'কম্পাউন্ডার / কর্মী', hint: 'অ্যাপয়েন্টমেন্ট ও নির্ধারিত কাজ' },
+		},
+		pageHeading: '{role} হিসেবে লগইন',
+		pageIntro: 'আপনার মোবাইল নম্বর দিন। আমরা একটি এককালীন কোড পাঠাব।',
+		chooseRole: 'কীভাবে লগইন করতে চান, বেছে নিন',
+		phone: {
+			country: 'দেশের কোড',
+			number: 'মোবাইল নম্বর',
+			placeholder: '০১৭১২৩৪৫৬৭৮',
+			submit: 'চালিয়ে যান',
+			errorEmpty: 'অনুগ্রহ করে আপনার মোবাইল নম্বর দিন।',
+			errorInvalid: 'মোবাইল নম্বরটি সঠিক মনে হচ্ছে না। অনুগ্রহ করে দেখে আবার চেষ্টা করুন।',
+		},
+		otp: {
+			heading: 'কোডটি দিন',
+			sent: '{phone} নম্বরে ৬ সংখ্যার একটি কোড পাঠানো হয়েছে।',
+			changeNumber: 'নম্বর বদলান',
+			digit: '{n} নম্বর সংখ্যা',
+			verify: 'যাচাই করুন',
+			errorIncomplete: 'অনুগ্রহ করে ৬টি সংখ্যাই দিন।',
+			errorWrong: 'কোডটি সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।',
+			resend: 'আবার কোড পাঠান',
+			resendIn: '{s} সেকেন্ড পরে আবার কোড পাঠানো যাবে',
+			resent: 'নতুন একটি কোড পাঠানো হয়েছে।',
+			demoNote: 'শুধু প্রদর্শনের জন্য: কোনো বার্তা পাঠানো হয় না। কোড ১২৩৪৫৬ দিন।',
+		},
+		success: {
+			title: 'আপনি লগইন করেছেন',
+			body: 'আপনার নম্বর যাচাই হয়েছে।',
+			doctorNote: 'এরপর ক্লিনিকের ড্যাশবোর্ডে ডাক্তারের পাসওয়ার্ড চাওয়া হবে।',
+			continue: 'ড্যাশবোর্ডে যান',
+		},
+		dashboard: {
+			welcome: 'স্বাগতম',
+			signedInAs: '{phone} নম্বর দিয়ে লগইন করা আছে',
+			signOut: 'লগআউট',
+			comingSoon: 'এই ড্যাশবোর্ডটি তৈরি হচ্ছে। শিগগিরই এখানে দেখা যাবে।',
+		},
+	},
+	sections: {
+		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন', heading: 'প্যাকেজ' },
+		consultation: {
+			offlineTitle: 'অফলাইন পরামর্শ',
+			offlineHint: 'চেম্বারে সরাসরি',
+			onlineTitle: 'অনলাইন ভিডিও পরামর্শ',
+			onlineHint: 'ঘরে বসে, ভিডিও কলে',
+			perVisit: '/ভিজিট',
+			perSession: '/সেশন',
+			chambers: 'চেম্বার',
+		},
+		videos: { heading: 'স্বাস্থ্যবিষয়ক ভিডিও', play: 'ভিডিও চালান: {title}' },
+	},
+	booking: {
+		type: 'পরামর্শের ধরন',
+		offline: 'অফলাইন (চেম্বারে)',
+		online: 'অনলাইন ভিডিও',
+		chamber: 'চেম্বার',
+		chamberPlaceholder: 'চেম্বার বেছে নিন',
+		location: 'ঠিকানা',
+		date: 'অ্যাপয়েন্টমেন্টের তারিখ',
+		datePlaceholder: 'তারিখ বেছে নিন',
+		dateWaiting: 'আগে চেম্বার বেছে নিন',
+		time: 'খালি সময়',
+		timeWaiting: 'সময় দেখতে তারিখ বেছে নিন',
+		fee: 'পরামর্শ ফি',
+		phone: 'ফোন নম্বর (ঐচ্ছিক)',
+		errors: { chamber: 'অনুগ্রহ করে একটি চেম্বার বেছে নিন।', date: 'অনুগ্রহ করে একটি তারিখ বেছে নিন।', time: 'অনুগ্রহ করে একটি সময় বেছে নিন।' },
+	},
 	footerLabel: 'সাইট',
 	submitEmail: 'ইমেইল জমা দিন',
 	labels: {

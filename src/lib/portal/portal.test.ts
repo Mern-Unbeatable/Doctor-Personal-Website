@@ -1,0 +1,242 @@
+import { describe, expect, test } from 'vitest';
+import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
+import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
+import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, sendMessage, startCall, toggleCamera, toggleMic } from './call';
+import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, savePortal, type StorageLike } from './store';
+import { applyAction, availableActions, sampleItems, type WorkspaceItem } from '../staff/workspace';
+import { resolveStaff } from '../staff/access';
+import { SAMPLE_COMPOUNDERS } from '../staff/store';
+
+const NOW = 1_800_000_000_000;
+const file = (over: Partial<{ name: string; type: string; size: number }> = {}) => ({ name: 'blood-test.pdf', type: 'application/pdf', size: 120_000, ...over });
+
+function memory(): StorageLike & { data: Map<string, string> } {
+	const data = new Map<string, string>();
+	return { data, getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
+}
+
+describe('uploading a document', () => {
+	test('four kinds of document, and PDF, JPG, PNG and WebP files up to 5 MB', () => {
+		expect([...DOCUMENT_TYPES]).toEqual(['prescription', 'report', 'document', 'image']);
+		expect([...ALLOWED_MIME]).toEqual(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+		expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
+	});
+
+	test('a good file passes; the wrong kind, an empty file and a big file are named', () => {
+		expect(validateFile(file())).toEqual({ ok: true });
+		expect(validateFile(file({ type: 'application/zip', name: 'x.zip' }))).toEqual({ ok: false, reason: 'type' });
+		expect(validateFile(file({ size: 0 }))).toEqual({ ok: false, reason: 'empty' });
+		expect(validateFile(file({ size: MAX_UPLOAD_BYTES + 1 }))).toEqual({ ok: false, reason: 'size' });
+		expect(validateFile(file({ size: MAX_UPLOAD_BYTES }))).toEqual({ ok: true });
+	});
+
+	test('a picture is guessed to be an image, anything else a document', () => {
+		expect(inferType(file({ type: 'image/png', name: 'xray.png' }))).toBe('image');
+		expect(inferType(file())).toBe('document');
+	});
+
+	test('the document takes its name from the file when none is given, and keeps the facts', () => {
+		const doc = newDocument({ name: '', type: 'report', file: file(), patient: '+8801712345678' }, NOW);
+		expect(doc).toMatchObject({ name: 'blood-test', type: 'report', fileName: 'blood-test.pdf', mime: 'application/pdf', size: 120_000, uploadedAt: NOW, patient: '+8801712345678' });
+		expect(doc.id).toMatch(/^[\w-]+$/);
+		expect(newDocument({ name: '  Lab report  ', type: 'report', file: file(), patient: 'p' }, NOW).name).toBe('Lab report');
+	});
+
+	test('newest first, and the list is not changed', () => {
+		const a = { uploadedAt: 1 } as PatientDocument;
+		const b = { uploadedAt: 3 } as PatientDocument;
+		const list = [a, b];
+		expect(sortNewest(list)).toEqual([b, a]);
+		expect(list).toEqual([a, b]);
+	});
+
+	test('only a picture or a PDF that was kept can be previewed', () => {
+		const base = newDocument({ name: 'x', type: 'image', file: file({ type: 'image/png', name: 'x.png' }), patient: 'p', dataUrl: 'data:image/png;base64,AAAA' }, NOW);
+		expect(canPreview(base)).toBe(true);
+		expect(canPreview({ ...base, dataUrl: undefined })).toBe(false);
+		expect(canPreview({ ...base, mime: 'application/pdf' })).toBe(true);
+	});
+
+	test('file sizes read like a person would say them', () => {
+		expect(formatSize(512)).toBe('512 B');
+		expect(formatSize(2048)).toBe('2 KB');
+		expect(formatSize(1_572_864)).toBe('1.5 MB');
+	});
+});
+
+describe('notifications', () => {
+	const doc = newDocument({ name: 'Report', type: 'report', file: file(), patient: '+8801712345678' }, NOW);
+
+	test('an upload tells the doctor and confirms to the patient, both unread, with the document linked', () => {
+		const [forDoctor, forPatient] = notifyUpload(doc, NOW);
+		expect(forDoctor).toMatchObject({ for: 'doctor', kind: 'document-uploaded', documentId: doc.id, documentName: 'Report', patient: '+8801712345678', read: false, at: NOW });
+		expect(forPatient).toMatchObject({ for: 'patient', kind: 'document-uploaded', documentId: doc.id, read: false });
+		expect(forDoctor!.id).not.toBe(forPatient!.id);
+	});
+
+	test('reading one, reading all and counting unread (per audience)', () => {
+		const list = notifyUpload(doc, NOW);
+		expect(unreadCount(list, 'doctor')).toBe(1);
+		expect(unreadCount(list, 'patient')).toBe(1);
+		const one = markRead(list, list[0]!.id);
+		expect(unreadCount(one, 'doctor')).toBe(0);
+		expect(unreadCount(one, 'patient')).toBe(1);
+		expect(list[0]!.read).toBe(false);
+		expect(unreadCount(markAllRead(list, 'patient'), 'patient')).toBe(0);
+		expect(unreadCount(markAllRead(list, 'patient'), 'doctor')).toBe(1);
+	});
+
+	test('newest first', () => {
+		const list = [{ at: 1 }, { at: 9 }, { at: 5 }] as never[];
+		expect(sortNotifications(list).map((n: { at: number }) => n.at)).toEqual([9, 5, 1]);
+	});
+});
+
+describe('calls and messages', () => {
+	test('a call goes idle, connecting, in call, ended; the microphone starts on and the camera only exists in a video call', () => {
+		let call = initialCall();
+		expect(call).toMatchObject({ status: 'idle', mode: null });
+		call = startCall(call, 'video');
+		expect(call).toMatchObject({ status: 'connecting', mode: 'video', mic: true, camera: true });
+		call = markConnected(call, NOW);
+		expect(call).toMatchObject({ status: 'in-call', startedAt: NOW });
+		expect(cameraAllowed(call)).toBe(true);
+		const audio = markConnected(startCall(initialCall(), 'audio'), NOW);
+		expect(audio.camera).toBe(false);
+		expect(cameraAllowed(audio)).toBe(false);
+	});
+
+	test('mute and camera switches only work during a call, and the camera only in video', () => {
+		expect(toggleMic(initialCall())).toEqual(initialCall());
+		const video = markConnected(startCall(initialCall(), 'video'), NOW);
+		expect(toggleMic(video).mic).toBe(false);
+		expect(toggleCamera(video).camera).toBe(false);
+		const audio = markConnected(startCall(initialCall(), 'audio'), NOW);
+		expect(toggleCamera(audio).camera).toBe(false);
+	});
+
+	test('a call cannot be started while another is going on', () => {
+		const video = startCall(initialCall(), 'video');
+		expect(startCall(video, 'audio')).toBe(video);
+	});
+
+	test('ending a call gives a history entry with the length, and the screen goes back to idle', () => {
+		const call = markConnected(startCall(initialCall(), 'audio'), NOW);
+		const { state, record } = endCall(call, NOW + 95_000, 'Dr. Thomas');
+		expect(state).toMatchObject({ status: 'ended' });
+		expect(record).toMatchObject({ mode: 'audio', startedAt: NOW, durationSec: 95, with: 'Dr. Thomas' });
+		expect(endCall(initialCall(), NOW, 'x').record).toBeNull();
+		expect(startCall(state, 'video').status).toBe('connecting');
+	});
+
+	test('history keeps the newest first and at most ten', () => {
+		let list: ReturnType<typeof appendCall> = [];
+		for (let i = 0; i < 12; i += 1) list = appendCall(list, { id: String(i), mode: 'audio', startedAt: i, durationSec: 1, with: 'x' });
+		expect(list).toHaveLength(10);
+		expect(list[0]!.id).toBe('11');
+	});
+
+	test('durations read as minutes and seconds', () => {
+		expect(formatDuration(5)).toBe('0:05');
+		expect(formatDuration(95)).toBe('1:35');
+		expect(formatDuration(3725)).toBe('62:05');
+	});
+
+	test('a message is trimmed, empty ones are ignored, and the order is kept', () => {
+		let list = sendMessage([], '  Hello doctor  ', 'patient', NOW);
+		expect(list).toHaveLength(1);
+		expect(list[0]).toMatchObject({ text: 'Hello doctor', from: 'patient', at: NOW });
+		expect(sendMessage(list, '   ', 'patient', NOW)).toBe(list);
+		list = sendMessage(list, 'Hi', 'doctor', NOW + 1);
+		expect(list.map((m) => m.from)).toEqual(['patient', 'doctor']);
+	});
+});
+
+describe('the data both dashboards share', () => {
+	test('there are examples to start with: documents, notifications, messages and a past call', () => {
+		expect(SAMPLE_PORTAL.documents.length).toBeGreaterThanOrEqual(2);
+		expect(SAMPLE_PORTAL.documents.some((d) => d.type === 'prescription')).toBe(true);
+		expect(SAMPLE_PORTAL.notifications.some((n) => n.for === 'patient')).toBe(true);
+		expect(SAMPLE_PORTAL.notifications.some((n) => n.for === 'doctor')).toBe(true);
+		expect(SAMPLE_PORTAL.messages.length).toBeGreaterThan(0);
+		expect(SAMPLE_PORTAL.calls.length).toBeGreaterThan(0);
+	});
+
+	test('adding an upload puts the document first and adds the two notifications', () => {
+		const doc = newDocument({ name: 'Scan', type: 'image', file: file({ type: 'image/png', name: 'scan.png' }), patient: 'p' }, NOW);
+		const next = addUpload(SAMPLE_PORTAL, doc, NOW);
+		expect(next.documents[0]).toBe(doc);
+		expect(next.documents).toHaveLength(SAMPLE_PORTAL.documents.length + 1);
+		expect(next.notifications).toHaveLength(SAMPLE_PORTAL.notifications.length + 2);
+		expect(SAMPLE_PORTAL.documents).not.toContain(doc);
+	});
+
+	test('what is saved comes back; nothing or damaged data gives the examples', () => {
+		const storage = memory();
+		expect(loadPortal(storage)).toEqual(SAMPLE_PORTAL);
+		const doc = newDocument({ name: 'Scan', type: 'image', file: file(), patient: 'p' }, NOW);
+		const next = addUpload(SAMPLE_PORTAL, doc, NOW);
+		savePortal(storage, next);
+		expect(storage.data.has(PORTAL_STORAGE_KEY)).toBe(true);
+		expect(loadPortal(storage)).toEqual(next);
+		storage.setItem(PORTAL_STORAGE_KEY, '{oops');
+		expect(loadPortal(storage)).toEqual(SAMPLE_PORTAL);
+		storage.setItem(PORTAL_STORAGE_KEY, JSON.stringify({ documents: 'no' }));
+		expect(loadPortal(storage)).toEqual(SAMPLE_PORTAL);
+	});
+
+	test('a full storage does not break saving', () => {
+		const full: StorageLike = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
+		expect(() => savePortal(full, SAMPLE_PORTAL)).not.toThrow();
+	});
+});
+
+describe('what a compounder can do in a module', () => {
+	test('each module offers its own actions after viewing', () => {
+		expect(availableActions('blog')).toEqual(['create', 'edit', 'delete', 'publish']);
+		expect(availableActions('fees')).toEqual(['update', 'manage']);
+	});
+
+	test('there are sample items to work on in every module', () => {
+		for (const id of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews'] as const) {
+			expect(sampleItems(id).length, id).toBeGreaterThan(0);
+		}
+	});
+
+	const items: WorkspaceItem[] = [{ id: 'a', title: 'First', status: 'draft' }, { id: 'b', title: 'Second', status: 'published' }];
+
+	test('create and add put a new draft first; delete removes; publish switches draft and published', () => {
+		const created = applyAction(items, 'create', undefined, 'New thing', 7);
+		expect(created).toHaveLength(3);
+		expect(created[0]).toMatchObject({ title: 'New thing', status: 'draft' });
+		expect(applyAction(items, 'add', undefined, 'Added', 8)[0]!.title).toBe('Added');
+		expect(applyAction(items, 'delete', 'a')).toEqual([items[1]]);
+		expect(applyAction(items, 'publish', 'a')[0]!.status).toBe('published');
+		expect(applyAction(items, 'publish', 'b')[1]!.status).toBe('draft');
+	});
+
+	test('edit and update rename; manage marks as handled; the input is never changed', () => {
+		expect(applyAction(items, 'edit', 'a', 'Renamed')[0]!.title).toBe('Renamed');
+		expect(applyAction(items, 'update', 'b', 'Updated')[1]!.title).toBe('Updated');
+		expect(applyAction(items, 'edit', 'a', '   ')[0]!.title).toBe('First');
+		expect(applyAction(items, 'manage', 'a')[0]!.status).toBe('published');
+		expect(items[0]!.title).toBe('First');
+	});
+
+	test('an empty title is not created', () => {
+		expect(applyAction(items, 'create', undefined, '  ', 1)).toBe(items);
+	});
+});
+
+describe('who a compounder is', () => {
+	test('a registered, active number is let in with their access', () => {
+		const first = SAMPLE_COMPOUNDERS.find((c) => c.active)!;
+		expect(resolveStaff(SAMPLE_COMPOUNDERS, first.phone)).toEqual({ state: 'ok', compounder: first });
+	});
+
+	test('an inactive compounder and an unknown number are told apart', () => {
+		const paused = SAMPLE_COMPOUNDERS.find((c) => !c.active)!;
+		expect(resolveStaff(SAMPLE_COMPOUNDERS, paused.phone)).toEqual({ state: 'inactive', compounder: paused });
+		expect(resolveStaff(SAMPLE_COMPOUNDERS, '+8801999999999')).toEqual({ state: 'unknown' });
+	});
+});

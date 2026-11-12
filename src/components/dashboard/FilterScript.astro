@@ -22,7 +22,7 @@
 	for (const root of document.querySelectorAll<HTMLElement>('[data-filter]')) {
 		const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
 		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-tab]')];
-		const rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];
+		let rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];
 		const summary = root.querySelector<HTMLElement>('[data-filter-count]');
 		const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
 		const list = root.querySelector<HTMLElement>('[data-record-list]');
@@ -101,6 +101,11 @@
 				render();
 			});
 		}
+		// The rows were put in a new order (see the arrows): read them again and redraw.
+		root.addEventListener('filter:refresh', () => {
+			rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];
+			render();
+		});
 		render();
 	}
 </script>

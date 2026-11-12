@@ -4,7 +4,7 @@ import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
-import { getClinic, getServiceChoices } from '../../lib/store/collections';
+import { getChambers, getClinic, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
 import { getLocale } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import * as bookBase from '../../lib/book-appointment/content';
@@ -55,6 +55,14 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 			labels={CONTACT_FORM}
 			messages={getUi(Astro).validation}
 			email={getClinic().email}
+			booking={{
+				chambers: getChambers(locale),
+				onlineFee: getOnlineConsultation(locale).fee,
+				onlineSchedule: getOnlineConsultation(locale).schedule,
+				text: getUi(Astro).booking,
+				locale,
+				phoneLabel: getUi(Astro).booking.phone,
+			}}
 		/>
 	</div>
 </div>

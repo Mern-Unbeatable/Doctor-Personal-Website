@@ -4,6 +4,7 @@ import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/conta
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
 	FEE_PLANS,
+	ONLINE_FEE_PLANS,
 	FEES_HEADING,
 	FEES_LAYOUT,
 	FEES_SUBTITLE,
@@ -29,15 +30,16 @@ function openingTag(source: string, attribute: string): string {
 /** One chunk of markup per plan card; fails if the cards are missing. */
 function cardChunks(source: string): string[] {
 	const chunks = source.split('data-fee-card').slice(1);
-	expect(chunks, 'cards must render').toHaveLength(FEE_PLANS.length);
-	return chunks;
+	// the offline cards come first, then the online ones (hidden until Online is chosen)
+	expect(chunks, 'cards must render').toHaveLength(FEE_PLANS.length + ONLINE_FEE_PLANS.length);
+	return chunks.slice(0, FEE_PLANS.length);
 }
 
 /** Opening <li> tag of every plan card, in order. */
 function cardTags(source: string): string[] {
 	const tags = source.match(/<li[^>]*data-fee-card[^>]*>/g) ?? [];
-	expect(tags, 'cards must render').toHaveLength(FEE_PLANS.length);
-	return tags;
+	expect(tags, 'cards must render').toHaveLength(FEE_PLANS.length + ONLINE_FEE_PLANS.length);
+	return tags.slice(0, FEE_PLANS.length);
 }
 
 const featuredIndex = FEE_PLANS.findIndex((plan) => plan.featured);

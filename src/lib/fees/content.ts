@@ -4,9 +4,21 @@ export const FEES_HEADING = 'Consultation Fees';
 
 export const FEES_SUBTITLE = 'Simple and transparent pricing for quality medical care.';
 
+/** Offline packages are for the chamber (in person); online packages are for video consultations. */
+export const PACKAGE_CATEGORIES = ['offline', 'online'] as const;
+export type PackageCategory = (typeof PACKAGE_CATEGORIES)[number];
+
 export type FeePlan = {
 	id: string;
+	/** Missing in plans saved before categories existed: those count as offline. */
+	category?: PackageCategory;
 	name: string;
+	/** Optional line under the name. */
+	description?: string;
+	/** Optional, for example "30 minutes" or "1 month". */
+	duration?: string;
+	/** A paused package (false) is hidden from the website. Missing means active. */
+	active?: boolean;
 	price: string;
 	period: string;
 	featured: boolean;
@@ -18,6 +30,7 @@ export type FeePlan = {
 export const FEE_PLANS: readonly FeePlan[] = [
 	{
 		id: 'basic',
+		category: 'offline',
 		name: 'Basic Consultation',
 		price: '$70',
 		period: '/visit',
@@ -33,6 +46,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 	},
 	{
 		id: 'standard',
+		category: 'offline',
 		name: 'Standard Care Plan',
 		price: '$100',
 		period: '/visit',
@@ -48,6 +62,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 	},
 	{
 		id: 'comprehensive',
+		category: 'offline',
 		name: 'Comprehensive Care',
 		price: '$120',
 		period: '/visit',
@@ -62,6 +77,69 @@ export const FEE_PLANS: readonly FeePlan[] = [
 		cta: { label: 'Get Started', href: '/book-appointment' },
 	},
 ] as const;
+
+/** The online (video) packages. */
+export const ONLINE_FEE_PLANS: readonly FeePlan[] = [
+	{
+		id: 'online-basic',
+		category: 'online',
+		name: 'Online Basic Consultation',
+		price: '$50',
+		period: '/session',
+		featured: false,
+		includesLabel: "What's included:",
+		features: [
+			'Video consultation with the doctor',
+			'Review of your symptoms and reports',
+			'Diagnosis & medical advice',
+			'e-Prescription (if required)',
+		],
+		cta: { label: 'Get Started', href: '/book-appointment' },
+	},
+	{
+		id: 'online-care',
+		category: 'online',
+		name: 'Online Care Plan',
+		price: '$80',
+		period: '/session',
+		featured: true,
+		includesLabel: "What's included:",
+		features: [
+			'Extended video consultation',
+			'Chronic condition review',
+			'Personalized treatment plan',
+			'Lifestyle & preventive guidance',
+		],
+		cta: { label: 'Get Started', href: '/book-appointment' },
+	},
+	{
+		id: 'online-comprehensive',
+		category: 'online',
+		name: 'Online Comprehensive Care',
+		price: '$100',
+		period: '/session',
+		featured: false,
+		includesLabel: "What's included:",
+		features: [
+			'In-depth video health evaluation',
+			'Chronic disease management',
+			'Follow-up consultation support',
+			'Message support between visits',
+		],
+		cta: { label: 'Get Started', href: '/book-appointment' },
+	},
+] as const;
+
+/** Every built-in package: offline first, then online. */
+export const ALL_FEE_PLANS: readonly FeePlan[] = [...FEE_PLANS, ...ONLINE_FEE_PLANS];
+
+export const categoryOf = (plan: Pick<FeePlan, 'category'>): PackageCategory => plan.category ?? 'offline';
+
+export const isActivePlan = (plan: Pick<FeePlan, 'active'>): boolean => plan.active !== false;
+
+/** The packages shown for one category: active ones only, in their saved order. */
+export const plansByCategory = (plans: readonly FeePlan[], category: PackageCategory): FeePlan[] =>
+	plans.filter((plan) => isActivePlan(plan) && categoryOf(plan) === category);
 
 export const FEES_LAYOUT = {
 	sectionId: 'fees',

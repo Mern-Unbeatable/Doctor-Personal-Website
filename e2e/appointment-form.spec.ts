@@ -7,6 +7,12 @@ async function fillValid(page: Page) {
 	await form.getByPlaceholder('Email').fill('jane@example.com');
 	await form.locator('select[name="service"]').selectOption({ index: 1 });
 	await form.getByPlaceholder('Message').fill('Hello doctor');
+	// the booking page also needs a chamber, a date and a time
+	if (await form.locator('[data-booking-fields]').count()) {
+		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await form.locator('[data-booking-slot]').first().click();
+	}
 	return form;
 }
 
@@ -46,7 +52,7 @@ for (const path of ['/book-appointment', '/contact']) {
 			await expect(form.getByRole('status')).toContainText(/received/i);
 			await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
 			await expect(form.getByRole('alert')).toHaveCount(0);
-			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', message: 'Hello doctor' });
+			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', message: expect.stringContaining('Hello doctor') });
 			// The form clears itself after a successful save.
 			await expect(form.getByPlaceholder('Name')).toHaveValue('');
 		});

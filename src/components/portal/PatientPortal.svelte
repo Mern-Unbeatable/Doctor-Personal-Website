@@ -1,0 +1,190 @@
+<script lang="ts">
+	import CallPanel from './CallPanel.svelte';
+	import DocumentsPanel from './DocumentsPanel.svelte';
+	import NotificationsPanel from './NotificationsPanel.svelte';
+	import PortalFrame from './PortalFrame.svelte';
+	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
+	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
+	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
+	import type { Chamber } from '../../lib/chambers/content';
+	import type { Locale } from '../../lib/i18n/locale';
+	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
+	import type { PatientDocument } from '../../lib/portal/documents';
+	import { markAllRead, markRead, unreadCount } from '../../lib/portal/notifications';
+	import { addUpload, loadPortal, savePortal, type PortalData } from '../../lib/portal/store';
+	import type { PortalText } from '../../lib/portal/text';
+
+	interface Props {
+		text: PortalText;
+		locale: Locale;
+		chambers: readonly Chamber[];
+		/** Where to book another appointment, in the page's language. */
+		bookHref: string;
+		signInHref: string;
+		homeHref: string;
+		langLinks: { en: string; bn: string };
+	}
+
+	let { text, locale, chambers, bookHref, signInHref, homeHref, langLinks }: Props = $props();
+
+	type Section = 'overview' | 'documents' | 'notifications' | 'consult';
+	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'consult'];
+	const SAMPLE_SLOT_INDEX = 2;
+	const RECENT_COUNT = 5;
+
+	// The mock sign-in lives in this tab. Without it, back to the sign-in page.
+	const session = readMockSession(sessionStorage, 'patient');
+	if (!session) window.location.replace(signInHref);
+	const phone = session?.phone ?? '';
+
+	let data = $state<PortalData>(loadPortal(localStorage));
+	let active = $state<Section>('overview');
+	let previewId = $state<string | null>(null);
+
+	const update = (next: PortalData) => {
+		data = next;
+		savePortal(localStorage, next);
+	};
+
+	const documents = $derived(data.documents);
+	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
+	const unread = $derived(unreadCount(data.notifications, 'patient'));
+	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+
+	/** A sample next appointment: the first open day of the first chamber. */
+	const nextAppointment = $derived.by(() => {
+		const chamber = chambers[0];
+		if (!chamber) return null;
+		const date = datesFor(chamber.schedule, new Date())[0];
+		const time = slotsFor(chamber.schedule)[SAMPLE_SLOT_INDEX];
+		return date && time ? { chamber, when: fillTemplate(text['patient.appointment.when'], { date: formatDateLabel(date, locale), time: formatTimeLabel(time, locale) }) } : null;
+	});
+
+	const activity = $derived(
+		[
+			...documents.filter((doc) => doc.patient === phone).map((doc) => ({ at: doc.uploadedAt, text: fillTemplate(text['activity.uploaded'], { name: doc.name }) })),
+			...data.calls.map((call) => ({ at: call.startedAt, text: fillTemplate(text['activity.call'], { mode: text[`call.mode.${call.mode}`], with: call.with, duration: formatDuration(call.durationSec) }) })),
+			...data.messages.filter((message) => message.from === 'patient').map((message) => ({ at: message.at, text: text['activity.message'] })),
+		]
+			.sort((a, b) => b.at - a.at)
+			.slice(0, RECENT_COUNT),
+	);
+
+	const items = $derived(
+		SECTIONS.map((id) => ({ id, label: text[`patient.nav.${id}`], badge: id === 'notifications' ? unread : undefined })),
+	);
+
+	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));
+
+	function viewDocument(id: string) {
+		previewId = id;
+		active = 'documents';
+	}
+
+	function signOut() {
+		clearMockSession(sessionStorage);
+		window.location.assign(signInHref);
+	}
+
+	const card = 'flex flex-col gap-1 rounded-2xl bg-feature p-5 text-surface';
+	const panel = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5';
+</script>
+
+{#if session}
+	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut}>
+		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
+
+		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
+			<div class="grid grid-cols-1 gap-4 xs:grid-cols-2 min-[1200px]:grid-cols-4">
+				<div data-patient-card="next" class={card}>
+					<span class="font-body text-sm text-surface/85">{text['patient.card.next']}</span>
+					<span data-card-value class="font-display text-lg font-semibold leading-snug">{nextAppointment ? nextAppointment.when : text['patient.card.none']}</span>
+				</div>
+				<div data-patient-card="prescriptions" class={card}>
+					<span class="font-body text-sm text-surface/85">{text['patient.card.prescriptions']}</span>
+					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(prescriptions.length, locale)}</span>
+				</div>
+				<div data-patient-card="documents" class={card}>
+					<span class="font-body text-sm text-surface/85">{text['patient.card.documents']}</span>
+					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(documents.length, locale)}</span>
+				</div>
+				<div data-patient-card="unread" class={card}>
+					<span class="font-body text-sm text-surface/85">{text['patient.card.unread']}</span>
+					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(unread, locale)}</span>
+				</div>
+			</div>
+
+			<div data-appointment-card class={panel}>
+				<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.appointment.title']}</h2>
+				{#if nextAppointment}
+					<p class="m-0 font-body text-base font-medium text-ink">{nextAppointment.when}</p>
+					<p class="m-0 font-body text-sm text-ink">{nextAppointment.chamber.name}, {nextAppointment.chamber.address}</p>
+					<p class="m-0 font-body text-xs text-muted">{text['patient.appointment.sample']}</p>
+				{/if}
+				<div><a href={bookHref} class="inline-block rounded-lg border border-card-border px-3.5 py-2 font-body text-sm font-medium text-brand no-underline transition hover:bg-mist/60">{text['patient.appointment.book']}</a></div>
+			</div>
+
+			<div class="grid min-w-0 gap-5 min-[1200px]:grid-cols-2">
+				<div data-recent="prescriptions" class={panel}>
+					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.prescriptions']}</h2>
+					<ul class="m-0 flex list-none flex-col gap-2 p-0">
+						{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
+							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+						{:else}
+							<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
+						{/each}
+					</ul>
+				</div>
+				<div data-recent="documents" class={panel}>
+					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.documents']}</h2>
+					<ul class="m-0 flex list-none flex-col gap-2 p-0">
+						{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
+							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+						{:else}
+							<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
+						{/each}
+					</ul>
+				</div>
+			</div>
+
+			<div data-recent="activity" class={panel}>
+				<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.activity']}</h2>
+				<ul class="m-0 flex list-none flex-col gap-2 p-0">
+					{#each activity as entry (entry.at + entry.text)}
+						<li class="font-body text-sm text-ink">{entry.text} <span class="text-muted">&middot; {dateFormat.format(entry.at)}</span></li>
+					{:else}
+						<li class="font-body text-sm text-muted">{text['patient.empty.activity']}</li>
+					{/each}
+				</ul>
+			</div>
+		</section>
+
+		<section data-portal-section="documents" hidden={active !== 'documents'}>
+			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onPreview={(id) => (previewId = id)} />
+		</section>
+
+		<section data-portal-section="notifications" hidden={active !== 'notifications'}>
+			<NotificationsPanel
+				{text}
+				audience="patient"
+				notifications={data.notifications}
+				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
+				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
+				onViewDocument={viewDocument}
+			/>
+		</section>
+
+		<section data-portal-section="consult" hidden={active !== 'consult'}>
+			<CallPanel
+				{text}
+				{locale}
+				role="patient"
+				partner={phone}
+				calls={data.calls}
+				messages={data.messages}
+				onCalls={(next: CallRecord[]) => update({ ...data, calls: next })}
+				onMessages={(next: readonly ChatMessage[]) => update({ ...data, messages: [...next] })}
+			/>
+		</section>
+	</PortalFrame>
+{/if}

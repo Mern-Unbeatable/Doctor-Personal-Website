@@ -6,7 +6,8 @@ import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
 import { CONTACT_HOURS, CONTACT_LOCATION, CONTACT_SOCIALS, CONTACT_SUPPORT } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
 import { FAQ_PAGE_ITEMS, type FaqItem } from '../faq/content';
-import { FEE_PLANS, type FeePlan } from '../fees/content';
+import { ALL_FEE_PLANS, type FeePlan } from '../fees/content';
+import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type Chamber, type WeeklySchedule } from '../chambers/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { SERVICES_CARDS } from '../services/content';
@@ -45,6 +46,7 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('featured-services', 'Home services', 'public'),
 	info('expertise', 'Areas of expertise', 'public'),
 	info('fees', 'Consultation fees', 'public'),
+	info('chambers', 'Chambers', 'public'),
 	info('reviews', 'Patient reviews', 'public'),
 	info('faq', 'FAQ', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
@@ -98,7 +100,8 @@ const SEEDED = {
 	services: withBangla(SERVICES_PAGE_CARDS, RECORD_TRANSLATIONS.services),
 	'featured-services': withBangla(SERVICES_CARDS as readonly FeaturedService[], RECORD_TRANSLATIONS['featured-services']),
 	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
-	fees: withBangla(FEE_PLANS, RECORD_TRANSLATIONS.fees),
+	fees: withBangla(ALL_FEE_PLANS, RECORD_TRANSLATIONS.fees),
+	chambers: withBangla(CHAMBERS, RECORD_TRANSLATIONS.chambers),
 	reviews: withBangla(PATIENT_REVIEWS, RECORD_TRANSLATIONS.reviews),
 	faq: withBangla(FAQ_PAGE_ITEMS, RECORD_TRANSLATIONS.faq),
 };
@@ -114,6 +117,7 @@ export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
 export const getServices = (locale: Locale = DEFAULT_LOCALE): readonly ServicesPageCard[] => records('services', SEEDED.services, locale);
 export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
+export const getChambers = (locale: Locale = DEFAULT_LOCALE): readonly Chamber[] => records('chambers', SEEDED.chambers, locale);
 export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
 export const getReviews = (locale: Locale = DEFAULT_LOCALE): readonly PatientReview[] => records('reviews', SEEDED.reviews, locale);
 export const getFaqItems = (locale: Locale = DEFAULT_LOCALE): readonly FaqItem[] => records('faq', SEEDED.faq, locale);
@@ -152,6 +156,9 @@ export const getServiceChoices = (locale: Locale = DEFAULT_LOCALE): { value: str
 
 export type Social = { id: string; label: string; href: string };
 
+/** The online video consultation: its fee and the hours it can be booked. */
+export type OnlineConsultation = WeeklySchedule & { fee: string };
+
 export type ClinicSettings = {
 	email: string;
 	phone: string;
@@ -161,6 +168,8 @@ export type ClinicSettings = {
 	schedule: { week: string; place: string; timing: string }[];
 	contactSocials: Social[];
 	footerSocials: Social[];
+	/** Missing in settings saved before this existed: the built-in fee and hours apply. */
+	online?: OnlineConsultation;
 	/** Bangla text for the fields above (written in the dashboard). */
 	bn?: unknown;
 };
@@ -173,6 +182,7 @@ const CLINIC_SEED: ClinicSettings = {
 	schedule: BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => ({ ...row })),
 	contactSocials: CONTACT_SOCIALS.map((social) => ({ ...social })),
 	footerSocials: FOOTER_SOCIALS.map((social) => ({ ...social })),
+	online: { fee: ONLINE_CONSULTATION_FEE, ...ONLINE_SCHEDULE },
 	bn: clinicBn,
 };
 
@@ -180,6 +190,16 @@ SEEDS.clinic = CLINIC_SEED;
 
 export const getClinic = (locale: Locale = DEFAULT_LOCALE): ClinicSettings =>
 	localizeObject(loadCollection('clinic', CLINIC_SEED), locale);
+
+/** The saved online fee and hours, or the built-in ones for settings saved before they existed. */
+export function onlineOf(clinic: ClinicSettings): OnlineConsultation {
+	return clinic.online ?? { fee: ONLINE_CONSULTATION_FEE, ...ONLINE_SCHEDULE };
+}
+
+export function getOnlineConsultation(locale: Locale = DEFAULT_LOCALE): { fee: string; schedule: WeeklySchedule } {
+	const { fee, ...schedule } = onlineOf(getClinic(locale));
+	return { fee, schedule };
+}
 
 export const emailHref = (email: string): string => `mailto:${email}`;
 export const phoneHref = (phone: string): string => `tel:${phone.replace(/[^+\d]/g, '')}`;

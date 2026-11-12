@@ -1,0 +1,291 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * The patient dashboard: overview, documents (upload, preview, download), notifications and the call and message panel.
+ * Everything is a front-end demonstration; the data stays in this browser.
+ */
+const DEMO_OTP = '123456';
+const NUMBER = '01712345678';
+const WIDTHS = [1440, 1024, 768, 425, 375, 320];
+/** A real 1x1 PNG. */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+async function signInAsPatient(page: Page, path = '/sign-in/patient') {
+	await page.goto(path);
+	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+	await page.locator('[data-phone-input]').fill(NUMBER);
+	await page.locator('[data-phone-submit]').click();
+	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
+	await page.locator('[data-otp-verify]').click();
+	await page.locator('[data-login-continue]').click();
+	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+}
+
+const tab = (page: Page, id: string) => page.locator(`[data-portal-nav="${id}"]`);
+const section = (page: Page, id: string) => page.locator(`[data-portal-section="${id}"]`);
+
+test.describe('overview', () => {
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+	});
+
+	test('shows the summary cards, the next appointment and the recent lists', async ({ page }) => {
+		for (const card of ['next', 'prescriptions', 'documents', 'unread']) await expect(page.locator(`[data-patient-card="${card}"]`)).toBeVisible();
+		await expect(page.locator('[data-patient-card="prescriptions"] [data-card-value]')).toHaveText('1');
+		await expect(page.locator('[data-patient-card="documents"] [data-card-value]')).toHaveText('2');
+		await expect(page.locator('[data-patient-card="unread"] [data-card-value]')).toHaveText('1');
+		await expect(page.locator('[data-appointment-card]')).toContainText('Popular Clinic');
+		for (const list of ['prescriptions', 'documents', 'activity']) await expect(page.locator(`[data-recent="${list}"]`)).toBeVisible();
+		await expect(page.locator('[data-recent="prescriptions"] li')).toHaveCount(1);
+	});
+
+	test('the four sections are in a menu, Overview first, and one shows at a time', async ({ page }) => {
+		await expect(tab(page, 'overview')).toHaveAttribute('aria-current', 'page');
+		await expect(section(page, 'overview')).toBeVisible();
+		await expect(section(page, 'documents')).toBeHidden();
+		await tab(page, 'documents').click();
+		await expect(section(page, 'documents')).toBeVisible();
+		await expect(section(page, 'overview')).toBeHidden();
+		await expect(tab(page, 'documents')).toHaveAttribute('aria-current', 'page');
+	});
+
+	test('signing out goes back to the sign-in page', async ({ page }) => {
+		await page.locator('[data-mock-sign-out]').click();
+		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+	});
+});
+
+test.describe('documents', () => {
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+	});
+
+	test('lists the earlier documents newest first, each with View and Download', async ({ page }) => {
+		const rows = page.locator('[data-document-row]');
+		await expect(rows).toHaveCount(2);
+		await expect(rows.first()).toContainText('Prescription, October visit');
+		await expect(rows.first().locator('[data-doc-view]')).toBeVisible();
+		await expect(rows.first().locator('[data-doc-type]')).toHaveText('Prescription');
+	});
+
+	test('a picture is uploaded, appears first, can be previewed and downloaded, and tells the doctor', async ({ page }) => {
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'xray.png', mimeType: 'image/png', buffer: PNG });
+		await expect(page.locator('[data-upload-chosen]')).toContainText('xray.png');
+		await page.locator('[data-upload-name]').fill('My chest X-ray');
+		await page.locator('[data-upload-type]').selectOption('report');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+
+		const first = page.locator('[data-document-row]').first();
+		await expect(first).toContainText('My chest X-ray');
+		await expect(first.locator('[data-doc-type]')).toHaveText('Medical report');
+		await expect(page.locator('[data-document-row]')).toHaveCount(3);
+
+		await first.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview] img')).toBeVisible();
+		await page.locator('[data-doc-preview-close]').click();
+		await expect(page.locator('[data-doc-preview]')).toHaveCount(0);
+
+		await expect(first.locator('[data-doc-download]')).toHaveAttribute('download', 'xray.png');
+		await expect(first.locator('[data-doc-download]')).toHaveAttribute('href', /^data:image\/png/);
+
+		// the upload is told to the patient and to the doctor
+		await tab(page, 'notifications').click();
+		await expect(page.locator('[data-notification]', { hasText: 'My chest X-ray' })).toHaveCount(1);
+		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveText('2');
+	});
+
+	test('what was uploaded is still there after a reload', async ({ page }) => {
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(3);
+		await page.reload();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await tab(page, 'documents').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(3);
+	});
+
+	test('no file, a wrong kind of file and a file that is too big are each refused with a message', async ({ page }) => {
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-error]')).toBeVisible();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'tool.zip', mimeType: 'application/zip', buffer: Buffer.from('zip') });
+		await expect(page.locator('[data-upload-error]')).toBeVisible();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'huge.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+		await expect(page.locator('[data-upload-error]')).toBeVisible();
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(2);
+	});
+
+	test('a file with no kept preview says so', async ({ page }) => {
+		await page.locator('[data-document-row]').first().locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview]')).toContainText('No preview');
+	});
+});
+
+test.describe('notifications', () => {
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'notifications').click();
+	});
+
+	test('lists them with a time and read or unread, and the unread one can be marked as read', async ({ page }) => {
+		const unread = page.locator('[data-notification][data-read="false"]');
+		await expect(unread).toHaveCount(1);
+		await expect(unread.first().locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}/);
+		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveText('1');
+		await unread.first().locator('[data-notification-mark]').click();
+		await expect(page.locator('[data-notification][data-read="false"]')).toHaveCount(0);
+		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveCount(0);
+	});
+
+	test('a notification about a document has a View document action that opens it', async ({ page }) => {
+		await page.locator('[data-notification-view]').first().click();
+		await expect(section(page, 'documents')).toBeVisible();
+		await expect(page.locator('[data-doc-preview]')).toBeVisible();
+	});
+});
+
+test.describe('talking to the doctor', () => {
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'consult').click();
+	});
+
+	test('a video call connects, has a microphone and a camera switch, and ends into the history', async ({ page }) => {
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'idle');
+		const before = await page.locator('[data-call-record]').count();
+		await page.locator('[data-call-start="video"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'connecting');
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await expect(page.locator('[data-call-camera]')).toBeVisible();
+
+		await expect(page.locator('[data-call-mic]')).toHaveAttribute('aria-pressed', 'true');
+		await page.locator('[data-call-mic]').click();
+		await expect(page.locator('[data-call-mic]')).toHaveAttribute('aria-pressed', 'false');
+		await page.locator('[data-call-camera]').click();
+		await expect(page.locator('[data-call-camera]')).toHaveAttribute('aria-pressed', 'false');
+
+		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
+		await expect(page.locator('[data-call-record]')).toHaveCount(before + 1);
+	});
+
+	test('an audio call has no camera switch', async ({ page }) => {
+		await page.locator('[data-call-start="audio"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await expect(page.locator('[data-call-camera]')).toHaveCount(0);
+		await page.locator('[data-call-end]').click();
+	});
+
+	test('while a call is going on, a second one cannot be started', async ({ page }) => {
+		await page.locator('[data-call-start="video"]').click();
+		await expect(page.locator('[data-call-start="audio"]')).toBeDisabled();
+		await page.locator('[data-call-end]').click();
+	});
+
+	test('a message is sent, empty ones are not, and the voice button fills the box with a demo text', async ({ page }) => {
+		const before = await page.locator('[data-chat-message]').count();
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message]')).toHaveCount(before);
+		await page.locator('[data-chat-input]').fill('I will bring my reports.');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message]')).toHaveCount(before + 1);
+		await expect(page.locator('[data-chat-message]').last()).toContainText('I will bring my reports.');
+		await expect(page.locator('[data-chat-input]')).toHaveValue('');
+
+		await page.locator('[data-chat-voice]').click();
+		await expect(page.locator('[data-chat-voice]')).toHaveAttribute('aria-pressed', 'true');
+		await page.locator('[data-chat-voice]').click();
+		await expect(page.locator('[data-chat-voice]')).toHaveAttribute('aria-pressed', 'false');
+		await expect(page.locator('[data-chat-input]')).not.toHaveValue('');
+	});
+});
+
+test.describe('Bangla', () => {
+	test('the dashboard, its menu, the upload form and the call panel are Bangla', async ({ page }) => {
+		await signInAsPatient(page, '/bn/sign-in/patient');
+		await expect(page).toHaveURL(/\/bn\/patient$/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
+		for (const id of ['overview', 'documents', 'notifications', 'consult']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৿]/);
+		await tab(page, 'documents').click();
+		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৿]/);
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-error]')).toHaveText(/[ঀ-৿]/);
+		await tab(page, 'consult').click();
+		await expect(page.locator('[data-call-start="video"]')).toHaveText(/[ঀ-৿]/);
+	});
+});
+
+test.describe('fits every screen', () => {
+	for (const width of WIDTHS) {
+		test(`${width}px: every section fits without scrolling sideways`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await signInAsPatient(page);
+			for (const id of ['overview', 'documents', 'notifications', 'consult']) {
+				await tab(page, id).click();
+				await page.evaluate(() => document.fonts.ready);
+				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);
+			}
+		});
+	}
+});
+
+test.describe('the doctor sees what the patient does (Patient Care page)', () => {
+	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
+
+	async function doctorOpens(page: Page, tab: string) {
+		await page.goto('/login');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Patient Care', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/patient-care$/);
+		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('Patient Care');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await page.locator(`[data-care-tab="${tab}"]`).click();
+	}
+
+	test('a document the patient uploads shows for the doctor, with who sent it, a preview, a download and an unread mark', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'ecg.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('ECG picture');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+
+		await doctorOpens(page, 'documents');
+		const row = page.locator('[data-document-row]', { hasText: 'ECG picture' });
+		await expect(row).toBeVisible();
+		await expect(row).toContainText('+8801712345678');
+		await expect(row.locator('[data-doc-download]')).toHaveAttribute('download', 'ecg.png');
+		await row.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview] img')).toBeVisible();
+		// the doctor cannot upload for a patient from here
+		await expect(page.locator('[data-upload-zone]')).toHaveCount(0);
+
+		await page.locator('[data-care-tab="notifications"]').click();
+		const unread = page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' });
+		await expect(unread).toHaveCount(1);
+		await expect(page.locator('[data-care-tab="notifications"] [data-badge]')).not.toHaveCount(0);
+		await unread.locator('[data-notification-mark]').click();
+		await expect(page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' })).toHaveCount(0);
+	});
+
+	test('the doctor has the same call and message panel, and sees the patient history', async ({ page }) => {
+		await doctorOpens(page, 'communication');
+		await expect(page.locator('[data-call-panel]')).toBeVisible();
+		await expect(page.locator('[data-chat-message]')).not.toHaveCount(0);
+		await expect(page.locator('[data-call-record]')).not.toHaveCount(0);
+		await page.locator('[data-call-start="audio"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await page.locator('[data-call-end]').click();
+		await page.locator('[data-chat-input]').fill('Please bring your sugar log.');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message]').last()).toContainText('Please bring your sugar log.');
+	});
+});

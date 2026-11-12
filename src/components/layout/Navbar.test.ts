@@ -100,3 +100,26 @@ test('Navbar mobile menu has no old <details> dropdown and the desktop links are
 	expect(html).not.toContain('data-navbar-menu');
 	expect(html.match(/data-navbar-link/g)).toHaveLength(SITE_NAV_LINKS.length);
 });
+
+test('Navbar has a Login button that opens the three role options: doctor, patient and staff', async () => {
+	const html = await renderNavbar();
+	const trigger = tagWith(html, 'data-login-trigger');
+	expect(trigger).toContain('<button');
+	expect(trigger).toContain('aria-expanded="false"');
+	expect(trigger).toContain('aria-controls="login-menu"');
+	expect(html).toContain('id="login-menu"');
+	for (const role of ['doctor', 'patient', 'staff']) {
+		const links = html.match(new RegExp(`<a[^>]*data-login-role="${role}"[^>]*>`, 'g')) ?? [];
+		// once in the desktop menu and once in the phone menu
+		expect(links.length, role).toBe(2);
+		for (const link of links) expect(link).toContain(`href="/sign-in/${role}"`);
+	}
+});
+
+test('Navbar login links stay in Bangla on a Bangla page', async () => {
+	const renderers = await loadRenderers([getSvelteRenderer()]);
+	const container = await AstroContainer.create({ renderers });
+	const html = await container.renderToString(Navbar, { locals: { locale: 'bn', pathname: '/' } });
+	expect(html).toContain('href="/bn/sign-in/patient"');
+	expect(html).toContain('লগইন');
+});

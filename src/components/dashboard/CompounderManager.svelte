@@ -1,0 +1,187 @@
+<script lang="ts">
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE } from '../../lib/auth-ui/phone';
+	import { ACTION_LABELS, MODULE_LABELS } from '../../lib/staff/labels';
+	import { PERMISSION_MODULES, accessibleModules, can, setAction, setModule, type ActionId, type ModuleId } from '../../lib/staff/permissions';
+	import {
+		addCompounder,
+		loadCompounders,
+		saveCompounders,
+		setCompounderActive,
+		setCompounderPermissions,
+		updateCompounder,
+		type Compounder,
+		type CompounderErrors,
+		type CompounderInput,
+	} from '../../lib/staff/store';
+
+	/** Compounders and what each may do. Kept in this browser for now (see lib/staff/store.ts). */
+	const FIELD =
+		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20';
+	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60';
+	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature';
+	const EMPTY_INPUT: CompounderInput = { name: '', countryCode: DEFAULT_COUNTRY_CODE, phone: '', email: '' };
+	const SAVED_NOTE_MS = 2500;
+
+	let list = $state<Compounder[]>(loadCompounders(localStorage));
+	let editing = $state<{ id: string | null; input: CompounderInput } | null>(null);
+	let errors = $state<CompounderErrors>({});
+	let openId = $state<string | null>(null);
+	let savedNote = $state(false);
+	let noteTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const opened = $derived(list.find((item) => item.id === openId));
+
+	function commit(next: Compounder[]) {
+		list = next;
+		saveCompounders(localStorage, next);
+		savedNote = true;
+		clearTimeout(noteTimer);
+		noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
+	}
+
+	function startAdd() {
+		editing = { id: null, input: { ...EMPTY_INPUT } };
+		errors = {};
+	}
+
+	function startEdit(item: Compounder) {
+		const country = COUNTRY_CODES.find((code) => item.phone.startsWith(code.dial));
+		const dial = country?.dial ?? DEFAULT_COUNTRY_CODE;
+		editing = { id: item.id, input: { name: item.name, countryCode: dial, phone: item.phone.slice(dial.length), email: item.email } };
+		errors = {};
+	}
+
+	function save(event: SubmitEvent) {
+		event.preventDefault();
+		if (!editing) return;
+		const result = editing.id ? updateCompounder(list, editing.id, editing.input) : addCompounder(list, editing.input, Date.now());
+		if (!result.ok) {
+			errors = result.errors;
+			return;
+		}
+		commit(result.list);
+		if (!editing.id) openId = result.value.id;
+		editing = null;
+		errors = {};
+	}
+
+	const accessCount = (item: Compounder) => accessibleModules(item.permissions).length;
+
+	function toggleAction(item: Compounder, module: ModuleId, action: ActionId, on: boolean) {
+		commit(setCompounderPermissions(list, item.id, setAction(item.permissions, module, action, on)));
+	}
+
+	function toggleModule(item: Compounder, module: ModuleId, on: boolean) {
+		commit(setCompounderPermissions(list, item.id, setModule(item.permissions, module, on)));
+	}
+</script>
+
+<div class="flex min-w-0 flex-col gap-6">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<p class="m-0 max-w-2xl font-body text-sm text-muted">
+			Add your assistants and choose what each one can see and do. Everything starts closed. Settings, finance and this page always stay with you.
+		</p>
+		<button type="button" data-compounder-add onclick={startAdd} class={PRIMARY}>Add compounder</button>
+	</div>
+
+	{#if editing}
+		<form data-compounder-form onsubmit={save} novalidate class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-5">
+			<h2 class="m-0 font-display text-lg font-semibold text-ink">{editing.id ? 'Edit compounder' : 'New compounder'}</h2>
+			<div class="grid gap-4 md:grid-cols-2">
+				<label class="flex flex-col gap-1.5">
+					<span class="font-body text-sm font-medium text-ink">Name</span>
+					<input name="name" bind:value={editing.input.name} autocomplete="off" aria-invalid={errors.name ? 'true' : undefined} class={FIELD} />
+					{#if errors.name}<span data-compounder-error="name" role="alert" class="text-sm font-medium text-ink">{errors.name}</span>{/if}
+				</label>
+				<label class="flex flex-col gap-1.5">
+					<span class="font-body text-sm font-medium text-ink">Email (optional)</span>
+					<input name="email" type="email" bind:value={editing.input.email} autocomplete="off" aria-invalid={errors.email ? 'true' : undefined} class={FIELD} />
+					{#if errors.email}<span data-compounder-error="email" role="alert" class="text-sm font-medium text-ink">{errors.email}</span>{/if}
+				</label>
+				<div class="flex flex-col gap-1.5 md:col-span-2">
+					<span class="font-body text-sm font-medium text-ink">Phone number</span>
+					<div class="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-2">
+						<select name="countryCode" aria-label="Country code" bind:value={editing.input.countryCode} class={FIELD}>
+							{#each COUNTRY_CODES as country (country.iso)}
+								<option value={country.dial}>{country.iso} {country.dial}</option>
+							{/each}
+						</select>
+						<input name="phone" type="tel" inputmode="tel" bind:value={editing.input.phone} autocomplete="off" aria-label="Phone number" aria-invalid={errors.phone ? 'true' : undefined} class={FIELD} />
+					</div>
+					{#if errors.phone}<span data-compounder-error="phone" role="alert" class="text-sm font-medium text-ink">{errors.phone}</span>{/if}
+				</div>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				<button type="submit" data-compounder-save class={PRIMARY}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
+				<button type="button" onclick={() => (editing = null)} class={BUTTON}>Cancel</button>
+			</div>
+		</form>
+	{/if}
+
+	<ul class="m-0 grid list-none gap-3 p-0" aria-label="Compounders">
+		{#each list as item (item.id)}
+			<li data-compounder-row data-id={item.id} class="grid min-w-0 gap-3 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+				<div class="flex min-w-0 flex-col gap-1">
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="wrap-break-word font-display text-lg font-semibold text-ink">{item.name}</span>
+						<span
+							data-compounder-status
+							data-active={item.active}
+							class={['rounded-full px-2.5 py-0.5 font-body text-xs font-medium', item.active ? 'bg-brand text-surface' : 'bg-mist text-muted']}
+						>
+							{item.active ? 'Active' : 'Inactive'}
+						</span>
+					</div>
+					<span data-compounder-phone class="font-body text-sm text-ink">{item.phone}</span>
+					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {PERMISSION_MODULES.length} areas</span>
+				</div>
+				<div class="flex flex-wrap gap-2">
+					<button type="button" data-compounder-open onclick={() => (openId = openId === item.id ? null : item.id)} aria-expanded={openId === item.id} class={BUTTON}>Permissions</button>
+					<button type="button" data-compounder-edit onclick={() => startEdit(item)} class={BUTTON}>Edit</button>
+				</div>
+			</li>
+		{:else}
+			<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">No compounders yet. Add the first one.</li>
+		{/each}
+	</ul>
+
+	{#if opened}
+		<section data-compounder-profile aria-label={`Profile of ${opened.name}`} class="flex min-w-0 flex-col gap-5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-6">
+			<div class="flex flex-wrap items-start justify-between gap-4">
+				<div class="flex min-w-0 flex-col gap-1">
+					<h2 class="m-0 wrap-break-word font-display text-xl font-semibold text-ink">{opened.name}</h2>
+					<p class="m-0 font-body text-sm text-muted">{opened.phone}{opened.email ? ` · ${opened.email}` : ''}</p>
+				</div>
+				<label class="flex cursor-pointer items-center gap-3 font-body text-sm font-medium text-ink">
+					<input type="checkbox" role="switch" data-compounder-active checked={opened.active} onchange={(event) => commit(setCompounderActive(list, opened.id, event.currentTarget.checked))} class="size-5 accent-brand" />
+					{opened.active ? 'Active' : 'Inactive'}
+				</label>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<h3 class="m-0 font-display text-base font-semibold text-ink">What this person can do</h3>
+				<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
+			</div>
+
+			<div class="grid gap-3 min-[1200px]:grid-cols-2">
+				{#each PERMISSION_MODULES as module (module.id)}
+					<fieldset class="m-0 min-w-0 rounded-xl border border-card-border/40 bg-surface/60 p-3.5">
+						<legend class="sr-only">{MODULE_LABELS[module.id]}</legend>
+						<label class="flex cursor-pointer items-center gap-3 font-body text-sm font-medium text-ink">
+							<input type="checkbox" data-permission-module={module.id} checked={can(opened.permissions, module.id, 'view')} onchange={(event) => toggleModule(opened, module.id, event.currentTarget.checked)} class="size-4 accent-brand" />
+							{MODULE_LABELS[module.id]}
+						</label>
+						<div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 pl-7">
+							{#each module.actions as action (action)}
+								<label class="flex cursor-pointer items-center gap-2 font-body text-sm text-ink">
+									<input type="checkbox" data-permission={`${module.id}:${action}`} checked={can(opened.permissions, module.id, action)} onchange={(event) => toggleAction(opened, module.id, action, event.currentTarget.checked)} class="size-4 accent-brand" />
+									{ACTION_LABELS[action]}
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				{/each}
+			</div>
+		</section>
+	{/if}
+</div>

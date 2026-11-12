@@ -10,6 +10,7 @@ import * as blogBase from '../../lib/blog/content';
 import { blogBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getBlogPosts } from '../../lib/store/collections';
+import BlogVideos from './BlogVideos.astro';
 const { BLOG_CARD_CTA, BLOG_INITIAL_COUNT, BLOG_LAYOUT, BLOG_SHOW_MORE } = content(Astro, blogBase, blogBn);
 const locale = getLocale(Astro);
 const BLOG_POSTS = getBlogPosts(locale);
@@ -129,6 +130,8 @@ const ui = getUi(Astro);
 				</svg>
 			</button>
 		</div>
+
+		<BlogVideos />
 	</div>
 </section>
 

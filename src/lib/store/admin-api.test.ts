@@ -7,9 +7,11 @@ import {
 	createWebsiteAppointment,
 	deleteRecord,
 	listRecords,
+	moveRecord,
 	saveClinicSettings,
 	updateRecord,
 } from './admin-api';
+import { clinicToForm } from '../dashboard/admin-config';
 import { readFresh } from './server';
 
 let dir = '';
@@ -100,13 +102,16 @@ describe('create, update and delete a record', () => {
 		expect(await listRecords('faq')).toHaveLength(before + 3);
 	});
 
-	test('only one fee plan stays highlighted after saving a highlighted one', async () => {
+	test('only one fee plan of a type stays highlighted after saving a highlighted one', async () => {
+		const typeOf = (p: unknown) => (p as { category?: string }).category ?? 'offline';
 		const plans = await listRecords('fees');
-		const other = plans.find((p) => !p.featured)!;
+		const other = plans.find((p) => !p.featured && typeOf(p) === 'offline')!;
 		const full = (await readFresh<Record<string, unknown>[]>('fees')).find((p) => p.id === other.id)!;
 		await updateRecord('fees', other.id, { ...full, featured: true, features: full.features });
 		const after = await listRecords('fees');
-		expect(after.filter((p) => p.featured)).toHaveLength(1);
+		// one highlight left in each type: the online one is untouched
+		expect(after.filter((p) => p.featured && typeOf(p) === 'offline')).toHaveLength(1);
+		expect(after.filter((p) => p.featured && typeOf(p) === 'online')).toHaveLength(1);
 	});
 });
 
@@ -133,7 +138,7 @@ describe('on a read-only host', () => {
 describe('clinic settings', () => {
 	test('saving updates the clinic email and keeps the rest', async () => {
 		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		const result = await saveClinicSettings({ ...clinic, email: 'new@clinic.com' });
+		const result = await saveClinicSettings({ ...clinicToForm(clinic as never), email: 'new@clinic.com' });
 		expect(result.status).toBe(200);
 		const saved = await readFresh<{ email: string; phone: string }>('clinic');
 		expect(saved.email).toBe('new@clinic.com');
@@ -142,7 +147,110 @@ describe('clinic settings', () => {
 
 	test('a bad email is rejected', async () => {
 		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		expect((await saveClinicSettings({ ...clinic, email: 'nope' })).status).toBe(422);
+		expect((await saveClinicSettings({ ...clinicToForm(clinic as never), email: 'nope' })).status).toBe(422);
+	});
+
+	test('the online video fee and hours are saved with the clinic details', async () => {
+		const clinic = await readFresh<Record<string, unknown>>('clinic');
+		const form = clinicToForm(clinic as never) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+		const result = await saveClinicSettings({ ...form, online: { ...form.online, fee: '$55' } });
+		expect(result.status).toBe(200);
+		const saved = await readFresh<{ online: { fee: string; days: number[]; from: string } }>('clinic');
+		expect(saved.online.fee).toBe('$55');
+		expect(saved.online.days.every((day) => Number.isInteger(day))).toBe(true);
+	});
+
+	test('online hours with no day or with closing before opening are refused', async () => {
+		const clinic = await readFresh<Record<string, unknown>>('clinic');
+		const form = clinicToForm(clinic as never) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+		const noDays = Object.fromEntries(Object.keys(form.online.days).map((day) => [day, false]));
+		const none = await saveClinicSettings({ ...form, online: { ...form.online, days: noDays } });
+		expect(none.status).toBe(422);
+		expect(none.body.errors).toHaveProperty(['online.days']);
+		const backwards = await saveClinicSettings({ ...form, online: { ...form.online, from: '18:00', to: '09:00' } });
+		expect(backwards.status).toBe(422);
+		expect(backwards.body.errors).toHaveProperty(['online.to']);
+	});
+});
+
+const chamber = (overrides: Record<string, unknown> = {}) => ({
+	name: 'Lake Side Chamber',
+	address: '9 Lake Road, Fremont, CA',
+	offlineFee: '$90',
+	schedule: {
+		days: { sunday: false, monday: true, tuesday: false, wednesday: true, thursday: false, friday: false, saturday: false },
+		from: '10:00',
+		to: '16:00',
+		slotMinutes: 30,
+		breakFrom: '',
+		breakTo: '',
+	},
+	...overrides,
+});
+
+describe('chambers', () => {
+	test('a new chamber is saved with its days as numbers', async () => {
+		const result = await createRecord('chambers', chamber());
+		expect(result.status).toBe(201);
+		const saved = (await listRecords('chambers')).at(-1)!;
+		expect(saved).toMatchObject({ name: 'Lake Side Chamber', offlineFee: '$90' });
+		expect(saved.schedule).toEqual({ days: [1, 3], from: '10:00', to: '16:00', slotMinutes: 30 });
+	});
+
+	test('a chamber that is open on no day, or closes before it opens, is refused and nothing is written', async () => {
+		const before = (await listRecords('chambers')).length;
+		const noDays = chamber({ schedule: { ...chamber().schedule, days: { monday: false } } });
+		const result = await createRecord('chambers', noDays);
+		expect(result.status).toBe(422);
+		expect(result.body.errors).toHaveProperty(['schedule.days']);
+		const backwards = await createRecord('chambers', chamber({ schedule: { ...chamber().schedule, from: '16:00', to: '10:00' } }));
+		expect(backwards.status).toBe(422);
+		expect(backwards.body.errors).toHaveProperty(['schedule.to']);
+		expect((await listRecords('chambers')).length).toBe(before);
+	});
+
+	test('the fee of a chamber can be changed', async () => {
+		const first = (await listRecords('chambers'))[0]!;
+		const form = { name: first.name, address: first.address, offlineFee: '$75', schedule: chamber().schedule };
+		expect((await updateRecord('chambers', first.id, form)).status).toBe(200);
+		expect((await listRecords('chambers'))[0]!.offlineFee).toBe('$75');
+	});
+});
+
+describe('display order of fee plans', () => {
+	const order = async () => (await listRecords('fees')).map((plan) => plan.id);
+
+	test('moving a plan up swaps it with the one before it of the same type', async () => {
+		const before = await order();
+		expect((await moveRecord('fees', 'standard', 'up')).status).toBe(200);
+		const after = await order();
+		expect(after.slice(0, 3)).toEqual(['standard', 'basic', 'comprehensive']);
+		expect(after.slice(3)).toEqual(before.slice(3));
+	});
+
+	test('moving a plan down swaps it with the next one of the same type', async () => {
+		await moveRecord('fees', 'basic', 'down');
+		expect((await order()).slice(0, 3)).toEqual(['standard', 'basic', 'comprehensive']);
+	});
+
+	test('the first plan of a type cannot go up and the last cannot go down, and offline never swaps with online', async () => {
+		const before = await order();
+		expect((await moveRecord('fees', 'basic', 'up')).status).toBe(200);
+		expect((await moveRecord('fees', 'comprehensive', 'down')).status).toBe(200);
+		expect((await moveRecord('fees', 'online-basic', 'up')).status).toBe(200);
+		expect(await order()).toEqual(before);
+	});
+
+	test('an unknown plan, a wrong direction and a list without an order are refused', async () => {
+		expect((await moveRecord('fees', 'nope', 'up')).status).toBe(404);
+		expect((await moveRecord('fees', 'basic', 'sideways')).status).toBe(400);
+		expect((await moveRecord('faq', 'book-appointment', 'up')).status).toBe(400);
+		expect((await moveRecord('nothing', 'x', 'up')).status).toBe(404);
+	});
+
+	test('on a read-only host it is refused like every other change', async () => {
+		vi.stubEnv('VERCEL', '1');
+		expect((await moveRecord('fees', 'standard', 'up')).status).toBe(403);
 	});
 });
 
@@ -228,7 +336,7 @@ describe('Bangla versions', () => {
 		const clinic = await readFresh<Record<string, unknown>>('clinic');
 		const bn = await saveClinicSettings({ location: ['ঢাকা'], hours: [{ days: 'শনি', hours: 'সকাল ১০টা' }], schedule: [] }, 'bn');
 		expect(bn.status).toBe(200);
-		await saveClinicSettings({ ...clinic, phone: '+1 555 000 1111' });
+		await saveClinicSettings({ ...clinicToForm(clinic as never), phone: '+1 555 000 1111' });
 		const saved = await readFresh<{ phone: string; bn: { location: string[] } }>('clinic');
 		expect(saved.phone).toBe('+1 555 000 1111');
 		expect(saved.bn.location).toEqual(['ঢাকা']);

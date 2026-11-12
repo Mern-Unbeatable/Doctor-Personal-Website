@@ -1,0 +1,53 @@
+import type { WeeklySchedule } from '../chambers/content';
+import type { Locale } from '../i18n/locale';
+
+/** How many days ahead a visitor can book, counting from tomorrow. */
+export const BOOKING_WINDOW_DAYS = 21;
+
+const MINUTES_PER_HOUR = 60;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const DATE_LOCALE: Record<Locale, string> = { en: 'en-US', bn: 'bn-BD' };
+
+const toMinutes = (time: string): number => {
+	const [hours = 0, minutes = 0] = time.split(':').map(Number);
+	return hours * MINUTES_PER_HOUR + minutes;
+};
+
+const toTime = (minutes: number): string =>
+	`${String(Math.floor(minutes / MINUTES_PER_HOUR)).padStart(2, '0')}:${String(minutes % MINUTES_PER_HOUR).padStart(2, '0')}`;
+
+/** The start times of the appointments in one day: every slot that fits before closing and is not in the break. */
+export function slotsFor(schedule: WeeklySchedule): string[] {
+	const end = toMinutes(schedule.to);
+	const breakStart = schedule.breakFrom ? toMinutes(schedule.breakFrom) : Infinity;
+	const breakEnd = schedule.breakTo ? toMinutes(schedule.breakTo) : -Infinity;
+	const slots: string[] = [];
+	for (let start = toMinutes(schedule.from); start + schedule.slotMinutes <= end; start += schedule.slotMinutes) {
+		const finish = start + schedule.slotMinutes;
+		const inBreak = start < breakEnd && finish > breakStart;
+		if (!inBreak) slots.push(toTime(start));
+	}
+	return slots;
+}
+
+/** Day of the week of a "YYYY-MM-DD" date: 0 is Sunday. */
+export const weekdayOf = (iso: string): number => new Date(`${iso}T00:00:00Z`).getUTCDay();
+
+const isoDate = (utcMs: number): string => new Date(utcMs).toISOString().slice(0, 10);
+
+/** The dates a visitor can pick, from tomorrow on, on the days the schedule is open. `today` is the local date of the visitor. */
+export function datesFor(schedule: WeeklySchedule, today: Date, windowDays = BOOKING_WINDOW_DAYS): string[] {
+	const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+	const dates: string[] = [];
+	for (let offset = 1; offset <= windowDays; offset += 1) {
+		const date = isoDate(todayUtc + offset * MS_PER_DAY);
+		if (schedule.days.includes(weekdayOf(date))) dates.push(date);
+	}
+	return dates;
+}
+
+export const formatDateLabel = (iso: string, locale: Locale): string =>
+	new Intl.DateTimeFormat(DATE_LOCALE[locale], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+
+export const formatTimeLabel = (time: string, locale: Locale): string =>
+	new Intl.DateTimeFormat(DATE_LOCALE[locale], { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(new Date(`1970-01-01T${time}:00Z`));

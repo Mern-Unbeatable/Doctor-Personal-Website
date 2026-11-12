@@ -28,6 +28,16 @@ const tabs = config?.filter
 		}))
 	: [];
 
+/** With arrows on the rows, the first of each kind has no Up arrow and the last of each kind has no Down arrow. */
+const groupOf = (item: (typeof items)[number]) => config?.reorder?.groupOf(item as never) ?? '';
+const firstOfGroup = new Set<string>();
+const lastOfGroup = new Map<string, string>();
+for (const item of items) {
+	const group = groupOf(item);
+	if (!firstOfGroup.has(group)) firstOfGroup.add(group), firstOfGroup.add(`first:${item.id}`);
+	lastOfGroup.set(group, item.id);
+}
+
 /** True when the record already has Bangla text saved. */
 const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON.stringify((item as { bn?: unknown }).bn ?? ''));
 ---
@@ -111,6 +121,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 												data-record-row
 												data-record-id={item.id}
 												data-status={config.filter?.of(item) ?? 'all'}
+												data-group={config.reorder ? groupOf(item) : undefined}
 												data-text={config.searchText(item).toLowerCase()}
 												class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-5 laptop:table-row laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:p-0"
 											>
@@ -157,6 +168,16 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 													)}
 													{canEdit ? (
 														<span class="inline-flex items-center gap-2">
+															{config.reorder ? (
+																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
+																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
+																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+																	</button>
+																	<button type="button" data-reorder="down" data-collection={config.name} data-id={item.id} title="Move down" aria-label={`Move ${name} down`} disabled={lastOfGroup.get(groupOf(item)) === item.id} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
+																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+																	</button>
+																</span>
+															) : null}
 															<a
 																href={`/dashboard/${config.name}/${encodeURIComponent(item.id)}`}
 																data-edit

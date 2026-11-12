@@ -7,6 +7,7 @@ import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
 import type { ClinicSettings, FeaturedService } from '../../store/collections';
 import type { Loose } from '../localize';
+import { CHAMBERS_BN } from './chambers';
 import { blogLongBn } from './long-blog';
 import { caseStudiesLongBn } from './long-cases';
 import { expertiseLongBn } from './long-expertise';
@@ -195,6 +196,31 @@ const feesBn: By<FeePlan> = {
 	},
 };
 
+/** Bangla of the built-in online packages (the offline ones are above). */
+const onlineFeesBn: By<FeePlan> = {
+	'online-basic': {
+		name: 'অনলাইন সাধারণ পরামর্শ',
+		period: '/সেশন',
+		includesLabel: 'যা যা থাকছে:',
+		features: ['চিকিৎসকের সঙ্গে ভিডিও পরামর্শ', 'আপনার লক্ষণ ও রিপোর্টের পর্যালোচনা', 'রোগনির্ণয় ও চিকিৎসা-পরামর্শ', 'ই-প্রেসক্রিপশন (প্রয়োজন হলে)'],
+		cta: { label: 'শুরু করুন' },
+	},
+	'online-care': {
+		name: 'অনলাইন কেয়ার প্ল্যান',
+		period: '/সেশন',
+		includesLabel: 'যা যা থাকছে:',
+		features: ['বিস্তারিত ভিডিও পরামর্শ', 'দীর্ঘমেয়াদি রোগের মূল্যায়ন', 'ব্যক্তিগত চিকিৎসা-পরিকল্পনা', 'জীবনযাপন ও প্রতিরোধের দিকনির্দেশনা'],
+		cta: { label: 'শুরু করুন' },
+	},
+	'online-comprehensive': {
+		name: 'অনলাইন সমন্বিত সেবা',
+		period: '/সেশন',
+		includesLabel: 'যা যা থাকছে:',
+		features: ['গভীর ভিডিও স্বাস্থ্য মূল্যায়ন', 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা', 'ফলোআপ পরামর্শে সহায়তা', 'দুই ভিজিটের মাঝে বার্তায় সহায়তা'],
+		cta: { label: 'শুরু করুন' },
+	},
+};
+
 const reviewsBn: By<PatientReview> = {
 	'michael-r': {
 		quote: 'ডা. টমাস সময় নিয়ে আমার কথা শুনেছেন এবং আমার অবস্থা স্পষ্ট করে বুঝিয়েছেন। পুরো চিকিৎসা জুড়ে আমি আস্থা ও যত্ন অনুভব করেছি।',
@@ -296,7 +322,8 @@ export const RECORD_TRANSLATIONS = {
 	services: servicesBn,
 	'featured-services': featuredServicesBn,
 	expertise: expertiseBn,
-	fees: feesBn,
+	fees: { ...feesBn, ...onlineFeesBn },
+	chambers: CHAMBERS_BN,
 	reviews: reviewsBn,
 	faq: faqBn,
 } as const;

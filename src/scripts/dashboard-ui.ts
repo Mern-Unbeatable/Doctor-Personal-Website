@@ -383,6 +383,50 @@ document.addEventListener('keydown', (event) => {
 	if (editor.querySelector(':scope > [data-lines-add]')) addLine(editor, target.closest('[data-line-row]'));
 });
 
+/**
+ * The arrows on the rows of a list that has an order (fee plans, chambers). The record moves one place among the
+ * records of its own kind; the rows are swapped on the page, so the open tab and search stay as they are.
+ */
+function updateArrows(list: HTMLElement): void {
+	const rows = [...list.querySelectorAll<HTMLElement>('[data-record-row]')];
+	const lastOfGroup = new Map<string, HTMLElement>();
+	const seen = new Set<string>();
+	for (const row of rows) {
+		const group = row.dataset.group ?? '';
+		const up = row.querySelector<HTMLButtonElement>('[data-reorder="up"]');
+		if (up) up.disabled = !seen.has(group);
+		seen.add(group);
+		lastOfGroup.set(group, row);
+	}
+	for (const row of rows) {
+		const down = row.querySelector<HTMLButtonElement>('[data-reorder="down"]');
+		if (down) down.disabled = lastOfGroup.get(row.dataset.group ?? '') === row;
+	}
+}
+
+document.addEventListener('click', async (event) => {
+	const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-reorder]');
+	const row = button?.closest<HTMLElement>('[data-record-row]');
+	if (!button || !row || button.disabled) return;
+	const direction = button.dataset.reorder === 'up' ? 'up' : 'down';
+	button.disabled = true;
+	const result = await api('POST', `/api/admin/${button.dataset.collection}/${encodeURIComponent(button.dataset.id ?? '')}`, { move: direction });
+	if (!result.ok) {
+		toast(String(result.data.error ?? 'Could not change the order.'));
+		updateArrows(row.parentElement!);
+		return;
+	}
+	const sideways = direction === 'up' ? 'previousElementSibling' : 'nextElementSibling';
+	let neighbour = row[sideways] as HTMLElement | null;
+	while (neighbour && neighbour.dataset.group !== row.dataset.group) neighbour = neighbour[sideways] as HTMLElement | null;
+	if (neighbour) {
+		if (direction === 'up') neighbour.before(row);
+		else neighbour.after(row);
+	}
+	updateArrows(row.parentElement!);
+	row.closest('[data-filter]')?.dispatchEvent(new Event('filter:refresh'));
+});
+
 function initNested(root: ParentNode): void {
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="image"]').forEach(initImageField);
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));

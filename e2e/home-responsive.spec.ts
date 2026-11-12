@@ -271,7 +271,7 @@ test.describe('fees', () => {
 	test('tablet: the highlighted plan uses its width, with details on the right instead of an empty half', async ({ page }) => {
 		for (const width of [768, 900]) {
 			await openHome(page, width);
-			const featured = page.locator('#fees [data-fee-card].bg-feature');
+			const featured = page.locator('#fees [data-package-panel="offline"] [data-fee-card].bg-feature');
 			await featured.scrollIntoViewIfNeeded();
 			const box = (await featured.boundingBox())!;
 			const list = (await featured.locator('ul').boundingBox())!;
@@ -284,7 +284,7 @@ test.describe('fees', () => {
 	test('phones keep one column', async ({ page }) => {
 		for (const width of PHONES) {
 			await openHome(page, width);
-			const cards = page.locator('#fees [data-fee-card]');
+			const cards = page.locator('#fees [data-package-panel="offline"] [data-fee-card]');
 			const first = (await cards.nth(0).boundingBox())!;
 			const second = (await cards.nth(1).boundingBox())!;
 			expect(second.y).toBeGreaterThan(first.y + first.height - 1);

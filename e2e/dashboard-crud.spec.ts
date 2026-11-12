@@ -183,11 +183,12 @@ test.describe('other content shows up on the website', () => {
 		await expect(page.locator('[data-record-row]', { hasText: UNIQUE })).toHaveCount(0);
 	});
 
-	test('only one fee plan can be highlighted', async ({ page }) => {
+	test('only one fee plan of a type can be highlighted', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/fees');
 		const featuredBefore = page.locator('[data-status-badge="confirmed"]');
-		await expect(featuredBefore).toHaveCount(1);
+		// one highlighted plan in the offline type and one in the online type
+		await expect(featuredBefore).toHaveCount(2);
 		const other = page.locator('[data-record-row]').filter({ hasNot: page.locator('[data-status-badge="confirmed"]') }).first();
 		const name = (await other.locator('[data-record-title]').innerText()).trim();
 		await other.locator('[data-edit]').click();
@@ -195,7 +196,7 @@ test.describe('other content shows up on the website', () => {
 		await toggle.check();
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/fees$/);
-		await expect(page.locator('[data-status-badge="confirmed"]')).toHaveCount(1);
+		await expect(page.locator('[data-status-badge="confirmed"]')).toHaveCount(2);
 		await expect(page.locator('[data-record-row]', { hasText: name }).locator('[data-status-badge="confirmed"]')).toHaveCount(1);
 	});
 });
@@ -212,6 +213,11 @@ test.describe('booking form to dashboard', () => {
 		await form.getByPlaceholder('Email').fill('visitor@example.com');
 		await form.locator('select[name=service]').selectOption({ index: 1 });
 		await form.getByPlaceholder('Message').fill('Persistent cough');
+		await form.locator('input[name=phone]').fill('+8801712345678');
+		// the booking steps: a chamber, a date and a time
+		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await form.locator('[data-booking-slot]').first().click();
 		await form.locator('button[type=submit]').click();
 		await expect(page.locator('[data-form-result="saved"]').first()).toContainText('received');
 
@@ -222,6 +228,13 @@ test.describe('booking form to dashboard', () => {
 		await expect(row.locator('[data-status-badge="pending"]')).toBeVisible();
 
 		await row.locator('[data-edit]').click();
+		// the doctor can read what the visitor chose in the note
+		const note = await page.locator('[data-field][data-key="note"] [data-input]').inputValue();
+		expect(note).toContain('Consultation: Offline');
+		expect(note).toContain('Chamber: Popular Clinic');
+		expect(note).toContain('Fee: $70');
+		expect(note).toContain('Phone: +8801712345678');
+		expect(note).toContain('Persistent cough');
 		await page.locator('[data-field][data-key="status"] [data-input]').selectOption('confirmed');
 		await page.locator('[data-field][data-key="date"] [data-input]').fill('2030-01-15');
 		await page.locator('[data-field][data-key="time"] [data-input]').fill('14:30');
@@ -327,5 +340,183 @@ test.describe('API safety', () => {
 		await signIn(page);
 		const noHeader = await page.request.post('/api/admin/faq', { data: { question: 'x', answer: 'y' } });
 		expect(noHeader.status()).toBe(400);
+	});
+});
+
+test.describe('packages: dashboard to the home page', () => {
+	const planName = `${UNIQUE} Online Package`;
+	const onlineList = (page: Page) => page.locator('#fees [data-package-panel="online"]');
+
+	async function showOnline(page: Page) {
+		await page.goto('/');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr][component-url*="PackageToggle"]').length === 0);
+		await page.locator('#fees [data-package-tab="online"]').click();
+	}
+
+	test('a new online package shows in the Online tab and not in the Offline one, with its description and duration', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/fees/new');
+		await page.fill('[data-field][data-key="name"] [data-input]', planName);
+		await page.selectOption('[data-field][data-key="category"] [data-input]', 'online');
+		await page.fill('[data-field][data-key="price"] [data-input]', '$65');
+		await page.fill('[data-field][data-key="description"] [data-input]', 'A short video visit');
+		await page.fill('[data-field][data-key="duration"] [data-input]', '20 minutes');
+		await page.locator('[data-field][data-key="features"] [data-line]').first().fill('Video call with the doctor');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+
+		await showOnline(page);
+		const card = onlineList(page).locator('[data-fee-card]', { hasText: planName });
+		await expect(card).toBeVisible();
+		await expect(card).toContainText('65');
+		await expect(card.locator('[data-fee-description]')).toHaveText('A short video visit');
+		await expect(card.locator('[data-fee-duration]')).toHaveText('20 minutes');
+		// it is an online package, so it is not in the offline list
+		await expect(page.locator('#fees [data-package-panel="offline"] [data-fee-card]', { hasText: planName })).toHaveCount(0);
+	});
+
+	test('switching it to offline moves it to the Offline tab and leaves the online list alone', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/fees');
+		await page.fill('[data-filter-search]', planName);
+		await page.locator('[data-record-row]', { hasText: planName }).locator('[data-edit]').click();
+		await page.selectOption('[data-field][data-key="category"] [data-input]', 'offline');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+
+		await page.goto('/');
+		await expect(page.locator('#fees [data-package-panel="offline"] [data-fee-card]', { hasText: planName })).toHaveCount(1);
+		await expect(onlineList(page).locator('[data-fee-card]', { hasText: planName })).toHaveCount(0);
+		expect(await onlineList(page).locator('[data-fee-card]').count()).toBe(3);
+	});
+
+	test('turning "Show on the website" off hides it; deleting removes it', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/fees');
+		await page.fill('[data-filter-search]', planName);
+		await page.locator('[data-record-row]', { hasText: planName }).locator('[data-edit]').click();
+		await page.locator('[data-field][data-key="active"] [data-input]').uncheck();
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+		await page.goto('/');
+		await expect(page.locator('#fees [data-fee-card]', { hasText: planName })).toHaveCount(0);
+
+		await page.goto('/dashboard/fees');
+		await page.fill('[data-filter-search]', planName);
+		await page.locator('[data-record-row]', { hasText: planName }).locator('[data-delete]').click();
+		await page.locator('[data-confirm-yes]').click();
+		await expect(page.locator('[data-record-row]', { hasText: planName })).toHaveCount(0);
+	});
+});
+
+test.describe('chambers, fees and order: dashboard to the website', () => {
+	async function openBookingForm(page: Page, path = '/book-appointment') {
+		await page.goto(path);
+		const form = page.locator('form').filter({ has: page.locator('[data-booking-fields]') });
+		await form.scrollIntoViewIfNeeded();
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		return form;
+	}
+
+	test('changing a chamber fee shows on the home page and in the booking form, and is restored', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/chambers');
+		await expect(page.locator('[data-record-row]')).toHaveCount(2);
+		await page.locator('[data-record-row]', { hasText: 'Popular Clinic' }).locator('[data-edit]').click();
+		const fee = page.locator('[data-field][data-key="offlineFee"] [data-input]');
+		const original = await fee.inputValue();
+		await fee.fill('$99');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+
+		await page.goto('/');
+		await expect(page.locator('#fees [data-consultation-chamber]', { hasText: 'Popular Clinic' })).toContainText('$99');
+		const form = await openBookingForm(page);
+		await form.locator('[data-booking-chamber]').selectOption('popular-clinic');
+		await expect(form.locator('[data-booking-fee]')).toContainText('$99');
+
+		await page.goto('/dashboard/chambers');
+		await page.locator('[data-record-row]', { hasText: 'Popular Clinic' }).locator('[data-edit]').click();
+		await page.locator('[data-field][data-key="offlineFee"] [data-input]').fill(original);
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+	});
+
+	test('closing a chamber on a day removes that weekday from the booking dates', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/chambers/popular-clinic');
+		const monday = page.locator('[data-field][data-key="days"] [data-field][data-key="monday"] [data-input]');
+		await expect(monday).toBeChecked();
+		await monday.uncheck();
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+
+		const form = await openBookingForm(page);
+		await form.locator('[data-booking-chamber]').selectOption('popular-clinic');
+		const values = await form.locator('[data-booking-date] option:not([value=""])').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+		expect(values.length).toBeGreaterThan(5);
+		for (const value of values) expect(new Date(`${value}T00:00:00Z`).getUTCDay(), value).not.toBe(1);
+
+		await page.goto('/dashboard/chambers/popular-clinic');
+		await page.locator('[data-field][data-key="days"] [data-field][data-key="monday"] [data-input]').check();
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+	});
+
+	test('a chamber open on no day is refused with a message', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/chambers/city-care');
+		for (const day of ['saturday', 'sunday']) await page.locator(`[data-field][data-key="days"] [data-field][data-key="${day}"] [data-input]`).uncheck();
+		await page.click('[data-save]');
+		await expect(page.locator('[data-field][data-key="days"] > [data-error]')).toContainText('at least one day');
+		await expect(page).toHaveURL(/\/dashboard\/chambers\/city-care$/);
+	});
+
+	test('the online video fee and hours are set in Settings and show on the home page and in the booking form', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/settings');
+		const fee = page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]');
+		const original = await fee.inputValue();
+		await fee.fill('$61');
+		await page.click('[data-save]');
+		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
+
+		await page.goto('/');
+		await expect(page.locator('#fees [data-consultation-fee="online"] [data-consultation-amount]')).toContainText('$61');
+		const form = await openBookingForm(page);
+		await form.locator('[data-booking-type="online"]').click();
+		await expect(form.locator('[data-booking-fee]')).toContainText('$61');
+
+		await page.goto('/dashboard/settings');
+		await page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]').fill(original);
+		await page.click('[data-save]');
+		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
+	});
+
+	test('the Fees list has Offline and Online tabs, and the arrows change the order shown on the home page', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/fees');
+		await page.locator('[data-filter-tab="online"]').click();
+		const names = () => page.locator('[data-record-row]:visible [data-record-title]').allInnerTexts();
+		const before = (await names()).map((name) => name.trim());
+		expect(before).toHaveLength(3);
+
+		await page.locator('[data-record-row]:visible').first().locator('[data-reorder="down"]').click();
+		await expect.poll(async () => (await names()).map((name) => name.trim())).toEqual([before[1], before[0], before[2]]);
+		// the first of the list has no Up arrow, the last has no Down arrow
+		await expect(page.locator('[data-record-row]:visible').first().locator('[data-reorder="up"]')).toBeDisabled();
+		await expect(page.locator('[data-record-row]:visible').last().locator('[data-reorder="down"]')).toBeDisabled();
+
+		await page.goto('/');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr][component-url*="PackageToggle"]').length === 0);
+		await page.locator('#fees [data-package-tab="online"]').click();
+		const shown = (await page.locator('#fees [data-package-panel="online"] [data-fee-card] h3').evaluateAll((els) => els.map((el) => el.textContent?.trim())));
+		expect(shown).toEqual([before[1], before[0], before[2]]);
+
+		// put it back
+		await page.goto('/dashboard/fees');
+		await page.locator('[data-filter-tab="online"]').click();
+		await page.locator('[data-record-row]:visible').first().locator('[data-reorder="down"]').click();
+		await expect.poll(async () => (await names()).map((name) => name.trim())).toEqual(before);
 	});
 });

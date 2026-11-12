@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	getBlogPosts,
 	getCaseStudies,
+	getChambers,
 	getExpertise,
 	getFaqItems,
 	getFeaturedServices,
@@ -33,6 +34,7 @@ const seeds: Record<string, readonly { id: string }[]> = {
 	'featured-services': getFeaturedServices(),
 	expertise: getExpertise(),
 	fees: getFeePlans(),
+	chambers: getChambers(),
 	reviews: getReviews(),
 	faq: getFaqItems(),
 };
@@ -53,7 +55,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'reviews', 'faq']);
+		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -128,8 +130,29 @@ describe('creating records', () => {
 		const config = getAdminConfig('fees') as AdminConfig & { afterSave: NonNullable<AdminConfig['afterSave']> };
 		const plans = getFeePlans().map((p) => ({ ...p }));
 		const target = { ...plans[0]!, featured: true };
-		const next = config.afterSave(plans.map((p) => (p.id === target.id ? target : p)), target);
-		expect(next.filter((p) => (p as unknown as { featured: boolean }).featured)).toHaveLength(1);
+		const next = config.afterSave(plans.map((p) => (p.id === target.id ? target : p)), target) as unknown as { featured: boolean; category?: string }[];
+		const featured = (category: string) => next.filter((p) => p.featured && (p.category ?? 'offline') === category);
+		// highlighting an offline plan leaves exactly one offline highlight and keeps the online one
+		expect(featured('offline')).toHaveLength(1);
+		expect(featured('online')).toHaveLength(1);
+	});
+
+	test('fee plans are listed under Offline and Online tabs and can be put in order', () => {
+		const config = getAdminConfig('fees') as AdminConfig;
+		expect(config.filter?.options.map((option) => option.value)).toEqual(['offline', 'online']);
+		expect(config.filter?.of(getFeePlans()[0] as never)).toBe('offline');
+		expect(config.filter?.of(getFeePlans().at(-1) as never)).toBe('online');
+		expect(config.reorder?.groupOf(getFeePlans().at(-1) as never)).toBe('online');
+		expect(getAdminConfig('chambers')?.reorder).toBeDefined();
+		expect(getAdminConfig('faq')?.reorder).toBeUndefined();
+	});
+
+	test('a chamber has a name, address, fee and weekly hours', () => {
+		const config = getAdminConfig('chambers') as AdminConfig;
+		const keys = config.fields(ctx).map((field) => field.key);
+		expect(keys).toEqual(['name', 'address', 'offlineFee', 'schedule']);
+		const schedule = config.fields(ctx).find((field) => field.key === 'schedule') as unknown as { fields: { key: string }[] };
+		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to', 'slotMinutes', 'breakFrom', 'breakTo']);
 	});
 
 	test('a home service card has no link field; its link is worked out from the title', () => {

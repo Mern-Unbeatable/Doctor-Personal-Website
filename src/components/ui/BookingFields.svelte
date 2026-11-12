@@ -1,0 +1,171 @@
+<script lang="ts">
+	import { ChevronDown } from '@lucide/svelte';
+	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
+	import {
+		bookingProblems,
+		chooseChamber,
+		chooseDate,
+		chooseTime,
+		chooseType,
+		emptySelection,
+		feeFor,
+		scheduleFor,
+		type BookingProblems,
+		type ConsultationType,
+	} from '../../lib/booking/selection';
+	import type { Chamber, WeeklySchedule } from '../../lib/chambers/content';
+	import type { Locale } from '../../lib/i18n/locale';
+	import type { BookingText } from '../../lib/i18n/ui';
+	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
+
+	interface Props {
+		idPrefix: string;
+		chambers: readonly Chamber[];
+		onlineFee: string;
+		onlineSchedule: WeeklySchedule;
+		text: BookingText;
+		locale: Locale;
+		/** What the last send attempt found missing. A message goes away as soon as its choice is made. */
+		attempted: BookingProblems;
+	}
+
+	let { idPrefix, chambers, onlineFee, onlineSchedule, text, locale, attempted }: Props = $props();
+
+	const TYPES: readonly ConsultationType[] = ['offline', 'online'];
+	const SELECT_CLASS = `${FORM_FIELD_CLASS} appearance-none pr-12`;
+
+	let selection = $state(emptySelection());
+
+	const schedule = $derived(scheduleFor(selection, chambers, onlineSchedule));
+	const fee = $derived(feeFor(selection, chambers, onlineFee));
+	const chamber = $derived(chambers.find((item) => item.id === selection.chamberId));
+	const dates = $derived(schedule ? datesFor(schedule, new Date()) : []);
+	const slots = $derived(schedule && selection.date ? slotsFor(schedule) : []);
+	const stillMissing = $derived(bookingProblems(selection, chambers));
+	const shownErrors = $derived({
+		chamber: attempted.chamber && stillMissing.chamber,
+		date: attempted.date && stillMissing.date,
+		time: attempted.time && stillMissing.time,
+	});
+
+	const typeLabel = (type: ConsultationType) => (type === 'online' ? text.online : text.offline);
+</script>
+
+<div class="flex flex-col gap-6" data-booking-fields>
+	<!-- What the form sends: the choices as plain fields, so the form reads them like any other input. -->
+	<input type="hidden" name="type" value={selection.type} />
+	<input type="hidden" name="chamber" value={selection.chamberId} />
+	<input type="hidden" name="date" value={selection.date} />
+	<input type="hidden" name="time" value={selection.time} />
+
+	<div class="flex flex-col gap-2" role="radiogroup" aria-label={text.type}>
+		<span class="font-body text-sm text-white/85">{text.type}</span>
+		<div class="grid grid-cols-2 gap-2">
+			{#each TYPES as type (type)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={selection.type === type}
+					data-booking-type={type}
+					onclick={() => (selection = chooseType(selection, type))}
+					class={[
+						'cursor-pointer rounded-lg border px-3 py-3 font-body text-base leading-snug transition',
+						selection.type === type ? 'border-white bg-white font-medium text-ink' : 'border-white/80 bg-transparent text-white hover:bg-white/10',
+					]}
+				>
+					{typeLabel(type)}
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	{#if selection.type === 'offline'}
+		<div class="flex flex-col gap-2">
+			<div class="relative">
+				<label class="sr-only" for="{idPrefix}-chamber">{text.chamber}</label>
+				<select
+					id="{idPrefix}-chamber"
+					data-booking-chamber
+					value={selection.chamberId}
+					onchange={(event) => (selection = chooseChamber(selection, event.currentTarget.value))}
+					aria-invalid={shownErrors.chamber ? 'true' : undefined}
+					class={SELECT_CLASS}
+				>
+					<option value="" class="bg-feature text-ink">{text.chamberPlaceholder}</option>
+					{#each chambers as item (item.id)}
+						<option value={item.id} class="bg-feature text-ink">{item.name}</option>
+					{/each}
+				</select>
+				<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
+					<ChevronDown class="size-5" strokeWidth={1.75} />
+				</span>
+			</div>
+			{#if shownErrors.chamber}
+				<p data-booking-error="chamber" class="m-0 text-sm text-white" role="alert">{text.errors.chamber}</p>
+			{/if}
+			<p data-booking-location hidden={!chamber} class="m-0 font-body text-sm leading-snug text-white/85">
+				<span class="font-medium text-white">{text.location}:</span> {chamber?.address}
+			</p>
+		</div>
+	{/if}
+
+	<div class="flex flex-col gap-2">
+		<div class="relative">
+			<label class="sr-only" for="{idPrefix}-booking-date">{text.date}</label>
+			<select
+				id="{idPrefix}-booking-date"
+				data-booking-date
+				value={selection.date}
+				disabled={!schedule}
+				onchange={(event) => (selection = chooseDate(selection, event.currentTarget.value))}
+				aria-invalid={shownErrors.date ? 'true' : undefined}
+				class="{SELECT_CLASS} disabled:cursor-not-allowed disabled:opacity-60"
+			>
+				<option value="" class="bg-feature text-ink">{schedule ? text.datePlaceholder : text.dateWaiting}</option>
+				{#each dates as date (date)}
+					<option value={date} class="bg-feature text-ink">{formatDateLabel(date, locale)}</option>
+				{/each}
+			</select>
+			<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
+				<ChevronDown class="size-5" strokeWidth={1.75} />
+			</span>
+		</div>
+		{#if shownErrors.date}
+			<p data-booking-error="date" class="m-0 text-sm text-white" role="alert">{text.errors.date}</p>
+		{/if}
+	</div>
+
+	{#if slots.length > 0}
+		<div class="flex flex-col gap-2" role="radiogroup" aria-label={text.time}>
+			<span class="font-body text-sm text-white/85">{text.time}</span>
+			<div class="grid grid-cols-3 gap-2 xs:grid-cols-4">
+				{#each slots as time (time)}
+					<button
+						type="button"
+						role="radio"
+						aria-checked={selection.time === time}
+						data-booking-slot
+						data-time={time}
+						onclick={() => (selection = chooseTime(selection, time))}
+						class={[
+							'cursor-pointer rounded-lg border px-1 py-2.5 font-body text-sm leading-none transition',
+							selection.time === time ? 'border-white bg-white font-medium text-ink' : 'border-white/80 bg-transparent text-white hover:bg-white/10',
+						]}
+					>
+						{formatTimeLabel(time, locale)}
+					</button>
+				{/each}
+			</div>
+			{#if shownErrors.time}
+				<p data-booking-error="time" class="m-0 text-sm text-white" role="alert">{text.errors.time}</p>
+			{/if}
+		</div>
+	{:else if schedule && !selection.date}
+		<p class="m-0 font-body text-sm text-white/85">{text.timeWaiting}</p>
+	{/if}
+
+	<p data-booking-fee hidden={!fee} class="m-0 flex items-baseline justify-between gap-3 border-t border-white/30 pt-4 font-body text-base text-white">
+		<span>{text.fee}</span>
+		<span class="font-display text-2xl font-semibold">{fee}</span>
+	</p>
+</div>

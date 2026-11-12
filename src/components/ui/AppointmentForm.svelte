@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { Calendar, ChevronDown } from '@lucide/svelte';
 	import ArrowUpRight from './ArrowUpRight.svelte';
+	import BookingFields from './BookingFields.svelte';
+	import { bookingProblems, describeBooking, type BookingProblems, type ConsultationType } from '../../lib/booking/selection';
+	import type { Chamber, WeeklySchedule } from '../../lib/chambers/content';
+	import type { Locale } from '../../lib/i18n/locale';
+	import type { BookingText } from '../../lib/i18n/ui';
 	import { CONTACT_FORM, CONTACT_SERVICE_OPTIONS, CONTACT_SUPPORT } from '../../lib/contact/content';
 	import type { ValidationMessages } from '../../lib/contact/appointment';
 	import {
@@ -24,6 +29,8 @@
 		email?: string;
 		/** Where requests are saved. */
 		saveUrl?: string;
+		/** Turns on the full booking steps (type, chamber, date, time, fee). Without it the form is the short contact form. */
+		booking?: { chambers: readonly Chamber[]; onlineFee: string; onlineSchedule: WeeklySchedule; text: BookingText; locale: Locale; phoneLabel: string };
 	}
 
 	let {
@@ -33,12 +40,29 @@
 		messages = undefined,
 		email = CONTACT_SUPPORT.email.value,
 		saveUrl = '/api/appointments',
+		booking = undefined,
 	}: Props = $props();
 
 	let dateFocused = $state(false);
 	let errors = $state<AppointmentErrors>({});
 	let sent = $state<'' | 'saved' | 'email'>('');
 	let sending = $state(false);
+	/** What the last send attempt found missing in the booking steps. */
+	let attempted = $state<BookingProblems>({});
+	/** Changing this starts the booking steps again, after a request has been saved. */
+	let resetCount = $state(0);
+
+	/** The booking choices as the form holds them (hidden fields), turned into what the doctor will read. */
+	function readBooking(data: FormData, chambers: readonly Chamber[], onlineFee: string) {
+		const selection = {
+			type: (data.get('type') === 'online' ? 'online' : 'offline') as ConsultationType,
+			chamberId: String(data.get('chamber') ?? ''),
+			date: String(data.get('date') ?? ''),
+			time: String(data.get('time') ?? ''),
+		};
+		const phone = String(data.get('phone') ?? '');
+		return { problems: bookingProblems(selection, chambers), details: describeBooking(selection, chambers, onlineFee, phone), date: selection.date };
+	}
 
 	async function onsubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -53,7 +77,15 @@
 
 		errors = validateAppointment(request, messages);
 		sent = '';
-		if (Object.keys(errors).length > 0) return;
+		let readyToSend = Object.keys(errors).length === 0;
+		if (booking) {
+			const choices = readBooking(data, booking.chambers, booking.onlineFee);
+			attempted = choices.problems;
+			readyToSend = readyToSend && Object.keys(choices.problems).length === 0;
+			request.date = choices.date;
+			request.message = [choices.details, request.message.trim()].filter(Boolean).join('\n\n');
+		}
+		if (!readyToSend) return;
 
 		// 1) Save the request on the website so the doctor sees it in the dashboard.
 		sending = true;
@@ -66,6 +98,8 @@
 			if (response.ok) {
 				sent = 'saved';
 				form.reset();
+				attempted = {};
+				resetCount += 1;
 				return;
 			}
 		} catch {
@@ -129,6 +163,14 @@
 		<p id="{idPrefix}-email-error" class="m-0 text-sm text-white" role="alert">{errors.email}</p>
 	{/if}
 
+	{#if booking}
+		<label class="sr-only" for="{idPrefix}-phone">{booking.phoneLabel}</label>
+		<input id="{idPrefix}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder={booking.phoneLabel} class={FORM_FIELD_CLASS} />
+
+		{#key resetCount}
+			<BookingFields {idPrefix} chambers={booking.chambers} onlineFee={booking.onlineFee} onlineSchedule={booking.onlineSchedule} text={booking.text} locale={booking.locale} {attempted} />
+		{/key}
+	{:else}
 	<div class="relative shrink-0">
 		<label class="sr-only" for="{idPrefix}-date">{labels.datePlaceholder}</label>
 		<input
@@ -146,6 +188,7 @@
 			<Calendar class="size-5" strokeWidth={1.75} />
 		</span>
 	</div>
+	{/if}
 
 	<div class="relative shrink-0">
 		<label class="sr-only" for="{idPrefix}-service">{labels.servicePlaceholder}</label>

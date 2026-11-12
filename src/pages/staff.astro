@@ -1,0 +1,18 @@
+---
+import StaffPortal from '../components/portal/StaffPortal.svelte';
+import PortalLayout from '../layouts/PortalLayout.astro';
+import { signInPath } from '../lib/auth-ui/roles';
+import { alternatePath, getLocale, localePath } from '../lib/i18n/locale';
+import { portalText } from '../lib/portal/text';
+
+export const prerender = false;
+
+const locale = getLocale(Astro);
+const text = portalText(locale);
+const page = Astro.locals.pathname ?? '/staff';
+const langLinks = { en: alternatePath(page, 'en'), bn: alternatePath(page, 'bn') };
+---
+
+<PortalLayout title={text['staff.title']}>
+	<StaffPortal client:only="svelte" text={text} locale={locale} signInHref={signInPath('staff', locale)} homeHref={localePath('/', locale)} langLinks={langLinks} />
+</PortalLayout>

@@ -19,7 +19,7 @@ async function openMenu(page: Page) {
 	await page.locator('[data-mobile-menu-open]').click();
 }
 
-const labelFor = (href: string) => ADMIN_CONFIGS.find((c) => `/dashboard/${c.name}` === href)?.label ?? 'Settings';
+const labelFor = (href: string, navLabel: string) => ADMIN_CONFIGS.find((c) => `/dashboard/${c.name}` === href)?.label ?? navLabel;
 
 test.describe('dashboard pages', () => {
 	test('every sidebar item opens its own page with the right heading and is highlighted', async ({ page }) => {
@@ -28,7 +28,7 @@ test.describe('dashboard pages', () => {
 		for (const item of DASHBOARD_NAV.slice(1)) {
 			await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: item.label, exact: true }).click();
 			await expect(page).toHaveURL(new RegExp(`${item.href}$`));
-			await expect(page.locator('[data-dashboard-page-header] h1'), item.label).toHaveText(labelFor(item.href));
+			await expect(page.locator('[data-dashboard-page-header] h1'), item.label).toHaveText(labelFor(item.href, item.label));
 			await expect(page.locator('[data-dashboard-sidebar] [aria-current="page"]'), `${item.label} highlighted`).toHaveText(item.label);
 		}
 	});

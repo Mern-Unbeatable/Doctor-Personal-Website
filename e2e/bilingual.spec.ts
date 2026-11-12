@@ -285,6 +285,10 @@ test.describe('booking form in Bangla', () => {
 		await form.getByPlaceholder('নাম').fill('রহিম উদ্দিন');
 		await form.getByPlaceholder('ইমেইল').fill('rahim@example.com');
 		await form.locator('select[name="service"]').selectOption({ index: 1 });
+		// the booking steps: chamber, date and time
+		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await form.locator('[data-booking-slot]').first().click();
 		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
 		await expect(form.getByRole('status')).toContainText('ধন্যবাদ');
 		expect(saved?.service).toBe('General Medicine Consultation');

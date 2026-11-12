@@ -2,10 +2,12 @@ import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import type { FaqItem } from '../faq/content';
-import type { FeePlan } from '../fees/content';
+import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
+import type { Chamber } from '../chambers/content';
+import { MAX_SLOT_MINUTES, MIN_SLOT_MINUTES, WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
-import type { Appointment, ClinicSettings, FeaturedService, Patient } from '../store/collections';
+import { onlineOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 
 /** Everything the dashboard needs to list, edit, create and delete one kind of record. */
@@ -58,6 +60,10 @@ export interface AdminConfig<T extends { id: string } = { id: string }> {
 	publicPath?: (item: T) => string;
 	/** Status tabs above the list. */
 	filter?: { options: readonly { value: string; label: string }[]; of: (item: T) => string };
+	/** Arrows on each row put the records in order. `groupOf` keeps a record among its own kind (offline plans stay with offline plans). */
+	reorder?: { groupOf: (item: T) => string };
+	/** Extra checks on the cleaned form values. Returns the problems by field path, for example "schedule.days". */
+	validate?: (values: Values) => Record<string, string>;
 	/** Hook to keep a collection consistent after a save (for example only one featured plan). */
 	afterSave?: (items: T[], saved: T) => T[];
 	/** Prefix used when a new record gets an id that is not derived from its title. */
@@ -180,6 +186,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		],
 	},
 	'featured-services': { fields: [text('title', 'Title'), altGroup()] },
+	chambers: { fields: [text('name', 'Chamber name'), text('address', 'Address')] },
 	expertise: {
 		fields: [
 			text('title', 'Title'),
@@ -452,6 +459,65 @@ const featuredServices: AdminConfig<FeaturedService> = {
 };
 
 // ---------------------------------------------------------------------------
+// Chambers (places for in-person visits) and their weekly hours
+// ---------------------------------------------------------------------------
+
+const capitalize = (word: string) => word[0]!.toUpperCase() + word.slice(1);
+
+/** The weekly hours as the dashboard asks for them: seven day switches, opening and closing time, appointment length and an optional break. */
+const SCHEDULE_FIELDS: Field[] = [
+	{ key: 'days', label: 'Open on', type: 'group', fields: WEEKDAY_KEYS.map((day) => ({ key: day, label: capitalize(day), type: 'boolean' as const })) },
+	{ key: 'from', label: 'Opens at', type: 'time', required: true },
+	{ key: 'to', label: 'Closes at', type: 'time', required: true },
+	{ key: 'slotMinutes', label: 'Minutes for each appointment', type: 'number', required: true, min: MIN_SLOT_MINUTES, max: MAX_SLOT_MINUTES },
+	{ key: 'breakFrom', label: 'Break starts (optional)', type: 'time' },
+	{ key: 'breakTo', label: 'Break ends (optional)', type: 'time', hint: 'Leave both empty for no break.' },
+];
+
+/** The problems of a schedule, named by the path of the field inside the form. */
+function scheduleProblems(prefix: string, form: unknown): Record<string, string> {
+	const problems = validateSchedule(scheduleFromForm((form ?? {}) as Values));
+	return Object.fromEntries(Object.entries(problems).map(([field, message]) => [`${prefix}.${field}`, message]));
+}
+
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const chambers: AdminConfig<Chamber> = {
+	name: 'chambers',
+	label: 'Chambers',
+	singular: 'chamber',
+	description: 'Where patients are seen in person: address, fee and weekly hours. They fill the booking form and the fees on the home page.',
+	group: 'website',
+	icon: 'grid',
+	fields: () => [
+		text('name', 'Chamber name', { required: true }),
+		text('address', 'Address', { required: true }),
+		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
+		{ key: 'schedule', label: 'Weekly hours', type: 'group', fields: SCHEDULE_FIELDS },
+	],
+	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, schedule: scheduleToForm(c.schedule) }),
+	fromForm: (v, existing, all) => {
+		const name = asString(v.name);
+		return {
+			id: existing?.id ?? uniqueSlug(slugify(name), all.map((c) => c.id)),
+			name,
+			address: asString(v.address),
+			offlineFee: asString(v.offlineFee),
+			schedule: scheduleFromForm((v.schedule ?? {}) as Values),
+		};
+	},
+	validate: (v) => scheduleProblems('schedule', v.schedule),
+	reorder: { groupOf: () => 'all' },
+	columns: [
+		{ label: 'Chamber', kind: 'strong', value: (c) => c.name },
+		{ label: 'Address', value: (c) => c.address },
+		{ label: 'Fee', value: (c) => c.offlineFee },
+		{ label: 'Open on', value: (c) => c.schedule.days.map((day) => SHORT_DAYS[day]).join(', ') },
+	],
+	searchText: (c) => `${c.name} ${c.address}`,
+};
+
+// ---------------------------------------------------------------------------
 // Expertise
 // ---------------------------------------------------------------------------
 
@@ -517,14 +583,27 @@ const fees: AdminConfig<FeePlan> = {
 	name: 'fees',
 	label: 'Fees',
 	singular: 'fee plan',
-	description: 'Consultation plans and prices shown on the home page.',
+	description: 'Offline and online packages with their prices, shown on the home page.',
 	group: 'website',
 	icon: 'stethoscope',
 	fields: () => [
 		text('name', 'Plan name', { required: true }),
+		{
+			key: 'category',
+			label: 'Type',
+			type: 'select',
+			required: true,
+			options: [
+				{ value: 'offline', label: 'Offline (at the chamber)' },
+				{ value: 'online', label: 'Online (video)' },
+			],
+		},
 		text('price', 'Price', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
 		text('period', 'Per', { required: true, placeholder: '/visit' }),
-		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'Only one plan can be highlighted.' },
+		text('description', 'Short description', { placeholder: 'One line under the plan name (optional)' }),
+		text('duration', 'Duration', { placeholder: 'For example 30 minutes (optional)' }),
+		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'One plan can be highlighted in each type.' },
+		{ key: 'active', label: 'Show on the website', type: 'boolean', hint: 'Turn off to hide this plan without deleting it.' },
 		text('includesLabel', 'List heading', { placeholder: "What's included:" }),
 		{ ...lines('features', 'What is included (the + list on the card)', 'One item per line. Each line becomes one + item on this plan card on the home page.'), required: true },
 		{
@@ -535,28 +614,56 @@ const fees: AdminConfig<FeePlan> = {
 			fields: [text('label', 'Button text', { required: true, placeholder: 'Book Appointment' })],
 		},
 	],
-	toForm: (p) => ({ name: p.name, price: p.price, period: p.period, featured: p.featured, includesLabel: p.includesLabel, features: p.features, cta: { label: p.cta.label } }),
+	toForm: (p) => ({
+		name: p.name,
+		category: categoryOf(p),
+		price: p.price,
+		period: p.period,
+		description: p.description ?? '',
+		duration: p.duration ?? '',
+		featured: p.featured,
+		active: isActivePlan(p),
+		includesLabel: p.includesLabel,
+		features: p.features,
+		cta: { label: p.cta.label },
+	}),
 	fromForm: (v, existing, all) => {
 		const name = asString(v.name);
 		return {
 			id: existing?.id ?? uniqueSlug(slugify(name), all.map((p) => p.id)),
+			category: v.category === 'online' ? 'online' : 'offline',
 			name,
 			price: asString(v.price),
 			period: asString(v.period),
+			// optional parts are left out when empty, so a plan without them stays exactly as it was
+			...(asString(v.description) ? { description: asString(v.description) } : {}),
+			...(asString(v.duration) ? { duration: asString(v.duration) } : {}),
 			featured: v.featured === true,
+			...(v.active === false ? { active: false } : {}),
 			includesLabel: asString(v.includesLabel) || "What's included:",
 			features: asArray(v.features),
 			cta: { label: asString((v.cta as { label?: unknown } | undefined)?.label), href: existing?.cta.href || '/book-appointment' },
 		};
 	},
-	afterSave: (items, saved) => (saved.featured ? items.map((p) => (p.id === saved.id ? p : { ...p, featured: false })) : items),
+	// one highlighted plan in each type: highlighting an offline plan does not change the online ones
+	filter: {
+		options: [
+			{ value: 'offline', label: 'Offline' },
+			{ value: 'online', label: 'Online' },
+		],
+		of: (p) => categoryOf(p),
+	},
+	reorder: { groupOf: (p) => categoryOf(p) },
+	afterSave: (items, saved) =>
+		saved.featured ? items.map((p) => (p.id === saved.id || categoryOf(p) !== categoryOf(saved) ? p : { ...p, featured: false })) : items,
 	columns: [
 		{ label: 'Plan', kind: 'strong', value: (p) => p.name },
+		{ label: 'Type', value: (p) => (categoryOf(p) === 'online' ? 'Online' : 'Offline') },
 		{ label: 'Price', value: (p) => `${p.price}${p.period}` },
 		{ label: 'What is included', value: (p) => p.features.join(', ') },
 		{ label: 'Highlight', kind: 'badge', value: (p) => (p.featured ? 'Featured' : '-'), tone: (p) => (p.featured ? 'confirmed' : 'cancelled') },
 	],
-	searchText: (p) => `${p.name} ${p.price}`,
+	searchText: (p) => `${p.name} ${p.price} ${categoryOf(p)}`,
 };
 
 const reviews: AdminConfig<PatientReview> = {
@@ -781,6 +888,12 @@ export const CLINIC_FIELDS: Field[] = [
 		itemLabel: 'Row',
 		fields: [text('week', 'Days', { required: true }), text('place', 'Place', { required: true }), text('timing', 'Timing', { required: true })],
 	},
+	{
+		key: 'online',
+		label: 'Online video consultation',
+		type: 'group',
+		fields: [text('fee', 'Online consultation fee', { required: true, placeholder: '$50', hint: 'Include the currency sign, for example $50.' }), ...SCHEDULE_FIELDS],
+	},
 	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
 	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
 ];
@@ -793,7 +906,13 @@ export const CLINIC_BN_FIELDS: Field[] = [
 ];
 
 export function clinicToForm(clinic: ClinicSettings): Values {
-	return { ...clinic };
+	const { fee, ...schedule } = onlineOf(clinic);
+	return { ...clinic, online: { fee, ...scheduleToForm(schedule) } };
+}
+
+/** What is wrong with the clinic form besides its single fields (the online hours). */
+export function clinicProblems(values: Values): Record<string, string> {
+	return scheduleProblems('online', values.online);
 }
 
 export function clinicFromForm(values: Values): ClinicSettings {
@@ -805,6 +924,7 @@ export function clinicFromForm(values: Values): ClinicSettings {
 		schedule: asArray(values.schedule),
 		contactSocials: asArray(values.contactSocials),
 		footerSocials: asArray(values.footerSocials),
+		online: { fee: asString((values.online as Values | undefined)?.fee), ...scheduleFromForm(((values.online as Values | undefined) ?? {}) as Values) },
 	};
 }
 
@@ -821,6 +941,7 @@ export const ADMIN_CONFIGS = [
 	featuredServices,
 	expertise,
 	fees,
+	chambers,
 	reviews,
 	faq,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
@@ -832,7 +953,8 @@ export function getAdminConfig(name: string): AdminConfig | undefined {
 export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	const blank = emptyValue(config.fields(ctx));
 	if (config.name === 'appointments') return { ...blank, status: 'pending' };
-	if (config.name === 'fees') return { ...blank, includesLabel: "What's included:", period: '/visit', cta: { label: 'Book Appointment', href: '/book-appointment' } };
+	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, includesLabel: "What's included:", period: '/visit', cta: { label: 'Book Appointment', href: '/book-appointment' } };
+	if (config.name === 'chambers') return { ...blank, schedule: scheduleToForm({ days: [1, 2, 3, 4, 5], from: '10:00', to: '17:00', slotMinutes: 30 }) };
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female' };
 	return blank;

@@ -1,0 +1,222 @@
+<script lang="ts">
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, validatePhone, type PhoneCheck } from '../../lib/auth-ui/phone';
+	import { checkOtp, emptyOtp, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
+	import { createMockSession, saveMockSession } from '../../lib/auth-ui/session';
+	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
+	import type { LoginRole } from '../../lib/auth-ui/roles';
+	import type { Locale } from '../../lib/i18n/locale';
+	import type { LoginText } from '../../lib/i18n/ui';
+
+	interface Props {
+		role: LoginRole;
+		locale: Locale;
+		text: LoginText;
+		/** The role's dashboard address, already in the page's language. */
+		dashboardHref: string;
+	}
+
+	let { role, locale, text, dashboardHref }: Props = $props();
+
+	type Step = 'phone' | 'otp' | 'success';
+	const MS_PER_SECOND = 1000;
+	const FIELD =
+		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-3 font-body text-base text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20';
+	const PRIMARY_BUTTON =
+		'inline-flex w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-brand px-6 py-3.5 font-body text-base font-medium text-surface no-underline transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-60';
+
+	let step = $state<Step>('phone');
+	let countryCode = $state(DEFAULT_COUNTRY_CODE);
+	let phoneInput = $state('');
+	let phone = $state('');
+	let phoneError = $state<Extract<PhoneCheck, { ok: false }>['reason'] | null>(null);
+	let digits = $state(emptyOtp());
+	let otpError = $state<OtpProblem | null>(null);
+	let resent = $state(false);
+	/** True when the doctor's phone number was enough to sign in for real. */
+	let directToDashboard = $state(false);
+	let secondsLeft = $state(0);
+	let boxes = $state<HTMLInputElement[]>([]);
+
+	const phoneErrorText = $derived(phoneError === 'empty' ? text.phone.errorEmpty : phoneError === 'invalid' ? text.phone.errorInvalid : '');
+	const otpErrorText = $derived(otpError === 'incomplete' ? text.otp.errorIncomplete : otpError === 'wrong' ? text.otp.errorWrong : '');
+	const resendLocked = $derived(secondsLeft > 0);
+
+	// One second at a time, until the Resend button unlocks.
+	$effect(() => {
+		if (step !== 'otp' || secondsLeft <= 0) return;
+		const timer = setTimeout(() => (secondsLeft -= 1), MS_PER_SECOND);
+		return () => clearTimeout(timer);
+	});
+
+	function submitPhone(event: SubmitEvent) {
+		event.preventDefault();
+		const check = validatePhone(countryCode, phoneInput);
+		phoneError = check.ok ? null : check.reason;
+		if (!check.ok) return;
+		phone = check.e164;
+		showCodeStep();
+	}
+
+	function showCodeStep() {
+		digits = emptyOtp();
+		otpError = null;
+		resent = false;
+		secondsLeft = RESEND_COOLDOWN_SECONDS;
+		step = 'otp';
+	}
+
+	function editNumber() {
+		step = 'phone';
+	}
+
+	function focusBox(index: number) {
+		boxes[index]?.focus();
+	}
+
+	function onDigitInput(index: number, event: Event) {
+		const value = (event.currentTarget as HTMLInputElement).value;
+		digits = setOtpDigit(digits, index, value);
+		// the box shows only its own digit, even if the typed character was refused
+		(event.currentTarget as HTMLInputElement).value = digits[index] ?? '';
+		if (digits[index] && index < OTP_LENGTH - 1) focusBox(index + 1);
+	}
+
+	function onDigitKeydown(index: number, event: KeyboardEvent) {
+		if (event.key === 'Backspace' && digits[index] === '' && index > 0) focusBox(index - 1);
+	}
+
+	function onPaste(event: ClipboardEvent) {
+		event.preventDefault();
+		digits = otpFromPaste(event.clipboardData?.getData('text') ?? '');
+		focusBox(Math.min(digits.filter(Boolean).length, OTP_LENGTH - 1));
+	}
+
+	function resend() {
+		if (resendLocked) return;
+		digits = emptyOtp();
+		otpError = null;
+		resent = true;
+		secondsLeft = RESEND_COOLDOWN_SECONDS;
+		focusBox(0);
+	}
+
+	/** The doctor: ask the server for a real sign-in with the phone number (it says yes only on a local computer). */
+	async function doctorSession(): Promise<boolean> {
+		try {
+			const response = await fetch('/api/auth/phone-login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
+				body: JSON.stringify({ phone }),
+			});
+			return response.ok;
+		} catch {
+			return false;
+		}
+	}
+
+	async function signIn() {
+		saveMockSession(sessionStorage, createMockSession(role, phone, Date.now()));
+		// With a real session the dashboard opens at once; without one the password page asks for the password.
+		if (role === 'doctor') directToDashboard = await doctorSession();
+		step = 'success';
+	}
+
+	async function verify(event: SubmitEvent) {
+		event.preventDefault();
+		otpError = checkOtp(digits);
+		if (!otpError) await signIn();
+	}
+</script>
+
+{#if step === 'phone'}
+	<form onsubmit={submitPhone} novalidate class="flex flex-col gap-5" data-step="phone">
+		<div class="flex flex-col gap-2">
+			<label for="login-country" class="font-body text-sm font-medium text-ink">{text.phone.country}</label>
+			<select id="login-country" data-country-select bind:value={countryCode} class={FIELD}>
+				{#each COUNTRY_CODES as country (country.iso)}
+					<option value={country.dial}>{country.name} ({country.dial})</option>
+				{/each}
+			</select>
+		</div>
+
+		<div class="flex flex-col gap-2">
+			<label for="login-phone" class="font-body text-sm font-medium text-ink">{text.phone.number}</label>
+			<div class="flex items-stretch gap-2">
+				<span class="inline-flex shrink-0 items-center rounded-[0.625rem] border border-card-border/60 bg-mist/50 px-3.5 font-body text-base text-ink" aria-hidden="true">{countryCode}</span>
+				<input
+					id="login-phone"
+					data-phone-input
+					type="tel"
+					inputmode="tel"
+					autocomplete="tel-national"
+					placeholder={text.phone.placeholder}
+					bind:value={phoneInput}
+					aria-invalid={phoneError ? 'true' : undefined}
+					aria-describedby={phoneError ? 'login-phone-error' : undefined}
+					class={`${FIELD} min-w-0`}
+				/>
+			</div>
+			{#if phoneError}
+				<p id="login-phone-error" data-phone-error role="alert" class="m-0 text-sm font-medium text-ink">{phoneErrorText}</p>
+			{/if}
+		</div>
+
+		<button type="submit" data-phone-submit class={PRIMARY_BUTTON}>{text.phone.submit}</button>
+	</form>
+{:else if step === 'otp'}
+	<form onsubmit={verify} novalidate class="flex flex-col gap-5" data-step="otp">
+		<div class="flex flex-col gap-1">
+			<h2 class="m-0 font-display text-xl font-semibold text-ink">{text.otp.heading}</h2>
+			<p class="m-0 font-body text-base text-ink">
+				<span data-otp-number>{fillTemplate(text.otp.sent, { phone })}</span>
+				<button type="button" data-otp-edit-number onclick={editNumber} class="ml-1 cursor-pointer border-0 bg-transparent p-0 font-body text-base font-medium text-brand underline underline-offset-2">{text.otp.changeNumber}</button>
+			</p>
+		</div>
+
+		<div class="flex justify-between gap-2" role="group" aria-label={text.otp.heading}>
+			{#each digits as digit, index (index)}
+				<input
+					bind:this={boxes[index]}
+					data-otp-input
+					type="text"
+					inputmode="numeric"
+					autocomplete={index === 0 ? 'one-time-code' : 'off'}
+					maxlength={OTP_BOX_MAX_LENGTH}
+					value={digit}
+					aria-label={fillTemplate(text.otp.digit, { n: formatNumber(index + 1, locale) })}
+					aria-invalid={otpError ? 'true' : undefined}
+					oninput={(event) => onDigitInput(index, event)}
+					onkeydown={(event) => onDigitKeydown(index, event)}
+					onpaste={onPaste}
+					class={`${FIELD} px-0! text-center text-xl font-medium min-w-0 flex-1`}
+				/>
+			{/each}
+		</div>
+
+		{#if otpError}
+			<p data-otp-error role="alert" class="m-0 text-sm font-medium text-ink">{otpErrorText}</p>
+		{/if}
+		{#if resent && !otpError}
+			<p data-otp-resent role="status" class="m-0 text-sm text-muted">{text.otp.resent}</p>
+		{/if}
+
+		<button type="submit" data-otp-verify class={PRIMARY_BUTTON}>{text.otp.verify}</button>
+
+		<div class="flex flex-col items-start gap-1">
+			<button type="button" data-otp-resend disabled={resendLocked} onclick={resend} class="cursor-pointer border-0 bg-transparent p-0 font-body text-base font-medium text-brand underline underline-offset-2 disabled:cursor-not-allowed disabled:text-muted disabled:no-underline">
+				{resendLocked ? fillTemplate(text.otp.resendIn, { s: formatNumber(secondsLeft, locale) }) : text.otp.resend}
+			</button>
+			<p class="m-0 text-xs text-muted">{text.otp.demoNote}</p>
+		</div>
+	</form>
+{:else}
+	<div data-login-success role="status" class="flex flex-col gap-4" data-step="success">
+		<h2 class="m-0 font-display text-xl font-semibold text-ink">{text.success.title}</h2>
+		<p class="m-0 font-body text-base text-ink">{text.success.body}</p>
+		{#if role === 'doctor' && !directToDashboard}
+			<p class="m-0 font-body text-sm text-muted">{text.success.doctorNote}</p>
+		{/if}
+		<!-- A full page load, so the dashboard page starts fresh and reads the session that was just saved. -->
+		<a href={dashboardHref} data-login-continue data-astro-reload class={PRIMARY_BUTTON}>{text.success.continue}</a>
+	</div>
+{/if}

@@ -1,0 +1,24 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { parseAmount, type IncomeSource } from '../../lib/finance/finance';
+import { SITE_BRAND } from '../../lib/site/nav';
+import { getChambers, getOnlineConsultation } from '../../lib/store/collections';
+
+export const prerender = false;
+
+const ONLINE_SOURCE_ID = 'online';
+const online = getOnlineConsultation();
+const sources: IncomeSource[] = [
+	...getChambers().map((chamber) => ({ id: chamber.id, name: chamber.name, fee: parseAmount(chamber.offlineFee), schedule: chamber.schedule })),
+	{ id: ONLINE_SOURCE_ID, name: 'Online video', fee: parseAmount(online.fee), schedule: online.schedule },
+];
+/** The sign in front of the fees, so the amounts follow the currency the clinic already uses. */
+const currency = getChambers()[0]?.offlineFee.replace(/[\d\s.,]+$/, '') ?? '$';
+---
+
+<DashboardLayout title={`Finance | ${SITE_BRAND}`}>
+	<PageHeader title="Finance" description="Income by day, week and month, for every chamber and for online visits." />
+	<FinanceDashboard client:only="svelte" sources={sources} currency={currency} />
+</DashboardLayout>

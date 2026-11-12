@@ -1,0 +1,13 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import PatientCare from '../../components/dashboard/PatientCare.svelte';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { SITE_BRAND } from '../../lib/site/nav';
+
+export const prerender = false;
+---
+
+<DashboardLayout title={`Patient Care | ${SITE_BRAND}`}>
+	<PageHeader title="Patient Care" description="Documents your patients upload, their notifications, and calls and messages with them." />
+	<PatientCare client:only="svelte" />
+</DashboardLayout>

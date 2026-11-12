@@ -1,0 +1,24 @@
+---
+import AuthShell from '../../components/auth/AuthShell.astro';
+import PhoneLogin from '../../components/auth/PhoneLogin.svelte';
+import Layout from '../../layouts/Layout.astro';
+import { fillTemplate } from '../../lib/auth-ui/format';
+import { isLoginRole, ROLE_DASHBOARD } from '../../lib/auth-ui/roles';
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { getUi } from '../../lib/i18n/ui';
+
+export const prerender = false;
+
+const role = Astro.params.role;
+if (!isLoginRole(role)) return Astro.rewrite('/404');
+
+const ui = getUi(Astro);
+const locale = getLocale(Astro);
+const heading = fillTemplate(ui.login.pageHeading, { role: ui.login.roles[role].title });
+---
+
+<Layout title={`${heading} | ${ui.siteName}`} description={ui.login.pageIntro} navbarPlacement="overlay" withGetInTouch={false} noindex>
+	<AuthShell heading={heading} intro={ui.login.pageIntro}>
+		<PhoneLogin client:load role={role} locale={locale} text={ui.login} dashboardHref={localePath(ROLE_DASHBOARD[role], locale)} />
+	</AuthShell>
+</Layout>

@@ -1,0 +1,77 @@
+import type { CallRecord, ChatMessage } from './call';
+import type { PatientDocument } from './documents';
+import { notifyUpload, type PortalNotification } from './notifications';
+
+/**
+ * The sample data the patient dashboard and the doctor's Patient Care page share. MOCK: kept in this browser, so what a
+ * patient uploads shows up for the doctor in the same browser. A server replaces `loadPortal` and `savePortal` later.
+ */
+
+export const PORTAL_STORAGE_KEY = 'mock-portal-data';
+
+export interface PortalData {
+	documents: PatientDocument[];
+	notifications: PortalNotification[];
+	messages: ChatMessage[];
+	calls: CallRecord[];
+}
+
+export interface StorageLike {
+	getItem(key: string): string | null;
+	setItem(key: string, value: string): void;
+}
+
+/** A fixed moment in 2026, so the examples read the same every time. */
+const SAMPLE_AT = Date.UTC(2026, 9, 20, 9, 30);
+const HOUR_MS = 60 * 60 * 1000;
+const SAMPLE_PATIENT = '+8801712345678';
+const SAMPLE_CALL_SECONDS = 540;
+
+export const SAMPLE_PORTAL: PortalData = {
+	documents: [
+		{ id: 'doc-sample-rx', name: 'Prescription, October visit', type: 'prescription', fileName: 'prescription-october.pdf', mime: 'application/pdf', size: 184_320, uploadedAt: SAMPLE_AT, patient: SAMPLE_PATIENT },
+		{ id: 'doc-sample-lab', name: 'Blood sugar report', type: 'report', fileName: 'blood-sugar.pdf', mime: 'application/pdf', size: 622_592, uploadedAt: SAMPLE_AT - 48 * HOUR_MS, patient: SAMPLE_PATIENT },
+	],
+	notifications: [
+		{ id: 'ntf-sample-rx', for: 'patient', kind: 'prescription-ready', at: SAMPLE_AT, read: false, documentId: 'doc-sample-rx', documentName: 'Prescription, October visit', patient: SAMPLE_PATIENT },
+		{ id: 'ntf-sample-lab', for: 'doctor', kind: 'document-uploaded', at: SAMPLE_AT - 48 * HOUR_MS, read: true, documentId: 'doc-sample-lab', documentName: 'Blood sugar report', patient: SAMPLE_PATIENT },
+	],
+	messages: [
+		{ id: 'msg-sample-1', from: 'patient', text: 'Good morning doctor. My sugar reading was a little high yesterday.', at: SAMPLE_AT - 3 * HOUR_MS },
+		{ id: 'msg-sample-2', from: 'doctor', text: 'Thank you for telling me. Please keep the daily log and we will look at it on your next visit.', at: SAMPLE_AT - 2 * HOUR_MS },
+	],
+	calls: [{ id: 'call-sample-1', mode: 'video', startedAt: SAMPLE_AT - 72 * HOUR_MS, durationSec: SAMPLE_CALL_SECONDS, with: 'Dr. Thomas' }],
+};
+
+/** A new upload goes first in the documents, with its two notifications. */
+export const addUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => ({
+	...data,
+	documents: [doc, ...data.documents],
+	notifications: [...notifyUpload(doc, now), ...data.notifications],
+});
+
+const isList = (value: unknown): value is unknown[] => Array.isArray(value);
+
+function isPortalData(value: unknown): value is PortalData {
+	const data = value as Partial<PortalData> | null;
+	return !!data && isList(data.documents) && isList(data.notifications) && isList(data.messages) && isList(data.calls);
+}
+
+export function loadPortal(storage: StorageLike): PortalData {
+	try {
+		const text = storage.getItem(PORTAL_STORAGE_KEY);
+		if (text === null) return SAMPLE_PORTAL;
+		const parsed: unknown = JSON.parse(text);
+		return isPortalData(parsed) ? parsed : SAMPLE_PORTAL;
+	} catch {
+		return SAMPLE_PORTAL;
+	}
+}
+
+export function savePortal(storage: StorageLike, data: PortalData): void {
+	try {
+		storage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(data));
+	} catch {
+		/* storage full or blocked: the change is simply not remembered */
+	}
+}

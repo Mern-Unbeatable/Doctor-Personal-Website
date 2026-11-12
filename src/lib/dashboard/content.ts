@@ -45,7 +45,8 @@ export type NavIcon =
 	| 'chevrons-right'
 	| 'edit'
 	| 'menu'
-	| 'trash';
+	| 'trash'
+	| 'chart';
 
 export interface DashboardNavItem {
 	label: string;
@@ -58,12 +59,16 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Dashboard', icon: 'grid', href: '/dashboard', group: 'Clinic' },
 	{ label: 'Appointments', icon: 'calendar', href: '/dashboard/appointments', group: 'Clinic' },
 	{ label: 'Patients', icon: 'users', href: '/dashboard/patients', group: 'Clinic' },
+	{ label: 'Patient Care', icon: 'file', href: '/dashboard/patient-care', group: 'Clinic' },
+	{ label: 'Finance', icon: 'chart', href: '/dashboard/finance', group: 'Clinic' },
+	{ label: 'Compounders', icon: 'users', href: '/dashboard/compounders', group: 'Clinic' },
 	{ label: 'Blog', icon: 'file', href: '/dashboard/blog', group: 'Website' },
 	{ label: 'Case Studies', icon: 'file', href: '/dashboard/case-studies', group: 'Website' },
 	{ label: 'Services', icon: 'stethoscope', href: '/dashboard/services', group: 'Website' },
 	{ label: 'Home Services', icon: 'home', href: '/dashboard/featured-services', group: 'Website' },
 	{ label: 'Expertise', icon: 'award', href: '/dashboard/expertise', group: 'Website' },
 	{ label: 'Fees', icon: 'tag', href: '/dashboard/fees', group: 'Website' },
+	{ label: 'Chambers', icon: 'home', href: '/dashboard/chambers', group: 'Website' },
 	{ label: 'Reviews', icon: 'star', href: '/dashboard/reviews', group: 'Website' },
 	{ label: 'FAQ', icon: 'help', href: '/dashboard/faq', group: 'Website' },
 	{ label: 'Settings', icon: 'settings', href: '/dashboard/settings', group: 'Account' },

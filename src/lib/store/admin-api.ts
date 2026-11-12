@@ -1,5 +1,5 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
-import { clinicFromForm, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
+import { clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
 import { cleanValue } from '../dashboard/schema';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Appointment, ClinicSettings, FeaturedService } from './collections';
@@ -20,6 +20,12 @@ const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or C
 /** Other collections a record is connected to (a home service card opens the service page with its title). */
 async function relatedFor(name: string) {
 	return name === 'featured-services' ? { services: await readFresh<{ title: string; href: string }[]>('services') } : undefined;
+}
+
+/** The cleaned form values with the problems of its single fields and of the config's own checks. */
+function checkedForm(config: AdminConfig, ctx: Awaited<ReturnType<typeof contextFor>>, body: unknown) {
+	const { value, errors } = cleanValue(config.fields(ctx), body);
+	return { value, errors: { ...errors, ...(Object.keys(errors).length === 0 ? config.validate?.(value) : {}) } };
 }
 
 async function contextFor() {
@@ -45,7 +51,7 @@ export async function createRecord(name: string, body: unknown): Promise<ApiResu
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const config = withConfig(name);
 	if (isResult(config)) return config;
-	const { value, errors } = cleanValue(config.fields(await contextFor()), body);
+	const { value, errors } = checkedForm(config, await contextFor(), body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 
 	return withCollection(name, async () => {
@@ -58,6 +64,31 @@ export async function createRecord(name: string, body: unknown): Promise<ApiResu
 	});
 }
 
+/** Moves a record one place up or down, among the records of its own kind (see `reorder` in the config). */
+export async function moveRecord(name: string, id: string, direction: string): Promise<ApiResult> {
+	if (!editingEnabled()) return fail(403, READ_ONLY);
+	const config = withConfig(name);
+	if (isResult(config)) return config;
+	if (!config.reorder) return fail(400, 'This list has no order to change.');
+	if (direction !== 'up' && direction !== 'down') return fail(400, 'Use up or down.');
+	const { groupOf } = config.reorder;
+	const step = direction === 'up' ? -1 : 1;
+
+	return withCollection(name, async () => {
+		const items = await readFresh<Item[]>(name);
+		const index = items.findIndex((item) => item.id === id);
+		if (index < 0) return fail(404, 'That record no longer exists.');
+		let target = index + step;
+		while (items[target] && groupOf(items[target] as never) !== groupOf(items[index] as never)) target += step;
+		// already first or last of its kind: nothing to do
+		if (!items[target]) return ok();
+		const next = [...items];
+		[next[index], next[target]] = [next[target]!, next[index]!];
+		await writeCollection(name, next);
+		return ok({ ids: next.map((item) => item.id) });
+	});
+}
+
 /** `language` "bn" saves the Bangla version of the record; the default saves the English record itself. */
 export async function updateRecord(name: string, id: string, body: unknown, language: Locale = 'en'): Promise<ApiResult> {
 	if (!isLocale(language)) return fail(400, 'Unknown language.');
@@ -65,7 +96,7 @@ export async function updateRecord(name: string, id: string, body: unknown, lang
 	const config = withConfig(name);
 	if (isResult(config)) return config;
 	if (language === 'bn') return saveBangla(name, id, config, body);
-	const { value, errors } = cleanValue(config.fields(await contextFor()), body);
+	const { value, errors } = checkedForm(config, await contextFor(), body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 
 	return withCollection(name, async () => {
@@ -121,7 +152,9 @@ export async function saveClinicSettings(body: unknown, language: Locale = 'en')
 	if (!isLocale(language)) return fail(400, 'Unknown language.');
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const bangla = language === 'bn';
-	const { value, errors } = cleanValue(bangla ? CLINIC_BN_FIELDS : CLINIC_FIELDS, body);
+	const cleaned = cleanValue(bangla ? CLINIC_BN_FIELDS : CLINIC_FIELDS, body);
+	const { value } = cleaned;
+	const errors = { ...cleaned.errors, ...(!bangla && Object.keys(cleaned.errors).length === 0 ? clinicProblems(value) : {}) };
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 	return withCollection('clinic', async () => {
 		const current = await readFresh<ClinicSettings>('clinic');

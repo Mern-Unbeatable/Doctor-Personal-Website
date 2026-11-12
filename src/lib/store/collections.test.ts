@@ -13,6 +13,8 @@ import {
 	getReviews,
 	getServices,
 	getCaseStudies,
+	getChambers,
+	getOnlineConsultation,
 	getServiceChoices,
 	getServiceOptions,
 	loadCollection,
@@ -45,6 +47,29 @@ describe('private data stays out of the website', () => {
 	});
 });
 
+describe('chambers and the online video consultation', () => {
+	test('chambers are a public collection and fall back to the built-in ones', () => {
+		expect(COLLECTIONS.find((c) => c.name === 'chambers')?.visibility).toBe('public');
+		expect(getChambers().map((c) => c.id)).toEqual(['popular-clinic', 'city-care']);
+		expect(getChambers().some((c) => 'bn' in c)).toBe(false);
+	});
+
+	test('in Bangla a chamber has its Bangla name and address and keeps its fee and hours', () => {
+		const [first] = getChambers('bn');
+		expect(first?.name).toMatch(/[ঀ-৿]/);
+		expect(first?.address).toMatch(/[ঀ-৿]/);
+		expect(first?.offlineFee).toBe(getChambers()[0]!.offlineFee);
+		expect(first?.schedule).toEqual(getChambers()[0]!.schedule);
+	});
+
+	test('the online consultation has a fee and hours of its own', () => {
+		const online = getOnlineConsultation();
+		expect(online.fee).toBe('$50');
+		expect(online.schedule.days.length).toBeGreaterThan(0);
+		expect(online.schedule.from < online.schedule.to).toBe(true);
+	});
+});
+
 describe('getters fall back to the built-in content when no data file exists', () => {
 	test('blog, case studies, services, expertise, fees, reviews and faq', () => {
 		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
@@ -52,7 +77,7 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
 		expect(getServices().length).toBe(6);
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
-		expect(getFeePlans().length).toBe(3);
+		expect(getFeePlans().length).toBe(6);
 		expect(getReviews().length).toBeGreaterThanOrEqual(3);
 		expect(getFaqItems().map((f) => f.question)).toEqual(FAQ_PAGE_ITEMS.map((f) => f.question));
 	});

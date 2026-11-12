@@ -1,0 +1,13 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import CompounderManager from '../../components/dashboard/CompounderManager.svelte';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { SITE_BRAND } from '../../lib/site/nav';
+
+export const prerender = false;
+---
+
+<DashboardLayout title={`Compounders | ${SITE_BRAND}`}>
+	<PageHeader title="Compounders" description="Your assistants and what each of them is allowed to see and do." />
+	<CompounderManager client:only="svelte" />
+</DashboardLayout>
