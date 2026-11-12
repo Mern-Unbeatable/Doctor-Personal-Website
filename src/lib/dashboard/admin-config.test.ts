@@ -24,9 +24,7 @@ import {
 import { cleanValue } from './schema';
 import { getClinic } from '../store/collections';
 
-/** The pages a home service card can open: every service page and every expertise page. */
-const pages = [...getServices().map((s) => ({ value: s.href, label: s.title })), ...getExpertise().map((e) => ({ value: e.href, label: e.title }))];
-const ctx = { services: getServiceOptions(), pages };
+const ctx = { services: getServiceOptions() };
 
 const seeds: Record<string, readonly { id: string }[]> = {
 	blog: getBlogPosts(),
@@ -132,6 +130,30 @@ describe('creating records', () => {
 		const target = { ...plans[0]!, featured: true };
 		const next = config.afterSave(plans.map((p) => (p.id === target.id ? target : p)), target);
 		expect(next.filter((p) => (p as unknown as { featured: boolean }).featured)).toHaveLength(1);
+	});
+
+	test('a home service card has no link field; its link is worked out from the title', () => {
+		const config = getAdminConfig('featured-services') as AdminConfig;
+		expect(config.fields(ctx).map((f) => f.key)).toEqual(['title', 'image']);
+		expect(config.columns.map((c) => c.label)).not.toContain('Links to');
+
+		const related = { services: getServices().map((s) => ({ title: s.title, href: s.href })) };
+		const image = { src: '/assets/x.webp', alt: 'x', width: 1, height: 1 };
+		const general = related.services[0]!;
+
+		// a new card with the title of a service opens that service page (any capital letters)
+		const matched = config.fromForm({ title: general.title.toUpperCase(), image }, undefined, [], related) as unknown as { href: string };
+		expect(matched.href).toBe(general.href);
+		// a title with no service page opens the Services list
+		const other = config.fromForm({ title: 'Brand New Card', image }, undefined, [], related) as unknown as { href: string };
+		expect(other.href).toBe('/services');
+
+		// an existing card keeps its link while the title is unchanged, and gets a new one when the title changes
+		const card = { id: 'c', title: 'Heart Card', href: '/areas-of-expertise/heart-thyroid-care', image };
+		const kept = config.fromForm({ title: 'Heart Card', image }, card, [card], related) as unknown as { href: string };
+		expect(kept.href).toBe('/areas-of-expertise/heart-thyroid-care');
+		const changed = config.fromForm({ title: general.title, image }, card, [card], related) as unknown as { href: string };
+		expect(changed.href).toBe(general.href);
 	});
 
 	test('a fee plan button asks only for its text; the link is kept automatically', () => {

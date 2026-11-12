@@ -18,11 +18,25 @@ export interface Column<T> {
 	tone?: (item: T) => 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'published';
 }
 
+/** Other website content that a record is connected to automatically. */
+export interface AdminRelated {
+	services: readonly { title: string; href: string }[];
+}
+
+const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Where a home service card opens. The doctor never types an address: the card opens the service page with the same
+ * title, and the Services list page when there is none. A card whose title did not change keeps the link it has.
+ */
+export function homeServiceHref(title: string, existing: { title: string; href: string } | undefined, related?: AdminRelated): string {
+	if (existing && sameTitle(existing.title, title)) return existing.href;
+	return related?.services.find((service) => sameTitle(service.title, title))?.href ?? '/services';
+}
+
 export interface AdminContext {
 	/** Service names for the appointment dropdown. */
 	services: readonly string[];
-	/** The pages a home service card can open (service and expertise pages), as a ready list to choose from. */
-	pages?: readonly { value: string; label: string }[];
 }
 
 export interface AdminConfig<T extends { id: string } = { id: string }> {
@@ -36,7 +50,8 @@ export interface AdminConfig<T extends { id: string } = { id: string }> {
 	newestFirst?: boolean;
 	fields: (ctx: AdminContext) => Field[];
 	toForm: (item: T) => Values;
-	fromForm: (values: Values, existing: T | undefined, all: readonly T[]) => T;
+	/** `related` holds other collections a record may need (for example the service pages a home service card links to). */
+	fromForm: (values: Values, existing: T | undefined, all: readonly T[], related?: AdminRelated) => T;
 	columns: Column<T>[];
 	searchText: (item: T) => string;
 	/** Path on the public website for "View on site". */
@@ -414,27 +429,25 @@ const featuredServices: AdminConfig<FeaturedService> = {
 	description: 'The service cards in the carousel on the home page. They also fill the booking form dropdown.',
 	group: 'website',
 	icon: 'stethoscope',
-	fields: (ctx) => [
+	fields: () => [
 		text('title', 'Title', { required: true, hint: 'Also shown in the booking form dropdown.' }),
-		{ key: 'href', label: 'Page it opens', type: 'select', required: true, options: ctx.pages ?? [], hint: 'The page that opens when a visitor clicks this card.' },
 		imageField(),
 	],
-	toForm: (s) => ({ title: s.title, href: s.href, image: s.image }),
-	fromForm: (v, existing, all) => {
+	toForm: (s) => ({ title: s.title, image: s.image }),
+	fromForm: (v, existing, all, related) => {
 		const title = asString(v.title);
 		return {
 			id: existing?.id ?? uniqueSlug(slugify(title), all.map((s) => s.id)),
 			title,
-			href: asString(v.href),
+			href: homeServiceHref(title, existing, related),
 			image: v.image as FeaturedService['image'],
 		};
 	},
 	columns: [
 		{ label: 'Card', kind: 'thumb', value: (s) => s.image.src },
 		{ label: 'Title', kind: 'strong', value: (s) => s.title },
-		{ label: 'Links to', value: (s) => s.href },
 	],
-	searchText: (s) => `${s.title} ${s.href}`,
+	searchText: (s) => s.title,
 	publicPath: (s) => s.href,
 };
 

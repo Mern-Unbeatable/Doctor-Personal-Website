@@ -17,6 +17,11 @@ const fail = (status: number, error: string, extra: Record<string, unknown> = {}
 
 const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or CONTENT_EDITING=off).';
 
+/** Other collections a record is connected to (a home service card opens the service page with its title). */
+async function relatedFor(name: string) {
+	return name === 'featured-services' ? { services: await readFresh<{ title: string; href: string }[]>('services') } : undefined;
+}
+
 async function contextFor() {
 	const featured = await readFresh<FeaturedService[]>('featured-services');
 	return { services: featured.map((service) => service.title) };
@@ -45,7 +50,7 @@ export async function createRecord(name: string, body: unknown): Promise<ApiResu
 
 	return withCollection(name, async () => {
 		const items = await readFresh<Item[]>(name);
-		const created = config.fromForm(value, undefined, items);
+		const created = config.fromForm(value, undefined, items, await relatedFor(name));
 		let next = config.newestFirst ? [created, ...items] : [...items, created];
 		if (config.afterSave) next = config.afterSave(next, created);
 		await writeCollection(name, next);
@@ -67,7 +72,7 @@ export async function updateRecord(name: string, id: string, body: unknown, lang
 		const items = await readFresh<Item[]>(name);
 		const existing = items.find((item) => item.id === id);
 		if (!existing) return fail(404, 'That record no longer exists.');
-		const updated = config.fromForm(value, existing, items);
+		const updated = config.fromForm(value, existing, items, await relatedFor(name));
 		// The Bangla version is not part of the English form, so it must survive an English edit.
 		if ('bn' in existing) (updated as Item & { bn?: unknown }).bn = (existing as Item & { bn?: unknown }).bn;
 		let next = items.map((item) => (item.id === id ? updated : item));

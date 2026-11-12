@@ -10,7 +10,7 @@ import { localePath } from '../../../lib/i18n/locale';
 import { listRecords } from '../../../lib/store/admin-api';
 import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
-import { getExpertise, getServices, type FeaturedService } from '../../../lib/store/collections';
+import type { FeaturedService } from '../../../lib/store/collections';
 import { SITE_BRAND } from '../../../lib/site/nav';
 
 export const prerender = false;
@@ -26,11 +26,7 @@ if (!found) Astro.response.status = 404;
 
 const canEdit = editingEnabled();
 const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
-const pages = [
-	...getServices().map((s) => ({ value: s.href, label: `Service: ${s.title}` })),
-	...getExpertise().map((e) => ({ value: e.href, label: `Expertise: ${e.title}` })),
-];
-const ctx = { services, pages };
+const ctx = { services };
 
 // A record with a Bangla version is edited in two tabs: English (the record) and Bangla (its translation).
 const hasBangla = Boolean(config?.bn) && !isNew;
