@@ -2,8 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * The patient and compounder dashboards look like the doctor dashboard: their own sidebar, no public website bar or
- * footer, a sign out button, and the same colours. The doctor signs in with a phone number straight to the dashboard
- * (on a local computer only).
+ * footer, a sign out button, and the same colours. The doctor signs in with a phone number straight to the dashboard.
  */
 const DEMO_OTP = '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
@@ -19,7 +18,7 @@ async function signIn(page: Page, role: 'patient' | 'staff' | 'doctor', number: 
 }
 
 test.describe('dashboard look for the patient and the compounder', () => {
-	for (const [role, number] of [['patient', '01712345678'], ['staff', '01711000001']] as const) {
+	for (const [role, number] of [['patient', '01680092067']] as const) {
 		test(`${role}: a sidebar with the menu and Sign out, and none of the public website around it`, async ({ page }) => {
 			await page.setViewportSize({ width: 1440, height: 900 });
 			await signIn(page, role, number);
@@ -27,7 +26,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 			const sidebar = page.locator('[data-portal-sidebar]');
 			await expect(sidebar).toBeVisible();
 			await expect(sidebar.locator('[data-mock-sign-out]')).toBeVisible();
-			await expect(sidebar.locator('[data-portal-nav], [data-staff-nav]').first()).toBeVisible();
+			await expect(sidebar.locator('[data-portal-nav]').first()).toBeVisible();
 			await expect(page.locator('header[data-placement]')).toHaveCount(0);
 			await expect(page.locator('footer')).toHaveCount(0);
 			await expect(page.locator('[data-navbar-bar]')).toHaveCount(0);
@@ -41,7 +40,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 
 	test('the colours are the dashboard colours: a white sidebar on the light mist page', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'patient', '01712345678');
+		await signIn(page, 'patient', '01680092067');
 		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
 		const colours = await page.evaluate(() => ({
 			sidebar: getComputedStyle(document.querySelector('[data-portal-sidebar]')!).backgroundColor,
@@ -53,7 +52,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 
 	test('a link back to the website and a language switch are in the sidebar', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'patient', '01712345678');
+		await signIn(page, 'patient', '01680092067');
 		await expect(page.locator('[data-portal-home]')).toHaveAttribute('href', '/');
 		await page.locator('[data-portal-lang="bn"]').click();
 		await expect(page).toHaveURL(/\/bn\/patient$/);
@@ -65,9 +64,9 @@ test.describe('dashboard look for the patient and the compounder', () => {
 
 	test('on a phone the menu is a strip of tabs under the title and nothing sticks out', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
-		await signIn(page, 'staff', '01711000001');
-		await expect(page.locator('[data-mock-dashboard="staff"]')).toBeVisible();
-		const tabs = page.locator('[data-staff-nav]');
+		await signIn(page, 'patient', '01680092067');
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		const tabs = page.locator('[data-portal-nav]');
 		expect(await tabs.count()).toBeGreaterThan(2);
 		const first = (await tabs.first().boundingBox())!;
 		const last = (await tabs.last().boundingBox())!;
@@ -78,16 +77,16 @@ test.describe('dashboard look for the patient and the compounder', () => {
 
 	test('the Bangla dashboard has Bangla words in the sidebar', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'patient', '01712345678', '/bn');
+		await signIn(page, 'patient', '01680092067', '/bn');
 		await expect(page.locator('[data-portal-sidebar]')).toHaveText(/[ঀ-৿]/);
 		await expect(page.locator('[data-portal-home]')).toHaveText(/[ঀ-৿]/);
 		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
 	});
 });
 
-test.describe('doctor: a phone number is enough (local computer)', () => {
+test.describe('doctor: the phone number from the settings is enough', () => {
 	test('after the code the doctor is inside the real dashboard, with no password page in between', async ({ page }) => {
-		await signIn(page, 'doctor', '01712345678');
+		await signIn(page, 'doctor', '01680092066');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-dashboard-sidebar]')).toBeVisible();
 		// it is a real session: the private pages and their data work
@@ -98,15 +97,15 @@ test.describe('doctor: a phone number is enough (local computer)', () => {
 	});
 
 	test('the sign-in request is refused without the dashboard header and for a bad number', async ({ request }) => {
-		const noHeader = await request.post('/api/auth/phone-login', { data: { phone: '+8801712345678' } });
+		const noHeader = await request.post('/api/auth/phone-login', { data: { phone: '+8801680092066', code: DEMO_OTP } });
 		expect(noHeader.status()).toBe(400);
-		const badNumber = await request.post('/api/auth/phone-login', { data: { phone: 'abc' }, headers: { 'X-Requested-With': 'dashboard' } });
+		const badNumber = await request.post('/api/auth/phone-login', { data: { phone: 'abc', code: DEMO_OTP }, headers: { 'X-Requested-With': 'dashboard' } });
 		expect(badNumber.status()).toBe(403);
 		expect((await request.get('/dashboard/finance', { maxRedirects: 0 })).status()).toBe(303);
 	});
 
 	test('the same path in Bangla', async ({ page }) => {
-		await signIn(page, 'doctor', '01712345678', '/bn');
+		await signIn(page, 'doctor', '01680092066', '/bn');
 		await expect(page).toHaveURL(/\/dashboard$/);
 	});
 });
@@ -115,7 +114,7 @@ test.describe('fits every screen', () => {
 	for (const width of WIDTHS) {
 		test(`${width}px: both dashboards fit and the sidebar does not cover the content`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 800 });
-			await signIn(page, 'patient', '01712345678');
+			await signIn(page, 'patient', '01680092067');
 			await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 			await page.evaluate(() => document.fonts.ready);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `patient at ${width}px`).toBeLessThanOrEqual(0);

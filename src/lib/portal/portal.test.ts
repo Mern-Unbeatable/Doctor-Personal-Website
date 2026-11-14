@@ -3,7 +3,6 @@ import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize,
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
 import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, sendMessage, startCall, toggleCamera, toggleMic } from './call';
 import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, savePortal, type StorageLike } from './store';
-import { applyAction, availableActions, sampleItems, type WorkspaceItem } from '../staff/workspace';
 import { resolveStaff } from '../staff/access';
 import { SAMPLE_COMPOUNDERS } from '../staff/store';
 
@@ -188,43 +187,6 @@ describe('the data both dashboards share', () => {
 	test('a full storage does not break saving', () => {
 		const full: StorageLike = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
 		expect(() => savePortal(full, SAMPLE_PORTAL)).not.toThrow();
-	});
-});
-
-describe('what a compounder can do in a module', () => {
-	test('each module offers its own actions after viewing', () => {
-		expect(availableActions('blog')).toEqual(['create', 'edit', 'delete', 'publish']);
-		expect(availableActions('fees')).toEqual(['update', 'manage']);
-	});
-
-	test('there are sample items to work on in every module', () => {
-		for (const id of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews'] as const) {
-			expect(sampleItems(id).length, id).toBeGreaterThan(0);
-		}
-	});
-
-	const items: WorkspaceItem[] = [{ id: 'a', title: 'First', status: 'draft' }, { id: 'b', title: 'Second', status: 'published' }];
-
-	test('create and add put a new draft first; delete removes; publish switches draft and published', () => {
-		const created = applyAction(items, 'create', undefined, 'New thing', 7);
-		expect(created).toHaveLength(3);
-		expect(created[0]).toMatchObject({ title: 'New thing', status: 'draft' });
-		expect(applyAction(items, 'add', undefined, 'Added', 8)[0]!.title).toBe('Added');
-		expect(applyAction(items, 'delete', 'a')).toEqual([items[1]]);
-		expect(applyAction(items, 'publish', 'a')[0]!.status).toBe('published');
-		expect(applyAction(items, 'publish', 'b')[1]!.status).toBe('draft');
-	});
-
-	test('edit and update rename; manage marks as handled; the input is never changed', () => {
-		expect(applyAction(items, 'edit', 'a', 'Renamed')[0]!.title).toBe('Renamed');
-		expect(applyAction(items, 'update', 'b', 'Updated')[1]!.title).toBe('Updated');
-		expect(applyAction(items, 'edit', 'a', '   ')[0]!.title).toBe('First');
-		expect(applyAction(items, 'manage', 'a')[0]!.status).toBe('published');
-		expect(items[0]!.title).toBe('First');
-	});
-
-	test('an empty title is not created', () => {
-		expect(applyAction(items, 'create', undefined, '  ', 1)).toBe(items);
 	});
 });
 

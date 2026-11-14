@@ -13,6 +13,8 @@ interface Props {
 
 const { title, fit = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+const user = Astro.locals.user;
+const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 ---
 
 <PrivateLayout title={title}>
@@ -36,7 +38,7 @@ const currentPath = Astro.url.pathname;
 				data-mobile-bar
 				class="sticky top-0 z-20 flex items-center justify-between bg-surface px-4 py-3 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden"
 			>
-				<span class="font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</span>
+				<span class="font-display text-lg font-semibold text-ink">{barName}</span>
 				<button
 					type="button"
 					data-mobile-menu-open

@@ -28,10 +28,10 @@ describe('login roles', () => {
 		expect(isLoginRole(undefined)).toBe(false);
 	});
 
-	test('each role goes to its own dashboard; the doctor goes to the existing admin dashboard', () => {
+	test('each role goes to its dashboard; the doctor and the compounder both open the dashboard', () => {
 		expect(ROLE_DASHBOARD.doctor).toBe('/dashboard');
 		expect(ROLE_DASHBOARD.patient).toBe('/patient');
-		expect(ROLE_DASHBOARD.staff).toBe('/staff');
+		expect(ROLE_DASHBOARD.staff).toBe('/dashboard');
 	});
 
 	test('the sign-in address follows the language', () => {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
+	import { rememberLanguage } from '../../lib/i18n/preference';
 	import { ICON_PATHS } from '../../lib/portal/icons';
 	import type { NavItem } from '../../lib/portal/nav';
 	import type { PortalText } from '../../lib/portal/text';
@@ -142,7 +143,7 @@
 					{#if language.code === locale}
 						<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
 					{:else}
-						<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
+						<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} onclick={() => rememberLanguage(language.code)} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
 					{/if}
 				{/each}
 			</div>

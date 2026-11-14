@@ -12,6 +12,7 @@ import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
 import type { FeaturedService } from '../../../lib/store/collections';
 import { SITE_BRAND } from '../../../lib/site/nav';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
@@ -24,7 +25,13 @@ const item = isNew ? undefined : items.find((entry) => entry.id === id);
 const found = Boolean(config && (isNew || item));
 if (!found) Astro.response.status = 404;
 
-const canEdit = editingEnabled();
+const serverEditing = editingEnabled();
+// The doctor may do everything. A compounder may only do what the doctor gave (the server checks it again on every save).
+const user = Astro.locals.user;
+const allow = (method: string, withId: boolean) =>
+	user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, `/api/admin/${Astro.params.collection}${withId ? '/record' : ''}`);
+const canEdit = serverEditing && allow(isNew ? 'POST' : 'PUT', !isNew);
+const canDelete = serverEditing && allow('DELETE', true);
 const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
 const ctx = { services };
 
@@ -79,7 +86,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 								View on site
 							</a>
 						) : null}
-						{!isNew && canEdit ? (
+						{!isNew && canDelete ? (
 							<button
 								type="button"
 								data-delete
@@ -98,7 +105,13 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					</span>
 				</header>
 
-				{!canEdit ? (
+				{serverEditing && !canEdit ? (
+					<p data-no-change-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+						You can look at this, but the doctor has not given you the right to change it.
+					</p>
+				) : null}
+
+				{!serverEditing ? (
 					<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
 						This site is running on a read-only host, so editing is turned off here.
 					</p>

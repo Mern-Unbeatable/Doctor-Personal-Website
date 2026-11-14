@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const PHONES = [
 	{ name: 'Mobile L', width: 425 },
@@ -10,7 +10,7 @@ const PHONES = [
 
 async function openOverview(page: Page, width: number) {
 	await page.setViewportSize({ width, height: 860 });
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');

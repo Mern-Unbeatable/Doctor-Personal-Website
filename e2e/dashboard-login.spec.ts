@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 // Uses the local dev login from .env (see .env.example). Skipped when it is not configured.
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 test.describe('doctor login', () => {
 	test('the dashboard is private: visitors are sent to /login', async ({ page }) => {
 		await page.goto('/dashboard');
 		await expect(page).toHaveURL(/\/login$/);
-		await expect(page.getByRole('heading', { name: 'Doctor Login' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Login', exact: true })).toBeVisible();
 	});
 
 	test('the public site never links to the login or dashboard', async ({ page }) => {
@@ -17,12 +17,12 @@ test.describe('doctor login', () => {
 	});
 
 	test('login is not indexable', async ({ page }) => {
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 	});
 
 	test('a wrong password shows an error and stays on /login', async ({ page }) => {
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', 'definitely-wrong-password');
 		await page.click('[data-login-submit]');
@@ -31,7 +31,7 @@ test.describe('doctor login', () => {
 	});
 
 	test('the right login opens the dashboard, and logout locks it again', async ({ page }) => {
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
@@ -46,7 +46,7 @@ test.describe('doctor login', () => {
 	});
 
 	test('the patient list dropdown switches between Today, Tomorrow and This week without resizing', async ({ page }) => {
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
@@ -74,7 +74,7 @@ test.describe('doctor login', () => {
 
 	test('the consultation card fills its panel down to the bottom padding', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
@@ -95,7 +95,7 @@ test.describe('doctor login', () => {
 			[1920, 1080],
 		] as const) {
 			await page.setViewportSize({ width, height });
-			await page.goto('/login');
+			await page.goto('/login?method=email');
 			await page.fill('input[name=email]', EMAIL);
 			await page.fill('input[name=password]', PASSWORD);
 			await page.click('[data-login-submit]');
@@ -108,7 +108,7 @@ test.describe('doctor login', () => {
 
 	test('on a phone the menu button opens the navigation', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');

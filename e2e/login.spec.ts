@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Login from the public navbar: choose a role, enter a phone number, enter the one-time code (a mock for now), and
- * land on that role's dashboard. Nothing here talks to a server: the sign-in is a front-end demonstration.
+ * land on that role's dashboard. The patient sign-in is a demonstration; the doctor and compounder sign-in is real (see compounder-login.spec.ts).
  */
 const DEMO_OTP = '123456';
-const BD_NUMBER = '01712345678';
+const BD_NUMBER = '01680092067';
 
 /** The sign-in steps are an interactive island: wait until it is ready before using it. */
 async function hydrated(page: Page) {
@@ -90,7 +90,7 @@ test.describe('phone number and code', () => {
 		await page.locator('[data-phone-input]').fill(BD_NUMBER);
 		await page.locator('[data-phone-submit]').click();
 		await expect(page.locator('[data-otp-input]')).toHaveCount(6);
-		await expect(page.locator('[data-otp-number]')).toContainText('1712345678');
+		await expect(page.locator('[data-otp-number]')).toContainText('1680092067');
 		await page.locator('[data-otp-edit-number]').click();
 		await expect(page.locator('[data-phone-input]')).toBeVisible();
 	});
@@ -139,18 +139,18 @@ test.describe('after signing in', () => {
 		await expect(page).toHaveURL(/\/sign-in\/patient$/);
 	});
 
-	test('a registered compounder lands on the staff dashboard', async ({ page }) => {
-		// 01711000001 is the sample compounder the doctor has added
-		await signInAs(page, 'staff', '01711000001');
+	test('the compounder lands on the dashboard, with only what the doctor gave', async ({ page }) => {
+		// 01771771916 is the compounder set in the server settings (.env)
+		await signInAs(page, 'staff', '01771771916');
 		await page.locator('[data-login-continue]').click();
-		await expect(page).toHaveURL(/\/staff$/);
-		await expect(page.locator('[data-mock-dashboard="staff"]')).toBeVisible();
+		await expect(page).toHaveURL(/\/dashboard$/);
+		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-person]')).toHaveText('Compounder');
 	});
 
-	test('the doctor goes straight into the dashboard with the phone number alone (on a local computer)', async ({ page }) => {
+	test('the doctor goes straight into the dashboard with the phone number alone', async ({ page }) => {
 		await page.goto('/sign-in/doctor');
 		await hydrated(page);
-		await page.locator('[data-phone-input]').fill(BD_NUMBER);
+		await page.locator('[data-phone-input]').fill('01680092066');
 		await page.locator('[data-phone-submit]').click();
 		await fillOtp(page, DEMO_OTP);
 		await page.locator('[data-otp-verify]').click();
@@ -158,11 +158,11 @@ test.describe('after signing in', () => {
 		await expect(page).toHaveURL(/\/dashboard$/);
 	});
 
-	test('the patient and staff dashboards need a sign-in', async ({ page }) => {
+	test('the patient and compounder dashboards need a sign-in', async ({ page }) => {
 		await page.goto('/patient');
 		await expect(page).toHaveURL(/\/sign-in\/patient$/);
 		await page.goto('/staff');
-		await expect(page).toHaveURL(/\/sign-in\/staff$/);
+		await expect(page).toHaveURL(/\/login$/);
 	});
 });
 

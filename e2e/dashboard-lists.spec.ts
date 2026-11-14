@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const PAGE_SIZE = 6;
 
 async function signIn(page: Page) {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');

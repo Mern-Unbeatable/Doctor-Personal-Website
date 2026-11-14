@@ -1,46 +1,36 @@
 import { describe, expect, test } from 'vitest';
-import { PERMISSION_MODULES, can } from './permissions';
-import { DEMO_STARTER_PERMISSIONS, SAMPLE_COMPOUNDERS, registerDemoCompounder, upgradeDemoCompounders } from './store';
+import { can, PERMISSION_MODULES } from './permissions';
+import { seedCompounders } from './server-store';
+import { FULL_ACCESS_PERMISSIONS, parseCompounders } from './store';
 
-const NOW = 1_800_000_000_000;
-
-describe('trying the compounder dashboard with your own number (demonstration)', () => {
-	test('the number is added as an active compounder with a small starter access', () => {
-		const result = registerDemoCompounder(SAMPLE_COMPOUNDERS, '+8801680092066', NOW);
-		expect(result.ok).toBe(true);
-		if (!result.ok) return;
-		expect(result.list).toHaveLength(SAMPLE_COMPOUNDERS.length + 1);
-		expect(result.value).toMatchObject({ phone: '+8801680092066', active: true, createdAt: NOW, permissions: DEMO_STARTER_PERMISSIONS });
-		expect(result.value.name.trim()).not.toBe('');
-		// the examples are untouched
-		expect(result.list.slice(0, SAMPLE_COMPOUNDERS.length)).toEqual(SAMPLE_COMPOUNDERS);
+describe('the compounder set in the server settings', () => {
+	test('is the first compounder, active, with every area and action open', () => {
+		const [first, ...others] = seedCompounders({ COMPOUNDER_PHONE: '+8801771771916', COMPOUNDER_EMAIL: 'compounder@gmail.com' });
+		expect(others).toHaveLength(0);
+		expect(first).toMatchObject({ phone: '+8801771771916', email: 'compounder@gmail.com', active: true, permissions: FULL_ACCESS_PERMISSIONS });
+		expect(first!.name.trim()).not.toBe('');
 	});
 
-	test('the demo access has every area the doctor can give, and none of the admin-only areas', () => {
-		for (const module of PERMISSION_MODULES) for (const action of module.actions) expect(can(DEMO_STARTER_PERMISSIONS, module.id, action)).toBe(true);
-		expect(Object.keys(DEMO_STARTER_PERMISSIONS)).toHaveLength(PERMISSION_MODULES.length);
+	test('is nobody when no phone is set', () => {
+		expect(seedCompounders({})).toEqual([]);
+		expect(seedCompounders({ COMPOUNDER_PHONE: '  ' })).toEqual([]);
 	});
 
-	test('an older demo compounder gets the full access, others are untouched', () => {
-		const old = [...SAMPLE_COMPOUNDERS, { id: 'x', name: 'Demo compounder', phone: '+8801680092066', email: '', active: true, permissions: { appointments: ['view'] }, createdAt: 1 }];
-		const next = upgradeDemoCompounders(old);
-		expect(next[2]!.permissions).toEqual(DEMO_STARTER_PERMISSIONS);
-		expect(next.slice(0, 2)).toEqual(SAMPLE_COMPOUNDERS);
+	test('full access has every action of every area the doctor can give', () => {
+		for (const module of PERMISSION_MODULES) for (const action of module.actions) expect(can(FULL_ACCESS_PERMISSIONS, module.id, action)).toBe(true);
+		expect(Object.keys(FULL_ACCESS_PERMISSIONS)).toHaveLength(PERMISSION_MODULES.length);
+	});
+});
+
+describe('reading a saved list of compounders', () => {
+	test('a good list comes back with missing details filled in and permissions cleaned', () => {
+		const list = parseCompounders([{ id: 'a', name: 'A', phone: '+8801700000000', active: true, permissions: { blog: ['view', 'fly'], nothing: ['view'] } }]);
+		expect(list).toEqual([{ id: 'a', name: 'A', phone: '+8801700000000', email: '', active: true, permissions: { blog: ['view'] }, createdAt: 0 }]);
 	});
 
-	test('a number that is already in the list is not added twice', () => {
-		const result = registerDemoCompounder(SAMPLE_COMPOUNDERS, SAMPLE_COMPOUNDERS[0]!.phone, NOW);
-		expect(result.ok).toBe(false);
-	});
-
-	test('something that is not a phone number is refused', () => {
-		expect(registerDemoCompounder(SAMPLE_COMPOUNDERS, 'abc', NOW).ok).toBe(false);
-		expect(registerDemoCompounder(SAMPLE_COMPOUNDERS, '', NOW).ok).toBe(false);
-	});
-
-	test('a number of another country is added too', () => {
-		const result = registerDemoCompounder([], '+919876543210', NOW);
-		expect(result.ok).toBe(true);
-		if (result.ok) expect(result.value.phone).toBe('+919876543210');
+	test('anything that is not a list of compounders is refused', () => {
+		expect(parseCompounders(null)).toBeNull();
+		expect(parseCompounders({})).toBeNull();
+		expect(parseCompounders([{ id: 1 }])).toBeNull();
 	});
 });

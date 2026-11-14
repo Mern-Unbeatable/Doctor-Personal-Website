@@ -1,6 +1,7 @@
 ---
 import DashboardIcon from './DashboardIcon.astro';
 import { DASHBOARD_DOCTOR, DASHBOARD_NAV, NAV_GROUPS } from '../../lib/dashboard/content';
+import { mayOpenDashboardPath } from '../../lib/staff/dashboard-access';
 
 interface Props {
 	currentPath: string;
@@ -10,6 +11,13 @@ interface Props {
 
 const { currentPath, collapsible = false } = Astro.props;
 const path = currentPath.replace(/\/$/, '') || '/';
+
+// The doctor sees everything. A compounder sees only the areas the doctor gave, so the menu never offers a closed door.
+const user = Astro.locals.user;
+const isCompounder = user?.role === 'compounder';
+const navItems = isCompounder ? DASHBOARD_NAV.filter((item) => mayOpenDashboardPath(user.permissions, item.href)) : DASHBOARD_NAV;
+const navGroups = NAV_GROUPS.filter((group) => navItems.some((item) => item.group === group));
+const person = isCompounder ? { name: user.name, role: 'Compounder dashboard' } : { name: DASHBOARD_DOCTOR.name, role: DASHBOARD_DOCTOR.role };
 
 /** An item is active on its own page and on every page below it (edit forms, for example). */
 const isActive = (href: string) => (href === '/dashboard' ? path === href : path === href || path.startsWith(`${href}/`));
@@ -36,30 +44,42 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 				</button>
 			) : null
 		}
-		<img
-			src={DASHBOARD_DOCTOR.avatar}
-			alt=""
-			width="96"
-			height="96"
-			data-dashboard-avatar
-			class="size-20 rounded-full object-cover object-top ring-4 ring-mist lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
-		/>
+		{
+			isCompounder ? (
+				<span
+					data-dashboard-avatar
+					aria-hidden="true"
+					class="grid size-20 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
+				>
+					<DashboardIcon name="users" class="size-9 lg:in-data-[sidebar=collapsed]:size-5" />
+				</span>
+			) : (
+				<img
+					src={DASHBOARD_DOCTOR.avatar}
+					alt=""
+					width="96"
+					height="96"
+					data-dashboard-avatar
+					class="size-20 rounded-full object-cover object-top ring-4 ring-mist lg:in-data-[sidebar=collapsed]:size-11 lg:in-data-[sidebar=collapsed]:ring-2"
+				/>
+			)
+		}
 		<div class:list={['leading-tight', HIDE_WHEN_COLLAPSED]}>
-			<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
-			<p class="m-0 text-sm text-muted">{DASHBOARD_DOCTOR.role}</p>
+			<p data-dashboard-person class="m-0 font-display text-lg font-semibold text-ink">{person.name}</p>
+			<p class="m-0 text-sm text-muted">{person.role}</p>
 		</div>
 	</div>
 
 	<nav aria-label="Dashboard" data-dashboard-nav class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain">
 		{
-			NAV_GROUPS.map((group) => (
+			navGroups.map((group) => (
 				<div class="flex flex-col gap-0.5">
 					<p class:list={['m-0 px-3 pb-0.5 text-[0.68rem] font-medium uppercase tracking-wider text-muted', HIDE_WHEN_COLLAPSED]}>{group}</p>
 					<div
 						aria-hidden="true"
 						class="mx-3 hidden border-t border-line lg:in-data-[sidebar=collapsed]:mb-1 lg:in-data-[sidebar=collapsed]:block"
 					/>
-					{DASHBOARD_NAV.filter((item) => item.group === group).map((item) => {
+					{navItems.filter((item) => item.group === group).map((item) => {
 						const active = isActive(item.href);
 						return (
 							<a

@@ -2,6 +2,15 @@ import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'no
 
 /** Server-only helpers for the doctor's private dashboard login. */
 
+/** The doctor (admin) or the doctor's assistant (compounder). */
+export type Role = 'admin' | 'compounder';
+export interface SessionUser {
+	email: string;
+	role: Role;
+	/** The compounder's phone number, with the country code. */
+	phone?: string;
+}
+
 export const SESSION_COOKIE = 'dr_session';
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 8;
 const MIN_SECRET_LENGTH = 32;
@@ -78,16 +87,13 @@ export function signSession(
 	secret: string,
 	nowMs = Date.now(),
 	maxAgeSeconds = SESSION_MAX_AGE_SECONDS,
+	who: { role?: Role; phone?: string } = {},
 ): string {
-	const payload = Buffer.from(JSON.stringify({ email, exp: nowMs + maxAgeSeconds * 1000 })).toString('base64url');
+	const payload = Buffer.from(JSON.stringify({ email, role: who.role ?? 'admin', phone: who.phone, exp: nowMs + maxAgeSeconds * 1000 })).toString('base64url');
 	return `${payload}.${sign(payload, secret)}`;
 }
 
-export function verifySession(
-	token: string | undefined,
-	secret: string,
-	nowMs = Date.now(),
-): { email: string } | null {
+export function verifySession(token: string | undefined, secret: string, nowMs = Date.now()): SessionUser | null {
 	if (!token) return null;
 	const [payload, signature, extra] = token.split('.');
 	if (!payload || !signature || extra !== undefined) return null;
@@ -95,9 +101,11 @@ export function verifySession(
 	const given = Buffer.from(signature);
 	if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
 	try {
-		const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { email?: unknown; exp?: unknown };
+		const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { email?: unknown; role?: unknown; phone?: unknown; exp?: unknown };
 		if (typeof data.email !== 'string' || typeof data.exp !== 'number' || data.exp <= nowMs) return null;
-		return { email: data.email };
+		// A session made before compounders existed had no role: it was the doctor's.
+		const role: Role = data.role === 'compounder' ? 'compounder' : 'admin';
+		return { email: data.email, role, ...(typeof data.phone === 'string' ? { phone: data.phone } : {}) };
 	} catch {
 		return null;
 	}

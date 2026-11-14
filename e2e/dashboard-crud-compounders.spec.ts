@@ -1,0 +1,293 @@
+import { existsSync, readdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+/**
+ * The doctor manages the compounder, and the compounder works in the real dashboard with exactly what was given.
+ * The compounder list is saved on the server, so these tests run one at a time (the name starts with dashboard-crud)
+ * and the list goes back to the one from the server settings (.env) before each test and at the end.
+ */
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
+const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
+const DEMO_OTP = '123456';
+const COMPOUNDER_NUMBER = '01771771916';
+const HEADER = { 'X-Requested-With': 'dashboard' };
+
+const dataDir = path.join(process.cwd(), 'data');
+const compounderFile = path.join(dataDir, 'compounders.json');
+const filesBefore = new Set(existsSync(dataDir) ? readdirSync(dataDir) : []);
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(() => rmSync(compounderFile, { force: true }));
+test.afterAll(() => {
+	if (!existsSync(dataDir)) return;
+	for (const file of readdirSync(dataDir)) if (!filesBefore.has(file)) rmSync(path.join(dataDir, file), { force: true });
+});
+
+async function doctorSignIn(page: Page) {
+	await page.goto('/login?method=email');
+	await page.fill('input[name=email]', EMAIL);
+	await page.fill('input[name=password]', PASSWORD);
+	await page.click('[data-login-submit]');
+	await expect(page).toHaveURL(/\/dashboard$/);
+}
+
+async function openCompounders(page: Page) {
+	await page.goto('/dashboard/compounders');
+	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+}
+
+async function openProfile(page: Page) {
+	await openCompounders(page);
+	await page.locator('[data-compounder-row]').first().locator('[data-compounder-open]').click();
+}
+
+/** A second browser window for the compounder, signed in with the phone number. */
+async function compounderWindow(browser: Browser): Promise<Page> {
+	const page = await (await browser.newContext()).newPage();
+	await page.goto('/login');
+	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+	await page.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
+	await page.locator('[data-phone-submit]').click();
+	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
+	await page.locator('[data-otp-verify]').click();
+	await page.locator('[data-login-continue]').click();
+	await expect(page).toHaveURL(/\/dashboard$/);
+	return page;
+}
+
+const box = (page: Page, key: string) => page.locator(`[data-compounder-profile] [data-permission="${key}"]`);
+const menuOf = async (page: Page) => (await page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]').allTextContents()).map((name) => name.trim());
+
+test.describe('compounders: list, add, edit', () => {
+	test.beforeEach(async ({ page }) => {
+		await doctorSignIn(page);
+		await openCompounders(page);
+	});
+
+	test('shows the compounder from the server settings, active', async ({ page }) => {
+		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
+		await expect(page.locator('[data-compounder-row]')).toContainText('+8801771771916');
+		await expect(page.locator('[data-compounder-status]')).toHaveAttribute('data-active', 'true');
+	});
+
+	test('a new compounder needs a name and a real phone number', async ({ page }) => {
+		await page.locator('[data-compounder-add]').click();
+		await page.locator('[data-compounder-save]').click();
+		await expect(page.locator('[data-compounder-error="name"]')).toBeVisible();
+		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
+		await page.locator('[data-compounder-form] [name=name]').fill('Test Person');
+		await page.locator('[data-compounder-form] [name=phone]').fill('12');
+		await page.locator('[data-compounder-form] [name=email]').fill('nope');
+		await page.locator('[data-compounder-save]').click();
+		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
+		await expect(page.locator('[data-compounder-error="email"]')).toBeVisible();
+		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
+	});
+
+	test('a valid compounder is added with no access, saved on the server and still there after a reload', async ({ page }) => {
+		await page.locator('[data-compounder-add]').click();
+		await page.locator('[data-compounder-form] [name=name]').fill('Tania Akter');
+		await page.locator('[data-compounder-form] [name=phone]').fill('01811223344');
+		await page.locator('[data-compounder-save]').click();
+		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
+		const row = page.locator('[data-compounder-row]', { hasText: 'Tania Akter' });
+		await expect(row).toContainText('+8801811223344');
+		await expect(row.locator('[data-compounder-access-count]')).toHaveText('0');
+
+		await openCompounders(page);
+		await expect(page.locator('[data-compounder-row]', { hasText: 'Tania Akter' })).toHaveCount(1);
+	});
+
+	test('the same phone number cannot be added twice', async ({ page }) => {
+		await page.locator('[data-compounder-add]').click();
+		await page.locator('[data-compounder-form] [name=name]').fill('Copy Cat');
+		await page.locator('[data-compounder-form] [name=phone]').fill(COMPOUNDER_NUMBER);
+		await page.locator('[data-compounder-save]').click();
+		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
+		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
+	});
+
+	test('a compounder can be renamed and keeps the access and status they had', async ({ page }) => {
+		const row = page.locator('[data-compounder-row]').first();
+		const before = await row.locator('[data-compounder-access-count]').textContent();
+		await row.locator('[data-compounder-edit]').click();
+		await page.locator('[data-compounder-form] [name=name]').fill('Renamed Person');
+		await page.locator('[data-compounder-save]').click();
+		await expect(page.locator('[data-compounder-row]').first()).toContainText('Renamed Person');
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText(before!);
+	});
+
+	test('active and inactive can be switched, and the server remembers it', async ({ page }) => {
+		await page.locator('[data-compounder-row]').first().locator('[data-compounder-open]').click();
+		await page.locator('[data-compounder-profile] [data-compounder-active]').click();
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-status]')).toHaveAttribute('data-active', 'false');
+		await openCompounders(page);
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-status]')).toHaveAttribute('data-active', 'false');
+	});
+});
+
+test.describe('compounders: permissions', () => {
+	test.beforeEach(async ({ page }) => {
+		await doctorSignIn(page);
+		await openProfile(page);
+	});
+
+	test('every area the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
+		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents']) {
+			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${module}"]`), module).toBeVisible();
+		}
+		for (const area of ['settings', 'finance', 'compounders', 'account']) {
+			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${area}"]`), area).toHaveCount(0);
+		}
+	});
+
+	test('the compounder from the settings starts with every area and action open', async ({ page }) => {
+		for (const key of ['blog:view', 'blog:create', 'blog:edit', 'blog:delete', 'blog:publish', 'faq:add', 'appointments:manage', 'fees:manage']) await expect(box(page, key), key).toBeChecked();
+	});
+
+	test('taking viewing away takes the whole area away, and the server remembers it', async ({ page }) => {
+		await box(page, 'faq:view').uncheck();
+		await expect(box(page, 'faq:edit')).not.toBeChecked();
+		await openProfile(page);
+		await expect(box(page, 'faq:view')).not.toBeChecked();
+		await expect(box(page, 'faq:edit')).not.toBeChecked();
+	});
+
+	test('a whole area can be switched off and on again (viewing only)', async ({ page }) => {
+		const toggle = page.locator('[data-compounder-profile] [data-permission-module="packages"]');
+		await toggle.uncheck();
+		await expect(box(page, 'packages:view')).not.toBeChecked();
+		await toggle.check();
+		await expect(box(page, 'packages:view')).toBeChecked();
+		await expect(box(page, 'packages:update')).not.toBeChecked();
+	});
+
+	test('an action an area does not offer has no box', async ({ page }) => {
+		await expect(box(page, 'fees:delete')).toHaveCount(0);
+		await expect(box(page, 'fees:manage')).toHaveCount(1);
+	});
+});
+
+test.describe('what the doctor gives is what the compounder gets', () => {
+	test('with everything open the menu has every content area and the compounder can reach them', async ({ browser }) => {
+		const staff = await compounderWindow(browser);
+		const names = await menuOf(staff);
+		for (const open of ['Appointments', 'Patients', 'Patient Care', 'Blog', 'Case Studies', 'Services', 'Home Services', 'Expertise', 'Fees', 'Chambers', 'Reviews', 'FAQ']) expect(names).toContain(open);
+		for (const path of ['/dashboard/blog', '/dashboard/faq', '/dashboard/chambers', '/dashboard/reviews']) expect((await staff.goto(path))?.status(), path).toBe(200);
+	});
+
+	test('taking Blog away removes it from the menu, shows the no-access screen and refuses the API', async ({ page, browser }) => {
+		const staff = await compounderWindow(browser);
+		expect(await menuOf(staff)).toContain('Blog');
+
+		await doctorSignIn(page);
+		await openProfile(page);
+		await box(page, 'blog:view').uncheck();
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+
+		await staff.goto('/dashboard');
+		expect(await menuOf(staff)).not.toContain('Blog');
+		expect(await menuOf(staff)).toContain('FAQ');
+		expect((await staff.goto('/dashboard/blog'))?.status()).toBe(403);
+		await expect(staff.locator('[data-dashboard-page-header] h1')).toHaveText('You do not have access to this area');
+		expect((await staff.request.get('/api/admin/blog')).status()).toBe(403);
+		expect((await staff.request.post('/api/admin/blog', { data: {}, headers: HEADER })).status()).toBe(403);
+	});
+
+	test('without Delete the compounder has no delete button and the server refuses a delete; Create and Edit still work', async ({ page, browser }) => {
+		await doctorSignIn(page);
+		await openProfile(page);
+		await box(page, 'blog:delete').uncheck();
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+
+		const staff = await compounderWindow(browser);
+		await staff.goto('/dashboard/blog');
+		await expect(staff.locator('[data-new-record]')).toBeVisible();
+		await expect(staff.locator('[data-record-row]').first().locator('[data-edit]')).toBeVisible();
+		await expect(staff.locator('[data-delete]')).toHaveCount(0);
+		expect((await staff.request.delete('/api/admin/blog/any-post', { headers: HEADER })).status()).toBe(403);
+	});
+
+	test('with view only the compounder can read but not add, change or delete', async ({ page, browser }) => {
+		await doctorSignIn(page);
+		await openProfile(page);
+		for (const action of ['create', 'edit', 'delete', 'publish']) await box(page, `blog:${action}`).uncheck();
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+
+		const staff = await compounderWindow(browser);
+		await staff.goto('/dashboard/blog');
+		await expect(staff.locator('[data-record-row]').first()).toBeVisible();
+		await expect(staff.locator('[data-new-record], [data-edit], [data-delete]')).toHaveCount(0);
+		expect((await staff.request.post('/api/admin/blog', { data: {}, headers: HEADER })).status()).toBe(403);
+		const first = await staff.locator('[data-record-row] [data-edit]').count();
+		expect(first).toBe(0);
+	});
+
+	test('a compounder who adds and edits a blog post changes the real website', async ({ page, browser }) => {
+		const unique = `Staff ${Date.now().toString(36)}`;
+		const lead = `${unique} Winter Care:`;
+		const staff = await compounderWindow(browser);
+		await staff.goto('/dashboard/blog/new');
+		await staff.fill('[data-field][data-key="titleLead"] [data-input]', lead);
+		await staff.fill('[data-field][data-key="titleRest"] [data-input]', 'Stay Well');
+		await staff.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
+		await staff.fill('[data-field][data-key="readTime"] [data-input]', '2 min read');
+		const image = staff.locator('[data-field][data-key="image"]');
+		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
+			el.value = '/assets/article-diabetes.webp';
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+		await image.locator('[data-image-alt]').fill('A doctor talking about winter care');
+		await staff.fill('[data-field][data-key="intro"] [data-input]', 'Keep warm and keep taking your medicine.');
+		await staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
+		const section = staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
+		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
+		await section.locator('[data-field][data-key="body"] [data-input]').fill('Cold weather raises blood pressure.');
+		await staff.click('[data-save]');
+		await expect(staff).toHaveURL(/\/dashboard\/blog$/);
+		await expect(staff.locator('[data-record-row]').first()).toContainText(lead);
+
+		// the public website shows it, the same as when the doctor adds a post
+		await page.goto('/blog');
+		await expect(page.locator('[data-blog-card]').first()).toContainText('Winter Care');
+
+		// and the compounder can edit it
+		await staff.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
+		await staff.fill('[data-field][data-key="intro"] [data-input]', 'Updated by the compounder.');
+		await staff.click('[data-save]');
+		await expect(staff).toHaveURL(/\/dashboard\/blog$/);
+		await doctorSignIn(page);
+		await page.goto('/dashboard/blog');
+		await page.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
+		await expect(page.locator('[data-field][data-key="intro"] [data-input]')).toHaveValue('Updated by the compounder.');
+	});
+
+	test('switching the compounder off ends their access at once', async ({ page, browser }) => {
+		const staff = await compounderWindow(browser);
+		await doctorSignIn(page);
+		await openProfile(page);
+		await page.locator('[data-compounder-profile] [data-compounder-active]').click();
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await staff.goto('/dashboard/blog');
+		await expect(staff).toHaveURL(/\/login$/);
+		expect((await staff.request.get('/api/admin/blog')).status()).toBe(401);
+	});
+
+	test('a switched-off compounder is told so at sign-in', async ({ page, browser }) => {
+		await doctorSignIn(page);
+		await openProfile(page);
+		await page.locator('[data-compounder-profile] [data-compounder-active]').click();
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+
+		const other = await (await browser.newContext()).newPage();
+		await other.goto('/login');
+		await other.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await other.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
+		await other.locator('[data-phone-submit]').click();
+		for (const [index, digit] of [...DEMO_OTP].entries()) await other.locator('[data-otp-input]').nth(index).fill(digit);
+		await other.locator('[data-otp-verify]').click();
+		await expect(other.locator('[data-otp-server-error]')).toContainText('switched off');
+	});
+});

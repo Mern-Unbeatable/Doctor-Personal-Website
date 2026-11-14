@@ -4,14 +4,14 @@ import { expect, test } from '@playwright/test';
  * The doctor dashboard sidebar uses the height of the window: the menu is compact on a short window (no scrolling) and
  * airy on a tall one (no big empty space between the last menu item and Log out).
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const HEIGHTS = [800, 900, 960, 1080, 1200];
 const MAX_EMPTY_SPACE = 90;
 const MIN_ITEM_HEIGHT = 28;
 
 test('the menu fills the sidebar at every window height: no scrolling, no big empty gap, and room to breathe', async ({ page }) => {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');
@@ -44,7 +44,7 @@ test('the menu fills the sidebar at every window height: no scrolling, no big em
 });
 
 test('on a tall window the items are clearly roomier than on a short one', async ({ page }) => {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');

@@ -4,8 +4,6 @@
 	import { PERMISSION_MODULES, accessibleModules, can, setAction, setModule, type ActionId, type ModuleId } from '../../lib/staff/permissions';
 	import {
 		addCompounder,
-		loadCompounders,
-		saveCompounders,
 		setCompounderActive,
 		setCompounderPermissions,
 		updateCompounder,
@@ -14,7 +12,14 @@
 		type CompounderInput,
 	} from '../../lib/staff/store';
 
-	/** Compounders and what each may do. Kept in this browser for now (see lib/staff/store.ts). */
+	/** Compounders and what each may do. Saved on the server, so it decides what a compounder can open and change. */
+	interface Props {
+		/** The list the server has now. */
+		initial: Compounder[];
+	}
+
+	let { initial }: Props = $props();
+
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20';
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60';
@@ -22,7 +27,8 @@
 	const EMPTY_INPUT: CompounderInput = { name: '', countryCode: DEFAULT_COUNTRY_CODE, phone: '', email: '' };
 	const SAVED_NOTE_MS = 2500;
 
-	let list = $state<Compounder[]>(loadCompounders(localStorage));
+	let list = $state<Compounder[]>(initial);
+	let saveFailed = $state(false);
 	let editing = $state<{ id: string | null; input: CompounderInput } | null>(null);
 	let errors = $state<CompounderErrors>({});
 	let openId = $state<string | null>(null);
@@ -31,9 +37,28 @@
 
 	const opened = $derived(list.find((item) => item.id === openId));
 
-	function commit(next: Compounder[]) {
+	async function persist(next: Compounder[]): Promise<boolean> {
+		try {
+			const response = await fetch('/api/admin/compounders', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
+				body: JSON.stringify({ compounders: next }),
+			});
+			return response.ok;
+		} catch {
+			return false;
+		}
+	}
+
+	async function commit(next: Compounder[]) {
+		const before = list;
 		list = next;
-		saveCompounders(localStorage, next);
+		saveFailed = false;
+		if (!(await persist(next))) {
+			list = before;
+			saveFailed = true;
+			return;
+		}
 		savedNote = true;
 		clearTimeout(noteTimer);
 		noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
@@ -161,6 +186,7 @@
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h3 class="m-0 font-display text-base font-semibold text-ink">What this person can do</h3>
 				<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
+				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
 			</div>
 
 			<div class="grid gap-3 min-[1200px]:grid-cols-2">

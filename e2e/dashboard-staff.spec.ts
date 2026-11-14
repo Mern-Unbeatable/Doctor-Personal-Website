@@ -2,15 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Finance and Compounder management in the doctor dashboard.
- * Both use sample data kept in the browser (the finance figures are generated; the compounders and their access are
- * saved in this browser), so nothing here touches the website data.
+ * The finance figures are generated sample data. The compounder list is saved on the server, so the tests that change it
+ * are in dashboard-crud-compounders.spec.ts, which runs alone.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 async function signIn(page: Page) {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');
@@ -123,134 +123,6 @@ test.describe('finance', () => {
 		expect(week).toBeLessThanOrEqual(month);
 		expect(week).toBe(money(await page.locator('[data-finance-card="week"] [data-finance-amount]').textContent()));
 		expect(today).toBe(money(await page.locator('[data-finance-card="today"] [data-finance-amount]').textContent()));
-	});
-});
-
-test.describe('compounders: list, add, edit', () => {
-	test.beforeEach(async ({ page }) => {
-		await signIn(page);
-		await open(page, '/dashboard/compounders');
-	});
-
-	test('shows the sample compounders, one active and one not', async ({ page }) => {
-		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
-		await expect(page.locator('[data-compounder-status][data-active="true"]')).toHaveCount(1);
-		await expect(page.locator('[data-compounder-status][data-active="false"]')).toHaveCount(1);
-	});
-
-	test('a new compounder needs a name and a real phone number', async ({ page }) => {
-		await page.locator('[data-compounder-add]').click();
-		await page.locator('[data-compounder-save]').click();
-		await expect(page.locator('[data-compounder-error="name"]')).toBeVisible();
-		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
-		await page.locator('[data-compounder-form] [name=name]').fill('Test Person');
-		await page.locator('[data-compounder-form] [name=phone]').fill('12');
-		await page.locator('[data-compounder-form] [name=email]').fill('nope');
-		await page.locator('[data-compounder-save]').click();
-		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
-		await expect(page.locator('[data-compounder-error="email"]')).toBeVisible();
-		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
-	});
-
-	test('a valid compounder is added, starts with no access and is still there after a reload', async ({ page }) => {
-		await page.locator('[data-compounder-add]').click();
-		await page.locator('[data-compounder-form] [name=name]').fill('Tania Akter');
-		await page.locator('[data-compounder-form] [name=phone]').fill('01811223344');
-		await page.locator('[data-compounder-save]').click();
-		await expect(page.locator('[data-compounder-row]')).toHaveCount(3);
-		const row = page.locator('[data-compounder-row]', { hasText: 'Tania Akter' });
-		await expect(row).toContainText('+8801811223344');
-		await expect(row.locator('[data-compounder-status]')).toHaveAttribute('data-active', 'true');
-		await expect(row.locator('[data-compounder-access-count]')).toHaveText('0');
-
-		await open(page, '/dashboard/compounders');
-		await expect(page.locator('[data-compounder-row]', { hasText: 'Tania Akter' })).toHaveCount(1);
-	});
-
-	test('the same phone number cannot be added twice', async ({ page }) => {
-		const phone = (await page.locator('[data-compounder-row]').first().locator('[data-compounder-phone]').textContent())!.replace('+880', '0');
-		await page.locator('[data-compounder-add]').click();
-		await page.locator('[data-compounder-form] [name=name]').fill('Copy Cat');
-		await page.locator('[data-compounder-form] [name=phone]').fill(phone);
-		await page.locator('[data-compounder-save]').click();
-		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
-		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
-	});
-
-	test('a compounder can be edited, and keeps the access and status they had', async ({ page }) => {
-		const row = page.locator('[data-compounder-row]').first();
-		const before = await row.locator('[data-compounder-access-count]').textContent();
-		await row.locator('[data-compounder-edit]').click();
-		await page.locator('[data-compounder-form] [name=name]').fill('Renamed Person');
-		await page.locator('[data-compounder-save]').click();
-		await expect(page.locator('[data-compounder-row]').first()).toContainText('Renamed Person');
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText(before!);
-	});
-
-	test('active and inactive can be switched, and it is remembered', async ({ page }) => {
-		const row = page.locator('[data-compounder-row]').first();
-		const was = await row.locator('[data-compounder-status]').getAttribute('data-active');
-		await row.locator('[data-compounder-open]').click();
-		await page.locator('[data-compounder-profile] [data-compounder-active]').click();
-		await expect(row.locator('[data-compounder-status]')).toHaveAttribute('data-active', was === 'true' ? 'false' : 'true');
-		await open(page, '/dashboard/compounders');
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-status]')).toHaveAttribute('data-active', was === 'true' ? 'false' : 'true');
-	});
-});
-
-test.describe('compounders: permissions', () => {
-	test.beforeEach(async ({ page }) => {
-		await signIn(page);
-		await open(page, '/dashboard/compounders');
-		await page.locator('[data-compounder-row]').first().locator('[data-compounder-open]').click();
-	});
-
-	const box = (page: Page, key: string) => page.locator(`[data-compounder-profile] [data-permission="${key}"]`);
-
-	test('every module the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
-		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents']) {
-			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${module}"]`), module).toBeVisible();
-		}
-		for (const area of ['settings', 'finance', 'compounders', 'account']) {
-			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${area}"]`), area).toHaveCount(0);
-		}
-	});
-
-	test('the first sample may create and edit blog posts but not publish or delete them', async ({ page }) => {
-		await expect(box(page, 'blog:view')).toBeChecked();
-		await expect(box(page, 'blog:create')).toBeChecked();
-		await expect(box(page, 'blog:edit')).toBeChecked();
-		await expect(box(page, 'blog:publish')).not.toBeChecked();
-		await expect(box(page, 'blog:delete')).not.toBeChecked();
-	});
-
-	test('giving one action also gives viewing; taking viewing away takes the whole module away; it is remembered', async ({ page }) => {
-		await box(page, 'faq:edit').check();
-		await expect(box(page, 'faq:view')).toBeChecked();
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).not.toHaveText('0');
-
-		await open(page, '/dashboard/compounders');
-		await page.locator('[data-compounder-row]').first().locator('[data-compounder-open]').click();
-		await expect(box(page, 'faq:edit')).toBeChecked();
-
-		await box(page, 'faq:view').uncheck();
-		await expect(box(page, 'faq:edit')).not.toBeChecked();
-	});
-
-	test('a whole module can be switched on (viewing only) and off', async ({ page }) => {
-		const toggle = page.locator('[data-compounder-profile] [data-permission-module="packages"]');
-		await toggle.check();
-		await expect(box(page, 'packages:view')).toBeChecked();
-		await expect(box(page, 'packages:update')).not.toBeChecked();
-		await box(page, 'packages:update').check();
-		await toggle.uncheck();
-		await expect(box(page, 'packages:view')).not.toBeChecked();
-		await expect(box(page, 'packages:update')).not.toBeChecked();
-	});
-
-	test('an action a module does not offer has no box', async ({ page }) => {
-		await expect(box(page, 'fees:delete')).toHaveCount(0);
-		await expect(box(page, 'fees:manage')).toHaveCount(1);
 	});
 });
 

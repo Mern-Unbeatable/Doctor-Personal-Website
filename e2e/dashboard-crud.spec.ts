@@ -9,7 +9,7 @@ import sharp from 'sharp';
  * are removed at the end so the repository is left exactly as it was found.
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 const dataDir = path.join(process.cwd(), 'data');
@@ -29,7 +29,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');

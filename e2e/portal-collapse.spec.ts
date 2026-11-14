@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** The patient and compounder sidebars collapse to icons, like the sidebar of the doctor dashboard. */
+/** The patient sidebar collapses to icons, like the sidebar of the doctor dashboard. */
 const DEMO_OTP = '123456';
 
-async function signIn(page: Page, role: 'patient' | 'staff', number: string) {
+async function signIn(page: Page, role: 'patient', number: string) {
 	await page.goto(`/sign-in/${role}`);
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-phone-input]').fill(number);
@@ -17,7 +17,7 @@ async function signIn(page: Page, role: 'patient' | 'staff', number: string) {
 test.describe('collapsing the sidebar', () => {
 	test('a button collapses the sidebar to icons, it is remembered after a reload, and it expands again', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'patient', '01712345678');
+		await signIn(page, 'patient', '01680092067');
 		const sidebar = page.locator('[data-portal-sidebar]');
 		const toggle = page.locator('[data-portal-sidebar-toggle]');
 		await expect(toggle).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('collapsing the sidebar', () => {
 
 	test('the main area uses the room that is freed, and nothing sideways appears', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'staff', '01711000001');
+		await signIn(page, 'patient', '01680092067');
 		const before = (await page.locator('[data-portal-main]').boundingBox())!.width;
 		await page.locator('[data-portal-sidebar-toggle]').click();
 		await expect.poll(async () => (await page.locator('[data-portal-main]').boundingBox())!.width).toBeGreaterThan(before + 150);
@@ -56,7 +56,7 @@ test.describe('collapsing the sidebar', () => {
 
 	test('sign out stays reachable when the sidebar is collapsed', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await signIn(page, 'patient', '01712345678');
+		await signIn(page, 'patient', '01680092067');
 		await page.locator('[data-portal-sidebar-toggle]').click();
 		await expect(page.locator('[data-mock-sign-out]')).toBeVisible();
 		await page.locator('[data-mock-sign-out]').click();
@@ -65,7 +65,7 @@ test.describe('collapsing the sidebar', () => {
 
 	test('on a phone there is no collapse button, because the menu is a strip of tabs', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
-		await signIn(page, 'patient', '01712345678');
+		await signIn(page, 'patient', '01680092067');
 		await expect(page.locator('[data-portal-sidebar-toggle]')).toBeHidden();
 	});
 });

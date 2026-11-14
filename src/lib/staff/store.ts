@@ -89,24 +89,8 @@ export function addCompounder(list: readonly Compounder[], input: CompounderInpu
 	return { ok: true, list: [...list, value], value };
 }
 
-/** A number added in the demonstration gets every area the doctor can give, with every action. The doctor can take any of it away. */
-export const DEMO_STARTER_PERMISSIONS: Permissions = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, [...module.actions]]));
-
-/** A demo compounder saved before the access was widened gets the full demo access too. */
-export function upgradeDemoCompounders(list: readonly Compounder[]): Compounder[] {
-	return list.map((item) => (item.name === DEMO_NAME ? { ...item, permissions: cleanPermissions(DEMO_STARTER_PERMISSIONS) } : item));
-}
-const DEMO_NAME = 'Demo compounder';
-
-const E164_PATTERN = /^\+\d{8,15}$/;
-
-/** DEMONSTRATION ONLY: adds the number the person signed in with as an active compounder with a small starter access. */
-export function registerDemoCompounder(list: readonly Compounder[], phoneE164: string, now: number): CompounderResult {
-	if (!E164_PATTERN.test(phoneE164)) return { ok: false, errors: { phone: 'This phone number does not look right.' } };
-	if (list.some((item) => item.phone === phoneE164)) return { ok: false, errors: { phone: 'This phone number is already used.' } };
-	const value: Compounder = { id: newId(), name: DEMO_NAME, phone: phoneE164, email: '', active: true, permissions: cleanPermissions(DEMO_STARTER_PERMISSIONS), createdAt: now };
-	return { ok: true, list: [...list, value], value };
-}
+/** The access a compounder starts with: every area the doctor can give, with every action. The doctor takes away what is not wanted. */
+export const FULL_ACCESS_PERMISSIONS: Permissions = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, [...module.actions]]));
 
 export function updateCompounder(list: readonly Compounder[], id: string, input: CompounderInput): CompounderResult {
 	const checked = validateCompounder(input, list, id);
@@ -129,14 +113,18 @@ function isCompounder(value: unknown): value is Compounder {
 	return !!item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.phone === 'string' && typeof item.active === 'boolean';
 }
 
+/** The list when it is a well-formed list of compounders, otherwise null. Missing optional fields are filled in. */
+export function parseCompounders(value: unknown): Compounder[] | null {
+	if (!Array.isArray(value) || !value.every(isCompounder)) return null;
+	return value.map((item) => ({ ...item, email: item.email ?? '', createdAt: item.createdAt ?? 0, permissions: cleanPermissions(item.permissions) }));
+}
+
 /** The saved list, or the examples when nothing usable is saved. An empty saved list stays empty. */
 export function loadCompounders(storage: StorageLike): Compounder[] {
 	try {
 		const text = storage.getItem(COMPOUNDER_STORAGE_KEY);
 		if (text === null) return [...SAMPLE_COMPOUNDERS];
-		const parsed: unknown = JSON.parse(text);
-		if (!Array.isArray(parsed) || !parsed.every(isCompounder)) return [...SAMPLE_COMPOUNDERS];
-		return parsed.map((item) => ({ ...item, email: item.email ?? '', createdAt: item.createdAt ?? 0, permissions: cleanPermissions(item.permissions) }));
+		return parseCompounders(JSON.parse(text)) ?? [...SAMPLE_COMPOUNDERS];
 	} catch {
 		return [...SAMPLE_COMPOUNDERS];
 	}

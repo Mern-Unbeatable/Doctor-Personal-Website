@@ -4,11 +4,11 @@ import { expect, test, type Page } from '@playwright/test';
  * List fields in the dashboard (for example "What is included" of a fee plan): one input per item, an "Add item"
  * button and a remove button on every row. Nothing is saved here, so the website data is not touched.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 async function signIn(page: Page) {
-	await page.goto('/login');
+	await page.goto('/login?method=email');
 	await page.fill('input[name=email]', EMAIL);
 	await page.fill('input[name=password]', PASSWORD);
 	await page.click('[data-login-submit]');

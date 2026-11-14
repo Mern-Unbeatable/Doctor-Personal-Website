@@ -1,29 +1,57 @@
 import type { APIRoute } from 'astro';
+import { resolvePhoneLogin } from '../../../lib/auth/phone-login';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
-import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, signSession } from '../../../lib/auth/session';
-import { phoneLoginAllowed } from '../../../lib/auth-ui/doctor-login';
+import { createRateLimiter, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, signSession } from '../../../lib/auth/session';
+import { readCompounders } from '../../../lib/staff/server-store';
 import { isDashboardRequest, json, jsonError, MAX_PUBLIC_BODY, readJson } from '../../../lib/store/http';
 
 export const prerender = false;
 
+const MAX_FAILURES = 10;
+const WINDOW_MS = 15 * 60 * 1000;
+const limiter = (globalThis as { __phoneLimiter?: ReturnType<typeof createRateLimiter> }).__phoneLimiter ??= createRateLimiter(MAX_FAILURES, WINDOW_MS);
+
+const REFUSALS = {
+	code: 'That code is not right.',
+	unregistered: 'This number is not registered.',
+	inactive: 'This account is switched off. Ask the doctor to turn it on.',
+} as const;
+
 /**
- * Doctor sign-in by phone number, for your own computer only (see lib/auth-ui/doctor-login.ts). On a live site this
- * always answers 403 and the doctor uses the email and password page.
+ * Sign in with a phone number and the code. The doctor's number (DOCTOR_PHONE) opens the doctor dashboard and an active
+ * compounder's number opens the compounder dashboard. Anyone else is refused. The patient sign-in is not here: it is
+ * still a demonstration.
  */
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
-	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { phone?: unknown } | undefined;
+	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { phone?: unknown; code?: unknown; audience?: unknown } | undefined;
 	const phone = typeof body?.phone === 'string' ? body.phone : '';
+	const code = typeof body?.code === 'string' ? body.code : '';
+	const audience = body?.audience === 'patient' ? 'patient' : 'dashboard';
 	const config = loadAuthConfig();
-	if (!config || !phoneLoginAllowed({ dev: import.meta.env.DEV, doctorPhone: process.env.DOCTOR_PHONE }, phone)) {
-		return jsonError(403, 'Phone sign-in is not available here. Use the email and password page.');
+	if (!config) return jsonError(503, 'Login is not set up yet. Ask the site owner to add the doctor email and password.');
+	let client = 'unknown';
+	try {
+		client = clientAddress;
+	} catch {
+		/* no client address available */
 	}
-	cookies.set(SESSION_COOKIE, signSession(config.email, config.secret), {
+	if (limiter.isBlocked(client)) return jsonError(429, 'Too many attempts. Please wait a few minutes and try again.');
+
+	const result = resolvePhoneLogin({ doctorPhone: process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, patientPhone: process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, compounders: await readCompounders() }, phone, code, config.email, audience);
+	if (!result.ok) {
+		limiter.fail(client);
+		return json({ status: result.reason === 'code' ? 400 : 403, body: { error: REFUSALS[result.reason], reason: result.reason } });
+	}
+	limiter.reset(client);
+	// The patient dashboard is still a demonstration kept in the browser: there is no server session to start.
+	if (result.role === 'patient') return json({ status: 200, body: { ok: true, role: 'patient' } });
+	cookies.set(SESSION_COOKIE, signSession(result.email, config.secret, Date.now(), SESSION_MAX_AGE_SECONDS, { role: result.role, phone: result.phone }), {
 		httpOnly: true,
 		secure: isSecureRequest(request),
 		sameSite: 'lax',
 		path: '/',
 		maxAge: SESSION_MAX_AGE_SECONDS,
 	});
-	return json({ status: 200, body: { ok: true } });
+	return json({ status: 200, body: { ok: true, role: result.role } });
 };

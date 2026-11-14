@@ -32,8 +32,9 @@
 	let digits = $state(emptyOtp());
 	let otpError = $state<OtpProblem | null>(null);
 	let resent = $state(false);
-	/** True when the doctor's phone number was enough to sign in for real. */
-	let directToDashboard = $state(false);
+	/** What the server said when it refused the sign-in (an unknown number, a switched-off account). */
+	let serverError = $state('');
+	let signingIn = $state(false);
 	let secondsLeft = $state(0);
 	let boxes = $state<HTMLInputElement[]>([]);
 
@@ -100,31 +101,38 @@
 		focusBox(0);
 	}
 
-	/** The doctor: ask the server for a real sign-in with the phone number (it says yes only on a local computer). */
-	async function doctorSession(): Promise<boolean> {
+	/** The doctor and the compounder: the server checks the number and the code and starts a real session. */
+	async function startRealSession(): Promise<boolean> {
 		try {
 			const response = await fetch('/api/auth/phone-login', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
-				body: JSON.stringify({ phone }),
+				body: JSON.stringify({ phone, code: digits.join(''), audience: role === 'patient' ? 'patient' : 'dashboard' }),
 			});
-			return response.ok;
+			if (response.ok) return true;
+			const body = (await response.json().catch(() => ({}))) as { reason?: string; error?: string };
+			serverError = body.reason === 'unregistered' ? text.otp.errorUnregistered : body.reason === 'inactive' ? text.otp.errorInactive : body.reason === 'code' ? text.otp.errorWrong : (body.error ?? text.otp.errorWrong);
+			return false;
 		} catch {
+			serverError = text.otp.errorWrong;
 			return false;
 		}
 	}
 
 	async function signIn() {
-		saveMockSession(sessionStorage, createMockSession(role, phone, Date.now()));
-		// With a real session the dashboard opens at once; without one the password page asks for the password.
-		if (role === 'doctor') directToDashboard = await doctorSession();
+		if (!(await startRealSession())) return;
+		if (role === 'patient') saveMockSession(sessionStorage, createMockSession(role, phone, Date.now()));
 		step = 'success';
 	}
 
 	async function verify(event: SubmitEvent) {
 		event.preventDefault();
 		otpError = checkOtp(digits);
-		if (!otpError) await signIn();
+		serverError = '';
+		if (otpError || signingIn) return;
+		signingIn = true;
+		await signIn();
+		signingIn = false;
 	}
 </script>
 
@@ -161,10 +169,6 @@
 			{/if}
 		</div>
 
-		{#if role === 'staff'}
-			<p data-signin-demo-hint class="m-0 font-body text-xs leading-relaxed text-muted">{text.staffDemoHint}</p>
-		{/if}
-
 		<button type="submit" data-phone-submit class={PRIMARY_BUTTON}>{text.phone.submit}</button>
 	</form>
 {:else if step === 'otp'}
@@ -200,6 +204,9 @@
 		{#if otpError}
 			<p data-otp-error role="alert" class="m-0 text-sm font-medium text-ink">{otpErrorText}</p>
 		{/if}
+		{#if serverError}
+			<p data-otp-server-error role="alert" class="m-0 text-sm font-medium text-ink">{serverError}</p>
+		{/if}
 		{#if resent && !otpError}
 			<p data-otp-resent role="status" class="m-0 text-sm text-muted">{text.otp.resent}</p>
 		{/if}
@@ -217,9 +224,6 @@
 	<div data-login-success role="status" class="flex flex-col gap-4" data-step="success">
 		<h2 class="m-0 font-display text-xl font-semibold text-ink">{text.success.title}</h2>
 		<p class="m-0 font-body text-base text-ink">{text.success.body}</p>
-		{#if role === 'doctor' && !directToDashboard}
-			<p class="m-0 font-body text-sm text-muted">{text.success.doctorNote}</p>
-		{/if}
 		<!-- A full page load, so the dashboard page starts fresh and reads the session that was just saved. -->
 		<a href={dashboardHref} data-login-continue data-astro-reload class={PRIMARY_BUTTON}>{text.success.continue}</a>
 	</div>

@@ -66,15 +66,16 @@ export interface LoginText {
 		verify: string;
 		errorIncomplete: string;
 		errorWrong: string;
+		errorUnregistered: string;
+		errorInactive: string;
 		resend: string;
 		/** {s} is the seconds left. */
 		resendIn: string;
 		resent: string;
 		demoNote: string;
 	};
-	success: { title: string; body: string; doctorNote: string; continue: string };
+	success: { title: string; body: string; continue: string };
 	/** Shown on the compounder sign-in page: which numbers work in the demonstration. */
-	staffDemoHint: string;
 	dashboard: { welcome: string; signedInAs: string; signOut: string; comingSoon: string };
 }
 
@@ -152,16 +153,16 @@ export const UI_EN: Ui = {
 			verify: 'Verify',
 			errorIncomplete: 'Please enter all 6 digits.',
 			errorWrong: 'This code is not correct. Please try again.',
+			errorUnregistered: 'This number is not registered. Please check it, or ask the doctor to add it.',
+			errorInactive: 'This account is switched off. Please ask the doctor to turn it on.',
 			resend: 'Resend code',
 			resendIn: 'Resend code in {s}s',
 			resent: 'A new code has been sent.',
 			demoNote: 'Demo only: no message is sent. Use the code 123456.',
 		},
-		staffDemoHint: 'Demonstration: the numbers 01711000001 (active) and 01811000002 (switched off) are registered. The doctor adds more on the Compounders page.',
 		success: {
 			title: 'You are signed in',
 			body: 'Your number has been verified.',
-			doctorNote: 'The clinic dashboard will ask for the doctor password next.',
 			continue: 'Go to dashboard',
 		},
 		dashboard: {
@@ -308,16 +309,16 @@ export const UI_BN: Ui = {
 			verify: 'যাচাই করুন',
 			errorIncomplete: 'অনুগ্রহ করে ৬টি সংখ্যাই দিন।',
 			errorWrong: 'কোডটি সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।',
+			errorUnregistered: 'এই নম্বরটি নিবন্ধিত নয়। অনুগ্রহ করে নম্বরটি দেখে নিন, অথবা ডাক্তারকে যোগ করতে বলুন।',
+			errorInactive: 'এই অ্যাকাউন্টটি বন্ধ আছে। অনুগ্রহ করে ডাক্তারকে চালু করতে বলুন।',
 			resend: 'আবার কোড পাঠান',
 			resendIn: '{s} সেকেন্ড পরে আবার কোড পাঠানো যাবে',
 			resent: 'নতুন একটি কোড পাঠানো হয়েছে।',
 			demoNote: 'শুধু প্রদর্শনের জন্য: কোনো বার্তা পাঠানো হয় না। কোড ১২৩৪৫৬ দিন।',
 		},
-		staffDemoHint: 'প্রদর্শনী: ০১৭১১০০০০০১ (সক্রিয়) ও ০১৮১১০০০০০২ (বন্ধ) নম্বর দুটি নিবন্ধিত আছে। ডাক্তার কম্পাউন্ডার পাতা থেকে আরও যোগ করতে পারেন।',
 		success: {
 			title: 'আপনি লগইন করেছেন',
 			body: 'আপনার নম্বর যাচাই হয়েছে।',
-			doctorNote: 'এরপর ক্লিনিকের ড্যাশবোর্ডে ডাক্তারের পাসওয়ার্ড চাওয়া হবে।',
 			continue: 'ড্যাশবোর্ডে যান',
 		},
 		dashboard: {

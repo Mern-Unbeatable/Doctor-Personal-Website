@@ -232,6 +232,17 @@ function isActiveNav(href: string) {
 </header>
 
 <script>
+	import { rememberLanguage } from '../../lib/i18n/preference';
+	import { isLocale } from '../../lib/i18n/locale';
+
+	// Choosing a language is remembered, so the next visit opens in it.
+	// One listener on the page, so it keeps working after the page content is swapped by a page change.
+	document.addEventListener('click', (event) => {
+		const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-lang-switch] a[data-lang]');
+		const code = link?.dataset.lang;
+		if (isLocale(code)) rememberLanguage(code);
+	});
+
 	/**
 	 * Scroll behaviour of the floating bar (the home hero and the pages that use the overlay bar).
 	 * Scrolling down: the bar behaves as it always did and scrolls away with the page.

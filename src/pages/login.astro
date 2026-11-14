@@ -1,13 +1,14 @@
 ---
+import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
+import { getUi } from '../lib/i18n/ui';
 import {
 	checkCredentials,
 	createRateLimiter,
 	SESSION_COOKIE,
 	SESSION_MAX_AGE_SECONDS,
 	signSession,
-	verifySession,
 } from '../lib/auth/session';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 import { SITE_BRAND } from '../lib/site/nav';
@@ -19,9 +20,12 @@ const limiter = (globalThis as { __loginLimiter?: ReturnType<typeof createRateLi
 	createRateLimiter(5, 15 * 60 * 1000);
 
 const config = loadAuthConfig();
-if (config && verifySession(Astro.cookies.get(SESSION_COOKIE)?.value, config.secret)) {
-	return Astro.redirect('/dashboard', 303);
-}
+// The middleware has already checked the cookie and the compounder list, so a switched-off compounder is not sent round in circles.
+if (Astro.locals.user) return Astro.redirect('/dashboard', 303);
+
+// Phone number and code is the main way in. Email and password is the other, at /login?method=email.
+const emailMode = Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST';
+const ui = getUi(Astro);
 
 let error = '';
 let email = '';
@@ -62,7 +66,7 @@ const fieldClass =
 	'w-full rounded-[0.625rem] border border-card-border bg-surface px-4 py-3 font-body text-[0.9375rem] text-ink outline-none placeholder:text-muted transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 ---
 
-<PrivateLayout title={`Doctor Login | ${SITE_BRAND}`}>
+<PrivateLayout title={`Login | ${SITE_BRAND}`}>
 	<main
 		id="main"
 		data-login-page
@@ -91,11 +95,19 @@ const fieldClass =
 			<div class="flex flex-col justify-center px-6 py-10 xs:px-8 md:px-12">
 				<p class="m-0 font-display text-xl font-semibold text-ink md:hidden">{SITE_BRAND}</p>
 				<h1 class="m-0 mt-2 font-display text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-tight text-ink md:mt-0">
-					Doctor Login
+					Login
 				</h1>
 				<p class="m-0 mt-2 text-[0.95rem] text-muted">Sign in to open your private dashboard.</p>
 
-				<form method="post" action="/login" class="mt-8 flex flex-col gap-5" data-login-form>
+				{
+					emailMode ? null : (
+						<div data-login-phone class="mt-6">
+							<PhoneLogin client:load role="doctor" locale="en" text={ui.login} dashboardHref="/dashboard" />
+						</div>
+					)
+				}
+
+				<form method="post" action="/login" class:list={['mt-8 flex-col gap-5', emailMode ? 'flex' : 'hidden']} data-login-form hidden={!emailMode}>
 					{
 						error ? (
 							<p
@@ -152,6 +164,17 @@ const fieldClass =
 						Login
 					</button>
 				</form>
+
+				<div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+					{
+						emailMode ? (
+							<a href="/login" data-login-use-phone class="font-medium text-brand underline underline-offset-2">Use my phone number instead</a>
+						) : (
+							<a href="/login?method=email" data-login-use-email class="font-medium text-brand underline underline-offset-2">Use email and password instead</a>
+						)
+					}
+					<a href="/" data-login-home class="font-medium text-brand no-underline hover:underline">Back to website</a>
+				</div>
 			</div>
 		</section>
 	</main>

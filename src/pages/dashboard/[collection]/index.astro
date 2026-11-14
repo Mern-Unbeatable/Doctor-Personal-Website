@@ -9,6 +9,7 @@ import { getAdminConfig } from '../../../lib/dashboard/admin-config';
 import { listRecords } from '../../../lib/store/admin-api';
 import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
@@ -16,7 +17,14 @@ const config = getAdminConfig(Astro.params.collection ?? '');
 if (!config) Astro.response.status = 404;
 
 const items = config ? await listRecords(config.name) : [];
-const canEdit = editingEnabled();
+const serverEditing = editingEnabled();
+// The doctor may do everything. A compounder may only do what the doctor gave (the server checks it again on every save).
+const user = Astro.locals.user;
+const allow = (method: string, withId: boolean) =>
+	user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, `/api/admin/${Astro.params.collection}${withId ? '/record' : ''}`);
+const canCreate = serverEditing && allow('POST', false);
+const canChange = serverEditing && allow('PUT', true);
+const canDelete = serverEditing && allow('DELETE', true);
 const columns = config?.columns ?? [];
 const strongColumn = columns.find((column) => column.kind === 'strong') ?? columns[0];
 const thumbColumn = columns.find((column) => column.kind === 'thumb');
@@ -56,7 +64,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 						<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{config.label}</h1>
 						<p class="m-0 text-[0.95rem] text-muted">{config.description}</p>
 					</div>
-					{canEdit ? (
+					{canCreate ? (
 						<a
 							href={`/dashboard/${config.name}/new`}
 							data-new-record
@@ -68,7 +76,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 					) : null}
 				</header>
 
-				{!canEdit ? (
+				{!serverEditing ? (
 					<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
 						This site is running on a read-only host, so editing is turned off here.
 					</p>
@@ -82,7 +90,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 							</span>
 							<h2 class="m-0 font-display text-xl font-semibold text-ink">No {config.label.toLowerCase()} yet</h2>
 							<p class="m-0 max-w-md text-sm text-muted">When you add one, it appears here{config.publicPath ? ' and on your website' : ''}.</p>
-							{canEdit ? (
+							{canCreate ? (
 								<a href={`/dashboard/${config.name}/new`} class="mt-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline hover:bg-feature">
 									Add the first {config.singular}
 								</a>
@@ -166,9 +174,9 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 													) : (
 														<span />
 													)}
-													{canEdit ? (
+													{canChange || canDelete ? (
 														<span class="inline-flex items-center gap-2">
-															{config.reorder ? (
+															{config.reorder && canChange ? (
 																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
 																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
 																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
@@ -178,6 +186,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 																	</button>
 																</span>
 															) : null}
+															{canChange ? (
 															<a
 																href={`/dashboard/${config.name}/${encodeURIComponent(item.id)}`}
 																data-edit
@@ -188,6 +197,8 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 																<DashboardIcon name="edit" class="size-4" />
 																<span class="laptop:sr-only">Edit</span>
 															</a>
+															) : null}
+															{canDelete ? (
 															<button
 																type="button"
 																data-delete
@@ -202,6 +213,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 															>
 																<DashboardIcon name="trash" class="size-4" />
 															</button>
+															) : null}
 														</span>
 													) : null}
 												</td>

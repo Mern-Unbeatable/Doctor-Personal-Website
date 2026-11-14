@@ -33,7 +33,12 @@ describe('password hashing', () => {
 describe('session token', () => {
 	test('round-trips the doctor email', () => {
 		const token = signSession('doctor@gmail.com', SECRET, 1000, 60);
-		expect(verifySession(token, SECRET, 1500)).toEqual({ email: 'doctor@gmail.com' });
+		expect(verifySession(token, SECRET, 1500)).toEqual({ email: 'doctor@gmail.com', role: 'admin' });
+	});
+
+	test('a compounder session keeps the role and the phone number', () => {
+		const token = signSession('compounder@gmail.com', SECRET, 1000, 60, { role: 'compounder', phone: '+8801771771916' });
+		expect(verifySession(token, SECRET, 1500)).toEqual({ email: 'compounder@gmail.com', role: 'compounder', phone: '+8801771771916' });
 	});
 
 	test('rejects expired, tampered, wrong-secret and junk tokens', () => {

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * Everything is a front-end demonstration; the data stays in this browser.
  */
 const DEMO_OTP = '123456';
-const NUMBER = '01712345678';
+const NUMBER = '01680092067';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 /** A real 1x1 PNG. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -234,11 +234,11 @@ test.describe('fits every screen', () => {
 });
 
 test.describe('the doctor sees what the patient does (Patient Care page)', () => {
-	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'dr.thomas@gmail.com';
+	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 	async function doctorOpens(page: Page, tab: string) {
-		await page.goto('/login');
+		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
@@ -261,7 +261,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await doctorOpens(page, 'documents');
 		const row = page.locator('[data-document-row]', { hasText: 'ECG picture' });
 		await expect(row).toBeVisible();
-		await expect(row).toContainText('+8801712345678');
+		await expect(row).toContainText('+8801680092067');
 		await expect(row.locator('[data-doc-download]')).toHaveAttribute('download', 'ecg.png');
 		await row.locator('[data-doc-view]').click();
 		await expect(page.locator('[data-doc-preview] img')).toBeVisible();
