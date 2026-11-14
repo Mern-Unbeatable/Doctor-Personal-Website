@@ -68,7 +68,7 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 								data-dashboard-nav-item
 								aria-current={active ? 'page' : undefined}
 								class:list={[
-									'flex items-center gap-3 rounded-xl px-3 py-1.5 lg:py-[3px] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									'flex items-center gap-3 rounded-xl px-3 py-1.5 lg:py-[clamp(3px,calc((100dvh_-_360px)/32_-_11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
 									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
 								]}
 							>
