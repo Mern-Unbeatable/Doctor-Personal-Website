@@ -112,6 +112,8 @@ export const PORTAL_BN: PortalText = {
 	'staff.overview.open': 'খুলুন',
 	'staff.unknown.title': 'এই নম্বরটি নিবন্ধিত নয়',
 	'staff.unknown.demo': 'প্রদর্শনীর জন্য এই নম্বরগুলো নিবন্ধিত আছে: {numbers}',
+	'staff.unknown.register': 'এই নম্বর ডেমো কম্পাউন্ডার করুন',
+	'staff.unknown.registerNote': 'শুধু ড্যাশবোর্ড পরীক্ষার জন্য। আসল ওয়েবসাইটে কেবল চিকিৎসকই কম্পাউন্ডার যোগ করতে পারেন।',
 	'staff.access.title': 'আপনার প্রবেশাধিকার',
 	'staff.unknown.body': 'ডাক্তার এই ফোন নম্বরটি কম্পাউন্ডার হিসেবে যোগ করেননি। অনুগ্রহ করে ডাক্তারকে যোগ করতে বলুন।',
 	'staff.inactive.title': 'আপনার অ্যাকাউন্ট বন্ধ আছে',

@@ -8,7 +8,7 @@
 	import type { PortalText } from '../../lib/portal/text';
 	import { resolveStaff } from '../../lib/staff/access';
 	import { PERMISSION_ACTIONS, PERMISSION_MODULES, accessibleModules, can, type ModuleId } from '../../lib/staff/permissions';
-	import { loadCompounders } from '../../lib/staff/store';
+	import { loadCompounders, registerDemoCompounder, saveCompounders, upgradeDemoCompounders } from '../../lib/staff/store';
 	import { sampleItems, type WorkspaceItem } from '../../lib/staff/workspace';
 
 	/**
@@ -21,9 +21,13 @@
 		signInHref: string;
 		homeHref: string;
 		langLinks: { en: string; bn: string };
+		/** True only on a local computer: shows the one-click "add this number" button. */
+		demo?: boolean;
+		/** What is on the real website now, per area. Areas without it show examples. */
+		realItems?: Partial<Record<ModuleId, WorkspaceItem[]>>;
 	}
 
-	let { text, locale, signInHref, homeHref, langLinks }: Props = $props();
+	let { text, locale, signInHref, homeHref, langLinks, demo = false, realItems = {} }: Props = $props();
 
 	const OVERVIEW = 'overview';
 	const MODULE_IDS: readonly string[] = PERMISSION_MODULES.map((module) => module.id);
@@ -32,12 +36,20 @@
 	const session = readMockSession(sessionStorage, 'staff');
 	if (!session) window.location.replace(signInHref);
 	const phone = session?.phone ?? '';
-	const compounders = loadCompounders(localStorage);
-	const access = resolveStaff(compounders, phone);
+	let compounders = $state(demo ? upgradeDemoCompounders(loadCompounders(localStorage)) : loadCompounders(localStorage));
+	const access = $derived(resolveStaff(compounders, phone));
 	/** In the demonstration, the numbers that would be let in, so an unknown number knows what to try. */
-	const demoNumbers = compounders.filter((item) => item.active).map((item) => item.phone).join(', ');
+	const demoNumbers = $derived(compounders.filter((item) => item.active).map((item) => item.phone).join(', '));
 	const actionsOf = (module: ModuleId) => PERMISSION_ACTIONS.filter((action) => access.state === 'ok' && can(access.compounder.permissions, module, action));
-	const allowed = access.state === 'ok' ? accessibleModules(access.compounder.permissions) : [];
+	const allowed = $derived(access.state === 'ok' ? accessibleModules(access.compounder.permissions) : []);
+
+	/** DEMONSTRATION ONLY: one click adds the number that signed in, so the dashboard can be tried with any number. */
+	function registerDemo() {
+		const result = registerDemoCompounder(compounders, phone, Date.now());
+		if (!result.ok) return;
+		compounders = result.list;
+		saveCompounders(localStorage, result.list);
+	}
 
 	const readHash = () => window.location.hash.replace(/^#/, '');
 	let route = $state(readHash());
@@ -61,7 +73,7 @@
 		...allowed.map((id) => ({ id, label: text[`module.${id}`], icon: MODULE_ICONS[id] ?? 'file' })),
 	]);
 
-	const itemsOf = (module: ModuleId): WorkspaceItem[] => itemsByModule[module] ?? sampleItems(module);
+	const itemsOf = (module: ModuleId): WorkspaceItem[] => itemsByModule[module] ?? realItems[module]?.map((entry) => ({ ...entry })) ?? sampleItems(module);
 
 	function go(id: string) {
 		window.location.hash = id === OVERVIEW ? '' : id;
@@ -82,6 +94,12 @@
 				<p class="m-0 font-body text-base text-ink">{text[`staff.${access.state}.body`]}</p>
 				{#if access.state === 'unknown' && demoNumbers}
 					<p data-staff-demo-numbers class="m-0 font-body text-sm text-muted">{fillTemplate(text['staff.unknown.demo'], { numbers: demoNumbers })}</p>
+				{/if}
+				{#if access.state === 'unknown' && demo}
+					<div class="flex flex-col items-start gap-2">
+						<button type="button" data-staff-register-demo onclick={registerDemo} class={PRIMARY}>{text['staff.unknown.register']}</button>
+						<p class="m-0 font-body text-sm text-muted">{text['staff.unknown.registerNote']}</p>
+					</div>
 				{/if}
 			</div>
 		</PortalFrame>

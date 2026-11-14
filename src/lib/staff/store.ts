@@ -1,5 +1,5 @@
 import { validatePhone } from '../auth-ui/phone';
-import { cleanPermissions, type Permissions } from './permissions';
+import { PERMISSION_MODULES, cleanPermissions, type Permissions } from './permissions';
 
 /**
  * The compounders (the doctor's assistants) and what each may do. MOCK: kept in this browser only, so the doctor
@@ -86,6 +86,25 @@ export function addCompounder(list: readonly Compounder[], input: CompounderInpu
 	const checked = validateCompounder(input, list);
 	if (!checked.ok) return checked;
 	const value: Compounder = { id: newId(), ...checked.value, active: true, permissions: {}, createdAt: now };
+	return { ok: true, list: [...list, value], value };
+}
+
+/** A number added in the demonstration gets every area the doctor can give, with every action. The doctor can take any of it away. */
+export const DEMO_STARTER_PERMISSIONS: Permissions = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, [...module.actions]]));
+
+/** A demo compounder saved before the access was widened gets the full demo access too. */
+export function upgradeDemoCompounders(list: readonly Compounder[]): Compounder[] {
+	return list.map((item) => (item.name === DEMO_NAME ? { ...item, permissions: cleanPermissions(DEMO_STARTER_PERMISSIONS) } : item));
+}
+const DEMO_NAME = 'Demo compounder';
+
+const E164_PATTERN = /^\+\d{8,15}$/;
+
+/** DEMONSTRATION ONLY: adds the number the person signed in with as an active compounder with a small starter access. */
+export function registerDemoCompounder(list: readonly Compounder[], phoneE164: string, now: number): CompounderResult {
+	if (!E164_PATTERN.test(phoneE164)) return { ok: false, errors: { phone: 'This phone number does not look right.' } };
+	if (list.some((item) => item.phone === phoneE164)) return { ok: false, errors: { phone: 'This phone number is already used.' } };
+	const value: Compounder = { id: newId(), name: DEMO_NAME, phone: phoneE164, email: '', active: true, permissions: cleanPermissions(DEMO_STARTER_PERMISSIONS), createdAt: now };
 	return { ok: true, list: [...list, value], value };
 }
 
