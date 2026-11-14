@@ -115,7 +115,7 @@
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[7px]',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-1.75',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}
