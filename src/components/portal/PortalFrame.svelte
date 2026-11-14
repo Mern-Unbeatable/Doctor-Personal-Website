@@ -90,7 +90,7 @@
 			>
 				{@render icon(collapsed ? 'chevrons-right' : 'chevrons-left', 'size-4')}
 			</button>
-			<span class={['grid size-12 shrink-0 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light', collapsed ? 'lg:size-11 lg:ring-2' : 'lg:size-20']} aria-hidden="true">
+			<span data-portal-avatar class={['grid size-12 shrink-0 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light', collapsed ? 'lg:size-11 lg:ring-2' : 'lg:size-20']} aria-hidden="true">
 				<svg viewBox="0 0 24 24" class={['size-6', collapsed ? 'lg:size-5' : 'lg:size-9']} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
 					<circle cx="12" cy="8" r="4"></circle>
 					<path d="M4 20a8 8 0 0 1 16 0"></path>
@@ -115,7 +115,7 @@
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-1.75',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh_-_360px)/32_-_11px),14px)]',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}
