@@ -30,6 +30,8 @@
 	let { text, locale, signInHref, homeHref, langLinks, demo = false, realItems = {} }: Props = $props();
 
 	const OVERVIEW = 'overview';
+	/** The areas under the Clinic heading; the others are under Website, as in the doctor dashboard. */
+	const CLINIC_MODULES: readonly string[] = ['appointments', 'patients', 'documents'];
 	const MODULE_IDS: readonly string[] = PERMISSION_MODULES.map((module) => module.id);
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-4 py-2 font-body text-sm font-medium text-surface transition hover:bg-feature';
 
@@ -69,8 +71,8 @@
 
 	const activeId = $derived(view.kind === 'module' ? view.module : OVERVIEW);
 	const navItems = $derived<NavItem[]>([
-		{ id: OVERVIEW, label: text['staff.nav.overview'], icon: 'grid' },
-		...allowed.map((id) => ({ id, label: text[`module.${id}`], icon: MODULE_ICONS[id] ?? 'file' })),
+		{ id: OVERVIEW, label: text['staff.nav.overview'], icon: 'grid', group: text['staff.group.clinic'] },
+		...[...allowed.filter((id) => CLINIC_MODULES.includes(id)), ...allowed.filter((id) => !CLINIC_MODULES.includes(id))].map((id) => ({ id, label: text[`module.${id}`], icon: MODULE_ICONS[id] ?? 'file', group: text[CLINIC_MODULES.includes(id) ? 'staff.group.clinic' : 'staff.group.website'] })),
 	]);
 
 	const itemsOf = (module: ModuleId): WorkspaceItem[] => itemsByModule[module] ?? realItems[module]?.map((entry) => ({ ...entry })) ?? sampleItems(module);

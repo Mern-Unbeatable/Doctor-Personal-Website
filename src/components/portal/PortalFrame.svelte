@@ -105,7 +105,11 @@
 		{#if items.length > 0}
 			<nav aria-label={text['portal.menu']} class="min-w-0 lg:flex-1">
 				<ul class="m-0 flex list-none gap-1.5 overflow-x-auto p-0 pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0">
-					{#each items as item (item.id)}
+					{#each items as item, index (item.id)}
+						{#if item.group && item.group !== items[index - 1]?.group}
+							<li data-portal-group class={['hidden shrink-0 px-3 pb-0.5 text-[0.68rem] font-medium uppercase tracking-wider text-muted lg:block', index > 0 ? 'lg:mt-2' : '', hideWhenCollapsed]}>{item.group}</li>
+							{#if collapsed && index > 0}<li aria-hidden="true" class="mx-3 my-1 hidden border-t border-line lg:block"></li>{/if}
+						{/if}
 						<li class="shrink-0">
 							<button
 								type="button"
@@ -115,7 +119,7 @@
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh_-_360px)/32_-_11px),14px)]',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh-360px)/32-11px),14px)]',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}

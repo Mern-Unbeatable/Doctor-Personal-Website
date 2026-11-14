@@ -69,7 +69,7 @@ test.describe('trying it with your own number (local computer)', () => {
 		await expect(page.locator('[data-staff-state]')).toHaveCount(0);
 		await expect(page.locator('[data-portal-sidebar]')).toContainText('Demo compounder');
 		const modules = await page.locator('[data-staff-nav]:not([data-staff-nav="overview"])').evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.staffNav));
-		expect(modules).toEqual(['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews']);
+		expect(modules).toEqual(['appointments', 'patients', 'documents', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'chambers', 'reviews']);
 
 		// it stays registered: a reload and a new sign-in go straight in
 		await page.reload();
@@ -120,10 +120,10 @@ test.describe('the compounder works on the real website content', () => {
 		await expect(page.locator('[data-ws-item]').first()).toBeVisible();
 	});
 
-	test('the demo compounder gets Blog and FAQ with only the small actions', async ({ page }) => {
+	test('the demo compounder gets every area, Clinic ones first like the doctor dashboard', async ({ page }) => {
 		await signInAsStaff(page, '01680092066');
 		await page.locator('[data-staff-register-demo]').click();
 		const modules = await page.locator('[data-staff-nav]:not([data-staff-nav="overview"])').evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.staffNav));
-		expect(modules).toEqual(['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews']);
+		expect(modules).toEqual(['appointments', 'patients', 'documents', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'chambers', 'reviews']);
 	});
 });

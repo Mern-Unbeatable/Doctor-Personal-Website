@@ -7,6 +7,8 @@ export interface NavItem {
 	icon: IconName;
 	/** A small number shown on the item, for example unread messages. */
 	badge?: number;
+	/** A heading shown above the first item of each group, like Clinic and Website in the doctor dashboard. */
+	group?: string;
 }
 
 /** The picture of each area a compounder can open. */

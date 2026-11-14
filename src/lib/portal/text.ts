@@ -116,6 +116,8 @@ export const PORTAL_EN = {
 	'staff.overview.open': 'Open',
 	'staff.unknown.title': 'This number is not registered',
 	'staff.unknown.demo': 'For the demonstration, these numbers are registered: {numbers}',
+	'staff.group.clinic': 'Clinic',
+	'staff.group.website': 'Website',
 	'staff.unknown.register': 'Add this number as a demo compounder',
 	'staff.unknown.registerNote': 'For trying the dashboard only. On the real website, only the doctor adds compounders.',
 	'staff.access.title': 'Your access',
