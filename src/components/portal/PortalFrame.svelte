@@ -75,7 +75,7 @@
 	<aside
 		data-portal-sidebar
 		class={[
-			'flex min-w-0 flex-col gap-3 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
+			'flex min-w-0 flex-col gap-3 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overflow-x-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
 			collapsed && 'lg:px-2.5',
 		]}
 	>

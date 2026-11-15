@@ -53,6 +53,24 @@ test.describe('collapsing the sidebar', () => {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 	});
 
+	test('the menu icons stay in view and the sidebar never scrolls sideways, even when toggled quickly', async ({ page }) => {
+		await page.setViewportSize({ width: 1853, height: 579 });
+		await signIn(page, 'patient', '01680092067');
+		const toggle = page.locator('[data-portal-sidebar-toggle]');
+		for (let click = 0; click < 4; click += 1) {
+			await toggle.click();
+			await page.waitForTimeout(60);
+		}
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect.poll(async () => Math.round((await page.locator('[data-portal-sidebar]').boundingBox())!.width)).toBe(288);
+		const sidebar = await page.locator('[data-portal-sidebar]').evaluate((el) => ({ left: el.scrollLeft, over: el.scrollWidth - el.clientWidth }));
+		expect(sidebar).toEqual({ left: 0, over: 0 });
+		for (const item of await page.locator('[data-portal-nav]').all()) {
+			const icon = (await item.locator('svg').boundingBox())!;
+			expect(icon.x, 'the icon starts inside the sidebar').toBeGreaterThanOrEqual(8);
+		}
+	});
+
 	test('sign out stays reachable when the sidebar is collapsed', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page, 'patient', '01680092067');

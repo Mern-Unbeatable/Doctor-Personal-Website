@@ -81,10 +81,13 @@ test.describe('documents', () => {
 		await expect(first.locator('[data-doc-type]')).toHaveText('Medical report');
 		await expect(page.locator('[data-document-row]')).toHaveCount(3);
 
+		// the new file opens by itself, in view, so the upload is seen to have worked
+		await expect(page.locator('[data-doc-preview] img')).toBeInViewport();
+		await page.locator('[data-doc-preview-close]').click();
+		await expect(page.locator('[data-doc-preview]')).toHaveCount(0);
 		await first.locator('[data-doc-view]').click();
 		await expect(page.locator('[data-doc-preview] img')).toBeVisible();
 		await page.locator('[data-doc-preview-close]').click();
-		await expect(page.locator('[data-doc-preview]')).toHaveCount(0);
 
 		await expect(first.locator('[data-doc-download]')).toHaveAttribute('download', 'xray.png');
 		await expect(first.locator('[data-doc-download]')).toHaveAttribute('href', /^data:image\/png/);
@@ -93,6 +96,18 @@ test.describe('documents', () => {
 		await tab(page, 'notifications').click();
 		await expect(page.locator('[data-notification]', { hasText: 'My chest X-ray' })).toHaveCount(1);
 		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveText('2');
+	});
+
+	test('a big PDF (over 1 MB) still opens and downloads right after the upload', async ({ page }) => {
+		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2 * 1024 * 1024, 32), Buffer.from('\n%%EOF')]);
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'sql.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+		const first = page.locator('[data-document-row]').first();
+		await expect(first).toContainText('sql');
+		await expect(first.locator('[data-doc-download]')).toHaveAttribute('href', /^blob:/);
+		await expect(page.locator('[data-doc-preview] object')).toBeVisible();
+		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview is kept');
 	});
 
 	test('what was uploaded is still there after a reload', async ({ page }) => {

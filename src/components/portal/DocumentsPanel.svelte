@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { DOCUMENT_TYPES, MAX_PREVIEW_BYTES, canPreview, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import type { PortalText } from '../../lib/portal/text';
@@ -30,7 +31,11 @@
 	let success = $state(false);
 	let dragging = $state(false);
 
-	const sorted = $derived(sortNewest(documents));
+	/** Files too big to keep in the browser's storage still open this visit, from a temporary address. */
+	const liveUrls = new Map<string, string>();
+	const withUrl = (doc: PatientDocument): PatientDocument => ({ ...doc, dataUrl: doc.dataUrl ?? liveUrls.get(doc.id) });
+
+	const sorted = $derived(sortNewest(documents).map(withUrl));
 	const previewed = $derived(sorted.find((doc) => doc.id === previewId));
 	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
 
@@ -69,11 +74,16 @@
 		}
 		const file = chosen;
 		const dataUrl = await readAsDataUrl(file);
-		onUpload?.(newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient, dataUrl }, Date.now()));
+		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient, dataUrl }, Date.now());
+		if (!dataUrl) liveUrls.set(doc.id, URL.createObjectURL(file));
+		onUpload?.(doc);
+		onPreview?.(doc.id);
 		chosen = null;
 		name = '';
 		error = '';
 		success = true;
+		await tick();
+		document.querySelector('[data-doc-preview]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
 	function onDrop(event: DragEvent) {
