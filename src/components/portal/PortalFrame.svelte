@@ -3,6 +3,7 @@
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { rememberLanguage } from '../../lib/i18n/preference';
 	import { ICON_PATHS } from '../../lib/portal/icons';
+	import { clearPhoto, loadPhoto, photoProblem, savePhoto, squarePhoto } from '../../lib/portal/photo';
 	import type { NavItem } from '../../lib/portal/nav';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -52,6 +53,35 @@
 	}
 
 	let collapsed = $state(remembered());
+	let photo = $state<string | null>(null);
+	let photoError = $state('');
+	let photoInput: HTMLInputElement | undefined = $state();
+
+	$effect(() => {
+		photo = loadPhoto(localStorage, phone);
+	});
+
+	async function choosePhoto(file: File | undefined) {
+		photoError = '';
+		if (!file) return;
+		const problem = photoProblem(file);
+		if (problem) {
+			photoError = text[`photo.error.${problem}`];
+			return;
+		}
+		try {
+			photo = await squarePhoto(file);
+			savePhoto(localStorage, phone, photo);
+		} catch {
+			photoError = text['photo.error.read'];
+		}
+		if (photoInput) photoInput.value = '';
+	}
+
+	function removePhoto() {
+		photo = null;
+		clearPhoto(localStorage, phone);
+	}
 
 	function toggle() {
 		collapsed = !collapsed;
@@ -91,15 +121,35 @@
 			>
 				{@render icon(collapsed ? 'chevrons-right' : 'chevrons-left', 'size-4')}
 			</button>
-			<span data-portal-avatar class={['grid size-12 shrink-0 place-items-center rounded-full bg-mist text-brand ring-4 ring-mist-light', collapsed ? 'lg:size-11 lg:ring-2' : 'lg:size-20']} aria-hidden="true">
-				<svg viewBox="0 0 24 24" class={['size-6', collapsed ? 'lg:size-5' : 'lg:size-9']} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-					<circle cx="12" cy="8" r="4"></circle>
-					<path d="M4 20a8 8 0 0 1 16 0"></path>
-				</svg>
-			</span>
+			<div class="relative shrink-0">
+				<button
+					type="button"
+					data-portal-avatar
+					data-has-photo={photo ? 'true' : 'false'}
+					title={photo ? text['photo.change'] : text['photo.add']}
+					aria-label={photo ? text['photo.change'] : text['photo.add']}
+					onclick={() => photoInput?.click()}
+					class={['group relative grid size-12 cursor-pointer place-items-center overflow-hidden rounded-full border-0 bg-mist p-0 text-brand ring-4 ring-mist-light transition hover:ring-brand/30', collapsed ? 'lg:size-11 lg:ring-2' : 'lg:size-20']}
+				>
+					{#if photo}
+						<img src={photo} alt="" class="size-full object-cover" />
+					{:else}
+						<svg viewBox="0 0 24 24" class={['size-6', collapsed ? 'lg:size-5' : 'lg:size-9']} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="8" r="4"></circle>
+							<path d="M4 20a8 8 0 0 1 16 0"></path>
+						</svg>
+					{/if}
+					<span class="absolute inset-x-0 bottom-0 hidden h-1/3 place-items-center bg-ink/55 text-surface opacity-0 transition-opacity group-hover:opacity-100 lg:grid" aria-hidden="true">
+						<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg>
+					</span>
+				</button>
+				<input bind:this={photoInput} data-photo-input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choosePhoto(event.currentTarget.files?.[0])} />
+			</div>
 			<div class={['min-w-0 flex-1 leading-tight lg:flex-none', hideWhenCollapsed]}>
 				<p class="m-0 wrap-break-word font-display text-lg font-semibold text-ink">{displayName ?? phone}</p>
 				<p class="m-0 wrap-break-word text-sm text-muted">{title}</p>
+				<button type="button" data-photo-action onclick={() => (photo ? removePhoto() : photoInput?.click())} class="mt-1 cursor-pointer border-0 bg-transparent p-0 font-body text-xs text-brand underline underline-offset-2 transition-colors hover:text-feature">{photo ? text['photo.remove'] : text['photo.add']}</button>
+				{#if photoError}<p data-photo-error role="alert" class="m-0 mt-1 text-xs font-medium text-ink">{photoError}</p>{/if}
 			</div>
 		</div>
 

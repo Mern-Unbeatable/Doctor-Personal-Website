@@ -378,3 +378,46 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-chat-message]').last()).toContainText('Please bring your sugar log.');
 	});
 });
+
+test.describe('profile photo', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signInAsPatient(page);
+	});
+
+	test('a photo is added from the picture or the link, shows in the sidebar, stays after a reload, and can be removed', async ({ page }) => {
+		const avatar = page.locator('[data-portal-avatar]');
+		await expect(avatar).toHaveAttribute('data-has-photo', 'false');
+		expect(await avatar.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
+		await expect(page.locator('[data-photo-action]')).toHaveText('Add your photo');
+
+		await page.locator('[data-photo-input]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
+		await expect(avatar).toHaveAttribute('data-has-photo', 'true');
+		await expect(avatar.locator('img')).toHaveAttribute('src', /^data:image\/jpeg/);
+		await expect(page.locator('[data-photo-action]')).toHaveText('Remove photo');
+
+		await page.reload();
+		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'true');
+
+		await page.locator('[data-photo-action]').click();
+		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'false');
+		await page.reload();
+		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'false');
+	});
+
+	test('a picture is square in the circle, and a wrong kind or too big a file is refused with a message', async ({ page }) => {
+		await page.locator('[data-photo-input]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
+		const box = (await page.locator('[data-portal-avatar]').boundingBox())!;
+		expect(Math.round(box.width)).toBe(Math.round(box.height));
+
+		await page.locator('[data-photo-input]').setInputFiles({ name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF') });
+		await expect(page.locator('[data-photo-error]')).toContainText('JPG, PNG or WebP');
+		await page.locator('[data-photo-input]').setInputFiles({ name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
+		await expect(page.locator('[data-photo-error]')).toContainText('5 MB');
+	});
+
+	test('in Bangla the photo words are Bangla', async ({ page }) => {
+		await signInAsPatient(page, '/login?lang=bn');
+		await expect(page.locator('[data-photo-action]')).toHaveText('আপনার ছবি দিন');
+	});
+});
