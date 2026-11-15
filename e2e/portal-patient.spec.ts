@@ -110,6 +110,52 @@ test.describe('documents', () => {
 		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview is kept');
 	});
 
+	test('View opens the document on one full page, with Download and Close, and Escape closes it', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.locator('[data-document-row]').first().locator('[data-doc-view]').click();
+		const view = page.locator('[data-doc-preview]');
+		await expect(view).toBeVisible();
+		const box = (await view.boundingBox())!;
+		expect([Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)]).toEqual([0, 0, 1440, 900]);
+		await expect(view.locator('[data-doc-preview-close]')).toBeVisible();
+		expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+		await page.keyboard.press('Escape');
+		await expect(view).toHaveCount(0);
+		expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
+	});
+
+	test('the viewer has one header: zoom works, the PDF toolbar is hidden, and the browser Back button closes it', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2048, 32), Buffer.from('\n%%EOF')]);
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'agreement.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await page.locator('[data-upload-name]').fill('Signed agreement');
+		await page.locator('[data-upload-submit]').click();
+		const view = page.locator('[data-doc-preview]');
+		await expect(view.locator('[data-doc-preview-title]')).toHaveText('Signed agreement');
+		await expect(view.locator('object')).toHaveAttribute('data', /#toolbar=0/);
+
+		await expect(view.locator('[data-doc-zoom-level]')).toHaveText('100%');
+		await view.locator('[data-doc-zoom-in]').click();
+		await expect(view.locator('[data-doc-zoom-level]')).toHaveText('125%');
+		await expect(view.locator('object')).toHaveAttribute('data', /zoom=125/);
+		await view.locator('[data-doc-zoom-out]').click();
+		await view.locator('[data-doc-zoom-out]').click();
+		await expect(view.locator('[data-doc-zoom-level]')).toHaveText('75%');
+		expect(await view.locator('[data-doc-zoom-in], [data-doc-zoom-out], [data-doc-preview-close], [data-doc-preview-download]').evaluateAll((els) => els.map((el) => getComputedStyle(el).cursor))).toEqual(['pointer', 'pointer', 'pointer', 'pointer']);
+
+		await page.goBack();
+		await expect(view).toHaveCount(0);
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+	});
+
+	test('on a phone the full-page view fits the screen', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 700 });
+		await page.locator('[data-document-row]').first().locator('[data-doc-view]').click();
+		const box = (await page.locator('[data-doc-preview]').boundingBox())!;
+		expect([Math.round(box.width), Math.round(box.height)]).toEqual([375, 700]);
+		await expect(page.locator('[data-doc-preview-close]')).toBeVisible();
+	});
+
 	test('what was uploaded is still there after a reload', async ({ page }) => {
 		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
 		await page.locator('[data-upload-submit]').click();
@@ -307,6 +353,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(row.locator('[data-doc-download]')).toHaveAttribute('download', 'ecg.png');
 		await row.locator('[data-doc-view]').click();
 		await expect(page.locator('[data-doc-preview] img')).toBeVisible();
+		await page.locator('[data-doc-preview-close]').click();
 		// the doctor cannot upload for a patient from here
 		await expect(page.locator('[data-upload-zone]')).toHaveCount(0);
 

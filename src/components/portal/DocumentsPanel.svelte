@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import { DOCUMENT_TYPES, MAX_PREVIEW_BYTES, canPreview, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import type { PortalText } from '../../lib/portal/text';
@@ -22,6 +21,7 @@
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3 py-1.5 font-body text-sm font-medium text-brand no-underline transition hover:bg-mist/60';
+	const PRIMARY_SMALL = 'cursor-pointer rounded-lg border-0 bg-brand px-3 py-1.5 font-body text-sm font-medium text-surface no-underline transition hover:bg-feature';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature';
 
 	let chosen = $state<File | null>(null);
@@ -82,8 +82,46 @@
 		name = '';
 		error = '';
 		success = true;
-		await tick();
-		document.querySelector('[data-doc-preview]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
+
+	const ZOOM_STEPS = [50, 75, 100, 125, 150, 200];
+	const DEFAULT_ZOOM = 100;
+	let zoom = $state(DEFAULT_ZOOM);
+	let viewOpen = false;
+
+	/** The built-in PDF toolbar is hidden: the viewer has its own header, zoom and Download. */
+	const pdfAddress = (doc: PatientDocument) => `${doc.dataUrl}#toolbar=0&navpanes=0&scrollbar=1&zoom=${zoom}`;
+	const stepZoom = (direction: 1 | -1) => {
+		const next = ZOOM_STEPS[ZOOM_STEPS.indexOf(zoom) + direction];
+		if (next) zoom = next;
+	};
+
+	// The full-page view: the page behind does not scroll, and the browser Back button closes it.
+	$effect(() => {
+		if (!previewed) {
+			viewOpen = false;
+			return;
+		}
+		zoom = DEFAULT_ZOOM;
+		const before = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		if (!viewOpen) history.pushState({ documentView: true }, '');
+		viewOpen = true;
+		return () => (document.body.style.overflow = before);
+	});
+
+	/** Close goes one step back in the history when the view added a step, so Back and Close agree. */
+	function closeView() {
+		if (history.state?.documentView) history.back();
+		else onPreview?.(null);
+	}
+
+	function onKey(event: KeyboardEvent) {
+		if (event.key === 'Escape' && previewed) closeView();
+	}
+
+	function onBack() {
+		if (previewed) onPreview?.(null);
 	}
 
 	function onDrop(event: DragEvent) {
@@ -92,6 +130,8 @@
 		choose(event.dataTransfer?.files?.[0]);
 	}
 </script>
+
+<svelte:window onkeydown={onKey} onpopstate={onBack} />
 
 <div class="flex min-w-0 flex-col gap-6">
 	{#if mode === 'patient'}
@@ -163,20 +203,37 @@
 	</section>
 
 	{#if previewed}
-		<section data-doc-preview aria-label={fillTemplate(text['doc.preview'], { name: previewed.name })} class="flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5">
-			<div class="flex items-center justify-between gap-3">
-				<h3 class="m-0 wrap-break-word font-display text-base font-semibold text-ink">{previewed.name}</h3>
-				<button type="button" data-doc-preview-close onclick={() => onPreview?.(null)} class={BUTTON}>{text['doc.close']}</button>
+		<div data-doc-preview role="dialog" aria-modal="true" aria-label={fillTemplate(text['doc.preview'], { name: previewed.name })} class="fixed inset-0 z-50 flex flex-col bg-ink">
+			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-4 py-2.5 shadow-sm xs:px-5">
+				<div class="flex min-w-0 flex-col leading-tight">
+					<h3 data-doc-preview-title class="m-0 truncate font-display text-base font-semibold text-ink">{previewed.name}</h3>
+					<span class="font-body text-xs text-muted">{text[`doc.type.${previewed.type}`]} &middot; {formatSize(previewed.size)} &middot; {dateFormat.format(previewed.uploadedAt)}</span>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					{#if canPreview(previewed)}
+						<div data-doc-zoom class="flex items-center gap-1" role="group" aria-label="Zoom">
+							<button type="button" data-doc-zoom-out aria-label="Zoom out" disabled={zoom === ZOOM_STEPS[0]} onclick={() => stepZoom(-1)} class={BUTTON}>&minus;</button>
+							<span data-doc-zoom-level class="min-w-12 text-center font-body text-sm text-ink">{zoom}%</span>
+							<button type="button" data-doc-zoom-in aria-label="Zoom in" disabled={zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]} onclick={() => stepZoom(1)} class={BUTTON}>+</button>
+						</div>
+					{/if}
+					{#if previewed.dataUrl}<a data-doc-preview-download href={previewed.dataUrl} download={previewed.fileName} class={PRIMARY_SMALL}>{text['doc.download']}</a>{/if}
+					<button type="button" data-doc-preview-close onclick={closeView} class={BUTTON}>{text['doc.close']}</button>
+				</div>
 			</div>
-			{#if canPreview(previewed) && previewed.mime.startsWith('image/')}
-				<img src={previewed.dataUrl} alt={previewed.name} class="max-h-96 w-full rounded-xl bg-mist/40 object-contain" />
-			{:else if canPreview(previewed)}
-				<object data={previewed.dataUrl} type={previewed.mime} aria-label={previewed.name} class="h-96 w-full rounded-xl bg-mist/40">
-					<a href={previewed.dataUrl} download={previewed.fileName}>{text['doc.download']}</a>
-				</object>
-			{:else}
-				<p class="m-0 font-body text-sm text-muted">{text['doc.noPreview']}</p>
-			{/if}
-		</section>
+			<div class="flex min-h-0 flex-1 items-start justify-center overflow-auto">
+				{#if canPreview(previewed) && previewed.mime.startsWith('image/')}
+					<img src={previewed.dataUrl} alt={previewed.name} style={`width: ${zoom}%`} class="m-auto max-w-none object-contain" />
+				{:else if canPreview(previewed)}
+					{#key zoom}
+						<object data={pdfAddress(previewed)} type={previewed.mime} aria-label={previewed.name} class="size-full bg-ink">
+							<a href={previewed.dataUrl} download={previewed.fileName} class="text-surface">{text['doc.download']}</a>
+						</object>
+					{/key}
+				{:else}
+					<p class="m-auto p-6 font-body text-sm text-surface">{text['doc.noPreview']}</p>
+				{/if}
+			</div>
+		</div>
 	{/if}
 </div>
