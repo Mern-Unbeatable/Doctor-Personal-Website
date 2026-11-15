@@ -12,16 +12,12 @@ async function hydrated(page: Page) {
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 }
 
-async function openLoginMenu(page: Page) {
-	await page.locator('[data-login-trigger]:visible').first().click();
-}
-
 async function fillOtp(page: Page, code: string) {
 	for (const [index, digit] of [...code].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 }
 
 async function signInAs(page: Page, role: 'patient' | 'staff', number = BD_NUMBER) {
-	await page.goto(`/sign-in/${role}`);
+	await page.goto('/login');
 	await hydrated(page);
 	await page.locator('[data-phone-input]').fill(number);
 	await page.locator('[data-phone-submit]').click();
@@ -29,45 +25,39 @@ async function signInAs(page: Page, role: 'patient' | 'staff', number = BD_NUMBE
 	await page.locator('[data-otp-verify]').click();
 }
 
-test.describe('login button and role choice', () => {
-	test('the navbar has a Login button with the three roles', async ({ page }) => {
+test.describe('the Login button', () => {
+	test('is one link to the login page, with no role menu', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto('/');
-		await openLoginMenu(page);
-		for (const role of ['doctor', 'patient', 'staff']) await expect(page.locator(`[data-login-menu] [data-login-role="${role}"]`)).toBeVisible();
-		await page.keyboard.press('Escape');
-		await expect(page.locator('[data-login-menu]')).toBeHidden();
+		const trigger = page.locator('[data-login-trigger]:visible').first();
+		await expect(trigger).toHaveAttribute('href', '/login');
+		await expect(page.locator('[data-login-menu], [data-login-role]')).toHaveCount(0);
+		await trigger.click();
+		await expect(page).toHaveURL(/\/login$/);
+		await expect(page.locator('[data-phone-input]')).toBeVisible();
 	});
 
-	test('each role opens its own sign-in page', async ({ page }) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		for (const role of ['doctor', 'patient', 'staff']) {
-			await page.goto('/about');
-			await openLoginMenu(page);
-			await page.locator(`[data-login-menu] [data-login-role="${role}"]`).click();
-			await expect(page).toHaveURL(new RegExp(`/sign-in/${role}$`));
-			await expect(page.locator('[data-phone-input]')).toBeVisible();
-		}
-	});
-
-	test('on a phone the roles are in the menu card', async ({ page }) => {
+	test('on a phone it is in the menu card', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await page.goto('/');
 		await page.locator('[data-mobile-nav-toggle]').click();
-		await expect(page.locator('[data-mobile-nav-panel] [data-login-role="patient"]')).toBeVisible();
-		await page.locator('[data-mobile-nav-panel] [data-login-role="patient"]').click();
-		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+		await page.locator('[data-mobile-nav-panel] [data-login-trigger]').click();
+		await expect(page).toHaveURL(/\/login$/);
 	});
 
-	test('an unknown role is not a sign-in page', async ({ page }) => {
-		const response = await page.goto('/sign-in/admin');
-		expect(response?.status()).toBe(404);
+	test('the old sign-in addresses lead to the login page', async ({ page }) => {
+		for (const path of ['/sign-in', '/sign-in/patient', '/sign-in/doctor', '/sign-in/staff']) {
+			await page.goto(path);
+			await expect(page, path).toHaveURL(/\/login$/);
+		}
+		await page.goto('/bn/sign-in/staff');
+		await expect(page).toHaveURL(/\/login\?lang=bn$/);
 	});
 });
 
 test.describe('phone number and code', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/sign-in/patient');
+		await page.goto('/login');
 		await hydrated(page);
 	});
 
@@ -136,7 +126,7 @@ test.describe('after signing in', () => {
 		await expect(page).toHaveURL(/\/patient$/);
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 		await page.locator('[data-mock-sign-out]').click();
-		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+		await expect(page).toHaveURL(/\/login$/);
 	});
 
 	test('the compounder lands on the dashboard, with only what the doctor gave', async ({ page }) => {
@@ -148,7 +138,7 @@ test.describe('after signing in', () => {
 	});
 
 	test('the doctor goes straight into the dashboard with the phone number alone', async ({ page }) => {
-		await page.goto('/sign-in/doctor');
+		await page.goto('/login');
 		await hydrated(page);
 		await page.locator('[data-phone-input]').fill('01680092066');
 		await page.locator('[data-phone-submit]').click();
@@ -160,22 +150,23 @@ test.describe('after signing in', () => {
 
 	test('the patient and compounder dashboards need a sign-in', async ({ page }) => {
 		await page.goto('/patient');
-		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+		await expect(page).toHaveURL(/\/login$/);
 		await page.goto('/staff');
 		await expect(page).toHaveURL(/\/login$/);
 	});
 });
 
 test.describe('Bangla', () => {
-	test('the login menu, the sign-in page and the success screen are Bangla', async ({ page }) => {
+	test('the Login button, the login page and the success screen are Bangla', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto('/bn');
 		await expect(page.locator('[data-login-trigger]:visible').first()).toHaveText(/লগইন/);
-		await openLoginMenu(page);
-		await page.locator('[data-login-menu] [data-login-role="patient"]').click();
-		await expect(page).toHaveURL(/\/bn\/sign-in\/patient$/);
+		await page.locator('[data-login-trigger]:visible').first().click();
+		await expect(page).toHaveURL(/\/login\?lang=bn$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('main h1')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-login-use-email]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-login-home]')).toHaveText(/[ঀ-৿]/);
 		await hydrated(page);
 		await page.locator('[data-phone-submit]').click();
 		await expect(page.locator('[data-phone-error]')).toHaveText(/[ঀ-৿]/);
@@ -193,7 +184,7 @@ test.describe('fits every screen', () => {
 	for (const width of [1440, 1024, 768, 425, 375, 320]) {
 		test(`${width}px: the navbar and the sign-in pages do not scroll sideways`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 800 });
-			for (const path of ['/', '/bn', '/sign-in/patient', '/bn/sign-in/staff', '/sign-in']) {
+			for (const path of ['/', '/bn', '/login', '/login?lang=bn']) {
 				await page.goto(path);
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} at ${width}px`).toBeLessThanOrEqual(0);

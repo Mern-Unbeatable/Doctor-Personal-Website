@@ -35,8 +35,8 @@ describe('login roles', () => {
 	});
 
 	test('the sign-in address follows the language', () => {
-		expect(signInPath('patient', 'en')).toBe('/sign-in/patient');
-		expect(signInPath('patient', 'bn')).toBe('/bn/sign-in/patient');
+		expect(signInPath('patient', 'en')).toBe('/login');
+		expect(signInPath('patient', 'bn')).toBe('/login?lang=bn');
 	});
 });
 

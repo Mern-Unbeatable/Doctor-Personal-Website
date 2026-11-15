@@ -2,7 +2,9 @@
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
-import { getUi } from '../lib/i18n/ui';
+import { loginPath } from '../lib/auth-ui/roles';
+import { uiFor } from '../lib/i18n/ui';
+import { LANGUAGE_COOKIE } from '../lib/i18n/preference';
 import {
 	checkCredentials,
 	createRateLimiter,
@@ -25,7 +27,13 @@ if (Astro.locals.user) return Astro.redirect('/dashboard', 303);
 
 // Phone number and code is the main way in. Email and password is the other, at /login?method=email.
 const emailMode = Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST';
-const ui = getUi(Astro);
+// Bangla when asked for (?lang=bn) or when the visitor chose it before; the page itself has one address.
+const locale = (Astro.url.searchParams.get('lang') ?? Astro.cookies.get(LANGUAGE_COOKIE)?.value) === 'bn' ? 'bn' : 'en';
+const ui = uiFor(locale);
+const text = ui.login.page;
+const homeHref = locale === 'bn' ? '/bn' : '/';
+const phoneHref = loginPath(locale);
+const emailHref = `/login?method=email${locale === 'bn' ? '&lang=bn' : ''}`;
 
 let error = '';
 let email = '';
@@ -66,7 +74,7 @@ const fieldClass =
 	'w-full rounded-[0.625rem] border border-card-border bg-surface px-4 py-3 font-body text-[0.9375rem] text-ink outline-none placeholder:text-muted transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 ---
 
-<PrivateLayout title={`Login | ${SITE_BRAND}`}>
+<PrivateLayout title={`${text.title} | ${SITE_BRAND}`} lang={locale}>
 	<main
 		id="main"
 		data-login-page
@@ -95,14 +103,14 @@ const fieldClass =
 			<div class="flex flex-col justify-center px-6 py-10 xs:px-8 md:px-12">
 				<p class="m-0 font-display text-xl font-semibold text-ink md:hidden">{SITE_BRAND}</p>
 				<h1 class="m-0 mt-2 font-display text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-tight text-ink md:mt-0">
-					Login
+					{text.title}
 				</h1>
-				<p class="m-0 mt-2 text-[0.95rem] text-muted">Sign in to open your private dashboard.</p>
+				<p class="m-0 mt-2 text-[0.95rem] text-muted">{text.intro}</p>
 
 				{
 					emailMode ? null : (
 						<div data-login-phone class="mt-6">
-							<PhoneLogin client:load role="doctor" locale="en" text={ui.login} dashboardHref="/dashboard" />
+							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} />
 						</div>
 					)
 				}
@@ -168,12 +176,12 @@ const fieldClass =
 				<div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
 					{
 						emailMode ? (
-							<a href="/login" data-login-use-phone class="font-medium text-brand underline underline-offset-2">Use my phone number instead</a>
+							<a href={phoneHref} data-login-use-phone class="font-medium text-brand underline underline-offset-2">{text.usePhone}</a>
 						) : (
-							<a href="/login?method=email" data-login-use-email class="font-medium text-brand underline underline-offset-2">Use email and password instead</a>
+							<a href={emailHref} data-login-use-email class="font-medium text-brand underline underline-offset-2">{text.useEmail}</a>
 						)
 					}
-					<a href="/" data-login-home class="font-medium text-brand no-underline hover:underline">Back to website</a>
+					<a href={homeHref} data-login-home class="font-medium text-brand no-underline hover:underline">{text.backToSite}</a>
 				</div>
 			</div>
 		</section>

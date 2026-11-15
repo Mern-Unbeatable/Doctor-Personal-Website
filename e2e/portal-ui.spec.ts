@@ -8,7 +8,7 @@ const DEMO_OTP = '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 async function signIn(page: Page, role: 'patient' | 'staff' | 'doctor', number: string, prefix = '') {
-	await page.goto(`${prefix}/sign-in/${role}`);
+	await page.goto(prefix === '/bn' ? '/login?lang=bn' : '/login');
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-phone-input]').fill(number);
 	await page.locator('[data-phone-submit]').click();

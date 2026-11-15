@@ -3,19 +3,19 @@
 	import { checkOtp, emptyOtp, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
 	import { createMockSession, saveMockSession } from '../../lib/auth-ui/session';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
-	import type { LoginRole } from '../../lib/auth-ui/roles';
 	import type { Locale } from '../../lib/i18n/locale';
 	import type { LoginText } from '../../lib/i18n/ui';
 
 	interface Props {
-		role: LoginRole;
 		locale: Locale;
 		text: LoginText;
-		/** The role's dashboard address, already in the page's language. */
+		/** The doctor's and the compounder's dashboard. */
 		dashboardHref: string;
+		/** The patient's dashboard, already in the page's language. */
+		patientHref: string;
 	}
 
-	let { role, locale, text, dashboardHref }: Props = $props();
+	let { locale, text, dashboardHref, patientHref }: Props = $props();
 
 	type Step = 'phone' | 'otp' | 'success';
 	const MS_PER_SECOND = 1000;
@@ -35,6 +35,8 @@
 	/** What the server said when it refused the sign-in (an unknown number, a switched-off account). */
 	let serverError = $state('');
 	let signingIn = $state(false);
+	/** Where the person goes next. The server says who they are, from their number. */
+	let landing = $state(dashboardHref);
 	let secondsLeft = $state(0);
 	let boxes = $state<HTMLInputElement[]>([]);
 
@@ -102,26 +104,28 @@
 	}
 
 	/** The doctor and the compounder: the server checks the number and the code and starts a real session. */
-	async function startRealSession(): Promise<boolean> {
+	async function startRealSession(): Promise<{ ok: true; patient: boolean } | { ok: false }> {
 		try {
 			const response = await fetch('/api/auth/phone-login', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
-				body: JSON.stringify({ phone, code: digits.join(''), audience: role === 'patient' ? 'patient' : 'dashboard' }),
+				body: JSON.stringify({ phone, code: digits.join('') }),
 			});
-			if (response.ok) return true;
+			if (response.ok) return { ok: true, patient: ((await response.json()) as { role?: string }).role === 'patient' };
 			const body = (await response.json().catch(() => ({}))) as { reason?: string; error?: string };
 			serverError = body.reason === 'unregistered' ? text.otp.errorUnregistered : body.reason === 'inactive' ? text.otp.errorInactive : body.reason === 'code' ? text.otp.errorWrong : (body.error ?? text.otp.errorWrong);
-			return false;
+			return { ok: false };
 		} catch {
 			serverError = text.otp.errorWrong;
-			return false;
+			return { ok: false };
 		}
 	}
 
 	async function signIn() {
-		if (!(await startRealSession())) return;
-		if (role === 'patient') saveMockSession(sessionStorage, createMockSession(role, phone, Date.now()));
+		const session = await startRealSession();
+		if (!session.ok) return;
+		if (session.patient) saveMockSession(sessionStorage, createMockSession('patient', phone, Date.now()));
+		landing = session.patient ? patientHref : dashboardHref;
 		step = 'success';
 	}
 
@@ -225,6 +229,6 @@
 		<h2 class="m-0 font-display text-xl font-semibold text-ink">{text.success.title}</h2>
 		<p class="m-0 font-body text-base text-ink">{text.success.body}</p>
 		<!-- A full page load, so the dashboard page starts fresh and reads the session that was just saved. -->
-		<a href={dashboardHref} data-login-continue data-astro-reload class={PRIMARY_BUTTON}>{text.success.continue}</a>
+		<a href={landing} data-login-continue data-astro-reload class={PRIMARY_BUTTON}>{text.success.continue}</a>
 	</div>
 {/if}

@@ -19,15 +19,14 @@ const REFUSALS = {
 
 /**
  * Sign in with a phone number and the code. The doctor's number (DOCTOR_PHONE) opens the doctor dashboard and an active
- * compounder's number opens the compounder dashboard. Anyone else is refused. The patient sign-in is not here: it is
- * still a demonstration.
+ * compounder's number opens the compounder dashboard, and the patient number (PATIENT_PHONE) is let in as the patient.
+ * Anyone else is refused. The patient dashboard is still a demonstration kept in the browser, so it gets no cookie.
  */
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
-	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { phone?: unknown; code?: unknown; audience?: unknown } | undefined;
+	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { phone?: unknown; code?: unknown } | undefined;
 	const phone = typeof body?.phone === 'string' ? body.phone : '';
 	const code = typeof body?.code === 'string' ? body.code : '';
-	const audience = body?.audience === 'patient' ? 'patient' : 'dashboard';
 	const config = loadAuthConfig();
 	if (!config) return jsonError(503, 'Login is not set up yet. Ask the site owner to add the doctor email and password.');
 	let client = 'unknown';
@@ -38,7 +37,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	}
 	if (limiter.isBlocked(client)) return jsonError(429, 'Too many attempts. Please wait a few minutes and try again.');
 
-	const result = resolvePhoneLogin({ doctorPhone: process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, patientPhone: process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, compounders: await readCompounders() }, phone, code, config.email, audience);
+	const result = resolvePhoneLogin({ doctorPhone: process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, patientPhone: process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, compounders: await readCompounders() }, phone, code, config.email);
 	if (!result.ok) {
 		limiter.fail(client);
 		return json({ status: result.reason === 'code' ? 400 : 403, body: { error: REFUSALS[result.reason], reason: result.reason } });

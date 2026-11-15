@@ -98,7 +98,8 @@ describe.each(SECTIONS)('%s in Bangla', (_name, component) => {
 	test('every link to another page stays inside the Bangla website', async () => {
 		const html = await render(component, 'bn');
 		for (const [, href] of html.matchAll(/\bhref="(\/[^"]*)"/g)) {
-			if (/^\/(assets|_astro|favicon)/.test(href!)) continue;
+			// The login page has one address for both languages: Bangla is asked for with ?lang=bn.
+			if (/^\/(assets|_astro|favicon)/.test(href!) || href === '/login?lang=bn') continue;
 			// The language switch is the one link that leads to the English page.
 			if (/hreflang="en"/.test(html.slice(html.indexOf(`href="${href}"`) - 20, html.indexOf(`href="${href}"`) + 120))) continue;
 			expect(href!.startsWith('/bn'), `${_name}: ${href}`).toBe(true);

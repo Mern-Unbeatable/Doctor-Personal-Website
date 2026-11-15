@@ -10,7 +10,7 @@ const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 /** A real 1x1 PNG. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
-async function signInAsPatient(page: Page, path = '/sign-in/patient') {
+async function signInAsPatient(page: Page, path = '/login') {
 	await page.goto(path);
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-phone-input]').fill(NUMBER);
@@ -51,7 +51,7 @@ test.describe('overview', () => {
 
 	test('signing out goes back to the sign-in page', async ({ page }) => {
 		await page.locator('[data-mock-sign-out]').click();
-		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+		await expect(page).toHaveURL(/\/login$/);
 	});
 });
 
@@ -204,7 +204,7 @@ test.describe('talking to the doctor', () => {
 
 test.describe('Bangla', () => {
 	test('the dashboard, its menu, the upload form and the call panel are Bangla', async ({ page }) => {
-		await signInAsPatient(page, '/bn/sign-in/patient');
+		await signInAsPatient(page, '/login?lang=bn');
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);

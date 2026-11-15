@@ -6,7 +6,7 @@ import * as siteBase from '../../lib/site/nav';
 import { siteBn } from '../../lib/i18n/bn/home';
 import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../../lib/i18n/locale';
 import { uiFor } from '../../lib/i18n/ui';
-import { LOGIN_ROLES, signInPath } from '../../lib/auth-ui/roles';
+import { loginPath } from '../../lib/auth-ui/roles';
 const { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } = content(Astro, siteBase, siteBn);
 
 interface Props {
@@ -18,6 +18,7 @@ const isOverlay = placement === 'overlay';
 const locale = getLocale(Astro);
 const ui = uiFor(locale);
 const login = ui.login;
+const loginHref = loginPath(locale);
 /** The page's English address, so the same page is "current" in every language. */
 const basePath = Astro.locals.pathname ?? splitLocale(Astro.url.pathname).path;
 const currentPath = basePath.replace(/\/$/, '') || '/';
@@ -110,44 +111,19 @@ function isActiveNav(href: string) {
 					}
 				</div>
 
-				<!-- Login: a button that opens the three roles. On a phone the roles are in the menu card instead. -->
-					<div class="relative max-md:hidden" data-login-root>
-						<button
-							type="button"
-							data-login-trigger
-							aria-expanded="false"
-							aria-haspopup="true"
-							aria-controls="login-menu"
-							class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface transition hover:bg-feature max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
-						>
-							<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<circle cx="12" cy="8" r="4"></circle>
-								<path d="M4 20a8 8 0 0 1 16 0"></path>
-							</svg>
-							<!-- On tablet widths only the icon fits next to the links, the language switch and Contact; the name stays for screen readers. -->
-							<span class="max-[1199px]:sr-only">{login.trigger}</span>
-						</button>
-						<div
-							id="login-menu"
-							data-login-menu
-							role="group"
-							aria-label={login.menuLabel}
-							class="invisible absolute right-0 top-[calc(100%+0.75rem)] z-50 w-72 -translate-y-1 rounded-2xl border border-line bg-surface p-2 opacity-0 shadow-[0_18px_40px_rgb(20_20_20/0.16)] transition-[opacity,translate,visibility] duration-150 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100"
-						>
-							{
-								LOGIN_ROLES.map((role) => (
-									<a
-										href={signInPath(role, locale)}
-										data-login-role={role}
-										class="flex flex-col gap-0.5 rounded-xl px-4 py-3 text-ink no-underline transition hover:bg-mist/60"
-									>
-										<span class="text-base font-medium">{login.roles[role].title}</span>
-										<span class="text-sm font-normal text-muted">{login.roles[role].hint}</span>
-									</a>
-								))
-							}
-						</div>
-					</div>
+				<!-- Login: one link to the login page. The page itself finds out who is signing in from the phone number. -->
+				<a
+					href={loginHref}
+					data-login-trigger
+					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline transition hover:bg-feature max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
+				>
+					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="8" r="4"></circle>
+						<path d="M4 20a8 8 0 0 1 16 0"></path>
+					</svg>
+					<!-- On tablet widths only the icon fits next to the links, the language switch and Contact; the name stays for screen readers. -->
+					<span class="max-[1199px]:sr-only">{login.trigger}</span>
+				</a>
 
 				<!-- The Contact button joins the bar from 480px (it needs the room once the language switch is there); on smaller phones it lives in the menu. -->
 				<ButtonLink
@@ -209,20 +185,15 @@ function isActiveNav(href: string) {
 						})
 					}
 					<div class="mt-1 flex flex-col gap-1 border-t border-line pt-3">
-							<p class="m-0 px-4 pb-1 text-sm font-medium text-muted">{login.trigger}</p>
-							{
-								LOGIN_ROLES.map((role) => (
-									<a
-										href={signInPath(role, locale)}
-										data-login-role={role}
-										class="flex min-h-11 items-center rounded-xl px-4 py-2.5 text-base font-normal text-ink no-underline transition hover:bg-mist/60"
-									>
-										{login.roles[role].title}
-									</a>
-								))
-							}
-						</div>
-						<div class="mt-1 border-t border-line pt-3 min-[480px]:hidden">
+						<a
+							href={loginHref}
+							data-login-trigger
+							class="flex min-h-11 items-center rounded-xl px-4 py-2.5 text-base font-normal text-ink no-underline transition hover:bg-mist/60"
+						>
+							{login.trigger}
+						</a>
+					</div>
+					<div class="mt-1 border-t border-line pt-3 min-[480px]:hidden">
 						<ButtonLink href={SITE_CONTACT_CTA.href} label={SITE_CONTACT_CTA.label} variant="primary" class="w-full" />
 					</div>
 				</nav>
@@ -321,25 +292,6 @@ function isActiveNav(href: string) {
 		} else if (isOpen() && (!target.closest('[data-mobile-nav-panel]') || target.closest('[data-mobile-nav-panel] a[href]'))) {
 			// a tap anywhere outside the card, or on one of its links
 			setOpen(false);
-		}
-	});
-
-	/** The Login button and its role menu. */
-	const loginMenu = () => query('[data-login-menu]');
-	function setLoginOpen(open: boolean) {
-		loginMenu()?.toggleAttribute('data-open', open);
-		query('[data-login-trigger]')?.setAttribute('aria-expanded', String(open));
-	}
-	document.addEventListener('click', (event) => {
-		const target = event.target as Element | null;
-		if (!target || !loginMenu()) return;
-		if (target.closest('[data-login-trigger]')) setLoginOpen(!loginMenu()!.hasAttribute('data-open'));
-		else if (!target.closest('[data-login-menu]') || target.closest('[data-login-menu] a[href]')) setLoginOpen(false);
-	});
-	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape' && loginMenu()?.hasAttribute('data-open')) {
-			setLoginOpen(false);
-			query('[data-login-trigger]')?.focus();
 		}
 	});
 

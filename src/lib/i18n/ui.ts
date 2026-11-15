@@ -48,6 +48,8 @@ export interface LoginText {
 	pageHeading: string;
 	pageIntro: string;
 	chooseRole: string;
+	/** The login page itself: one page for the doctor, the compounder and the patient. */
+	page: { title: string; intro: string; useEmail: string; usePhone: string; backToSite: string };
 	phone: {
 		country: string;
 		number: string;
@@ -137,6 +139,7 @@ export const UI_EN: Ui = {
 		pageHeading: 'Sign in as {role}',
 		pageIntro: 'Enter your mobile number. We will send you a one-time code.',
 		chooseRole: 'Choose how you want to sign in',
+		page: { title: 'Login', intro: 'Enter your mobile number to open your dashboard.', useEmail: 'Use email and password instead', usePhone: 'Use my phone number instead', backToSite: 'Back to website' },
 		phone: {
 			country: 'Country code',
 			number: 'Mobile number',
@@ -293,6 +296,7 @@ export const UI_BN: Ui = {
 		pageHeading: '{role} হিসেবে লগইন',
 		pageIntro: 'আপনার মোবাইল নম্বর দিন। আমরা একটি এককালীন কোড পাঠাব।',
 		chooseRole: 'কীভাবে লগইন করতে চান, বেছে নিন',
+		page: { title: 'লগইন', intro: 'আপনার ড্যাশবোর্ড খুলতে মোবাইল নম্বর দিন।', useEmail: 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন', usePhone: 'মোবাইল নম্বর দিয়ে লগইন করুন', backToSite: 'ওয়েবসাইটে ফিরুন' },
 		phone: {
 			country: 'দেশের কোড',
 			number: 'মোবাইল নম্বর',

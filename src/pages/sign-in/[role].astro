@@ -1,24 +1,9 @@
 ---
-import AuthShell from '../../components/auth/AuthShell.astro';
-import PhoneLogin from '../../components/auth/PhoneLogin.svelte';
-import Layout from '../../layouts/Layout.astro';
-import { fillTemplate } from '../../lib/auth-ui/format';
-import { isLoginRole, ROLE_DASHBOARD } from '../../lib/auth-ui/roles';
-import { getLocale, localePath } from '../../lib/i18n/locale';
-import { getUi } from '../../lib/i18n/ui';
+import { loginPath } from '../../lib/auth-ui/roles';
+import { getLocale } from '../../lib/i18n/locale';
 
 export const prerender = false;
 
-const role = Astro.params.role;
-if (!isLoginRole(role)) return Astro.rewrite('/404');
-
-const ui = getUi(Astro);
-const locale = getLocale(Astro);
-const heading = fillTemplate(ui.login.pageHeading, { role: ui.login.roles[role].title });
+// There is one login page for everyone now. The old sign-in addresses lead to it.
+return Astro.redirect(loginPath(getLocale(Astro)), 302);
 ---
-
-<Layout title={`${heading} | ${ui.siteName}`} description={ui.login.pageIntro} navbarPlacement="overlay" withGetInTouch={false} noindex>
-	<AuthShell heading={heading} intro={ui.login.pageIntro}>
-		<PhoneLogin client:load role={role} locale={locale} text={ui.login} dashboardHref={localePath(ROLE_DASHBOARD[role], locale)} />
-	</AuthShell>
-</Layout>

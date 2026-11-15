@@ -47,7 +47,7 @@ for (const height of HEIGHTS) {
 		const admin = await measure(page, '[data-dashboard-sidebar]', '[data-dashboard-nav-item]', '[data-dashboard-sidebar] [data-logout]');
 
 		await page.context().clearCookies();
-		await page.goto('/sign-in/patient');
+		await page.goto('/login');
 		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 		await page.locator('[data-phone-input]').fill('01680092067');
 		await page.locator('[data-phone-submit]').click();

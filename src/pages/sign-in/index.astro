@@ -1,33 +1,9 @@
 ---
-import AuthShell from '../../components/auth/AuthShell.astro';
-import Layout from '../../layouts/Layout.astro';
-import { LOGIN_ROLES, signInPath } from '../../lib/auth-ui/roles';
+import { loginPath } from '../../lib/auth-ui/roles';
 import { getLocale } from '../../lib/i18n/locale';
-import { getUi } from '../../lib/i18n/ui';
 
 export const prerender = false;
 
-const ui = getUi(Astro);
-const locale = getLocale(Astro);
+// There is one login page for everyone now. The old sign-in addresses lead to it.
+return Astro.redirect(loginPath(getLocale(Astro)), 302);
 ---
-
-<Layout title={`${ui.login.trigger} | ${ui.siteName}`} description={ui.login.chooseRole} navbarPlacement="overlay" withGetInTouch={false} noindex>
-	<AuthShell heading={ui.login.trigger} intro={ui.login.chooseRole}>
-		<ul class="m-0 flex list-none flex-col gap-3 p-0">
-			{
-				LOGIN_ROLES.map((role) => (
-					<li>
-						<a
-							href={signInPath(role, locale)}
-							data-login-role={role}
-							class="flex flex-col gap-0.5 rounded-xl border border-line px-4 py-3 text-ink no-underline transition hover:bg-mist/60"
-						>
-							<span class="text-base font-medium">{ui.login.roles[role].title}</span>
-							<span class="text-sm font-normal text-muted">{ui.login.roles[role].hint}</span>
-						</a>
-					</li>
-				))
-			}
-		</ul>
-	</AuthShell>
-</Layout>

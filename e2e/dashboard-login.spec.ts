@@ -11,9 +11,9 @@ test.describe('doctor login', () => {
 		await expect(page.getByRole('heading', { name: 'Login', exact: true })).toBeVisible();
 	});
 
-	test('the public site never links to the login or dashboard', async ({ page }) => {
+	test('the public site links to the login page (the Login button) but never to the dashboard itself', async ({ page }) => {
 		await page.goto('/');
-		await expect(page.locator('a[href="/login"], a[href^="/dashboard"]')).toHaveCount(0);
+		await expect(page.locator('a[href^="/dashboard"]')).toHaveCount(0);
 	});
 
 	test('login is not indexable', async ({ page }) => {

@@ -17,4 +17,9 @@ export const ROLE_DASHBOARD: Record<LoginRole, string> = {
 
 export const SIGN_IN_PATH = '/sign-in';
 
-export const signInPath = (role: LoginRole, locale: Locale): string => localePath(`${SIGN_IN_PATH}/${role}`, locale);
+/** The one login page for everyone. It is the same page in both languages: Bangla is asked for with ?lang=bn. */
+export const LOGIN_PAGE = '/login';
+export const loginPath = (locale: Locale): string => (locale === 'bn' ? `${LOGIN_PAGE}?lang=bn` : LOGIN_PAGE);
+
+/** Kept for the old sign-in addresses, which now lead to the login page. */
+export const signInPath = (_role: LoginRole, locale: Locale): string => loginPath(locale);

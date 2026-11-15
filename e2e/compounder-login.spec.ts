@@ -78,9 +78,9 @@ test.describe('who gets in', () => {
 	});
 
 	test('the staff sign-in page and the doctor sign-in page work the same way', async ({ page }) => {
-		await openDashboard(page, COMPOUNDER_NUMBER, '/sign-in/staff');
+		await openDashboard(page, COMPOUNDER_NUMBER, '/login');
 		await page.context().clearCookies();
-		await openDashboard(page, DOCTOR_NUMBER, '/sign-in/doctor');
+		await openDashboard(page, DOCTOR_NUMBER, '/login');
 	});
 
 	test('a number nobody owns is told so, and does not get in', async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe('who gets in', () => {
 	});
 
 	test('in Bangla the refusal is Bangla', async ({ page }) => {
-		await phoneSignIn(page, '01999999999', '/bn/sign-in/staff');
+		await phoneSignIn(page, '01999999999', '/login?lang=bn');
 		await expect(page.locator('[data-otp-server-error]')).toHaveText(/[ঀ-৿]/);
 	});
 

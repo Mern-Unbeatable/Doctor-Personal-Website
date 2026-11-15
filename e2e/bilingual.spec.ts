@@ -139,7 +139,7 @@ test.describe('Bangla website', () => {
 			);
 			expect(hrefs.length, path).toBeGreaterThan(3);
 			for (const href of hrefs) {
-				if (href.startsWith('#')) continue;
+				if (href.startsWith('#') || href === '/login?lang=bn') continue;
 				expect(href.startsWith('/bn'), `${path} -> ${href}`).toBe(true);
 			}
 		}

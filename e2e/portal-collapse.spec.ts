@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const DEMO_OTP = '123456';
 
 async function signIn(page: Page, role: 'patient', number: string) {
-	await page.goto(`/sign-in/${role}`);
+	await page.goto('/login');
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-phone-input]').fill(number);
 	await page.locator('[data-phone-submit]').click();
@@ -60,7 +60,7 @@ test.describe('collapsing the sidebar', () => {
 		await page.locator('[data-portal-sidebar-toggle]').click();
 		await expect(page.locator('[data-mock-sign-out]')).toBeVisible();
 		await page.locator('[data-mock-sign-out]').click();
-		await expect(page).toHaveURL(/\/sign-in\/patient$/);
+		await expect(page).toHaveURL(/\/login$/);
 	});
 
 	test('on a phone there is no collapse button, because the menu is a strip of tabs', async ({ page }) => {
