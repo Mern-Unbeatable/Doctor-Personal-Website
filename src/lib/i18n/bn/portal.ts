@@ -93,6 +93,8 @@ export const PORTAL_BN: PortalText = {
 	'call.micOff': 'মাইক্রোফোন বন্ধ',
 	'call.history': 'কলের ইতিহাস',
 	'call.history.empty': 'এখনও কোনো কল হয়নি।',
+	'call.history.more': 'আরও দেখুন ({count})',
+	'call.history.less': 'কম দেখুন',
 	'call.mode.video': 'ভিডিও',
 	'call.mode.audio': 'অডিও',
 	'chat.title': 'বার্তা',

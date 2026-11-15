@@ -97,6 +97,8 @@ export const PORTAL_EN = {
 	'call.micOff': 'Microphone is off',
 	'call.history': 'Call history',
 	'call.history.empty': 'No calls yet.',
+	'call.history.more': 'Show more ({count})',
+	'call.history.less': 'Show less',
 	'call.mode.video': 'Video',
 	'call.mode.audio': 'Audio',
 	'chat.title': 'Messages',

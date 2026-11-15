@@ -170,6 +170,34 @@ test.describe('talking to the doctor', () => {
 		await expect(page.locator('[data-call-record]')).toHaveCount(before + 1);
 	});
 
+	test('the history shows the latest three calls, and Show more opens the rest', async ({ page }) => {
+		for (let call = 0; call < 4; call += 1) {
+			await page.locator('[data-call-start="audio"]').click();
+			await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+			await page.locator('[data-call-end]').click();
+			await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
+		}
+		const records = page.locator('[data-call-record]');
+		const toggle = page.locator('[data-call-history-toggle]');
+		await expect(records).toHaveCount(3);
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(toggle).toContainText('Show more (2)');
+		expect(await toggle.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
+
+		await toggle.click();
+		await expect(records).toHaveCount(5);
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(toggle).toContainText('Show less');
+
+		await toggle.click();
+		await expect(records).toHaveCount(3);
+	});
+
+	test('with three calls or fewer there is no Show more button', async ({ page }) => {
+		await expect(page.locator('[data-call-record]')).not.toHaveCount(0);
+		await expect(page.locator('[data-call-history-toggle]')).toHaveCount(0);
+	});
+
 	test('an audio call has no camera switch', async ({ page }) => {
 		await page.locator('[data-call-start="audio"]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');

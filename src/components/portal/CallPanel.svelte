@@ -26,6 +26,8 @@
 	const CONNECT_DELAY_MS = 1200;
 	const TICK_MS = 1000;
 	const MS_PER_SECOND = 1000;
+	/** The history shows this many latest calls; the rest wait behind "Show more". */
+	const RECENT_CALLS = 3;
 	const CONTROL = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-surface disabled:cursor-not-allowed disabled:opacity-40';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-4 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-40';
 
@@ -33,6 +35,10 @@
 	let now = $state(Date.now());
 	let draft = $state('');
 	let listening = $state(false);
+	let showAllCalls = $state(false);
+
+	const shownCalls = $derived(showAllCalls ? calls : calls.slice(0, RECENT_CALLS));
+	const hiddenCount = $derived(Math.max(0, calls.length - RECENT_CALLS));
 
 	const busy = $derived(call.status === 'connecting' || call.status === 'in-call');
 	const elapsed = $derived(call.status === 'in-call' && call.startedAt !== undefined ? Math.max(0, Math.floor((now - call.startedAt) / MS_PER_SECOND)) : 0);
@@ -116,17 +122,26 @@
 		{/if}
 		<p class="m-0 font-body text-xs text-muted">{text['call.demo']}</p>
 
-		<div class="flex flex-col gap-2" data-call-history>
+		<div class="flex flex-col gap-3 border-t border-card-border/40 pt-4" data-call-history>
 			<h3 class="m-0 font-display text-base font-semibold text-ink">{text['call.history']}</h3>
-			<ul class="m-0 flex list-none flex-col gap-2 p-0">
-				{#each calls as record (record.id)}
-					<li data-call-record class="font-body text-sm text-ink">
-						{modeLabel(record.mode)} &middot; {record.with} &middot; {dateFormat.format(record.startedAt)} &middot; {formatDuration(record.durationSec)}
+			<ul class="m-0 flex max-h-72 list-none flex-col gap-2 overflow-y-auto p-0">
+				{#each shownCalls as record (record.id)}
+					<li data-call-record data-mode={record.mode} class="flex items-center justify-between gap-3 rounded-xl border border-card-border/40 bg-surface px-3.5 py-2.5 font-body text-sm text-ink">
+						<span class="flex min-w-0 flex-col">
+							<span class="font-medium">{modeLabel(record.mode)} &middot; {record.with}</span>
+							<span class="text-xs text-muted">{dateFormat.format(record.startedAt)}</span>
+						</span>
+						<span class="shrink-0 rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-brand">{formatDuration(record.durationSec)}</span>
 					</li>
 				{:else}
 					<li class="font-body text-sm text-muted">{text['call.history.empty']}</li>
 				{/each}
 			</ul>
+			{#if hiddenCount > 0 || showAllCalls}
+				<button type="button" data-call-history-toggle aria-expanded={showAllCalls} onclick={() => (showAllCalls = !showAllCalls)} class="cursor-pointer self-start rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60">
+					{showAllCalls ? text['call.history.less'] : fillTemplate(text['call.history.more'], { count: String(hiddenCount) })}
+				</button>
+			{/if}
 		</div>
 	</section>
 
