@@ -127,6 +127,8 @@
 		if (session.patient) saveMockSession(sessionStorage, createMockSession('patient', phone, Date.now()));
 		landing = session.patient ? patientHref : dashboardHref;
 		step = 'success';
+		// Straight into the dashboard. A full page load, so it starts fresh and reads the session that was just saved.
+		window.location.assign(landing);
 	}
 
 	async function verify(event: SubmitEvent) {
@@ -228,7 +230,7 @@
 	<div data-login-success role="status" class="flex flex-col gap-4" data-step="success">
 		<h2 class="m-0 font-display text-xl font-semibold text-ink">{text.success.title}</h2>
 		<p class="m-0 font-body text-base text-ink">{text.success.body}</p>
-		<!-- A full page load, so the dashboard page starts fresh and reads the session that was just saved. -->
+		<!-- The page is already on its way; this link is only for a browser that did not follow it. -->
 		<a href={landing} data-login-continue data-astro-reload class={PRIMARY_BUTTON}>{text.success.continue}</a>
 	</div>
 {/if}

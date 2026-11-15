@@ -22,7 +22,6 @@ async function phoneSignIn(page: Page, number: string, path = '/login') {
 
 async function openDashboard(page: Page, number: string, path = '/login') {
 	await phoneSignIn(page, number, path);
-	await page.locator('[data-login-continue]').click();
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

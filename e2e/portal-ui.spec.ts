@@ -14,7 +14,6 @@ async function signIn(page: Page, role: 'patient' | 'staff' | 'doctor', number: 
 	await page.locator('[data-phone-submit]').click();
 	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 	await page.locator('[data-otp-verify]').click();
-	await page.locator('[data-login-continue]').click();
 }
 
 test.describe('dashboard look for the patient and the compounder', () => {

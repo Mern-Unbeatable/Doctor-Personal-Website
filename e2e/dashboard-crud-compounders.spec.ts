@@ -52,7 +52,6 @@ async function compounderWindow(browser: Browser): Promise<Page> {
 	await page.locator('[data-phone-submit]').click();
 	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 	await page.locator('[data-otp-verify]').click();
-	await page.locator('[data-login-continue]').click();
 	await expect(page).toHaveURL(/\/dashboard$/);
 	return page;
 }

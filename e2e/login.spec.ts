@@ -95,7 +95,8 @@ test.describe('phone number and code', () => {
 		await expect(page.locator('[data-otp-error]')).toBeVisible();
 		await fillOtp(page, DEMO_OTP);
 		await page.locator('[data-otp-verify]').click();
-		await expect(page.locator('[data-login-success]')).toBeVisible();
+		// the right code opens the dashboard at once: no extra button to press
+		await expect(page).toHaveURL(/\/patient$/);
 	});
 
 	test('typing moves to the next box, and a pasted code fills all of them', async ({ page }) => {
@@ -122,7 +123,6 @@ test.describe('phone number and code', () => {
 test.describe('after signing in', () => {
 	test('a patient lands on the patient dashboard and can sign out', async ({ page }) => {
 		await signInAs(page, 'patient');
-		await page.locator('[data-login-continue]').click();
 		await expect(page).toHaveURL(/\/patient$/);
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 		await page.locator('[data-mock-sign-out]').click();
@@ -132,7 +132,6 @@ test.describe('after signing in', () => {
 	test('the compounder lands on the dashboard, with only what the doctor gave', async ({ page }) => {
 		// 01771771916 is the compounder set in the server settings (.env)
 		await signInAs(page, 'staff', '01771771916');
-		await page.locator('[data-login-continue]').click();
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-person]')).toHaveText('Compounder');
 	});
@@ -144,7 +143,6 @@ test.describe('after signing in', () => {
 		await page.locator('[data-phone-submit]').click();
 		await fillOtp(page, DEMO_OTP);
 		await page.locator('[data-otp-verify]').click();
-		await page.locator('[data-login-continue]').click();
 		await expect(page).toHaveURL(/\/dashboard$/);
 	});
 
@@ -174,8 +172,6 @@ test.describe('Bangla', () => {
 		await page.locator('[data-phone-submit]').click();
 		await fillOtp(page, DEMO_OTP);
 		await page.locator('[data-otp-verify]').click();
-		await expect(page.locator('[data-login-success]')).toHaveText(/[ঀ-৿]/);
-		await page.locator('[data-login-continue]').click();
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 	});
 });

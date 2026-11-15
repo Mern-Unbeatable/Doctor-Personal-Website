@@ -53,7 +53,6 @@ for (const height of HEIGHTS) {
 		await page.locator('[data-phone-submit]').click();
 		for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 		await page.locator('[data-otp-verify]').click();
-		await page.locator('[data-login-continue]').click();
 		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
 		const patient = await measure(page, '[data-portal-sidebar]', '[data-portal-nav]', '[data-portal-sidebar] [data-mock-sign-out]');
 

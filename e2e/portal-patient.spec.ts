@@ -17,7 +17,6 @@ async function signInAsPatient(page: Page, path = '/login') {
 	await page.locator('[data-phone-submit]').click();
 	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 	await page.locator('[data-otp-verify]').click();
-	await page.locator('[data-login-continue]').click();
 	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 }
 
