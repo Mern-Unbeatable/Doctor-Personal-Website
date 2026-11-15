@@ -61,12 +61,13 @@ test('Navbar links are regular weight with a bold current page, and square-corne
 	for (const link of links.filter((l) => !l.includes('aria-current'))) expect(link).toContain('font-normal');
 });
 
-test('Navbar Contact button is a small-radius outlined button, not a pill', async () => {
+test('Navbar Contact button is an outlined pill, like the language switch and Login', async () => {
 	const html = await renderNavbar();
 	const cta = html.match(new RegExp(`<a[^>]*href="${SITE_CONTACT_CTA.href}"[^>]*class="[^"]*border[^"]*"[^>]*>`))![0];
-	expect(cta).toContain('rounded-lg');
+	expect(cta).toContain('rounded-full!');
 	expect(cta).toContain('border-brand-soft');
-	expect(cta).not.toContain('rounded-full');
+	expect(tagWith(html, 'data-lang-switch')).toContain('rounded-full');
+	expect(tagWith(html, 'data-login-trigger')).toContain('rounded-full');
 });
 
 test('Navbar mobile menu button follows the same small radius and is a real, labelled toggle', async () => {

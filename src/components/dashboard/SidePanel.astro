@@ -101,7 +101,7 @@ const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
 	<section data-dashboard-read class="flex flex-1 flex-col overflow-hidden rounded-3xl bg-surface">
 		{
 			dailyRead ? (
-				<a href={dailyRead.href} target="_blank" rel="noopener" class="flex flex-1 flex-col text-inherit no-underline">
+				<a href={dailyRead.href} target="_blank" rel="noopener" class="flex flex-1 flex-col text-inherit no-underline transition-opacity hover:opacity-85">
 					<div class="p-5 pb-3">
 						<p class="m-0 text-xs font-medium uppercase tracking-wide text-muted">Latest blog post</p>
 						<h2 class="m-0 mt-1 font-display text-lg font-semibold leading-snug text-ink">{dailyRead.title}</h2>

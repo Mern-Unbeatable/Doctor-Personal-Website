@@ -5,6 +5,28 @@
 
 /* Skip layout work for offscreen sections — big win on long pages */
 @layer base {
+	/*
+	 * Anything you can press shows the hand cursor, and anything switched off shows "not allowed". Tailwind resets
+	 * buttons to the arrow cursor, so without this a button looks like plain text until you click it.
+	 */
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	[role='tab'],
+	[role='switch'],
+	summary,
+	select:not(:disabled),
+	input[type='checkbox']:not(:disabled),
+	input[type='radio']:not(:disabled),
+	input[type='submit']:not(:disabled),
+	input[type='file']:not(:disabled),
+	input[type='file']:not(:disabled)::file-selector-button {
+		cursor: pointer;
+	}
+	:disabled,
+	[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
+
 	main > section,
 	main > article {
 		content-visibility: auto;

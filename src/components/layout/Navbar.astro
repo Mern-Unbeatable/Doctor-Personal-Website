@@ -51,7 +51,7 @@ function isActiveNav(href: string) {
 			<a
 				href={localePath('/', locale)}
 				data-navbar-brand
-				class="shrink-0 font-display text-lg font-semibold tracking-tight text-ink no-underline xs:text-xl laptop:text-[1.375rem]"
+				class="shrink-0 font-display text-lg font-semibold tracking-tight text-ink no-underline transition-colors hover:text-brand xs:text-xl laptop:text-[1.375rem]"
 				data-astro-prefetch
 			>
 				{SITE_BRAND}
@@ -86,13 +86,13 @@ function isActiveNav(href: string) {
 					role="group"
 					aria-label={ui.nav.language}
 					data-lang-switch
-					class="inline-flex h-10 shrink-0 items-stretch rounded-lg border border-brand-soft p-0.5 text-sm laptop:h-11"
+					class="inline-flex h-10 shrink-0 items-stretch rounded-full border border-brand-soft/35 bg-brand-soft/12 p-0.5 text-sm laptop:h-11"
 				>
 					{
 						LOCALES.map((code) => {
 							const current = code === locale;
 							return current ? (
-								<span lang={code} aria-current="true" data-lang={code} class="inline-flex items-center rounded-md bg-brand px-2.5 font-medium leading-none text-surface">
+								<span lang={code} aria-current="true" data-lang={code} class="inline-flex items-center rounded-full bg-brand px-2.5 font-medium leading-none text-surface shadow-[0_2px_6px_rgb(54_86_95/0.35)]">
 									{LOCALE_INFO[code].short}
 								</span>
 							) : (
@@ -102,7 +102,7 @@ function isActiveNav(href: string) {
 									lang={code}
 									data-lang={code}
 									title={LOCALE_INFO[code].name}
-									class="inline-flex items-center rounded-md px-2.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15"
+									class="inline-flex items-center rounded-full px-2.5 leading-none text-ink/70 no-underline transition hover:text-brand"
 								>
 									{LOCALE_INFO[code].short}
 								</a>
@@ -115,7 +115,7 @@ function isActiveNav(href: string) {
 				<a
 					href={loginHref}
 					data-login-trigger
-					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline transition hover:bg-feature max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
+					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline shadow-[0_6px_16px_rgb(54_86_95/0.3)] transition hover:bg-feature motion-safe:hover:-translate-y-px max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
 				>
 					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<circle cx="12" cy="8" r="4"></circle>
@@ -131,7 +131,7 @@ function isActiveNav(href: string) {
 					label={SITE_CONTACT_CTA.label}
 					shortLabel={SITE_CONTACT_CTA.shortLabel}
 					variant="outline"
-					class="h-10 shrink-0 py-0! max-[479px]:hidden md:max-[1199px]:[&_svg]:hidden laptop:h-11 laptop:py-0!"
+					class="h-10 shrink-0 rounded-full! py-0! max-[479px]:hidden md:max-[1199px]:[&_svg]:hidden laptop:h-11 laptop:py-0!"
 				/>
 
 				<button

@@ -131,7 +131,7 @@
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.prescriptions']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-2 p-0">
 						{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
-							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2 transition-colors hover:text-feature">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
 						{:else}
 							<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
 						{/each}
@@ -141,7 +141,7 @@
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.documents']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-2 p-0">
 						{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
-							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2 transition-colors hover:text-feature">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
 						{:else}
 							<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
 						{/each}
