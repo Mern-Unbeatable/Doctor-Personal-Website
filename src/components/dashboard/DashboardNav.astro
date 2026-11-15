@@ -24,6 +24,7 @@ const isActive = (href: string) => (href === '/dashboard' ? path === href : path
 
 // Labels and headings disappear when the desktop sidebar is collapsed; the phone menu keeps them.
 const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
+const PATIENT_CARE_PATH = '/dashboard/patient-care';
 ---
 
 <div class="flex h-full flex-col gap-3">
@@ -88,12 +89,15 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 								data-dashboard-nav-item
 								aria-current={active ? 'page' : undefined}
 								class:list={[
-									'flex items-center gap-3 rounded-xl px-3 py-1.5 lg:py-[clamp(3px,calc((100dvh_-_360px)/32_-_11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									'relative flex items-center gap-3 rounded-xl px-3 py-1.5 lg:py-[clamp(3px,calc((100dvh_-_360px)/32_-_11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
 									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
 								]}
 							>
 								<DashboardIcon name={item.icon} class="size-[1.15rem] shrink-0" />
 								<span class:list={['truncate', HIDE_WHEN_COLLAPSED]}>{item.label}</span>
+								{item.href === PATIENT_CARE_PATH ? (
+									<span data-nav-badge="patient-care" hidden aria-hidden="true" class="ml-auto grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface lg:in-data-[sidebar=collapsed]:absolute lg:in-data-[sidebar=collapsed]:right-1 lg:in-data-[sidebar=collapsed]:top-0.5 lg:in-data-[sidebar=collapsed]:ml-0 lg:in-data-[sidebar=collapsed]:min-w-4 lg:in-data-[sidebar=collapsed]:px-1 lg:in-data-[sidebar=collapsed]:text-[0.65rem] lg:in-data-[sidebar=collapsed]:leading-4" />
+								) : null}
 							</a>
 						);
 					})}
@@ -114,3 +118,35 @@ const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
 		</button>
 	</form>
 </div>
+
+<script>
+	import { unreadCount } from '../../lib/portal/notifications';
+	import { loadPortal, PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY } from '../../lib/portal/store';
+
+	// A patient's upload or message is kept in this browser (the demonstration), so the number is read from there:
+	// on every page, and again whenever it changes, in this tab or another.
+	const MOST_SHOWN = 99;
+
+	function showUnread() {
+		let unread = 0;
+		try {
+			unread = unreadCount(loadPortal(localStorage).notifications, 'doctor');
+		} catch {
+			/* storage blocked: no badge */
+		}
+		for (const badge of document.querySelectorAll<HTMLElement>('[data-nav-badge="patient-care"]')) {
+			badge.hidden = unread === 0;
+			badge.textContent = unread > MOST_SHOWN ? `${MOST_SHOWN}+` : String(unread);
+			// The link keeps its own name; the count is its description.
+			const link = badge.closest('a');
+			if (unread === 0) link?.removeAttribute('aria-description');
+			else link?.setAttribute('aria-description', `${unread} unread`);
+		}
+	}
+
+	showUnread();
+	window.addEventListener(PORTAL_CHANGED_EVENT, showUnread);
+	window.addEventListener('storage', (event) => {
+		if (event.key === PORTAL_STORAGE_KEY || event.key === null) showUnread();
+	});
+</script>

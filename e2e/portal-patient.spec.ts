@@ -156,6 +156,73 @@ test.describe('documents', () => {
 		await expect(page.locator('[data-doc-preview-close]')).toBeVisible();
 	});
 
+	test('a document can be deleted after a "are you sure?", and Keep it changes nothing', async ({ page }) => {
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'old.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('Old scan');
+		await page.locator('[data-upload-submit]').click();
+		await page.locator('[data-doc-preview-close]').click();
+		const rows = page.locator('[data-document-row]');
+		await expect(rows).toHaveCount(3);
+		const row = rows.filter({ hasText: 'Old scan' });
+		expect(await row.locator('[data-doc-delete]').evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
+
+		await row.locator('[data-doc-delete]').click();
+		await expect(row.locator('[data-doc-delete-ask]')).toBeVisible();
+		await row.locator('[data-doc-delete-cancel]').click();
+		await expect(row.locator('[data-doc-delete-ask]')).toHaveCount(0);
+		await expect(rows).toHaveCount(3);
+
+		await row.locator('[data-doc-delete]').click();
+		await row.locator('[data-doc-delete-confirm]').click();
+		await expect(rows).toHaveCount(2);
+		await expect(page.locator('[data-doc-deleted]')).toBeVisible();
+		await expect(page.getByText('Old scan')).toHaveCount(0);
+
+		// gone for good: after a reload, and from the notifications
+		await page.reload();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await tab(page, 'documents').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(2);
+		await tab(page, 'notifications').click();
+		await expect(page.locator('[data-notification]', { hasText: 'Old scan' })).toHaveCount(0);
+	});
+
+	test('deleting a document that was open for viewing works too', async ({ page }) => {
+		await page.locator('[data-document-row]').first().locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview]')).toBeVisible();
+		await page.locator('[data-doc-preview-close]').click();
+		await page.locator('[data-document-row]').first().locator('[data-doc-delete]').click();
+		await page.locator('[data-doc-delete-confirm]').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(1);
+	});
+
+	test('a file that is not really a PDF or a picture is refused before it is uploaded', async ({ page }) => {
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('this is only text') });
+		await expect(page.locator('[data-upload-error]')).toContainText('cannot be opened');
+		await expect(page.locator('[data-upload-chosen]')).toHaveCount(0);
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
+		await expect(page.locator('[data-upload-error]')).toContainText('cannot be opened');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-document-row]')).toHaveCount(2);
+	});
+
+	test('a big PDF still opens after a reload', async ({ page }) => {
+		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2 * 1024 * 1024, 32), Buffer.from('\n%%EOF')]);
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'big.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await page.locator('[data-upload-name]').fill('Big report');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-doc-preview] object')).toBeVisible();
+
+		await page.reload();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await tab(page, 'documents').click();
+		const row = page.locator('[data-document-row]', { hasText: 'Big report' });
+		await expect(row.locator('[data-doc-download]')).toHaveAttribute('href', /^blob:/);
+		await row.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview] object')).toBeVisible();
+		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview');
+	});
+
 	test('what was uploaded is still there after a reload', async ({ page }) => {
 		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
 		await page.locator('[data-upload-submit]').click();
@@ -356,6 +423,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.locator('[data-doc-preview-close]').click();
 		// the doctor cannot upload for a patient from here
 		await expect(page.locator('[data-upload-zone]')).toHaveCount(0);
+		await expect(page.locator('[data-doc-delete]')).toHaveCount(0);
 
 		await page.locator('[data-care-tab="notifications"]').click();
 		const unread = page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' });
@@ -363,6 +431,50 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-care-tab="notifications"] [data-badge]')).not.toHaveCount(0);
 		await unread.locator('[data-notification-mark]').click();
 		await expect(page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' })).toHaveCount(0);
+	});
+
+	test('the doctor menu shows the number of new patient notifications on Patient Care, and it goes when they are read', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'lab.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('Lab picture');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+
+		await page.goto('/login?method=email');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+		const badge = page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]');
+		await expect(badge).toBeVisible();
+		expect(Number(await badge.textContent())).toBeGreaterThanOrEqual(1);
+		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]', { hasText: 'Patient Care' })).toContainText(/\d/);
+
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Patient Care', exact: true }).click();
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await page.locator('[data-care-tab="notifications"]').click();
+		await page.locator('[data-notifications-mark-all]').click();
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]')).toBeHidden();
+		await page.reload();
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]')).toBeHidden();
+	});
+
+	test('a big PDF the patient uploaded opens for the doctor too', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2 * 1024 * 1024, 32), Buffer.from('\n%%EOF')]);
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await page.locator('[data-upload-name]').fill('Doctor can read this');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+
+		await doctorOpens(page, 'documents');
+		const row = page.locator('[data-document-row]', { hasText: 'Doctor can read this' });
+		await expect(row.locator('[data-doc-download]')).toHaveAttribute('href', /^blob:/);
+		await row.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview] object')).toBeVisible();
+		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview');
 	});
 
 	test('the doctor has the same call and message panel, and sees the patient history', async ({ page }) => {
@@ -389,17 +501,20 @@ test.describe('profile photo', () => {
 		const avatar = page.locator('[data-portal-avatar]');
 		await expect(avatar).toHaveAttribute('data-has-photo', 'false');
 		expect(await avatar.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
-		await expect(page.locator('[data-photo-action]')).toHaveText('Add your photo');
+		await expect(avatar).toHaveAttribute('aria-label', 'Add your photo');
+		await expect(page.locator('[data-photo-remove]')).toHaveCount(0);
+		await expect(page.locator('[data-photo-add]')).toHaveCount(0);
 
 		await page.locator('[data-photo-input]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
 		await expect(avatar).toHaveAttribute('data-has-photo', 'true');
 		await expect(avatar.locator('img')).toHaveAttribute('src', /^data:image\/jpeg/);
-		await expect(page.locator('[data-photo-action]')).toHaveText('Remove photo');
+		await expect(avatar).toHaveAttribute('aria-label', 'Change photo');
+		await expect(page.locator('[data-photo-remove]')).toHaveAttribute('aria-label', 'Remove photo');
 
 		await page.reload();
 		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'true');
 
-		await page.locator('[data-photo-action]').click();
+		await page.locator('[data-photo-remove]').click();
 		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'false');
 		await page.reload();
 		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('data-has-photo', 'false');
@@ -418,6 +533,16 @@ test.describe('profile photo', () => {
 
 	test('in Bangla the photo words are Bangla', async ({ page }) => {
 		await signInAsPatient(page, '/login?lang=bn');
-		await expect(page.locator('[data-photo-action]')).toHaveText('আপনার ছবি দিন');
+		await expect(page.locator('[data-portal-avatar]')).toHaveAttribute('aria-label', 'আপনার ছবি দিন');
 	});
+});
+
+test('the photo circle shows a camera strip while the mouse is over it, and nothing at rest', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await signInAsPatient(page);
+	const strip = page.locator('[data-photo-hover]');
+	await page.mouse.move(1, 1);
+	await expect.poll(() => strip.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
+	await page.locator('[data-portal-avatar]').hover();
+	await expect.poll(() => strip.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });

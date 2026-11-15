@@ -139,16 +139,17 @@
 							<path d="M4 20a8 8 0 0 1 16 0"></path>
 						</svg>
 					{/if}
-					<span class="absolute inset-x-0 bottom-0 hidden h-1/3 place-items-center bg-ink/55 text-surface opacity-0 transition-opacity group-hover:opacity-100 lg:grid" aria-hidden="true">
+					<span data-photo-hover class="absolute inset-x-0 bottom-0 hidden h-1/3 place-items-center bg-ink/55 text-surface opacity-0 transition-opacity group-hover:opacity-100 lg:grid" aria-hidden="true">
 						<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg>
 					</span>
 				</button>
+				{#if photo}
+					<button type="button" data-photo-remove aria-label={text['photo.remove']} title={text['photo.remove']} onclick={removePhoto} class="absolute -bottom-0.5 -left-0.5 grid size-6 cursor-pointer place-items-center rounded-full border-2 border-surface bg-surface p-0 text-muted shadow-sm transition hover:bg-red-50 hover:text-red-700 max-lg:size-5 {collapsed ? 'lg:hidden' : ''}"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+				{/if}
 				<input bind:this={photoInput} data-photo-input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choosePhoto(event.currentTarget.files?.[0])} />
 			</div>
 			<div class={['min-w-0 flex-1 leading-tight lg:flex-none', hideWhenCollapsed]}>
 				<p class="m-0 wrap-break-word font-display text-lg font-semibold text-ink">{displayName ?? phone}</p>
-				<p class="m-0 wrap-break-word text-sm text-muted">{title}</p>
-				<button type="button" data-photo-action onclick={() => (photo ? removePhoto() : photoInput?.click())} class="mt-1 cursor-pointer border-0 bg-transparent p-0 font-body text-xs text-brand underline underline-offset-2 transition-colors hover:text-feature">{photo ? text['photo.remove'] : text['photo.add']}</button>
 				{#if photoError}<p data-photo-error role="alert" class="m-0 mt-1 text-xs font-medium text-ink">{photoError}</p>{/if}
 			</div>
 		</div>
@@ -187,8 +188,10 @@
 			</nav>
 		{/if}
 
-		<div class="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
-			<div role="group" aria-label={text['portal.language']} class={['inline-flex w-fit items-center self-start rounded-lg border border-brand-soft p-0.5 text-sm lg:self-center', hideWhenCollapsed]}>
+		<div class="flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch lg:gap-3 lg:border-t lg:border-line lg:pt-4">
+			<p data-portal-role class={['m-0 text-center text-[0.68rem] font-medium uppercase tracking-wider text-muted max-lg:hidden', hideWhenCollapsed]}>{title}</p>
+			<div class={['flex min-w-0 flex-1 items-center justify-between gap-2', hideWhenCollapsed]}>
+			<div role="group" aria-label={text['portal.language']} class="inline-flex w-fit shrink-0 items-center rounded-lg border border-brand-soft p-0.5 text-sm">
 				{#each LANGUAGES as language (language.code)}
 					{#if language.code === locale}
 						<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
@@ -197,7 +200,8 @@
 					{/if}
 				{/each}
 			</div>
-			<a href={homeHref} data-portal-home class={['rounded-xl px-3 py-2 text-center font-body text-[0.92rem] text-brand no-underline transition hover:bg-mist/60', hideWhenCollapsed]}>{text['portal.backToSite']}</a>
+			<a href={homeHref} data-portal-home class="rounded-lg px-2.5 py-1.5 text-right font-body text-sm text-brand no-underline transition hover:bg-mist/60">{text['portal.backToSite']}</a>
+			</div>
 			<button
 				type="button"
 				data-mock-sign-out

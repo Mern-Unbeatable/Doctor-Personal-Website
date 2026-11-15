@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronDown } from '@lucide/svelte';
+	import { Building2, CalendarDays, Check, ChevronDown, Clock, MapPin, Video } from '@lucide/svelte';
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
 	import {
 		bookingProblems,
@@ -32,7 +32,13 @@
 	let { idPrefix, chambers, onlineFee, onlineSchedule, text, locale, attempted }: Props = $props();
 
 	const TYPES: readonly ConsultationType[] = ['offline', 'online'];
-	const SELECT_CLASS = `${FORM_FIELD_CLASS} appearance-none pr-12`;
+	const SELECT_CLASS = `${FORM_FIELD_CLASS} cursor-pointer appearance-none pl-11 pr-12 transition hover:border-white focus:border-white`;
+	const LEADING_ICON = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/80';
+	const TRAILING_ICON = 'pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80';
+	const GROUP_LABEL = 'font-body text-xs font-medium uppercase tracking-wider text-white/75';
+	const CHOICE = 'cursor-pointer rounded-lg border px-1 py-2.5 font-body text-sm leading-none transition';
+	const CHOSEN = 'border-white bg-white font-medium text-ink shadow-md';
+	const OPEN = 'border-white/40 bg-white/5 text-white hover:border-white/80 hover:bg-white/15';
 
 	let selection = $state(emptySelection());
 
@@ -58,9 +64,9 @@
 	<input type="hidden" name="date" value={selection.date} />
 	<input type="hidden" name="time" value={selection.time} />
 
-	<div class="flex flex-col gap-2" role="radiogroup" aria-label={text.type}>
-		<span class="font-body text-sm text-white/85">{text.type}</span>
-		<div class="grid grid-cols-2 gap-2">
+	<div class="flex flex-col gap-2.5" role="radiogroup" aria-label={text.type}>
+		<span class={GROUP_LABEL}>{text.type}</span>
+		<div class="grid grid-cols-2 gap-1 rounded-xl bg-black/15 p-1">
 			{#each TYPES as type (type)}
 				<button
 					type="button"
@@ -69,18 +75,19 @@
 					data-booking-type={type}
 					onclick={() => (selection = chooseType(selection, type))}
 					class={[
-						'cursor-pointer rounded-lg border px-3 py-3 font-body text-base leading-snug transition',
-						selection.type === type ? 'border-white bg-white font-medium text-ink' : 'border-white/80 bg-transparent text-white hover:bg-white/10',
+						'flex cursor-pointer items-center justify-center gap-2 rounded-lg border-0 px-3 py-3 font-body text-sm leading-snug transition',
+						selection.type === type ? 'bg-white font-medium text-ink shadow-md' : 'bg-transparent text-white hover:bg-white/10',
 					]}
 				>
-					{typeLabel(type)}
+					{#if type === 'online'}<Video class="size-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />{:else}<Building2 class="size-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />{/if}
+					<span>{typeLabel(type)}</span>
 				</button>
 			{/each}
 		</div>
 	</div>
 
 	{#if selection.type === 'offline'}
-		<div class="flex flex-col gap-2">
+		<div class="flex flex-col gap-2.5">
 			<div class="relative">
 				<label class="sr-only" for="{idPrefix}-chamber">{text.chamber}</label>
 				<select
@@ -96,20 +103,19 @@
 						<option value={item.id} class="bg-feature text-ink">{item.name}</option>
 					{/each}
 				</select>
-				<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
-					<ChevronDown class="size-5" strokeWidth={1.75} />
-				</span>
+				<span class={LEADING_ICON} aria-hidden="true"><MapPin class="size-5" strokeWidth={1.75} /></span>
+				<span class={TRAILING_ICON} aria-hidden="true"><ChevronDown class="size-5" strokeWidth={1.75} /></span>
 			</div>
 			{#if shownErrors.chamber}
 				<p data-booking-error="chamber" class="m-0 text-sm text-white" role="alert">{text.errors.chamber}</p>
 			{/if}
-			<p data-booking-location hidden={!chamber} class="m-0 font-body text-sm leading-snug text-white/85">
+			<p data-booking-location hidden={!chamber} class="m-0 rounded-xl border border-white/25 bg-white/10 px-4 py-3 font-body text-sm leading-snug text-white/90">
 				<span class="font-medium text-white">{text.location}:</span> {chamber?.address}
 			</p>
 		</div>
 	{/if}
 
-	<div class="flex flex-col gap-2">
+	<div class="flex flex-col gap-2.5">
 		<div class="relative">
 			<label class="sr-only" for="{idPrefix}-booking-date">{text.date}</label>
 			<select
@@ -119,16 +125,15 @@
 				disabled={!schedule}
 				onchange={(event) => (selection = chooseDate(selection, event.currentTarget.value))}
 				aria-invalid={shownErrors.date ? 'true' : undefined}
-				class="{SELECT_CLASS} disabled:cursor-not-allowed disabled:opacity-60"
+				class="{SELECT_CLASS} disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-white/80"
 			>
 				<option value="" class="bg-feature text-ink">{schedule ? text.datePlaceholder : text.dateWaiting}</option>
 				{#each dates as date (date)}
 					<option value={date} class="bg-feature text-ink">{formatDateLabel(date, locale)}</option>
 				{/each}
 			</select>
-			<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
-				<ChevronDown class="size-5" strokeWidth={1.75} />
-			</span>
+			<span class={LEADING_ICON} aria-hidden="true"><CalendarDays class="size-5" strokeWidth={1.75} /></span>
+			<span class={TRAILING_ICON} aria-hidden="true"><ChevronDown class="size-5" strokeWidth={1.75} /></span>
 		</div>
 		{#if shownErrors.date}
 			<p data-booking-error="date" class="m-0 text-sm text-white" role="alert">{text.errors.date}</p>
@@ -136,8 +141,8 @@
 	</div>
 
 	{#if slots.length > 0}
-		<div class="flex flex-col gap-2" role="radiogroup" aria-label={text.time}>
-			<span class="font-body text-sm text-white/85">{text.time}</span>
+		<div class="flex flex-col gap-2.5" role="radiogroup" aria-label={text.time}>
+			<span class="{GROUP_LABEL} flex items-center gap-1.5"><Clock class="size-3.5" strokeWidth={2} aria-hidden="true" />{text.time}</span>
 			<div class="grid grid-cols-3 gap-2 xs:grid-cols-4">
 				{#each slots as time (time)}
 					<button
@@ -147,11 +152,9 @@
 						data-booking-slot
 						data-time={time}
 						onclick={() => (selection = chooseTime(selection, time))}
-						class={[
-							'cursor-pointer rounded-lg border px-1 py-2.5 font-body text-sm leading-none transition',
-							selection.time === time ? 'border-white bg-white font-medium text-ink' : 'border-white/80 bg-transparent text-white hover:bg-white/10',
-						]}
+						class={[CHOICE, 'flex items-center justify-center gap-1', selection.time === time ? CHOSEN : OPEN]}
 					>
+						{#if selection.time === time}<Check class="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />{/if}
 						{formatTimeLabel(time, locale)}
 					</button>
 				{/each}
@@ -161,11 +164,11 @@
 			{/if}
 		</div>
 	{:else if schedule && !selection.date}
-		<p class="m-0 font-body text-sm text-white/85">{text.timeWaiting}</p>
+		<p class="m-0 flex items-center gap-2 font-body text-sm text-white/85"><Clock class="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />{text.timeWaiting}</p>
 	{/if}
 
-	<p data-booking-fee hidden={!fee} class="m-0 flex items-baseline justify-between gap-3 border-t border-white/30 pt-4 font-body text-base text-white">
+	<p data-booking-fee hidden={!fee} class="m-0 flex items-center justify-between gap-3 rounded-xl border border-white/25 bg-black/15 px-5 py-4 font-body text-sm uppercase tracking-wider text-white/85">
 		<span>{text.fee}</span>
-		<span class="font-display text-2xl font-semibold">{fee}</span>
+		<span class="font-display text-3xl font-semibold normal-case tracking-normal text-white">{fee}</span>
 	</p>
 </div>

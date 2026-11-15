@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Calendar, ChevronDown } from '@lucide/svelte';
+	import { Calendar, ChevronDown, Stethoscope } from '@lucide/svelte';
 	import ArrowUpRight from './ArrowUpRight.svelte';
 	import BookingFields from './BookingFields.svelte';
 	import { bookingProblems, describeBooking, type BookingProblems, type ConsultationType } from '../../lib/booking/selection';
@@ -198,7 +198,7 @@
 			required
 			aria-invalid={errors.service ? 'true' : undefined}
 			aria-describedby={errors.service ? `${idPrefix}-service-error` : undefined}
-			class="{FORM_FIELD_CLASS} appearance-none pr-12"
+			class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12 {booking ? 'pl-11' : ''}"
 		>
 			<option value="" disabled selected class="bg-feature text-ink">
 				{labels.servicePlaceholder}
@@ -207,6 +207,7 @@
 				<option value={option.value} class="bg-feature text-ink">{option.label}</option>
 			{/each}
 		</select>
+		{#if booking}<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true"><Stethoscope class="size-5" strokeWidth={1.75} /></span>{/if}
 		<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
 			<ChevronDown class="size-5" strokeWidth={1.75} />
 		</span>

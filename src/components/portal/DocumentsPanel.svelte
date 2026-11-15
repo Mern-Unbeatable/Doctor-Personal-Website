@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { DOCUMENT_TYPES, MAX_PREVIEW_BYTES, canPreview, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
+	import { DOCUMENT_TYPES, HEADER_BYTES, MAX_PREVIEW_BYTES, canPreview, matchesKind, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
+	import { deleteFile, getFile, putFile } from '../../lib/portal/file-store';
 	import type { PortalText } from '../../lib/portal/text';
 
 	interface Props {
@@ -13,15 +14,18 @@
 		/** The document shown in the preview box, if any. */
 		previewId?: string | null;
 		onUpload?: (doc: PatientDocument) => void;
+		/** Only the patient can delete. */
+		onDelete?: (id: string) => void;
 		onPreview?: (id: string | null) => void;
 	}
 
-	let { text, documents, patient = '', mode, previewId = null, onUpload, onPreview }: Props = $props();
+	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onPreview }: Props = $props();
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3 py-1.5 font-body text-sm font-medium text-brand no-underline transition hover:bg-mist/60';
 	const PRIMARY_SMALL = 'cursor-pointer rounded-lg border-0 bg-brand px-3 py-1.5 font-body text-sm font-medium text-surface no-underline transition hover:bg-feature';
+	const DANGER = 'cursor-pointer rounded-lg border border-red-300 bg-transparent px-3 py-1.5 font-body text-sm font-medium text-red-700 no-underline transition hover:bg-red-50';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature';
 
 	let chosen = $state<File | null>(null);
@@ -30,10 +34,41 @@
 	let error = $state('');
 	let success = $state(false);
 	let dragging = $state(false);
+	/** The document that is asking "are you sure?" before it goes. */
+	let deletingId = $state<string | null>(null);
+	let deleted = $state(false);
 
-	/** Files too big to keep in the browser's storage still open this visit, from a temporary address. */
-	const liveUrls = new Map<string, string>();
-	const withUrl = (doc: PatientDocument): PatientDocument => ({ ...doc, dataUrl: doc.dataUrl ?? liveUrls.get(doc.id) });
+	function confirmDelete(id: string) {
+		if (previewId === id) onPreview?.(null);
+		onDelete?.(id);
+		void deleteFile(id);
+		forget(id);
+		deletingId = null;
+		deleted = true;
+	}
+
+	/** Bigger files are kept as files; each one opens from a temporary address made from the stored copy. */
+	let fileUrls = $state<Record<string, string>>({});
+	const asked = new Set<string>();
+	const withUrl = (doc: PatientDocument): PatientDocument => ({ ...doc, dataUrl: doc.dataUrl ?? fileUrls[doc.id] });
+
+	function forget(id: string) {
+		const url = fileUrls[id];
+		if (url) URL.revokeObjectURL(url);
+		const { [id]: _gone, ...rest } = fileUrls;
+		fileUrls = rest;
+		asked.delete(id);
+	}
+
+	$effect(() => {
+		for (const doc of documents) {
+			if (doc.dataUrl || asked.has(doc.id)) continue;
+			asked.add(doc.id);
+			void getFile(doc.id).then((file) => {
+				if (file) fileUrls = { ...fileUrls, [doc.id]: URL.createObjectURL(file) };
+			});
+		}
+	});
 
 	const sorted = $derived(sortNewest(documents).map(withUrl));
 	const previewed = $derived(sorted.find((doc) => doc.id === previewId));
@@ -41,13 +76,23 @@
 
 	const problemText = (check: Extract<FileCheck, { ok: false }>) => text[`doc.error.${check.reason}`];
 
-	function choose(file: File | undefined) {
+	/** The file must really be what it says: a PDF that opens, a picture that opens. */
+	async function looksReal(file: File): Promise<boolean> {
+		try {
+			return matchesKind(new Uint8Array(await file.slice(0, HEADER_BYTES).arrayBuffer()), file.type);
+		} catch {
+			return false;
+		}
+	}
+
+	async function choose(file: File | undefined) {
 		success = false;
 		if (!file) return;
 		const check = validateFile(file);
-		if (!check.ok) {
+		const problem: FileCheck = check.ok && !(await looksReal(file)) ? { ok: false, reason: 'damaged' } : check;
+		if (!problem.ok) {
 			chosen = null;
-			error = problemText(check);
+			error = problemText(problem);
 			return;
 		}
 		error = '';
@@ -75,7 +120,11 @@
 		const file = chosen;
 		const dataUrl = await readAsDataUrl(file);
 		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient, dataUrl }, Date.now());
-		if (!dataUrl) liveUrls.set(doc.id, URL.createObjectURL(file));
+		if (!dataUrl) {
+			await putFile(doc.id, file);
+			fileUrls = { ...fileUrls, [doc.id]: URL.createObjectURL(file) };
+			asked.add(doc.id);
+		}
 		onUpload?.(doc);
 		onPreview?.(doc.id);
 		chosen = null;
@@ -178,6 +227,7 @@
 
 	<section class="flex min-w-0 flex-col gap-3" aria-label={text['doc.list.title']}>
 		<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['doc.list.title']}</h2>
+		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
 		<ul class="m-0 grid list-none gap-3 p-0">
 			{#each sorted as doc (doc.id)}
 				<li data-document-row data-id={doc.id} class="grid min-w-0 gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -194,7 +244,19 @@
 						{#if doc.dataUrl}
 							<a data-doc-download href={doc.dataUrl} download={doc.fileName} class={BUTTON}>{text['doc.download']}</a>
 						{/if}
+						{#if mode === 'patient' && onDelete}
+							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false))} class={DANGER}>{text['doc.delete']}</button>
+						{/if}
 					</div>
+					{#if deletingId === doc.id}
+						<div data-doc-delete-ask role="alertdialog" aria-label={text['doc.delete.ask']} class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:col-span-2">
+							<p class="m-0 font-body text-sm text-red-800">{text['doc.delete.ask']}</p>
+							<div class="flex gap-2">
+								<button type="button" data-doc-delete-confirm onclick={() => confirmDelete(doc.id)} class="cursor-pointer rounded-lg border-0 bg-red-700 px-3 py-1.5 font-body text-sm font-medium text-white transition hover:bg-red-800">{text['doc.delete.confirm']}</button>
+								<button type="button" data-doc-delete-cancel onclick={() => (deletingId = null)} class={BUTTON}>{text['doc.delete.cancel']}</button>
+							</div>
+						</div>
+					{/if}
 				</li>
 			{:else}
 				<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">{text['doc.list.empty']}</li>

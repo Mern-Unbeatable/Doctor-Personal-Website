@@ -8,6 +8,8 @@ import { notifyUpload, type PortalNotification } from './notifications';
  */
 
 export const PORTAL_STORAGE_KEY = 'mock-portal-data';
+/** Sent on the page when the data is saved, so things that show a count (the menu badge) can update at once. */
+export const PORTAL_CHANGED_EVENT = 'portal-change';
 
 export interface PortalData {
 	documents: PatientDocument[];
@@ -50,6 +52,13 @@ export const addUpload = (data: PortalData, doc: PatientDocument, now: number): 
 	notifications: [...notifyUpload(doc, now), ...data.notifications],
 });
 
+/** A deleted document goes, and so do the notifications about it (they would open nothing). */
+export const removeDocument = (data: PortalData, id: string): PortalData => ({
+	...data,
+	documents: data.documents.filter((doc) => doc.id !== id),
+	notifications: data.notifications.filter((item) => item.documentId !== id),
+});
+
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 
 function isPortalData(value: unknown): value is PortalData {
@@ -71,6 +80,7 @@ export function loadPortal(storage: StorageLike): PortalData {
 export function savePortal(storage: StorageLike, data: PortalData): void {
 	try {
 		storage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(data));
+		if (typeof window !== 'undefined') window.dispatchEvent(new Event(PORTAL_CHANGED_EVENT));
 	} catch {
 		/* storage full or blocked: the change is simply not remembered */
 	}

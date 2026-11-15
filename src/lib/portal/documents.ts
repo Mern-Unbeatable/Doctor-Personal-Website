@@ -11,7 +11,7 @@ export const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'imag
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
 export const MAX_UPLOAD_BYTES = 5 * BYTES_PER_MB;
-/** Larger files are listed but not kept for preview, because the browser can store only a few megabytes. */
+/** Files up to this size are also kept inside the sample data; bigger ones are kept as files (see file-store.ts). */
 export const MAX_PREVIEW_BYTES = BYTES_PER_MB;
 const ID_RANDOM_LENGTH = 6;
 const RADIX = 36;
@@ -37,7 +37,23 @@ export interface PatientDocument {
 	dataUrl?: string;
 }
 
-export type FileCheck = { ok: true } | { ok: false; reason: 'type' | 'size' | 'empty' };
+export type FileCheck = { ok: true } | { ok: false; reason: 'type' | 'size' | 'empty' | 'damaged' };
+
+/** How many bytes from the start of a file say what kind it really is. A PDF may have a few bytes before its mark. */
+export const HEADER_BYTES = 1024;
+
+const PDF_MARK = [0x25, 0x50, 0x44, 0x46, 0x2d];
+
+const startsWith = (bytes: Uint8Array, signature: readonly number[], at = 0): boolean => signature.every((byte, index) => bytes[at + index] === byte);
+
+/** Does the start of the file match the kind it claims to be? A renamed or broken file does not open anywhere. */
+export function matchesKind(bytes: Uint8Array, mime: string): boolean {
+	if (mime === 'application/pdf') return bytes.some((_, at) => startsWith(bytes, PDF_MARK, at));
+	if (mime === 'image/png') return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	if (mime === 'image/jpeg') return startsWith(bytes, [0xff, 0xd8, 0xff]);
+	if (mime === 'image/webp') return startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8);
+	return false;
+}
 
 export function validateFile(file: FileFacts): FileCheck {
 	if (!(ALLOWED_MIME as readonly string[]).includes(file.type)) return { ok: false, reason: 'type' };

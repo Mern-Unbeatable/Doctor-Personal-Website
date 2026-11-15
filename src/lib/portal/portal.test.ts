@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
+import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
 import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, sendMessage, startCall, toggleCamera, toggleMic } from './call';
-import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, savePortal, type StorageLike } from './store';
+import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, removeDocument, savePortal, type StorageLike } from './store';
 import { resolveStaff } from '../staff/access';
 import { SAMPLE_COMPOUNDERS } from '../staff/store';
 
@@ -200,5 +200,38 @@ describe('who a compounder is', () => {
 		const paused = SAMPLE_COMPOUNDERS.find((c) => !c.active)!;
 		expect(resolveStaff(SAMPLE_COMPOUNDERS, paused.phone)).toEqual({ state: 'inactive', compounder: paused });
 		expect(resolveStaff(SAMPLE_COMPOUNDERS, '+8801999999999')).toEqual({ state: 'unknown' });
+	});
+});
+
+describe('deleting a document', () => {
+	test('removes the document and the notifications about it, and nothing else', () => {
+		const doc = newDocument({ name: 'Scan', type: 'image', file: { name: 'scan.png', type: 'image/png', size: 10 }, patient: '+880', dataUrl: 'data:x' }, 5);
+		const added = addUpload(SAMPLE_PORTAL, doc, 5);
+		const next = removeDocument(added, doc.id);
+		expect(next.documents).toEqual(SAMPLE_PORTAL.documents);
+		expect(next.notifications).toEqual(SAMPLE_PORTAL.notifications);
+		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
+		expect(removeDocument(SAMPLE_PORTAL, 'nope')).toEqual(SAMPLE_PORTAL);
+	});
+});
+
+describe('a file must really be what it says', () => {
+	const bytes = (...values: number[]) => new Uint8Array([...values, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].slice(0, 12));
+	const text = (value: string) => new TextEncoder().encode(value.padEnd(12, ' '));
+
+	test('a real PDF, PNG, JPEG and WebP are accepted', () => {
+		expect(matchesKind(text('%PDF-1.7'), 'application/pdf')).toBe(true);
+		expect(matchesKind(text('  junk %PDF-1.5'), 'application/pdf')).toBe(true);
+		expect(matchesKind(bytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a), 'image/png')).toBe(true);
+		expect(matchesKind(bytes(0xff, 0xd8, 0xff, 0xe0), 'image/jpeg')).toBe(true);
+		expect(matchesKind(bytes(0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50), 'image/webp')).toBe(true);
+	});
+
+	test('a renamed or broken file is refused', () => {
+		expect(matchesKind(text('hello, not a pdf'), 'application/pdf')).toBe(false);
+		expect(matchesKind(text('%PDF-1.7'), 'image/png')).toBe(false);
+		expect(matchesKind(bytes(0xff, 0xd8), 'image/jpeg')).toBe(false);
+		expect(matchesKind(new Uint8Array(0), 'image/webp')).toBe(false);
+		expect(matchesKind(text('%PDF-1.7'), 'application/zip')).toBe(false);
 	});
 });
