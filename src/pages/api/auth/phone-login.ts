@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { FIXED_NUMBERS, orFixed } from '../../../lib/auth/fixed-numbers';
 import { resolvePhoneLogin } from '../../../lib/auth/phone-login';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
 import { createRateLimiter, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, signSession } from '../../../lib/auth/session';
@@ -37,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	}
 	if (limiter.isBlocked(client)) return jsonError(429, 'Too many attempts. Please wait a few minutes and try again.');
 
-	const result = resolvePhoneLogin({ doctorPhone: process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, patientPhone: process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, compounders: await readCompounders() }, phone, code, config.email);
+	const result = resolvePhoneLogin({ doctorPhone: orFixed(process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, FIXED_NUMBERS.doctor), patientPhone: orFixed(process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, FIXED_NUMBERS.patient), compounders: await readCompounders() }, phone, code, config.email);
 	if (!result.ok) {
 		limiter.fail(client);
 		return json({ status: result.reason === 'code' ? 400 : 403, body: { error: REFUSALS[result.reason], reason: result.reason } });

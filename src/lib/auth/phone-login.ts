@@ -12,7 +12,7 @@ import type { Compounder } from '../staff/store';
 export interface PhoneLoginSettings {
 	/** The doctor's phone number with the country code, for example +8801680092066. Empty: the doctor cannot use a phone. */
 	doctorPhone?: string;
-	/** The patient number. Empty: any other number may sign in as a patient (demonstration). */
+	/** The patient number. Empty: nobody signs in as a patient. */
 	patientPhone?: string;
 	compounders: readonly Compounder[];
 }
@@ -33,6 +33,6 @@ export function resolvePhoneLogin(settings: PhoneLoginSettings, phone: string, c
 	if (staff.state === 'ok') return { ok: true, role: 'compounder', email: staff.compounder.email || staff.compounder.phone, phone: staff.compounder.phone };
 
 	const patient = digitsOf(settings.patientPhone ?? '');
-	if (patient === '' || patient === digitsOf(phone)) return { ok: true, role: 'patient', email: '', phone };
+	if (patient !== '' && patient === digitsOf(phone)) return { ok: true, role: 'patient', email: '', phone };
 	return { ok: false, reason: 'unregistered' };
 }

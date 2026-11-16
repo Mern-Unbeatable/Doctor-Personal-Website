@@ -38,8 +38,9 @@ describe('the patient sign-in', () => {
 		expect(resolvePhoneLogin(WITH_PATIENT, '+8801680092066', CODE, DOCTOR_EMAIL)).toMatchObject({ role: 'admin' });
 		expect(resolvePhoneLogin(WITH_PATIENT, '+8801771771916', CODE, DOCTOR_EMAIL)).toMatchObject({ role: 'compounder' });
 	});
-	test('without a patient number in the settings any other number may sign in as a patient', () => {
-		expect(resolvePhoneLogin(SETTINGS, '+8801999999999', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'patient' });
+	test('without a patient number in the settings nobody signs in as a patient (never every number)', () => {
+		expect(resolvePhoneLogin(SETTINGS, '+8801999999999', CODE, DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'unregistered' });
+		expect(resolvePhoneLogin({ ...SETTINGS, patientPhone: '' }, '+8801771771915', CODE, DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'unregistered' });
 	});
 	test('a wrong code is still refused', () => {
 		expect(resolvePhoneLogin(WITH_PATIENT, '+8801680092067', '111111', DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'code' });

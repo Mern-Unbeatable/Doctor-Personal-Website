@@ -51,6 +51,8 @@ test.describe('doctor login', () => {
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
+		await page.waitForLoadState('load');
+		await expect(page.locator('[data-patient-list]')).toBeVisible();
 		const rows = page.locator('[data-patient-row]:visible');
 		const all = page.locator('[data-patient-row]');
 		const total = await all.count();
@@ -79,6 +81,9 @@ test.describe('doctor login', () => {
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
+		await page.waitForLoadState('load');
+		await expect(page.locator('[data-consultation-card]')).toBeVisible();
+		await page.evaluate(() => document.fonts.ready);
 		const gap = await page.evaluate(() => {
 			const panel = document.querySelector('[data-consultation]')!.getBoundingClientRect();
 			const card = document.querySelector('[data-consultation-card]')!.getBoundingClientRect();

@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { FIXED_NUMBERS, orFixed } from '../auth/fixed-numbers';
 import { dataDir } from '../store/paths';
 import { cleanPermissions } from './permissions';
 import { FULL_ACCESS_PERMISSIONS, parseCompounders, type Compounder } from './store';
@@ -19,11 +20,10 @@ export interface CompounderSeedEnv {
 	COMPOUNDER_EMAIL?: string;
 }
 
-/** The first list: the one compounder from the server settings, or nobody when none is set. */
+/** The first list: the one compounder from the server settings, or the fixed compounder when none is set. */
 export function seedCompounders(env: CompounderSeedEnv): Compounder[] {
-	const phone = env.COMPOUNDER_PHONE?.trim();
-	if (!phone) return [];
-	return [{ id: SEED_ID, name: SEED_NAME, phone, email: env.COMPOUNDER_EMAIL?.trim() ?? '', active: true, permissions: cleanPermissions(FULL_ACCESS_PERMISSIONS), createdAt: 0 }];
+	const phone = orFixed(env.COMPOUNDER_PHONE, FIXED_NUMBERS.compounder);
+	return [{ id: SEED_ID, name: SEED_NAME, phone, email: orFixed(env.COMPOUNDER_EMAIL, FIXED_NUMBERS.compounderEmail), active: true, permissions: cleanPermissions(FULL_ACCESS_PERMISSIONS), createdAt: 0 }];
 }
 
 const file = (): string => path.join(dataDir(), FILE_NAME);

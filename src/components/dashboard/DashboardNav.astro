@@ -136,7 +136,8 @@ const PATIENT_CARE_PATH = '/dashboard/patient-care';
 		}
 		for (const badge of document.querySelectorAll<HTMLElement>('[data-nav-badge="patient-care"]')) {
 			badge.hidden = unread === 0;
-			badge.textContent = unread > MOST_SHOWN ? `${MOST_SHOWN}+` : String(unread);
+			// Nothing in it while hidden, so the menu item's text is only its name.
+			badge.textContent = unread === 0 ? '' : unread > MOST_SHOWN ? `${MOST_SHOWN}+` : String(unread);
 			// The link keeps its own name; the count is its description.
 			const link = badge.closest('a');
 			if (unread === 0) link?.removeAttribute('aria-description');

@@ -11,9 +11,12 @@ describe('the compounder set in the server settings', () => {
 		expect(first!.name.trim()).not.toBe('');
 	});
 
-	test('is nobody when no phone is set', () => {
-		expect(seedCompounders({})).toEqual([]);
-		expect(seedCompounders({ COMPOUNDER_PHONE: '  ' })).toEqual([]);
+	test('is the fixed compounder when no phone is set, so a missing setting never leaves the door open or closed', () => {
+		for (const env of [{}, { COMPOUNDER_PHONE: '  ' }]) {
+			const list = seedCompounders(env);
+			expect(list).toHaveLength(1);
+			expect(list[0]).toMatchObject({ phone: '+8801771771916', email: 'compounder@gmail.com', active: true });
+		}
 	});
 
 	test('full access has every action of every area the doctor can give', () => {
