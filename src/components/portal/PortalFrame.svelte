@@ -150,6 +150,7 @@
 			</div>
 			<div class={['min-w-0 flex-1 leading-tight lg:flex-none', hideWhenCollapsed]}>
 				<p class="m-0 wrap-break-word font-display text-lg font-semibold text-ink">{displayName ?? phone}</p>
+				<p data-portal-role class="m-0 wrap-break-word text-sm text-muted">{title}</p>
 				{#if photoError}<p data-photo-error role="alert" class="m-0 mt-1 text-xs font-medium text-ink">{photoError}</p>{/if}
 			</div>
 		</div>
