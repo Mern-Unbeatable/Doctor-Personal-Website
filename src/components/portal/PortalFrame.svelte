@@ -188,19 +188,18 @@
 			</nav>
 		{/if}
 
-		<div class="flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch lg:gap-3 lg:border-t lg:border-line lg:pt-4">
-			<p data-portal-role class={['m-0 text-center text-[0.68rem] font-medium uppercase tracking-wider text-muted max-lg:hidden', hideWhenCollapsed]}>{title}</p>
-			<div class={['flex min-w-0 flex-1 items-center justify-between gap-2', hideWhenCollapsed]}>
-			<div role="group" aria-label={text['portal.language']} class="inline-flex w-fit shrink-0 items-center rounded-lg border border-brand-soft p-0.5 text-sm">
-				{#each LANGUAGES as language (language.code)}
-					{#if language.code === locale}
-						<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
-					{:else}
-						<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} onclick={() => rememberLanguage(language.code)} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
-					{/if}
-				{/each}
-			</div>
-			<a href={homeHref} data-portal-home class="rounded-lg px-2.5 py-1.5 text-right font-body text-sm text-brand no-underline transition hover:bg-mist/60">{text['portal.backToSite']}</a>
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-col lg:items-stretch lg:gap-2.5 lg:border-t lg:border-line lg:pt-4">
+			<div class={['flex min-w-0 flex-1 items-center justify-between gap-3 lg:flex-col lg:gap-2', hideWhenCollapsed]}>
+				<div role="group" aria-label={text['portal.language']} class="inline-flex w-fit items-center rounded-lg border border-brand-soft p-0.5 text-sm">
+					{#each LANGUAGES as language (language.code)}
+						{#if language.code === locale}
+							<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
+						{:else}
+							<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} onclick={() => rememberLanguage(language.code)} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
+						{/if}
+					{/each}
+				</div>
+				<a href={homeHref} data-portal-home class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-center font-body text-sm text-brand no-underline transition hover:bg-mist/60">{text['portal.backToSite']}</a>
 			</div>
 			<button
 				type="button"
