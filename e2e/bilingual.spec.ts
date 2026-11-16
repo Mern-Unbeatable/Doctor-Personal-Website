@@ -54,6 +54,71 @@ test.describe('Bangla website', () => {
 		}
 	});
 
+	test('a missing Bangla detail page shows the Bangla 404, not the English one', async ({ page }) => {
+		for (const path of ['/bn/blog/no-such-post', '/bn/services/no-such-service', '/bn/case-study/no-such-study', '/bn/areas-of-expertise/no-such-area', '/bn/no-such-page']) {
+			const response = await page.goto(path);
+			expect(response?.status(), path).toBe(404);
+			await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+			expect(await english(page), path).toEqual([]);
+		}
+	});
+
+	test('the login page has no English in Bangla: phone, email form and country list', async ({ page }) => {
+		for (const path of ['/login?lang=bn', '/login?method=email&lang=bn']) {
+			await page.goto(path);
+			await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+			expect(await english(page), path).toEqual([]);
+			const attributes = await page.evaluate(() => [...document.querySelectorAll('[placeholder], img[alt]')].map((el) => el.getAttribute('placeholder') ?? el.getAttribute('alt') ?? ''));
+			expect(attributes.filter((text) => /[A-Za-z]{3,}/.test(text) && !/@/.test(text)), path).toEqual([]);
+		}
+	});
+
+	test('a wrong email on the Bangla login page is answered in Bangla', async ({ page }) => {
+		await page.goto('/login?method=email&lang=bn');
+		await page.fill('input[name="email"]', 'nobody@example.com');
+		await page.fill('input[name="password"]', 'wrong-password');
+		await page.click('[data-login-submit]');
+		await expect(page.locator('[data-login-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+	});
+
+	test('the patient dashboard in Bangla has no English in any tab, including the sample data and the error messages', async ({ page }) => {
+		await page.goto('/login?lang=bn');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await page.locator('[data-phone-input]').fill('01680092067');
+		await page.locator('[data-phone-submit]').click();
+		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
+		await page.locator('[data-otp-verify]').click();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await expect(page).toHaveURL(/\/bn\/patient$/);
+		for (const id of ['overview', 'documents', 'notifications', 'consult']) {
+			await page.locator(`[data-portal-nav="${id}"]`).click();
+			expect(await english(page), id).toEqual([]);
+		}
+		await page.locator('[data-portal-nav="documents"]').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+		expect(await english(page), 'a refused file').toEqual([]);
+		const labels = await page.evaluate(() => [...document.querySelectorAll('[aria-label],[title]')].flatMap((el) => [el.getAttribute('aria-label'), el.getAttribute('title')]).filter((text): text is string => !!text && /[A-Za-z]{3,}/.test(text)));
+		expect(labels.filter((text) => !/^(English|Facebook|Instagram|LinkedIn|YouTube)$/.test(text))).toEqual([]);
+	});
+
+	test('the Bangla portal keeps the sample data in English storage, so switching back shows English', async ({ page }) => {
+		await page.goto('/login?lang=bn');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await page.locator('[data-phone-input]').fill('01680092067');
+		await page.locator('[data-phone-submit]').click();
+		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
+		await page.locator('[data-otp-verify]').click();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await page.locator('[data-portal-nav="consult"]').click();
+		await page.locator('[data-chat-input]').fill('hello');
+		await page.locator('[data-chat-send]').click();
+		await page.goto('/patient');
+		await page.locator('[data-portal-nav="consult"]').click();
+		await expect(page.locator('[data-portal-main]')).toContainText('Good morning doctor');
+		await expect(page.locator('[data-portal-main]')).toContainText('hello');
+	});
+
 	test('the navigation bar fits at every phone and tablet width, in both languages', async ({ page }) => {
 		for (const path of ['/', '/bn', '/bn/about']) {
 			await page.goto(path);

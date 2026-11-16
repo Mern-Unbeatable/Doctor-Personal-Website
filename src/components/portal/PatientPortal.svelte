@@ -11,7 +11,7 @@
 	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { markAllRead, markRead, unreadCount } from '../../lib/portal/notifications';
-	import { addUpload, loadPortal, removeDocument, savePortal, type PortalData } from '../../lib/portal/store';
+	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -48,7 +48,9 @@
 		savePortal(localStorage, next);
 	};
 
-	const documents = $derived(data.documents);
+	/** What is shown: the sample items in the page's language. `data` is what is saved. */
+	const shown = $derived(locale === 'bn' ? localizeSample(data, text) : data);
+	const documents = $derived(shown.documents);
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(data.notifications, 'patient'));
 	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
@@ -77,6 +79,11 @@
 	);
 
 	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));
+	/** Only the new messages are saved: the list shown has the sample ones in the page's language, and they must stay as stored. */
+	const addMessages = (next: readonly ChatMessage[]) => {
+		const saved = new Set(data.messages.map((message) => message.id));
+		update({ ...data, messages: [...data.messages, ...next.filter((message) => !saved.has(message.id))] });
+	};
 	const remove = (id: string) => update(removeDocument(data, id));
 
 	function viewDocument(id: string) {
@@ -170,7 +177,7 @@
 			<NotificationsPanel
 				{text}
 				audience="patient"
-				notifications={data.notifications}
+				notifications={shown.notifications}
 				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
 				onViewDocument={viewDocument}
@@ -184,9 +191,9 @@
 				role="patient"
 				partner={phone}
 				calls={data.calls}
-				messages={data.messages}
+				messages={shown.messages}
 				onCalls={(next: CallRecord[]) => update({ ...data, calls: next })}
-				onMessages={(next: readonly ChatMessage[]) => update({ ...data, messages: [...next] })}
+				onMessages={addMessages}
 			/>
 		</section>
 	</PortalFrame>

@@ -273,10 +273,10 @@
 				</div>
 				<div class="flex flex-wrap items-center gap-2">
 					{#if canPreview(previewed)}
-						<div data-doc-zoom class="flex items-center gap-1" role="group" aria-label="Zoom">
-							<button type="button" data-doc-zoom-out aria-label="Zoom out" disabled={zoom === ZOOM_STEPS[0]} onclick={() => stepZoom(-1)} class={BUTTON}>&minus;</button>
+						<div data-doc-zoom class="flex items-center gap-1" role="group" aria-label={text['doc.zoom']}>
+							<button type="button" data-doc-zoom-out aria-label={text['doc.zoomOut']} disabled={zoom === ZOOM_STEPS[0]} onclick={() => stepZoom(-1)} class={BUTTON}>&minus;</button>
 							<span data-doc-zoom-level class="min-w-12 text-center font-body text-sm text-ink">{zoom}%</span>
-							<button type="button" data-doc-zoom-in aria-label="Zoom in" disabled={zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]} onclick={() => stepZoom(1)} class={BUTTON}>+</button>
+							<button type="button" data-doc-zoom-in aria-label={text['doc.zoomIn']} disabled={zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]} onclick={() => stepZoom(1)} class={BUTTON}>+</button>
 						</div>
 					{/if}
 					{#if previewed.dataUrl}<a data-doc-preview-download href={previewed.dataUrl} download={previewed.fileName} class={PRIMARY_SMALL}>{text['doc.download']}</a>{/if}

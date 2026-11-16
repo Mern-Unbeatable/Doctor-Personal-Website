@@ -103,6 +103,15 @@
 		focusBox(0);
 	}
 
+	/** The server's answer in the visitor's language: its own wording is English, so only the reason and the status are used. */
+	function refusalText(status: number, reason: string | undefined): string {
+		if (reason === 'unregistered') return text.otp.errorUnregistered;
+		if (reason === 'inactive') return text.otp.errorInactive;
+		if (status === 429) return text.otp.errorTooMany;
+		if (status === 503) return text.otp.errorNotSetUp;
+		return text.otp.errorWrong;
+	}
+
 	/** The doctor and the compounder: the server checks the number and the code and starts a real session. */
 	async function startRealSession(): Promise<{ ok: true; patient: boolean } | { ok: false }> {
 		try {
@@ -112,8 +121,8 @@
 				body: JSON.stringify({ phone, code: digits.join('') }),
 			});
 			if (response.ok) return { ok: true, patient: ((await response.json()) as { role?: string }).role === 'patient' };
-			const body = (await response.json().catch(() => ({}))) as { reason?: string; error?: string };
-			serverError = body.reason === 'unregistered' ? text.otp.errorUnregistered : body.reason === 'inactive' ? text.otp.errorInactive : body.reason === 'code' ? text.otp.errorWrong : (body.error ?? text.otp.errorWrong);
+			const body = (await response.json().catch(() => ({}))) as { reason?: string };
+			serverError = refusalText(response.status, body.reason);
 			return { ok: false };
 		} catch {
 			serverError = text.otp.errorWrong;
@@ -148,7 +157,7 @@
 			<label for="login-country" class="font-body text-sm font-medium text-ink">{text.phone.country}</label>
 			<select id="login-country" data-country-select bind:value={countryCode} class={FIELD}>
 				{#each COUNTRY_CODES as country (country.iso)}
-					<option value={country.dial}>{country.name} ({country.dial})</option>
+					<option value={country.dial}>{text.phone.countries[country.iso] ?? country.name} ({country.dial})</option>
 				{/each}
 			</select>
 		</div>

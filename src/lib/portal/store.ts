@@ -1,6 +1,7 @@
 import type { CallRecord, ChatMessage } from './call';
 import type { PatientDocument } from './documents';
 import { notifyUpload, type PortalNotification } from './notifications';
+import type { PortalText } from './text';
 
 /**
  * The sample data the patient dashboard and the doctor's Patient Care page share. MOCK: kept in this browser, so what a
@@ -57,6 +58,30 @@ export const removeDocument = (data: PortalData, id: string): PortalData => ({
 	...data,
 	documents: data.documents.filter((doc) => doc.id !== id),
 	notifications: data.notifications.filter((item) => item.documentId !== id),
+});
+
+/** The words of each sample item, by its id, as they are called in the dashboard text. */
+const SAMPLE_WORDS = {
+	'doc-sample-rx': 'sample.doc.rx',
+	'doc-sample-lab': 'sample.doc.lab',
+	'msg-sample-1': 'sample.msg.1',
+	'msg-sample-2': 'sample.msg.2',
+} as const;
+
+const sampleWords = (text: PortalText, id: string | undefined): string | undefined => {
+	const key = id === undefined ? undefined : SAMPLE_WORDS[id as keyof typeof SAMPLE_WORDS];
+	return key ? text[key] : undefined;
+};
+
+/**
+ * The sample documents and messages, written in the language of the page. They are stored in English; only what is
+ * shown changes. Anything the patient added keeps the patient's own words.
+ */
+export const localizeSample = (data: PortalData, text: PortalText): PortalData => ({
+	...data,
+	documents: data.documents.map((doc) => ({ ...doc, name: sampleWords(text, doc.id) ?? doc.name })),
+	notifications: data.notifications.map((item) => ({ ...item, documentName: sampleWords(text, item.documentId) ?? item.documentName })),
+	messages: data.messages.map((message) => ({ ...message, text: sampleWords(text, message.id) ?? message.text })),
 });
 
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);

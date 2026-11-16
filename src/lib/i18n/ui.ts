@@ -40,6 +40,29 @@ export interface LoginRoleText {
 	hint: string;
 }
 
+/** The login page itself, including the email form and what it says when something goes wrong. */
+export interface LoginPageText {
+	title: string;
+	intro: string;
+	useEmail: string;
+	usePhone: string;
+	backToSite: string;
+	or: string;
+	emailLabel: string;
+	emailPlaceholder: string;
+	passwordLabel: string;
+	passwordPlaceholder: string;
+	show: string;
+	hide: string;
+	submit: string;
+	/** The doctor's title under the name on the picture. */
+	doctorRole: string;
+	imageAlt: string;
+	errorNotSetUp: string;
+	errorTooMany: string;
+	errorWrong: string;
+}
+
 export interface LoginText {
 	trigger: string;
 	menuLabel: string;
@@ -49,9 +72,11 @@ export interface LoginText {
 	pageIntro: string;
 	chooseRole: string;
 	/** The login page itself: one page for the doctor, the compounder and the patient. */
-	page: { title: string; intro: string; useEmail: string; usePhone: string; backToSite: string; or: string };
+	page: LoginPageText;
 	phone: {
 		country: string;
+		/** Country names by two-letter code (BD, IN, ...). */
+		countries: Record<string, string>;
 		number: string;
 		placeholder: string;
 		submit: string;
@@ -70,6 +95,8 @@ export interface LoginText {
 		errorWrong: string;
 		errorUnregistered: string;
 		errorInactive: string;
+		errorTooMany: string;
+		errorNotSetUp: string;
 		resend: string;
 		/** {s} is the seconds left. */
 		resendIn: string;
@@ -139,9 +166,29 @@ export const UI_EN: Ui = {
 		pageHeading: 'Sign in as {role}',
 		pageIntro: 'Enter your mobile number. We will send you a one-time code.',
 		chooseRole: 'Choose how you want to sign in',
-		page: { title: 'Login', intro: 'Enter your mobile number to open your dashboard.', useEmail: 'Use email and password instead', usePhone: 'Use my phone number instead', backToSite: 'Back to website', or: 'or' },
+		page: {
+			title: 'Login',
+			intro: 'Enter your mobile number to open your dashboard.',
+			useEmail: 'Use email and password instead',
+			usePhone: 'Use my phone number instead',
+			backToSite: 'Back to website',
+			or: 'or',
+			emailLabel: 'Email',
+			emailPlaceholder: 'doctor@gmail.com',
+			passwordLabel: 'Password',
+			passwordPlaceholder: 'Enter your password',
+			show: 'Show',
+			hide: 'Hide',
+			submit: 'Login',
+			doctorRole: 'Medicine Specialist',
+			imageAlt: 'Dr. Thomas smiling in a white coat with arms crossed',
+			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the doctor email and password.',
+			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
+			errorWrong: 'Incorrect email or password.',
+		},
 		phone: {
 			country: 'Country code',
+			countries: { BD: 'Bangladesh', IN: 'India', PK: 'Pakistan', NP: 'Nepal', AE: 'United Arab Emirates', SA: 'Saudi Arabia', MY: 'Malaysia', SG: 'Singapore', GB: 'United Kingdom', US: 'United States / Canada' },
 			number: 'Mobile number',
 			placeholder: '01XXXXXXXXX',
 			submit: 'Continue',
@@ -158,6 +205,8 @@ export const UI_EN: Ui = {
 			errorWrong: 'This code is not correct. Please try again.',
 			errorUnregistered: 'This number is not registered. Please check it, or ask the doctor to add it.',
 			errorInactive: 'This account is switched off. Please ask the doctor to turn it on.',
+			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
+			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the doctor email and password.',
 			resend: 'Resend code',
 			resendIn: 'Resend code in {s}s',
 			resent: 'A new code has been sent.',
@@ -296,9 +345,29 @@ export const UI_BN: Ui = {
 		pageHeading: '{role} হিসেবে লগইন',
 		pageIntro: 'আপনার মোবাইল নম্বর দিন। আমরা একটি এককালীন কোড পাঠাব।',
 		chooseRole: 'কীভাবে লগইন করতে চান, বেছে নিন',
-		page: { title: 'লগইন', intro: 'আপনার ড্যাশবোর্ড খুলতে মোবাইল নম্বর দিন।', useEmail: 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন', usePhone: 'মোবাইল নম্বর দিয়ে লগইন করুন', backToSite: 'ওয়েবসাইটে ফিরুন', or: 'অথবা' },
+		page: {
+			title: 'লগইন',
+			intro: 'আপনার ড্যাশবোর্ড খুলতে মোবাইল নম্বর দিন।',
+			useEmail: 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন',
+			usePhone: 'মোবাইল নম্বর দিয়ে লগইন করুন',
+			backToSite: 'ওয়েবসাইটে ফিরুন',
+			or: 'অথবা',
+			emailLabel: 'ইমেইল',
+			emailPlaceholder: 'যেমন doctor@gmail.com',
+			passwordLabel: 'পাসওয়ার্ড',
+			passwordPlaceholder: 'আপনার পাসওয়ার্ড দিন',
+			show: 'দেখুন',
+			hide: 'লুকান',
+			submit: 'লগইন',
+			doctorRole: 'মেডিসিন বিশেষজ্ঞ',
+			imageAlt: 'সাদা অ্যাপ্রনে হাত গুটিয়ে হাসিমুখে দাঁড়িয়ে ডা. টমাস',
+			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ডাক্তারের ইমেইল ও পাসওয়ার্ড বসাতে বলুন।',
+			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+			errorWrong: 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+		},
 		phone: {
 			country: 'দেশের কোড',
+			countries: { BD: 'বাংলাদেশ', IN: 'ভারত', PK: 'পাকিস্তান', NP: 'নেপাল', AE: 'সংযুক্ত আরব আমিরাত', SA: 'সৌদি আরব', MY: 'মালয়েশিয়া', SG: 'সিঙ্গাপুর', GB: 'যুক্তরাজ্য', US: 'যুক্তরাষ্ট্র / কানাডা' },
 			number: 'মোবাইল নম্বর',
 			placeholder: '০১৭১২৩৪৫৬৭৮',
 			submit: 'চালিয়ে যান',
@@ -315,6 +384,8 @@ export const UI_BN: Ui = {
 			errorWrong: 'কোডটি সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।',
 			errorUnregistered: 'এই নম্বরটি নিবন্ধিত নয়। অনুগ্রহ করে নম্বরটি দেখে নিন, অথবা ডাক্তারকে যোগ করতে বলুন।',
 			errorInactive: 'এই অ্যাকাউন্টটি বন্ধ আছে। অনুগ্রহ করে ডাক্তারকে চালু করতে বলুন।',
+			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ডাক্তারের ইমেইল ও পাসওয়ার্ড বসাতে বলুন।',
 			resend: 'আবার কোড পাঠান',
 			resendIn: '{s} সেকেন্ড পরে আবার কোড পাঠানো যাবে',
 			resent: 'নতুন একটি কোড পাঠানো হয়েছে।',

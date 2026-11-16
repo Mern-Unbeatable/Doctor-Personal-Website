@@ -13,7 +13,6 @@ import {
 	signSession,
 } from '../lib/auth/session';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
-import { SITE_BRAND } from '../lib/site/nav';
 
 export const prerender = false;
 
@@ -31,6 +30,7 @@ const emailMode = Astro.url.searchParams.get('method') === 'email' || Astro.requ
 const locale = (Astro.url.searchParams.get('lang') ?? Astro.cookies.get(LANGUAGE_COOKIE)?.value) === 'bn' ? 'bn' : 'en';
 const ui = uiFor(locale);
 const text = ui.login.page;
+const brand = ui.siteName;
 const homeHref = locale === 'bn' ? '/bn' : '/';
 const phoneHref = loginPath(locale);
 const emailHref = `/login?method=email${locale === 'bn' ? '&lang=bn' : ''}`;
@@ -51,9 +51,9 @@ if (Astro.request.method === 'POST') {
 	}
 
 	if (!config) {
-		error = 'Login is not set up yet. Ask the site owner to add the doctor email and password.';
+		error = text.errorNotSetUp;
 	} else if (limiter.isBlocked(client)) {
-		error = 'Too many attempts. Please wait a few minutes and try again.';
+		error = text.errorTooMany;
 	} else if (await checkCredentials(config, email, password)) {
 		limiter.reset(client);
 		Astro.cookies.set(SESSION_COOKIE, signSession(config.email, config.secret), {
@@ -66,7 +66,7 @@ if (Astro.request.method === 'POST') {
 		return Astro.redirect('/dashboard', 303);
 	} else {
 		limiter.fail(client);
-		error = 'Incorrect email or password.';
+		error = text.errorWrong;
 	}
 }
 
@@ -74,7 +74,7 @@ const fieldClass =
 	'w-full rounded-[0.625rem] border border-card-border bg-surface px-4 py-3 font-body text-[0.9375rem] text-ink outline-none placeholder:text-muted transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 ---
 
-<PrivateLayout title={`${text.title} | ${SITE_BRAND}`} lang={locale}>
+<PrivateLayout title={`${text.title} | ${brand}`} lang={locale}>
 	<main
 		id="main"
 		data-login-page
@@ -89,19 +89,19 @@ const fieldClass =
 			<div data-login-aside class="relative hidden min-h-120 bg-feature md:block">
 				<img
 					src={DASHBOARD_DOCTOR.loginImage.src}
-					alt={DASHBOARD_DOCTOR.loginImage.alt}
+					alt={text.imageAlt}
 					width={DASHBOARD_DOCTOR.loginImage.width}
 					height={DASHBOARD_DOCTOR.loginImage.height}
 					class="absolute inset-x-0 bottom-0 h-full w-full object-contain object-bottom"
 				/>
 				<div class="absolute inset-x-0 top-0 p-8">
-					<p class="m-0 font-display text-2xl font-semibold text-surface">{SITE_BRAND}</p>
-					<p class="m-0 mt-1 text-sm text-surface/80">{DASHBOARD_DOCTOR.role}</p>
+					<p class="m-0 font-display text-2xl font-semibold text-surface">{brand}</p>
+					<p class="m-0 mt-1 text-sm text-surface/80">{text.doctorRole}</p>
 				</div>
 			</div>
 
 			<div class="flex flex-col justify-center px-6 py-10 xs:px-8 md:px-12">
-				<p class="m-0 font-display text-xl font-semibold text-ink md:hidden">{SITE_BRAND}</p>
+				<p class="m-0 font-display text-xl font-semibold text-ink md:hidden">{brand}</p>
 				<h1 class="m-0 mt-2 font-display text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-tight text-ink md:mt-0">
 					{text.title}
 				</h1>
@@ -115,7 +115,7 @@ const fieldClass =
 					)
 				}
 
-				<form method="post" action="/login" class:list={['mt-8 flex-col gap-5', emailMode ? 'flex' : 'hidden']} data-login-form hidden={!emailMode}>
+				<form method="post" action={phoneHref} class:list={['mt-8 flex-col gap-5', emailMode ? 'flex' : 'hidden']} data-login-form hidden={!emailMode}>
 					{
 						error ? (
 							<p
@@ -129,37 +129,39 @@ const fieldClass =
 					}
 
 					<label class="flex flex-col gap-2 text-sm font-medium text-ink">
-						Email
+						{text.emailLabel}
 						<input
 							type="email"
 							name="email"
 							value={email}
 							required
 							autocomplete="username"
-							placeholder="doctor@gmail.com"
+							placeholder={text.emailPlaceholder}
 							class={fieldClass}
 						/>
 					</label>
 
 					<label class="flex flex-col gap-2 text-sm font-medium text-ink">
-						Password
+						{text.passwordLabel}
 						<span class="relative block">
 							<input
 								type="password"
 								name="password"
 								required
 								autocomplete="current-password"
-								placeholder="Enter your password"
+								placeholder={text.passwordPlaceholder}
 								data-password-input
 								class:list={[fieldClass, 'pr-20']}
 							/>
 							<button
 								type="button"
 								data-password-toggle
+								data-label-show={text.show}
+								data-label-hide={text.hide}
 								aria-pressed="false"
 								class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-sm font-medium text-brand hover:bg-mist/50"
 							>
-								Show
+								{text.show}
 							</button>
 						</span>
 					</label>
@@ -169,7 +171,7 @@ const fieldClass =
 						data-login-submit
 						class="mt-1 inline-flex cursor-pointer items-center justify-center rounded-lg border-0 bg-brand px-6 py-3.5 font-body text-base font-medium text-surface transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
 					>
-						Login
+						{text.submit}
 					</button>
 				</form>
 
@@ -216,7 +218,7 @@ const fieldClass =
 			if (!input) return;
 			const show = input.type === 'password';
 			input.type = show ? 'text' : 'password';
-			toggle.textContent = show ? 'Hide' : 'Show';
+			toggle.textContent = show ? toggle.dataset.labelHide! : toggle.dataset.labelShow!;
 			toggle.setAttribute('aria-pressed', String(show));
 		});
 	</script>

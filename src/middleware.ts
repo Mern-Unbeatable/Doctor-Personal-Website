@@ -26,14 +26,18 @@ function isPrivate(pathname: string): boolean {
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname } = context.url;
 	const { locale, path } = splitLocale(pathname);
+	// A page that says "not found" is a rewrite to /404, which runs this again: it keeps the language the visitor asked for.
+	const rewritten = context.locals.locale !== undefined;
 
 	// A visitor who chose Bangla last time opens the Bangla version of the page.
-	const preferred = preferredAddress({ method: context.request.method, pathname, search: context.url.search, cookie: context.cookies.get(LANGUAGE_COOKIE)?.value });
+	const preferred = rewritten ? null : preferredAddress({ method: context.request.method, pathname, search: context.url.search, cookie: context.cookies.get(LANGUAGE_COOKIE)?.value });
 	if (preferred) return withSecurityHeaders(context.redirect(preferred, 302));
 
 	// Every page knows its language and its language-free address (used by the language switch and hreflang).
-	context.locals.locale = locale === 'bn' && isLocalizable(path) ? 'bn' : 'en';
-	context.locals.pathname = context.locals.locale === 'bn' ? path : pathname;
+	if (!rewritten) {
+		context.locals.locale = locale === 'bn' && isLocalizable(path) ? 'bn' : 'en';
+		context.locals.pathname = context.locals.locale === 'bn' ? path : pathname;
+	}
 
 	if (context.locals.locale === 'bn') return withSecurityHeaders(await next(path));
 	if (!isPrivate(pathname)) return withSecurityHeaders(await next());

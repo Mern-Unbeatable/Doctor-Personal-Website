@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
 import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, sendMessage, startCall, toggleCamera, toggleMic } from './call';
-import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, removeDocument, savePortal, type StorageLike } from './store';
+import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, type StorageLike } from './store';
+import { PORTAL_BN } from '../i18n/bn/portal';
+import { PORTAL_EN } from './text';
 import { resolveStaff } from '../staff/access';
 import { SAMPLE_COMPOUNDERS } from '../staff/store';
 
@@ -212,6 +214,24 @@ describe('deleting a document', () => {
 		expect(next.notifications).toEqual(SAMPLE_PORTAL.notifications);
 		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
 		expect(removeDocument(SAMPLE_PORTAL, 'nope')).toEqual(SAMPLE_PORTAL);
+	});
+});
+
+describe('the sample data in another language', () => {
+	test('English keeps the sample as it is', () => {
+		expect(localizeSample(SAMPLE_PORTAL, PORTAL_EN)).toEqual(SAMPLE_PORTAL);
+	});
+
+	test('Bangla translates the sample documents, their notifications and the sample messages, and leaves real uploads alone', () => {
+		const doc = newDocument({ name: 'My scan', type: 'image', file: { name: 'scan.png', type: 'image/png', size: 10 }, patient: '+880', dataUrl: 'data:x' }, 5);
+		const bangla = localizeSample(addUpload(SAMPLE_PORTAL, doc, 5), PORTAL_BN);
+		const names = bangla.documents.map((item) => item.name);
+		expect(names).toContain('My scan');
+		for (const sample of SAMPLE_PORTAL.documents) expect(names).not.toContain(sample.name);
+		for (const item of bangla.notifications.filter((n) => n.documentId?.startsWith('doc-sample'))) expect(item.documentName).toMatch(/[ঀ-৿]/);
+		expect(bangla.notifications.find((n) => n.documentId === doc.id)?.documentName).toBe('My scan');
+		for (const message of bangla.messages) expect(message.text).toMatch(/[ঀ-৿]/);
+		expect(bangla.calls).toEqual(SAMPLE_PORTAL.calls);
 	});
 });
 

@@ -114,8 +114,8 @@
 				type="button"
 				data-portal-sidebar-toggle
 				aria-expanded={!collapsed}
-				aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-				title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+				aria-label={collapsed ? text['portal.sidebar.expand'] : text['portal.sidebar.collapse']}
+				title={collapsed ? text['portal.sidebar.expand'] : text['portal.sidebar.collapse']}
 				onclick={toggle}
 				class="absolute right-0 top-0 hidden size-8 cursor-pointer items-center justify-center rounded-lg border border-card-border/50 bg-transparent text-muted transition hover:bg-mist/60 hover:text-brand lg:flex {collapsed ? 'lg:static' : ''}"
 			>
