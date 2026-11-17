@@ -59,13 +59,12 @@ const cards: Card[] = [
 
 const dark = tone === 'dark';
 const skin = {
-	card: dark ? 'bg-feature text-white' : 'bg-surface text-ink',
-	chip: dark ? 'bg-white text-feature' : 'bg-feature text-surface',
-	label: dark ? 'text-white/65' : 'text-muted',
-	value: dark ? 'text-white' : 'text-ink',
-	divider: dark ? 'border-white/20' : 'border-line',
-	fee: dark ? 'bg-white/12 text-white' : 'bg-mist/70 text-brand',
-	cta: dark ? 'bg-surface text-ink hover:bg-white' : 'bg-mist/70 text-ink hover:bg-mist',
+	card: dark ? 'border border-card-border/30 bg-white text-ink shadow-[0_12px_32px_-18px_rgb(54_86_95/0.45)]' : 'bg-surface text-ink',
+	chip: 'bg-feature text-surface',
+	label: 'text-muted',
+	value: 'text-ink',
+	divider: 'border-line',
+	fee: 'bg-mist/70 text-brand',
 	arrow: dark ? 'border-brand/40 text-brand hover:bg-brand hover:text-white' : 'border-surface/70 text-surface hover:bg-white/15',
 };
 const arrowClass = `inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border bg-transparent transition disabled:cursor-not-allowed disabled:opacity-35 ${skin.arrow}`;
@@ -144,11 +143,11 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 							data-chamber-choice
 							data-choice-type={card.kind}
 							data-choice-chamber={card.kind === 'offline' ? card.id : ''}
-							class:list={['group flex items-center justify-between gap-3 rounded-2xl p-1 pl-5 no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2', skin.cta]}
+							class="group flex items-center justify-between gap-3 rounded-2xl bg-feature py-1.5 pl-5 pr-1.5 no-underline transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xs:gap-4 xs:pl-6"
 						>
-							<span class="min-w-0 font-body text-base font-normal leading-normal xs:text-[1.0625rem]">{text.choose}</span>
-							<span data-arrow-badge class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-ink xs:size-13" aria-hidden="true">
-								<ArrowUpRight class="size-5 xs:size-6 [&_path]:stroke-[1.5]" />
+							<span class="min-w-0 font-body text-lg font-normal leading-normal text-white xs:text-xl">{text.choose}</span>
+							<span data-arrow-badge class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature xs:size-13" aria-hidden="true">
+								<ArrowUpRight class="size-4 xs:size-5" />
 							</span>
 						</a>
 					</div>

@@ -48,14 +48,16 @@ describe('About page: where the doctor sees patients', () => {
 		expect(html).toContain('href="/book-appointment?type=online"');
 	});
 
-	test('the button is the site label bar with the dark arrow badge, like the Services cards', async () => {
+	test('the buttons are the same slate bar with the dark arrow badge as the Expertise cards', async () => {
 		const html = await container.renderToString(AboutChambers);
 		const links = html.match(/<a[^>]*data-chamber-choice[^>]*>[\s\S]*?<\/a>/g) ?? [];
 		expect(links.length).toBeGreaterThanOrEqual(3);
 		for (const link of links) {
 			expect(link).toContain('rounded-2xl');
+			expect(link).toContain('bg-feature');
 			expect(link).toContain('data-arrow-badge');
 			expect(link).toContain('bg-brand');
+			expect(link).not.toContain('bg-white');
 		}
 	});
 
@@ -63,6 +65,13 @@ describe('About page: where the doctor sees patients', () => {
 		const html = await container.renderToString(AboutChambers);
 		for (const card of html.match(/<li[^>]*data-chamber-card[^>]*>/g) ?? []) expect(card).toContain('shrink-0');
 		expect(html).toContain('data-chamber-footer');
+	});
+
+	test('the Book an Appointment button above the cards is the same bar with an arrow badge', async () => {
+		const html = await container.renderToString(AboutChambers);
+		const link = html.match(/<a[^>]*data-chambers-book[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+		expect(link).toContain('bg-feature');
+		expect(link).toContain('data-arrow-badge');
 	});
 
 	test('in Bangla the labels are Bangla and the booking link is the Bangla page', async () => {

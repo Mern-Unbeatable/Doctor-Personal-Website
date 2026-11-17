@@ -4,6 +4,7 @@
  * the online video consultation. The places, days, hours and fees are read from the Chambers and Settings pages of the
  * dashboard, so they are never written twice; only the heading and introduction belong to the About page.
  */
+import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import ChamberCards from './ChamberCards.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { aboutContent } from '../../lib/about/page';
@@ -26,12 +27,12 @@ const text = getUi(Astro).chambersSection;
 			<a
 				data-chambers-book
 				href={localePath('/book-appointment', locale)}
-				class="inline-flex w-fit shrink-0 items-center justify-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white no-underline transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xs:px-6 xs:py-3.5"
+				class="group flex w-full shrink-0 items-center justify-between gap-4 rounded-2xl bg-feature py-1.5 pl-5 pr-1.5 no-underline transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xs:pl-6 md:w-auto md:min-w-72"
 			>
-				{text.book}
-				<svg viewBox="0 0 24 24" class="size-4 shrink-0 xs:size-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
-					<path d="M7 17 17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"></path>
-				</svg>
+				<span class="min-w-0 font-body text-lg font-normal leading-normal text-white xs:text-xl">{text.book}</span>
+				<span data-arrow-badge class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature xs:size-13" aria-hidden="true">
+					<ArrowUpRight class="size-4 xs:size-5" />
+				</span>
 			</a>
 		</header>
 
