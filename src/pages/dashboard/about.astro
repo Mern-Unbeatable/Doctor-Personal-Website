@@ -41,6 +41,16 @@ const { bn: _bn, ...english } = about;
 		) : null
 	}
 
+	{
+		language === 'en' ? (
+			<p data-chambers-note class="mb-5 max-w-3xl rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+				The cards under "Where I see patients" are made from your <a href="/dashboard/chambers" class="font-medium text-brand underline">Chambers</a> (name, address,
+				fee, weekly hours and a photo) and from the online fee and hours in <a href="/dashboard/settings" class="font-medium text-brand underline">Settings</a>.
+				Add, change or upload there and the cards update at once on this page and on the booking page.
+			</p>
+		) : null
+	}
+
 	<div class="max-w-4xl">
 		{
 			language === 'bn' ? (

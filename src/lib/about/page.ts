@@ -22,7 +22,7 @@ export interface AboutPage {
 	whyChoose: { heading: string; captionLine1: string; captionLine2: string; features: { icon: WhyChooseIconId; title: string; body: string }[] };
 	approach: { heading: string; paragraphs: string[] };
 	/** The words above the chambers. The chambers themselves (places, days, times, fees) come from the Chambers page. */
-	chambers: { heading: string; intro: string };
+	chambers: { heading: string; intro: string; onlineTitle: string; onlineHint: string; onlineImage: AboutImage };
 	/** Bangla text for the fields above (written in the dashboard). */
 	bn?: unknown;
 }
@@ -51,6 +51,9 @@ export const ABOUT_PAGE_SEED: AboutPage = {
 	chambers: {
 		heading: 'Where I See Patients',
 		intro: 'Dr. Thomas sees patients in person at the chambers below, and by video from anywhere. Choose the place and the time that suit you, then book your appointment.',
+		onlineTitle: 'Online video consultation',
+		onlineHint: 'From home, by video call',
+		onlineImage: { src: '', alt: '', width: 0, height: 0 },
 	},
 };
 
@@ -78,5 +81,10 @@ export function aboutContent(page: AboutPage) {
 		TREATMENT_APPROACH_PARAGRAPHS: page.approach.paragraphs,
 		ABOUT_CHAMBERS_HEADING: (page.chambers ?? ABOUT_PAGE_SEED.chambers).heading,
 		ABOUT_CHAMBERS_INTRO: (page.chambers ?? ABOUT_PAGE_SEED.chambers).intro,
+		ABOUT_CHAMBERS_ONLINE: {
+			title: page.chambers?.onlineTitle || ABOUT_PAGE_SEED.chambers.onlineTitle,
+			hint: page.chambers?.onlineHint ?? ABOUT_PAGE_SEED.chambers.onlineHint,
+			image: page.chambers?.onlineImage ?? ABOUT_PAGE_SEED.chambers.onlineImage,
+		},
 	};
 }

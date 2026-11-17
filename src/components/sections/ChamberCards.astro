@@ -9,7 +9,8 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import { describeDays, describeHours } from '../../lib/chambers/format';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
-import { getChambers, getOnlineConsultation } from '../../lib/store/collections';
+import { aboutContent } from '../../lib/about/page';
+import { getAbout, getChambers, getOnlineConsultation } from '../../lib/store/collections';
 
 interface Props {
 	/** "dark" cards sit on the light page; "light" cards sit on a dark panel. */
@@ -22,6 +23,7 @@ const ui = getUi(Astro);
 const text = ui.chambersSection;
 const chambers = getChambers(locale);
 const online = getOnlineConsultation(locale);
+const { ABOUT_CHAMBERS_ONLINE } = aboutContent(getAbout(locale));
 
 interface Card {
 	id: string;
@@ -32,6 +34,7 @@ interface Card {
 	hours: string;
 	fee: string;
 	href: string;
+	photo?: { src: string; alt: string; width: number; height: number };
 }
 
 const cards: Card[] = [
@@ -44,16 +47,18 @@ const cards: Card[] = [
 		hours: describeHours(chamber.schedule, locale),
 		fee: chamber.offlineFee,
 		href: localePath(`/book-appointment?chamber=${chamber.id}`, locale),
+		photo: chamber.image?.src ? { ...chamber.image, alt: chamber.image.alt || chamber.name } : undefined,
 	})),
 	{
 		id: 'online',
 		kind: 'online' as const,
-		title: text.online,
-		place: text.onlineHint,
+		title: ABOUT_CHAMBERS_ONLINE.title || text.online,
+		place: ABOUT_CHAMBERS_ONLINE.hint || text.onlineHint,
 		days: describeDays(online.schedule.days, locale),
 		hours: describeHours(online.schedule, locale),
 		fee: online.fee,
 		href: localePath('/book-appointment?type=online', locale),
+		photo: ABOUT_CHAMBERS_ONLINE.image.src ? { ...ABOUT_CHAMBERS_ONLINE.image, alt: ABOUT_CHAMBERS_ONLINE.image.alt || ABOUT_CHAMBERS_ONLINE.title } : undefined,
 	},
 ];
 
@@ -98,6 +103,11 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 					data-chamber-card={card.id}
 					class:list={['flex w-[86%] shrink-0 snap-start flex-col rounded-3xl p-6 xs:p-7 md:w-[calc((100%-1rem)/1.7)] laptop:w-[calc((100%-2rem)/2.5)]', skin.card]}
 				>
+					{card.photo ? (
+						<div data-chamber-photo class="-mx-1 -mt-1 mb-5 overflow-hidden rounded-2xl">
+							<img src={card.photo.src} alt={card.photo.alt} width={card.photo.width} height={card.photo.height} loading="lazy" decoding="async" class="aspect-[16/9] h-auto w-full object-cover" />
+						</div>
+					) : null}
 					<div class="flex items-start justify-between gap-4">
 						<span class:list={['inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] xs:size-13 xs:rounded-xl', skin.chip]} aria-hidden="true">
 							{card.kind === 'online' ? (

@@ -61,6 +61,11 @@ describe('About page: where the doctor sees patients', () => {
 		}
 	});
 
+	test('a card has no photo block until a photo is uploaded', async () => {
+		const html = await container.renderToString(AboutChambers);
+		expect(html).not.toContain('data-chamber-photo');
+	});
+
 	test('the cards are laid out with room between the hours and the fee', async () => {
 		const html = await container.renderToString(AboutChambers);
 		for (const card of html.match(/<li[^>]*data-chamber-card[^>]*>/g) ?? []) expect(card).toContain('shrink-0');
@@ -70,8 +75,19 @@ describe('About page: where the doctor sees patients', () => {
 	test('the Book an Appointment button above the cards is the same bar with an arrow badge', async () => {
 		const html = await container.renderToString(AboutChambers);
 		const link = html.match(/<a[^>]*data-chambers-book[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
-		expect(link).toContain('bg-feature');
+		expect(link).toContain('bg-surface');
 		expect(link).toContain('data-arrow-badge');
+		expect(link).toContain('bg-brand');
+	});
+
+	test('the section is a slate panel like Timing for Appointments, with light cards inside', async () => {
+		const html = await container.renderToString(AboutChambers);
+		const panel = html.match(/<[^>]*data-chambers-panel[^>]*>/)?.[0] ?? '';
+		expect(panel).toContain('bg-feature');
+		expect(panel).toContain('rounded-3xl');
+		for (const card of html.match(/<li[^>]*data-chamber-card[^>]*>/g) ?? []) expect(card).toContain('bg-surface');
+		const heading = html.match(/<h2[^>]*id="about-chambers-heading"[^>]*>/)?.[0] ?? '';
+		expect(heading).toContain('text-surface');
 	});
 
 	test('in Bangla the labels are Bangla and the booking link is the Bangla page', async () => {

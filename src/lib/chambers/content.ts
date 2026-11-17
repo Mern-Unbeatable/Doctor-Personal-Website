@@ -15,10 +15,20 @@ export interface WeeklySchedule {
 	breakTo?: string;
 }
 
+/** A picture of the chamber, uploaded in the dashboard. */
+export interface ChamberPhoto {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+}
+
 export interface Chamber {
 	id: string;
 	name: string;
 	address: string;
+	/** Shown on the chamber card. Optional: a chamber without one simply has no picture. */
+	image?: ChamberPhoto;
 	/** Fee for an in-person consultation here, with the currency sign. */
 	offlineFee: string;
 	schedule: WeeklySchedule;

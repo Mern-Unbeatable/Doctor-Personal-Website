@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
+import sharp from 'sharp';
 import path from 'node:path';
 
 /**
@@ -13,11 +14,14 @@ const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 const dataDir = path.join(process.cwd(), 'data');
 const filesBefore = new Set(existsSync(dataDir) ? readdirSync(dataDir) : []);
+const uploadsDir = path.join(process.cwd(), 'public', 'assets', 'uploads');
+const uploadsBefore = new Set(existsSync(uploadsDir) ? readdirSync(uploadsDir) : []);
 const MARK = `E2E${Date.now().toString(36)}`;
 
 test.describe.configure({ mode: 'serial' });
 
 test.afterAll(() => {
+	if (existsSync(uploadsDir)) for (const file of readdirSync(uploadsDir)) if (!uploadsBefore.has(file)) rmSync(path.join(uploadsDir, file), { force: true });
 	if (!existsSync(dataDir)) return;
 	for (const file of readdirSync(dataDir)) if (!filesBefore.has(file)) rmSync(path.join(dataDir, file), { force: true });
 });
@@ -124,5 +128,62 @@ test.describe('About page in the dashboard', () => {
 			await page.goto('/dashboard/about');
 			expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `${width}px`).toBe(false);
 		}
+	});
+});
+
+test.describe('the chamber cards are changed and uploaded from the dashboard', () => {
+	const photo = () => sharp({ create: { width: 60, height: 40, channels: 3, background: '#36565f' } }).png().toBuffer();
+
+	test('a photo uploaded for a chamber shows on its card on the About page and the booking page', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/chambers/popular-clinic');
+		const image = page.locator('[data-field][data-key="image"]');
+		await image.locator('[data-image-file]').setInputFiles({ name: 'clinic front.png', mimeType: 'image/png', buffer: await photo() });
+		await expect(image.locator('[data-image-src]')).toHaveValue(/^\/assets\/uploads\/clinic-front-[a-z0-9]+\.webp$/);
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+		for (const path of ['/about', '/book-appointment', '/bn/about']) {
+			await page.goto(path);
+			const card = page.locator('[data-chamber-card="popular-clinic"]');
+			await card.scrollIntoViewIfNeeded();
+			await expect(card.locator('[data-chamber-photo] img')).toBeVisible();
+			await expect(page.locator('[data-chamber-card="city-care"] [data-chamber-photo]')).toHaveCount(0);
+		}
+	});
+
+	test('a changed address, fee and hours show on the cards at once', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/chambers/popular-clinic');
+		await page.locator('[data-field][data-key="address"] [data-input]').fill(`9 Dashboard Road ${MARK}`);
+		await page.locator('[data-field][data-key="offlineFee"] [data-input]').fill('$95');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
+		await page.goto('/about');
+		const card = page.locator('[data-chamber-card="popular-clinic"]');
+		await card.scrollIntoViewIfNeeded();
+		await expect(card.locator('[data-chamber-address]')).toHaveText(`9 Dashboard Road ${MARK}`);
+		await expect(card.locator('[data-chamber-fee]')).toHaveText('$95');
+	});
+
+	test('the online card has its own title, second line and photo, edited on the About page', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/about');
+		await expect(page.locator('[data-chambers-note]')).toContainText('Chambers');
+		const box = section(page, 'Where I see patients');
+		await input(box, 'onlineTitle').fill(`Video visit ${MARK}`);
+		await input(box, 'onlineHint').fill('Wherever you are');
+		const image = box.locator('[data-field][data-key="onlineImage"]');
+		await image.locator('[data-image-file]').setInputFiles({ name: 'video visit.png', mimeType: 'image/png', buffer: await photo() });
+		await expect(image.locator('[data-image-src]')).toHaveValue(/^\/assets\/uploads\//);
+		await page.click('[data-save]');
+		await expect(page.locator('[data-toast]')).toContainText('About page saved');
+		await page.goto('/about');
+		const card = page.locator('[data-chamber-card="online"]');
+		await card.scrollIntoViewIfNeeded();
+		await expect(card.locator('h3')).toHaveText(`Video visit ${MARK}`);
+		await expect(card.locator('[data-chamber-address]')).toHaveText('Wherever you are');
+		await expect(card.locator('[data-chamber-photo] img')).toBeVisible();
+		await page.goto('/bn/about');
+		await expect(page.locator('[data-chamber-card="online"] h3')).toHaveText(/অনলাইন ভিডিও পরামর্শ/);
 	});
 });

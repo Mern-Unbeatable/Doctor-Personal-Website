@@ -12,7 +12,7 @@ import {
 	saveClinicSettings,
 	updateRecord,
 } from './admin-api';
-import { clinicToForm } from '../dashboard/admin-config';
+import { clinicToForm, getAdminConfig } from '../dashboard/admin-config';
 import { readFresh } from './server';
 
 let dir = '';
@@ -251,6 +251,47 @@ describe('display order of fee plans', () => {
 	test('on a read-only host it is refused like every other change', async () => {
 		vi.stubEnv('VERCEL', '1');
 		expect((await moveRecord('fees', 'standard', 'up')).status).toBe(403);
+	});
+});
+
+describe('chamber photos and the online card', () => {
+	const PHOTO = { src: '/assets/uploads/clinic-front.webp', alt: 'The front of the clinic', width: 1200, height: 800 };
+
+	test('a chamber can be given a photo, and keeps it when its other details are edited', async () => {
+		const [first] = await listRecords('chambers');
+		const config = getAdminConfig('chambers')!;
+		const form = config.toForm(first as never);
+		expect((await updateRecord('chambers', first!.id, { ...form, image: PHOTO })).status).toBe(200);
+		const saved = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
+		expect(saved.image).toEqual(PHOTO);
+		await updateRecord('chambers', first!.id, { ...config.toForm(saved as never), address: '1 New Road, Oakland, CA' });
+		const edited = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
+		expect(edited.address).toBe('1 New Road, Oakland, CA');
+		expect(edited.image).toEqual(PHOTO);
+	});
+
+	test('a chamber without a photo has none saved at all', async () => {
+		const [first] = await listRecords('chambers');
+		const form = getAdminConfig('chambers')!.toForm(first as never);
+		expect((await updateRecord('chambers', first!.id, form)).status).toBe(200);
+		const saved = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
+		expect('image' in saved).toBe(false);
+	});
+
+	test('a photo link that is not an uploaded image or an https link is refused', async () => {
+		const [first] = await listRecords('chambers');
+		const form = getAdminConfig('chambers')!.toForm(first as never);
+		expect((await updateRecord('chambers', first!.id, { ...form, image: { ...PHOTO, src: 'javascript:alert(1)' } })).status).toBe(422);
+	});
+
+	test('the About page can name the online card and give it a photo', async () => {
+		const about = await readFresh<{ chambers: Record<string, unknown> }>('about');
+		const result = await saveAboutPage({ ...about, chambers: { ...about.chambers, onlineTitle: 'Video visit', onlineHint: 'Wherever you are', onlineImage: PHOTO } });
+		expect(result.status).toBe(200);
+		const saved = await readFresh<{ chambers: { onlineTitle: string; onlineHint: string; onlineImage: typeof PHOTO } }>('about');
+		expect(saved.chambers.onlineTitle).toBe('Video visit');
+		expect(saved.chambers.onlineHint).toBe('Wherever you are');
+		expect(saved.chambers.onlineImage).toEqual(PHOTO);
 	});
 });
 

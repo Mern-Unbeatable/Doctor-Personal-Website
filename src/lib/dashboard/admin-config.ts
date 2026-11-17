@@ -480,6 +480,13 @@ function scheduleProblems(prefix: string, form: unknown): Record<string, string>
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+/** The uploaded photo of a form, or undefined when none was chosen. */
+const photoOf = (value: unknown): Chamber['image'] => {
+	const image = (typeof value === 'object' && value !== null ? value : {}) as Values;
+	const src = asString(image.src);
+	return src ? { src, alt: asString(image.alt), width: Number(image.width) || 0, height: Number(image.height) || 0 } : undefined;
+};
+
 const chambers: AdminConfig<Chamber> = {
 	name: 'chambers',
 	label: 'Chambers',
@@ -492,8 +499,9 @@ const chambers: AdminConfig<Chamber> = {
 		text('address', 'Address', { required: true }),
 		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
 		{ key: 'schedule', label: 'Weekly hours', type: 'group', fields: SCHEDULE_FIELDS },
+		{ ...imageField('image', 'Photo of the chamber', false), hint: 'Optional. Shown on the chamber card on the About and booking pages. Click Upload photo to choose one; it is resized automatically.' },
 	],
-	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, schedule: scheduleToForm(c.schedule) }),
+	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, schedule: scheduleToForm(c.schedule), image: c.image ?? { src: '', alt: '', width: 0, height: 0 } }),
 	fromForm: (v, existing, all) => {
 		const name = asString(v.name);
 		return {
@@ -502,6 +510,7 @@ const chambers: AdminConfig<Chamber> = {
 			address: asString(v.address),
 			offlineFee: asString(v.offlineFee),
 			schedule: scheduleFromForm((v.schedule ?? {}) as Values),
+			...(photoOf(v.image) ? { image: photoOf(v.image) } : {}),
 		};
 	},
 	validate: (v) => scheduleProblems('schedule', v.schedule),
@@ -962,6 +971,9 @@ export const ABOUT_FIELDS: Field[] = [
 		fields: [
 			text('heading', 'Heading', { required: true }),
 			area('intro', 'Introduction', { hint: 'The places, days, times and fees under it come from the Chambers page and the Settings page, so they are always up to date.' }),
+			text('onlineTitle', 'Online card: title', { required: true }),
+			text('onlineHint', 'Online card: second line', { hint: 'Shown where a chamber shows its address.' }),
+			{ ...imageField('onlineImage', 'Online card: picture', false), hint: 'Optional picture on the online card.' },
 		],
 	},
 ];
@@ -978,7 +990,7 @@ export const ABOUT_BN_FIELDS: Field[] = [
 		fields: [text('heading', 'Heading'), text('captionLine1', 'Sentence, first line'), text('captionLine2', 'Sentence, second line'), rows('features', 'Cards', 'Card', [text('title', 'Title'), area('body', 'Text', { rows: 3 })])],
 	},
 	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), { key: 'paragraphs', label: 'Paragraphs', type: 'paragraphs', hint: SAME_LINES }] },
-	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction')] },
+	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
 ];
 
 export function clinicToForm(clinic: ClinicSettings): Values {

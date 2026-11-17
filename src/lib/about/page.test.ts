@@ -52,6 +52,16 @@ describe('the About page content that the doctor can edit', () => {
 		}
 	});
 
+	test('the online card has its own title, hint and (optional) photo, in both languages', () => {
+		const en = aboutContent(getAbout('en'));
+		const bn = aboutContent(getAbout('bn'));
+		expect(en.ABOUT_CHAMBERS_ONLINE.title).toBe('Online video consultation');
+		expect(en.ABOUT_CHAMBERS_ONLINE.hint).toBe('From home, by video call');
+		expect(en.ABOUT_CHAMBERS_ONLINE.image.src).toBe('');
+		expect(bn.ABOUT_CHAMBERS_ONLINE.title).toMatch(BANGLA);
+		expect(bn.ABOUT_CHAMBERS_ONLINE.hint).toMatch(BANGLA);
+	});
+
 	test('a picture and an icon stay the same in Bangla', () => {
 		const en = aboutContent(getAbout('en'));
 		const bn = aboutContent(getAbout('bn'));

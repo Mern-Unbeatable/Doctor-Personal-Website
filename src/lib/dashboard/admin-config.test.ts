@@ -149,7 +149,7 @@ describe('creating records', () => {
 	test('a chamber has a name, address, fee and weekly hours', () => {
 		const config = getAdminConfig('chambers') as AdminConfig;
 		const keys = config.fields(ctx).map((field) => field.key);
-		expect(keys).toEqual(['name', 'address', 'offlineFee', 'schedule']);
+		expect(keys).toEqual(['name', 'address', 'offlineFee', 'schedule', 'image']);
 		const schedule = config.fields(ctx).find((field) => field.key === 'schedule') as unknown as { fields: { key: string }[] };
 		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to', 'slotMinutes', 'breakFrom', 'breakTo']);
 	});
