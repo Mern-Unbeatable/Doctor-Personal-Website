@@ -39,6 +39,32 @@ describe('About page: where the doctor sees patients', () => {
 		expect(html).toMatch(/<a[^>]*href="\/book-appointment"[^>]*data-chambers-book|<a[^>]*data-chambers-book[^>]*href="\/book-appointment"/);
 	});
 
+	test('is a carousel with arrows, and every card links to booking with its place chosen', async () => {
+		const html = await container.renderToString(AboutChambers);
+		expect(html).toMatch(/<[^>]*data-chamber-carousel[^>]*data-carousel-edges|<[^>]*data-carousel-edges[^>]*data-chamber-carousel/);
+		expect(html).toContain('data-carousel-prev');
+		expect(html).toContain('data-carousel-next');
+		for (const chamber of CHAMBERS) expect(html).toContain(`href="/book-appointment?chamber=${chamber.id}"`);
+		expect(html).toContain('href="/book-appointment?type=online"');
+	});
+
+	test('the button is the site label bar with the dark arrow badge, like the Services cards', async () => {
+		const html = await container.renderToString(AboutChambers);
+		const links = html.match(/<a[^>]*data-chamber-choice[^>]*>[\s\S]*?<\/a>/g) ?? [];
+		expect(links.length).toBeGreaterThanOrEqual(3);
+		for (const link of links) {
+			expect(link).toContain('rounded-2xl');
+			expect(link).toContain('data-arrow-badge');
+			expect(link).toContain('bg-brand');
+		}
+	});
+
+	test('the cards are laid out with room between the hours and the fee', async () => {
+		const html = await container.renderToString(AboutChambers);
+		for (const card of html.match(/<li[^>]*data-chamber-card[^>]*>/g) ?? []) expect(card).toContain('shrink-0');
+		expect(html).toContain('data-chamber-footer');
+	});
+
 	test('in Bangla the labels are Bangla and the booking link is the Bangla page', async () => {
 		const html = await container.renderToString(AboutChambers, { locals: { locale: 'bn' } });
 		expect(html).toMatch(/<a[^>]*href="\/bn\/book-appointment"/);

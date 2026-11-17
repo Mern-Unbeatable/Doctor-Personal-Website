@@ -120,7 +120,7 @@ export interface Ui {
 	/** The booking form: consultation type, chamber, date, time and fee. */
 	booking: BookingText;
 	/** The cards that show where the doctor sees patients (About page). */
-	chambersSection: { address: string; days: string; hours: string; fee: string; online: string; onlineHint: string; book: string; empty: string };
+	chambersSection: { address: string; days: string; hours: string; fee: string; online: string; onlineHint: string; onlineTag: string; inPerson: string; how: string; choose: string; book: string; empty: string };
 	footerLabel: string;
 	labels: { blogArticles: string; contactDetails: string; socialLinks: string; serviceOfferings: string };
 	carousel: {
@@ -130,6 +130,9 @@ export interface Ui {
 		reviews: string;
 		previousReview: string;
 		nextReview: string;
+		chambers: string;
+		previousChambers: string;
+		nextChambers: string;
 	};
 	back: { blog: string; services: string; caseStudies: string; expertise: string };
 	/** Shown on a Bangla page whose long text has not been translated yet. */
@@ -254,7 +257,7 @@ export const UI_EN: Ui = {
 		phone: 'Phone number (optional)',
 		errors: { chamber: 'Please choose a chamber.', date: 'Please choose a date.', time: 'Please choose a time.' },
 	},
-	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Consultation fee', online: 'Online video consultation', onlineHint: 'From home, by video call', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
+	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Fee', online: 'Online video consultation', onlineHint: 'From home, by video call', onlineTag: 'Online', inPerson: 'In person', how: 'How', choose: 'Book here', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
 	footerLabel: 'Site',
 	labels: {
 		blogArticles: 'Blog articles',
@@ -269,6 +272,9 @@ export const UI_EN: Ui = {
 		reviews: 'Patient reviews carousel',
 		previousReview: 'Previous review',
 		nextReview: 'Next review',
+		chambers: 'Chambers carousel',
+		previousChambers: 'Previous place',
+		nextChambers: 'Next place',
 	},
 	back: { blog: 'Back to Blog', services: 'Back to Services', caseStudies: 'Back to Case Study', expertise: 'Back to Areas of Expertise' },
 	notTranslated: 'The Bangla version of this page is coming soon. The text below is shown in English.',
@@ -435,7 +441,7 @@ export const UI_BN: Ui = {
 		phone: 'ফোন নম্বর (ঐচ্ছিক)',
 		errors: { chamber: 'অনুগ্রহ করে একটি চেম্বার বেছে নিন।', date: 'অনুগ্রহ করে একটি তারিখ বেছে নিন।', time: 'অনুগ্রহ করে একটি সময় বেছে নিন।' },
 	},
-	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'পরামর্শ ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
+	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', onlineTag: 'অনলাইন', inPerson: 'সরাসরি', how: 'কীভাবে', choose: 'এখানে সময় নিন', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
 	footerLabel: 'সাইট',
 	labels: {
 		blogArticles: 'ব্লগ নিবন্ধ',
@@ -450,6 +456,9 @@ export const UI_BN: Ui = {
 		reviews: 'রোগীদের মতামতের ক্যারোসেল',
 		previousReview: 'আগের মতামত',
 		nextReview: 'পরের মতামত',
+		chambers: 'চেম্বারের ক্যারোসেল',
+		previousChambers: 'আগের স্থান',
+		nextChambers: 'পরের স্থান',
 	},
 	back: { blog: 'ব্লগে ফিরে যান', services: 'সেবায় ফিরে যান', caseStudies: 'কেস স্টাডিতে ফিরে যান', expertise: 'বিশেষজ্ঞতার ক্ষেত্রে ফিরে যান' },
 	notTranslated: 'এই পাতার বাংলা সংস্করণ শিগগিরই আসছে। নিচের লেখা আপাতত ইংরেজিতে দেখানো হচ্ছে।',

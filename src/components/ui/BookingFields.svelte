@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Building2, CalendarDays, Check, ChevronDown, Clock, MapPin, Video } from '@lucide/svelte';
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
+	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
 		bookingProblems,
 		chooseChamber,
@@ -55,6 +57,17 @@
 	});
 
 	const typeLabel = (type: ConsultationType) => (type === 'online' ? text.online : text.offline);
+
+	// A place picked on a chamber card (kept on the window until this form woke up) or written in the link.
+	onMount(() => {
+		const pending = (window as unknown as Record<string, BookingChoice | undefined>)[PENDING_CHOICE_KEY];
+		const first = pending ?? choiceFromParams(new URLSearchParams(window.location.search), chambers);
+		if (first) selection = selectionFromChoice(first);
+		delete (window as unknown as Record<string, unknown>)[PENDING_CHOICE_KEY];
+		const onChoice = (event: Event) => (selection = selectionFromChoice((event as CustomEvent<BookingChoice>).detail));
+		window.addEventListener(BOOKING_CHOICE_EVENT, onChoice);
+		return () => window.removeEventListener(BOOKING_CHOICE_EVENT, onChoice);
+	});
 </script>
 
 <div class="flex flex-col gap-6" data-booking-fields>

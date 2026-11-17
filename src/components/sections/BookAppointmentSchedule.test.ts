@@ -3,6 +3,7 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { BOOK_APPOINTMENT_SCHEDULE } from '../../lib/book-appointment/content';
+import { CHAMBERS, ONLINE_CONSULTATION_FEE } from '../../lib/chambers/content';
 import BookAppointmentPage from './BookAppointmentPage.astro';
 
 let html = '';
@@ -39,46 +40,39 @@ describe('Schedule panel (Figma)', () => {
 	});
 });
 
-describe('Schedule table (Figma)', () => {
-	const rows = () => html.match(/<tr[^>]*data-schedule-row[^>]*>/g) ?? [];
+describe('Timing for Appointments: a carousel of the places the doctor sees patients', () => {
+	test('has a track with a previous and a next arrow that switch off at the ends', () => {
+		const carousel = openingTag(html, 'data-chamber-carousel');
+		expect(carousel).toContain('data-carousel');
+		expect(carousel).toContain('data-carousel-edges');
+		expect(html).toContain('data-carousel-track');
+		expect(html).toContain('data-carousel-prev');
+		expect(html).toContain('data-carousel-next');
+	});
 
-	test('header and rows are soft mint bars, not pure white', () => {
-		expect(rows()).toHaveLength(BOOK_APPOINTMENT_SCHEDULE.rows.length + 1);
-		for (const row of rows()) {
-			expect(row).toContain('bg-surface');
-			expect(row).not.toContain('bg-white');
+	test('has a card for every chamber and for the online consultation, with address, days, hours and fee', () => {
+		for (const chamber of CHAMBERS) {
+			expect(html).toContain(`data-chamber-card="${chamber.id}"`);
+			expect(html).toContain(chamber.name);
+			expect(html).toContain(chamber.address);
+			expect(html).toContain(chamber.offlineFee);
 		}
+		expect(html).toContain('data-chamber-card="online"');
+		expect(html).toContain(ONLINE_CONSULTATION_FEE);
+		expect(html).toMatch(/Mon to Fri/);
 	});
 
-	test('bars have small rounded corners at both ends', () => {
-		const cells = html.match(/<t[dh][^>]*data-schedule-cell[^>]*>/g) ?? [];
-		expect(cells.length).toBe((BOOK_APPOINTMENT_SCHEDULE.rows.length + 1) * 3);
-		const firsts = cells.filter((_, i) => i % 3 === 0);
-		const lasts = cells.filter((_, i) => i % 3 === 2);
-		for (const cell of firsts) expect(cell).toContain('rounded-l-xl');
-		for (const cell of lasts) expect(cell).toContain('rounded-r-xl');
+	test('each card has a "Book here" link that picks that place in the form below', () => {
+		for (const chamber of CHAMBERS) expect(html).toMatch(new RegExp(`<a[^>]*href="/book-appointment\\?chamber=${chamber.id}"[^>]*data-chamber-choice|<a[^>]*data-chamber-choice[^>]*href="/book-appointment\\?chamber=${chamber.id}"`));
+		expect(html).toMatch(/href="\/book-appointment\?type=online"/);
 	});
 
-	test('the Timing column is right-aligned in the header and every row', () => {
-		const cells = html.match(/<t[dh][^>]*data-schedule-cell[^>]*>/g) ?? [];
-		for (const cell of cells.filter((_, i) => i % 3 === 2)) expect(cell).toContain('text-right');
-		for (const cell of cells.filter((_, i) => i % 3 !== 2)) expect(cell).not.toContain('text-right');
+	test('on the dark panel the cards are light', () => {
+		for (const card of html.match(/<li[^>]*data-chamber-card[^>]*>/g) ?? []) expect(card).toContain('bg-surface');
 	});
 
-	test('header labels are semibold, row text is regular', () => {
-		for (const th of html.match(/<th[^>]*data-schedule-cell[^>]*>/g) ?? []) {
-			expect(th).toContain('font-semibold');
-			expect(th).not.toContain('font-bold');
-		}
-		for (const td of html.match(/<td[^>]*data-schedule-cell[^>]*>/g) ?? []) expect(td).toContain('font-normal');
-	});
-
-	test('every schedule value is still shown', () => {
-		for (const header of BOOK_APPOINTMENT_SCHEDULE.headers) expect(html).toContain(header);
-		for (const row of BOOK_APPOINTMENT_SCHEDULE.rows) {
-			expect(html).toContain(row.week);
-			expect(html).toContain(row.place);
-			expect(html).toContain(row.timing);
-		}
+	test('the old table is gone', () => {
+		expect(html).not.toContain('data-schedule-row');
+		expect(html).not.toContain('<table');
 	});
 });

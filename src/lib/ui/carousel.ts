@@ -5,9 +5,25 @@
  *   [data-carousel-track]  scroll container
  *   [data-carousel-card]   a card, used to measure the scroll step
  *   [data-carousel-prev] / [data-carousel-next]  buttons
+ *
+ * A carousel that also carries `data-carousel-edges` switches its arrows off at the start and at the end of the track.
  */
 const DEFAULT_STEP = 320;
 const DEFAULT_GAP = 20;
+/** Scroll positions are fractions on some screens, so a pixel either way is not an edge. */
+const EDGE_TOLERANCE = 1;
+
+export interface ScrollMeasure {
+	scrollLeft: number;
+	clientWidth: number;
+	scrollWidth: number;
+}
+
+/** Whether the track is at its start and at its end (a track that fits is both). */
+export const edgeState = ({ scrollLeft, clientWidth, scrollWidth }: ScrollMeasure): { atStart: boolean; atEnd: boolean } => ({
+	atStart: scrollLeft <= EDGE_TOLERANCE,
+	atEnd: scrollLeft + clientWidth >= scrollWidth - EDGE_TOLERANCE,
+});
 
 export function scrollStep(track: HTMLElement): number {
 	const card = track.querySelector<HTMLElement>('[data-carousel-card]');
@@ -27,6 +43,16 @@ function bindCarousel(root: HTMLElement): void {
 		track.scrollBy({ left: direction * scrollStep(track), behavior: 'smooth' });
 	prev.addEventListener('click', () => scroll(-1));
 	next.addEventListener('click', () => scroll(1));
+	if (root.hasAttribute('data-carousel-edges')) {
+		const update = () => {
+			const { atStart, atEnd } = edgeState(track);
+			prev.disabled = atStart;
+			next.disabled = atEnd;
+		};
+		track.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		update();
+	}
 	root.dataset.bound = '1';
 }
 

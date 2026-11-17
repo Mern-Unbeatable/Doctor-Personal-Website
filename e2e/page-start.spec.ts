@@ -126,19 +126,3 @@ for (const path of PAGES) {
 	});
 }
 
-/** The appointment times must be fully visible on phones, not hidden behind a sideways scroll. */
-for (const width of [375, 320]) {
-	test(`book-appointment: the whole schedule fits without sideways scrolling at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 800 });
-		await page.goto('/book-appointment');
-		await page.evaluate(() => document.fonts.ready);
-		const fits = await page.evaluate(() => {
-			const scroller = document.querySelector('[data-schedule-panel] .overflow-x-auto')!;
-			const timing = [...document.querySelectorAll('[data-schedule-cell]')].filter((_, i) => i % 3 === 2).map((el) => el.getBoundingClientRect());
-			const box = scroller.getBoundingClientRect();
-			return { noOverflow: scroller.scrollWidth <= scroller.clientWidth + 1, timingInside: timing.every((r) => r.right <= box.right + 1) };
-		});
-		expect(fits.noOverflow).toBe(true);
-		expect(fits.timingInside).toBe(true);
-	});
-}
