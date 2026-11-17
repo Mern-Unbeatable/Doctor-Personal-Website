@@ -43,6 +43,7 @@
 		booking = undefined,
 	}: Props = $props();
 
+	const phoneLabel = $derived(booking?.phoneLabel ?? labels.phonePlaceholder);
 	let dateFocused = $state(false);
 	let errors = $state<AppointmentErrors>({});
 	let sent = $state<'' | 'saved' | 'email'>('');
@@ -69,13 +70,13 @@
 		const form = event.currentTarget as HTMLFormElement;
 		const data = new FormData(form);
 		const request = Object.fromEntries(
-			(['name', 'email', 'date', 'service', 'message'] as const).map((key) => [
+			(['name', 'email', 'phone', 'date', 'service', 'message'] as const).map((key) => [
 				key,
 				String(data.get(key) ?? ''),
 			]),
 		) as AppointmentRequest;
 
-		errors = validateAppointment(request, messages);
+		errors = validateAppointment(request, messages, !booking);
 		sent = '';
 		let readyToSend = Object.keys(errors).length === 0;
 		if (booking) {
@@ -163,9 +164,24 @@
 		<p id="{idPrefix}-email-error" class="m-0 text-sm text-white" role="alert">{errors.email}</p>
 	{/if}
 
+	<label class="sr-only" for="{idPrefix}-phone">{phoneLabel}</label>
+	<input
+		id="{idPrefix}-phone"
+		name="phone"
+		type="tel"
+		inputmode="tel"
+		autocomplete="tel"
+		required={!booking}
+		aria-invalid={errors.phone ? 'true' : undefined}
+		aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
+		placeholder={phoneLabel}
+		class={FORM_FIELD_CLASS}
+	/>
+	{#if errors.phone}
+		<p id="{idPrefix}-phone-error" class="m-0 text-sm text-white" role="alert">{errors.phone}</p>
+	{/if}
+
 	{#if booking}
-		<label class="sr-only" for="{idPrefix}-phone">{booking.phoneLabel}</label>
-		<input id="{idPrefix}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder={booking.phoneLabel} class={FORM_FIELD_CLASS} />
 
 		{#key resetCount}
 			<BookingFields {idPrefix} chambers={booking.chambers} onlineFee={booking.onlineFee} onlineSchedule={booking.onlineSchedule} text={booking.text} locale={booking.locale} {attempted} />
@@ -208,7 +224,7 @@
 			{/each}
 		</select>
 		{#if booking}<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true"><Stethoscope class="size-5" strokeWidth={1.75} /></span>{/if}
-		<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
+		<span class="select-chevron pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
 			<ChevronDown class="size-5" strokeWidth={1.75} />
 		</span>
 	</div>

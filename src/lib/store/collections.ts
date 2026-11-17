@@ -12,7 +12,9 @@ import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { SERVICES_CARDS } from '../services/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
+import { ABOUT_PAGE_SEED, type AboutPage } from '../about/page';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
+import { ABOUT_PAGE_BN } from '../i18n/bn/about-page';
 import { clinicBn, RECORD_TRANSLATIONS } from '../i18n/bn/records';
 import { localizeObject, localizeRecords } from '../i18n/localize';
 import { dataDir } from './paths';
@@ -50,6 +52,7 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('reviews', 'Patient reviews', 'public'),
 	info('faq', 'FAQ', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
+	info('about', 'About page', 'public'),
 	info('appointments', 'Appointments', 'private'),
 	info('patients', 'Patients', 'private'),
 ];
@@ -187,6 +190,12 @@ const CLINIC_SEED: ClinicSettings = {
 };
 
 SEEDS.clinic = CLINIC_SEED;
+
+const ABOUT_SEED: AboutPage = { ...ABOUT_PAGE_SEED, bn: ABOUT_PAGE_BN };
+SEEDS.about = ABOUT_SEED;
+
+/** The About page in the visitor's language: what the doctor saved, or the page as it was written. */
+export const getAbout = (locale: Locale = DEFAULT_LOCALE): AboutPage => localizeObject(loadCollection('about', ABOUT_SEED), locale);
 
 export const getClinic = (locale: Locale = DEFAULT_LOCALE): ClinicSettings =>
 	localizeObject(loadCollection('clinic', CLINIC_SEED), locale);

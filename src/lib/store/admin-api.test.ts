@@ -8,6 +8,7 @@ import {
 	deleteRecord,
 	listRecords,
 	moveRecord,
+	saveAboutPage,
 	saveClinicSettings,
 	updateRecord,
 } from './admin-api';
@@ -47,7 +48,6 @@ describe('create, update and delete a record', () => {
 			titleLead: 'Winter Health:',
 			titleRest: 'Staying Well',
 			date: 'December 1, 2026',
-			readTime: '2 min read',
 			image: { src: '/assets/article-diabetes.webp', alt: 'x', width: 100, height: 100 },
 			intro: 'Tips for the cold months.',
 			sections: [{ heading: 'Layers', body: 'Dress warmly.' }],
@@ -254,8 +254,62 @@ describe('display order of fee plans', () => {
 	});
 });
 
+describe('the About page', () => {
+	type Stored = { hero: { title: string; intro: string; image: { src: string; alt: string; width: number; height: number } }; education: { items: string[] }; whyChoose: { features: { icon: string; title: string; body: string }[] }; bn?: unknown };
+	const stored = async () => readFresh<Stored>('about');
+
+	test('starts as the page that was written, with its Bangla', async () => {
+		const about = await stored();
+		expect(about.hero.title).toBe('About');
+		expect(about.education.items.length).toBeGreaterThan(3);
+		expect(about.whyChoose.features).toHaveLength(4);
+		expect(about.bn).toBeTruthy();
+	});
+
+	test('saving the English changes the page, and the Bangla is kept', async () => {
+		const about = await stored();
+		const result = await saveAboutPage({ ...about, hero: { ...about.hero, title: 'About the doctor' } });
+		expect(result.status).toBe(200);
+		const saved = JSON.parse(await readFile(path.join(dir, 'about.json'), 'utf8')) as { hero: { title: string }; bn: unknown };
+		expect(saved.hero.title).toBe('About the doctor');
+		expect(saved.bn).toEqual(about.bn);
+	});
+
+	test('a list and the cards can grow and shrink', async () => {
+		const about = await stored();
+		const items = [...about.education.items, 'A new qualification'];
+		const features = about.whyChoose.features.slice(0, 2);
+		await saveAboutPage({ ...about, education: { ...about.education, items }, whyChoose: { ...about.whyChoose, features } });
+		const after = await stored();
+		expect(after.education.items.at(-1)).toBe('A new qualification');
+		expect(after.whyChoose.features).toHaveLength(2);
+	});
+
+	test('a missing heading, a bad picture link or an unknown icon is refused', async () => {
+		const about = await stored();
+		expect((await saveAboutPage({ ...about, hero: { ...about.hero, title: ' ' } })).status).toBe(422);
+		expect((await saveAboutPage({ ...about, hero: { ...about.hero, image: { ...about.hero.image, src: 'javascript:alert(1)' } } })).status).toBe(422);
+		const features = about.whyChoose.features.map((feature, index) => (index === 0 ? { ...feature, icon: 'skull' } : feature));
+		expect((await saveAboutPage({ ...about, whyChoose: { ...about.whyChoose, features } })).status).toBe(422);
+		expect((await stored()).hero.title).toBe('About');
+	});
+
+	test('the Bangla tab saves only the Bangla and leaves the English as it is', async () => {
+		const result = await saveAboutPage({ hero: { title: 'নতুন শিরোনাম' } }, 'bn');
+		expect(result.status).toBe(200);
+		const after = await stored();
+		expect(after.hero.title).toBe('About');
+		expect((after.bn as { hero: { title: string } }).hero.title).toBe('নতুন শিরোনাম');
+	});
+
+	test('a read-only host does not save', async () => {
+		vi.stubEnv('VERCEL', '1');
+		expect((await saveAboutPage({})).status).toBe(403);
+	});
+});
+
 describe('appointments from the website form', () => {
-	const request = { name: 'Jane Visitor', email: 'jane@example.com', date: '2026-12-01', service: 'General Medicine Consultation', message: 'Cough for a week', website: '' };
+	const request = { name: 'Jane Visitor', email: 'jane@example.com', phone: '+880 1712-345678', date: '2026-12-01', service: 'General Medicine Consultation', message: 'Cough for a week', website: '' };
 
 	test('are saved as pending website requests', async () => {
 		const result = await createWebsiteAppointment(request);
@@ -265,6 +319,7 @@ describe('appointments from the website form', () => {
 		expect(saved.status).toBe('pending');
 		expect(saved.source).toBe('website');
 		expect(saved.note).toBe('Cough for a week');
+		expect(saved.phone).toBe('+880 1712-345678');
 		expect(saved.time).toBe('');
 	});
 
@@ -279,6 +334,7 @@ describe('appointments from the website form', () => {
 		expect((await createWebsiteAppointment({ ...request, name: '' })).status).toBe(422);
 		expect((await createWebsiteAppointment({ ...request, email: 'nope' })).status).toBe(422);
 		expect((await createWebsiteAppointment({ ...request, service: 'Hair transplant' })).status).toBe(422);
+		expect((await createWebsiteAppointment({ ...request, phone: 'call me' })).status).toBe(422);
 	});
 
 	test('on a read-only host the form is told to use email instead', async () => {

@@ -105,7 +105,7 @@
 	<aside
 		data-portal-sidebar
 		class={[
-			'flex min-w-0 flex-col gap-3 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overflow-x-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
+			'flex min-w-0 flex-col gap-2 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overflow-x-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
 			collapsed && 'lg:px-2.5',
 		]}
 	>
@@ -172,7 +172,7 @@
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh-360px)/32-11px),14px)]',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh-360px)/34-11px),14px)]',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}
@@ -208,7 +208,7 @@
 				title={text['portal.signOut']}
 				aria-label={text['portal.signOut']}
 				onclick={onSignOut}
-				class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-2 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
+				class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
 			>
 				<span class="max-lg:hidden">{@render icon('logout')}</span>
 				<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>

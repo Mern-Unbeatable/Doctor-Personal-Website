@@ -7,28 +7,22 @@ import { content } from '../../lib/i18n/use';
 import * as getInTouchBase from '../../lib/get-in-touch/content';
 import { getInTouchBn } from '../../lib/i18n/bn/home';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-const { GET_IN_TOUCH_ABOUT_HEADING, GET_IN_TOUCH_FORM, GET_IN_TOUCH_HEADING, GET_IN_TOUCH_LAYOUT } = content(Astro, getInTouchBase, getInTouchBn);
+const { GET_IN_TOUCH_ABOUT_HEADING, GET_IN_TOUCH_HEADING, GET_IN_TOUCH_LAYOUT } = content(Astro, getInTouchBase, getInTouchBn);
 
 interface Props {
 	variant?: 'default' | 'about';
 	headingLine1?: string;
 	headingLine2?: string;
-	phonePlaceholder?: string;
-	submitLabel?: string;
 	sectionId?: string;
 	headingId?: string;
-	inputId?: string;
 }
 
 const {
 	variant = 'default',
 	headingLine1: headingLine1Prop,
 	headingLine2: headingLine2Prop,
-	phonePlaceholder = GET_IN_TOUCH_FORM.phonePlaceholder,
-	submitLabel = GET_IN_TOUCH_FORM.submitLabel,
 	sectionId = GET_IN_TOUCH_LAYOUT.sectionId,
 	headingId = GET_IN_TOUCH_LAYOUT.headingId,
-	inputId = 'get-in-touch-phone',
 } = Astro.props;
 
 const isAbout = variant === 'about';
@@ -69,7 +63,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 			>
 			</div>
 
-			<!-- Default banner: the field lines up with the last heading line. About: centered beside the paragraph. -->
+			<!-- Heading only: there is no email or phone field in this banner. -->
 			<div
 				class:list={[
 					'relative z-10 flex w-full flex-col items-stretch gap-9 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-12 laptop:gap-16',
@@ -96,50 +90,6 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 					</span>
 				</h2>
 
-				<!-- Default: nudged down so the field meets the glyphs of the last line. About: no offset, so the paragraph's last line ends on the field's bottom edge. -->
-				<div
-					class:list={[
-						'relative w-full max-w-76 xs:max-w-88 min-[900px]:max-w-100 laptop:max-w-108',
-						!isAbout && 'min-[900px]:translate-y-1.5',
-					]}
-				>
-					<div
-						class="pointer-events-none absolute inset-x-1 -bottom-4 h-10 rounded-[100%] bg-[#5f7a82]/25 blur-2xl transition duration-500 motion-safe:group-hover/banner:bg-[#5f7a82]/35 xs:inset-x-2 xs:-bottom-5 xs:h-11"
-						aria-hidden="true"
-					>
-					</div>
-					<form
-						class="relative z-10 flex h-[3.4rem] w-full items-center rounded-[1.15rem] border border-white/70 bg-white/55 pl-4 pr-1.5 shadow-[0_16px_36px_-14px_rgb(54_86_95/0.4)] backdrop-blur-md transition duration-300 focus-within:border-brand/35 focus-within:bg-white/75 focus-within:shadow-[0_18px_40px_-12px_rgb(54_86_95/0.45)] xs:h-[3.65rem] xs:rounded-[1.25rem] xs:pl-5 xs:pr-2 laptop:h-[3.9rem]"
-						action={`#${sectionId}`}
-						method="get"
-					>
-						<label class="sr-only" for={inputId}>
-							{GET_IN_TOUCH_FORM.phoneLabel}
-						</label>
-						<input
-							id={inputId}
-							type="tel"
-							name={GET_IN_TOUCH_FORM.phoneName}
-							placeholder={phonePlaceholder}
-							autocomplete="tel"
-							class="min-w-0 flex-1 border-0 bg-transparent font-body text-[1rem] font-normal text-ink outline-none placeholder:text-[#8b9a9e] xs:text-[1.0625rem] laptop:text-[1.125rem]"
-						/>
-						<button
-							type="submit"
-							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] bg-brand px-4 font-body text-[0.8125rem] font-semibold leading-none text-white transition motion-safe:hover:-translate-y-px hover:bg-ink-deep xs:rounded-[0.95rem] xs:px-5 xs:text-[0.875rem] laptop:px-6"
-						>
-							{submitLabel}
-							<svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path
-									d="M7 17L17 7M17 7H9M17 7V15"
-									stroke="currentColor"
-									stroke-width="2"
-									stroke-linecap="round"
-									stroke-linejoin="round"></path>
-							</svg>
-						</button>
-					</form>
-				</div>
 			</div>
 		</div>
 	</div>

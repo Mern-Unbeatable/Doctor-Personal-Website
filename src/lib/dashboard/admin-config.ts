@@ -5,6 +5,7 @@ import type { FaqItem } from '../faq/content';
 import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
 import type { Chamber } from '../chambers/content';
 import { MAX_SLOT_MINUTES, MIN_SLOT_MINUTES, WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
+import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
 import { onlineOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
@@ -155,7 +156,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		fields: [
 			text('titleLead', 'Title (bold part)'),
 			text('titleRest', 'Title (light part)'),
-			text('meta', 'Date and read time', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫ | ৪ মিনিটের পাঠ' }),
+			text('meta', 'Date', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫' }),
 			area('intro', 'Introduction'),
 			altGroup(),
 			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), area('body', 'Text')]),
@@ -230,7 +231,6 @@ const blog: AdminConfig<BlogPost> = {
 		text('titleLead', 'Title (bold part)', { required: true, hint: 'The first, bold part of the headline.' }),
 		text('titleRest', 'Title (light part)', { hint: 'The lighter second part. Leave empty if the title is one phrase.' }),
 		text('date', 'Date', { required: true, placeholder: 'February 10, 2025' }),
-		text('readTime', 'Read time', { required: true, placeholder: '5 min read' }),
 		imageField(),
 		area('intro', 'Introduction', { required: true, rows: 4 }),
 		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: SECTION_FIELDS },
@@ -256,12 +256,11 @@ const blog: AdminConfig<BlogPost> = {
 		},
 	],
 	toForm: (post) => {
-		const [date = '', readTime = ''] = post.meta.split(' | ');
+		const [date = ''] = post.meta.split(' | ');
 		return {
 			titleLead: post.titleLead,
 			titleRest: post.titleRest,
 			date,
-			readTime,
 			image: post.image,
 			intro: post.intro,
 			sections: post.sections,
@@ -283,7 +282,7 @@ const blog: AdminConfig<BlogPost> = {
 			titleRest,
 			title,
 			href: `/blog/${slug}`,
-			meta: `${asString(v.date)} | ${asString(v.readTime)}`,
+			meta: asString(v.date),
 			image: v.image as BlogPost['image'],
 			intro: asString(v.intro),
 			sections: asArray(v.sections),
@@ -300,7 +299,6 @@ const blog: AdminConfig<BlogPost> = {
 	columns: [
 		{ label: 'Title', kind: 'strong', value: (p) => p.title },
 		{ label: 'Date', value: (p) => p.meta.split(' | ')[0] ?? '' },
-		{ label: 'Read time', value: (p) => p.meta.split(' | ')[1] ?? '' },
 		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
 	],
 	searchText: (p) => `${p.title} ${p.intro}`,
@@ -903,6 +901,84 @@ export const CLINIC_BN_FIELDS: Field[] = [
 	lines('location', 'Address', SAME_LINES),
 	rows('hours', 'Contact page hours', 'Row', [text('days', 'Days'), text('hours', 'Hours')]),
 	rows('schedule', 'Appointment timing table', 'Row', [text('week', 'Days'), text('place', 'Place'), text('timing', 'Timing')]),
+];
+
+const PICTURE_HINT = 'The picture beside the text. Click Upload photo to choose one; it is resized automatically.';
+
+const picture = (): Field => ({ ...imageField('image', 'Picture'), hint: PICTURE_HINT });
+
+/** The About page, one group per section, in the order they appear on the page. */
+export const ABOUT_FIELDS: Field[] = [
+	{
+		key: 'hero',
+		label: 'Top of the page',
+		type: 'group',
+		fields: [text('title', 'Page title', { required: true }), area('intro', 'First paragraph', { required: true }), area('introMore', 'Second paragraph'), picture()],
+	},
+	{
+		key: 'education',
+		label: 'Education and credentials',
+		type: 'group',
+		fields: [text('heading', 'Heading', { required: true }), area('intro', 'Introduction', { required: true }), lines('items', 'List of qualifications'), picture()],
+	},
+	{
+		key: 'expertise',
+		label: 'Areas of expertise',
+		type: 'group',
+		fields: [text('heading', 'Heading', { required: true }), area('intro', 'Introduction', { required: true }), lines('items', 'List of areas'), picture()],
+	},
+	{
+		key: 'whyChoose',
+		label: 'Why choose me',
+		type: 'group',
+		fields: [
+			text('heading', 'Heading', { required: true }),
+			text('captionLine1', 'Sentence, first line', { required: true }),
+			text('captionLine2', 'Sentence, second line'),
+			{
+				key: 'features',
+				label: 'Cards',
+				type: 'repeater',
+				itemLabel: 'Card',
+				min: 1,
+				fields: [
+					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS },
+					text('title', 'Title', { required: true }),
+					area('body', 'Text', { required: true, rows: 3 }),
+				],
+			},
+		],
+	},
+	{
+		key: 'approach',
+		label: 'Treatment approach',
+		type: 'group',
+		fields: [text('heading', 'Heading', { required: true }), { key: 'paragraphs', label: 'Paragraphs', type: 'paragraphs', hint: 'Leave a blank line between paragraphs.', required: true }],
+	},
+	{
+		key: 'chambers',
+		label: 'Where I see patients',
+		type: 'group',
+		fields: [
+			text('heading', 'Heading', { required: true }),
+			area('intro', 'Introduction', { hint: 'The places, days, times and fees under it come from the Chambers page and the Settings page, so they are always up to date.' }),
+		],
+	},
+];
+
+/** Bangla for every text on the About page. The pictures, icons and the number of items follow the English tab. */
+export const ABOUT_BN_FIELDS: Field[] = [
+	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), area('intro', 'First paragraph'), area('introMore', 'Second paragraph'), altGroup()] },
+	{ key: 'education', label: 'Education and credentials', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), lines('items', 'List of qualifications', SAME_LINES), altGroup()] },
+	{ key: 'expertise', label: 'Areas of expertise', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), lines('items', 'List of areas', SAME_LINES), altGroup()] },
+	{
+		key: 'whyChoose',
+		label: 'Why choose me',
+		type: 'group',
+		fields: [text('heading', 'Heading'), text('captionLine1', 'Sentence, first line'), text('captionLine2', 'Sentence, second line'), rows('features', 'Cards', 'Card', [text('title', 'Title'), area('body', 'Text', { rows: 3 })])],
+	},
+	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), { key: 'paragraphs', label: 'Paragraphs', type: 'paragraphs', hint: SAME_LINES }] },
+	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction')] },
 ];
 
 export function clinicToForm(clinic: ClinicSettings): Values {

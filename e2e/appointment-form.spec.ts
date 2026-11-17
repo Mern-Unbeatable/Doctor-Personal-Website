@@ -5,6 +5,7 @@ async function fillValid(page: Page) {
 	const form = page.locator('form[action^="mailto:"]');
 	await form.getByPlaceholder('Name').fill('Jane Doe');
 	await form.getByPlaceholder('Email').fill('jane@example.com');
+	await form.locator('input[name="phone"]').fill('+880 1712-345678');
 	await form.locator('select[name="service"]').selectOption({ index: 1 });
 	await form.getByPlaceholder('Message').fill('Hello doctor');
 	// the booking page also needs a chamber, a date and a time
@@ -32,6 +33,20 @@ for (const path of ['/book-appointment', '/contact']) {
 			await expect(form.getByText('Please enter your name.')).toBeVisible();
 			await expect(form.getByText('Please enter your email.')).toBeVisible();
 			await expect(form.getByText('Please choose a service.')).toBeVisible();
+			// the booking page takes a phone number if given; the short contact form needs one
+			await expect(form.getByText('Please enter your phone number.')).toHaveCount(path === '/contact' ? 1 : 0);
+		});
+
+		test('the phone number field sits right under Email, and a wrong number is named', async ({ page }) => {
+			const form = page.locator('form[action^="mailto:"]');
+			const email = await form.locator('input[name="email"]').boundingBox();
+			const phone = await form.locator('input[name="phone"]').boundingBox();
+			expect(phone!.y).toBeGreaterThan(email!.y + email!.height - 1);
+			expect(phone!.y - (email!.y + email!.height)).toBeLessThan(40);
+			await form.locator('input[name="phone"]').fill('call me');
+			await form.getByRole('button', { name: /book appointment/i }).click();
+			await expect(form.getByText('Please enter a valid phone number.')).toBeVisible();
+			await expect(form.locator('input[name="phone"]')).toHaveAttribute('aria-invalid', 'true');
 		});
 
 		test('the dropdown lists the clinic services', async ({ page }) => {
@@ -52,7 +67,7 @@ for (const path of ['/book-appointment', '/contact']) {
 			await expect(form.getByRole('status')).toContainText(/received/i);
 			await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
 			await expect(form.getByRole('alert')).toHaveCount(0);
-			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', message: expect.stringContaining('Hello doctor') });
+			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712-345678', message: expect.stringContaining('Hello doctor') });
 			// The form clears itself after a successful save.
 			await expect(form.getByPlaceholder('Name')).toHaveValue('');
 		});

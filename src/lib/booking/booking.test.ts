@@ -63,6 +63,12 @@ describe('labels follow the language', () => {
 		expect(formatDateLabel('2026-11-12', 'bn')).toMatch(/[ঀ-৿]/);
 		expect(formatTimeLabel('13:30', 'en')).toMatch(/1:30\s?PM/i);
 		expect(formatTimeLabel('13:30', 'bn')).toMatch(/[ঀ-৿]/);
+		// Bangla writes the morning and the afternoon in Bangla too, not AM and PM
+		expect(formatTimeLabel('13:30', 'bn')).not.toMatch(/[A-Za-z]/);
+		expect(formatTimeLabel('13:30', 'bn')).toBe('১:৩০ অপরাহ্ণ');
+		expect(formatTimeLabel('09:00', 'bn')).toBe('৯:০০ পূর্বাহ্ণ');
+		expect(formatTimeLabel('00:00', 'bn')).toBe('১২:০০ পূর্বাহ্ণ');
+		expect(formatTimeLabel('12:00', 'bn')).toBe('১২:০০ অপরাহ্ণ');
 	});
 });
 

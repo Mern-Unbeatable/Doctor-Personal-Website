@@ -55,6 +55,7 @@ export const contactBn: Loose<typeof Contact> = {
 	CONTACT_FORM: {
 		namePlaceholder: 'নাম',
 		emailPlaceholder: 'ইমেইল',
+		phonePlaceholder: 'ফোন নম্বর',
 		datePlaceholder: 'তারিখ বেছে নিন',
 		servicePlaceholder: 'সেবা বেছে নিন',
 		messagePlaceholder: 'বার্তা',

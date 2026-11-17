@@ -15,6 +15,14 @@ describe('which dashboard pages a compounder may open', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/dashboard/faq')).toBe(true);
 		expect(mayOpenDashboardPath(BLOGGER, '/dashboard/reviews')).toBe(false);
 	});
+	test('the About page opens and saves with About Section access, and not without it', () => {
+		const about: Permissions = { about: ['view', 'edit', 'update'] };
+		expect(mayOpenDashboardPath(about, '/dashboard/about')).toBe(true);
+		expect(mayOpenDashboardPath(BLOGGER, '/dashboard/about')).toBe(false);
+		expect(mayUseAdminApi(about, 'PUT', '/api/admin/about')).toBe(true);
+		expect(mayUseAdminApi(BLOGGER, 'PUT', '/api/admin/about')).toBe(false);
+		expect(mayUseAdminApi({ about: ['view'] }, 'PUT', '/api/admin/about')).toBe(false);
+	});
 	test('the Fees page opens with Package or Consultation Fees access', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/dashboard/fees')).toBe(true);
 		expect(mayOpenDashboardPath({ packages: ['view'] }, '/dashboard/fees')).toBe(true);

@@ -119,6 +119,8 @@ export interface Ui {
 	sections: HomeSectionsText;
 	/** The booking form: consultation type, chamber, date, time and fee. */
 	booking: BookingText;
+	/** The cards that show where the doctor sees patients (About page). */
+	chambersSection: { address: string; days: string; hours: string; fee: string; online: string; onlineHint: string; book: string; empty: string };
 	footerLabel: string;
 	submitEmail: string;
 	labels: { blogArticles: string; contactDetails: string; socialLinks: string; serviceOfferings: string };
@@ -133,7 +135,7 @@ export interface Ui {
 	back: { blog: string; services: string; caseStudies: string; expertise: string };
 	/** Shown on a Bangla page whose long text has not been translated yet. */
 	notTranslated: string;
-	validation: { name: string; email: string; emailInvalid: string; service: string };
+	validation: { name: string; email: string; emailInvalid: string; phone: string; phoneInvalid: string; service: string };
 	pages: {
 		home: PageText;
 		about: PageText;
@@ -253,6 +255,7 @@ export const UI_EN: Ui = {
 		phone: 'Phone number (optional)',
 		errors: { chamber: 'Please choose a chamber.', date: 'Please choose a date.', time: 'Please choose a time.' },
 	},
+	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Consultation fee', online: 'Online video consultation', onlineHint: 'From home, by video call', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
 	footerLabel: 'Site',
 	submitEmail: 'Submit email',
 	labels: {
@@ -275,6 +278,8 @@ export const UI_EN: Ui = {
 		name: 'Please enter your name.',
 		email: 'Please enter your email.',
 		emailInvalid: 'Please enter a valid email address.',
+		phone: 'Please enter your phone number.',
+		phoneInvalid: 'Please enter a valid phone number.',
 		service: 'Please choose a service.',
 	},
 	pages: {
@@ -432,6 +437,7 @@ export const UI_BN: Ui = {
 		phone: 'ফোন নম্বর (ঐচ্ছিক)',
 		errors: { chamber: 'অনুগ্রহ করে একটি চেম্বার বেছে নিন।', date: 'অনুগ্রহ করে একটি তারিখ বেছে নিন।', time: 'অনুগ্রহ করে একটি সময় বেছে নিন।' },
 	},
+	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'পরামর্শ ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
 	footerLabel: 'সাইট',
 	submitEmail: 'ইমেইল জমা দিন',
 	labels: {
@@ -454,6 +460,8 @@ export const UI_BN: Ui = {
 		name: 'অনুগ্রহ করে আপনার নাম লিখুন।',
 		email: 'অনুগ্রহ করে আপনার ইমেইল লিখুন।',
 		emailInvalid: 'অনুগ্রহ করে সঠিক ইমেইল ঠিকানা লিখুন।',
+		phone: 'অনুগ্রহ করে আপনার ফোন নম্বর লিখুন।',
+		phoneInvalid: 'অনুগ্রহ করে সঠিক ফোন নম্বর লিখুন।',
 		service: 'অনুগ্রহ করে একটি সেবা বেছে নিন।',
 	},
 	pages: {

@@ -1,5 +1,6 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
-import { clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
+import type { AboutPage } from '../about/page';
+import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
 import { cleanValue } from '../dashboard/schema';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Appointment, ClinicSettings, FeaturedService } from './collections';
@@ -165,13 +166,31 @@ export async function saveClinicSettings(body: unknown, language: Locale = 'en')
 	});
 }
 
+/**
+ * Saves the About page. The English tab replaces the English text and keeps the saved Bangla; the Bangla tab replaces
+ * only the Bangla.
+ */
+export async function saveAboutPage(body: unknown, language: Locale = 'en'): Promise<ApiResult> {
+	if (!isLocale(language)) return fail(400, 'Unknown language.');
+	if (!editingEnabled()) return fail(403, READ_ONLY);
+	const bangla = language === 'bn';
+	const { value, errors } = cleanValue(bangla ? ABOUT_BN_FIELDS : ABOUT_FIELDS, body);
+	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
+	return withCollection('about', async () => {
+		const current = await readFresh<AboutPage>('about');
+		const about = (bangla ? { ...current, bn: value } : { ...(value as unknown as Omit<AboutPage, 'bn'>), ...('bn' in current ? { bn: current.bn } : {}) }) as AboutPage;
+		await writeCollection('about', about);
+		return ok({ item: about });
+	});
+}
+
 /** A booking request from the public form. Saved as a pending appointment for the doctor to confirm. */
 export async function createWebsiteAppointment(request: AppointmentRequest & { website?: string }): Promise<ApiResult> {
 	// Honeypot: real visitors never see this field. Pretend success so bots learn nothing.
 	if (request.website && request.website.trim() !== '') return ok();
 	if (!editingEnabled()) return fail(503, 'The server cannot store requests; use email instead.');
 
-	const errors = validateAppointment(request);
+	const errors = validateAppointment({ ...request, phone: typeof request.phone === 'string' ? request.phone : '' });
 	const { services } = await contextFor();
 	if (!errors.service && !services.includes(request.service)) errors.service = 'Please choose a service from the list.';
 	if (request.date && !/^\d{4}-\d{2}-\d{2}$/.test(request.date)) errors.date = 'Please choose a valid date.';
@@ -187,7 +206,7 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 			date: request.date || '',
 			time: '',
 			status: 'pending',
-			phone: '',
+			phone: typeof request.phone === 'string' ? request.phone.trim() : '',
 			email: request.email.trim(),
 			note: request.message.trim(),
 			source: 'website',

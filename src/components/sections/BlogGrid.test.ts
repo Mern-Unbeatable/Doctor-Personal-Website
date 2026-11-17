@@ -52,9 +52,11 @@ describe('BlogGrid: cards (Figma)', () => {
 			expect(chunk).toContain(`href="${post.href}"`);
 			expect(chunk).toContain(post.titleLead);
 			expect(chunk).toContain(post.titleRest);
-			const [date, readTime] = post.meta.split(' | ');
+			const [date] = post.meta.split(' | ');
 			expect(chunk).toContain(date);
-			expect(chunk).toContain(readTime);
+			// a blog card shows the date only: no reading time
+			expect(chunk).not.toMatch(/min read|মিনিটের পাঠ/);
+			expect(chunk).not.toContain('mx-3 text-surface/80');
 		});
 	});
 
@@ -85,10 +87,11 @@ describe('BlogGrid: cards (Figma)', () => {
 		}
 	});
 
-	test('date and read time are separated by a decorative divider', () => {
+	test('the meta line is only the date: no reading time and no divider', () => {
 		for (const chunk of cardChunks(html)) {
-			const meta = chunk.slice(chunk.indexOf('data-blog-meta'));
-			expect(meta.slice(0, 500)).toMatch(/aria-hidden="true"[^>]*>\s*\|\s*</);
+			const meta = chunk.slice(chunk.indexOf('data-blog-meta'), chunk.indexOf('</p>', chunk.indexOf('data-blog-meta')));
+			expect(meta).not.toContain('|');
+			expect(meta).not.toMatch(/min read/);
 		}
 	});
 

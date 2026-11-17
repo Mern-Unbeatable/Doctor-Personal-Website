@@ -26,7 +26,8 @@ describe('articles content', () => {
 		expect(ARTICLES_CTA.href).toBe('/blog');
 		for (const article of ARTICLES) {
 			expect(article.titleRest.length).toBeGreaterThan(0);
-			expect(article.meta).toMatch(/min read/);
+			expect(article.meta).not.toMatch(/min read/);
+			expect(article.meta).toMatch(/\d{4}$/);
 			expect(article.image.src).toMatch(/^\/assets\//);
 			expect(article.href).toMatch(/^\/blog\//);
 		}

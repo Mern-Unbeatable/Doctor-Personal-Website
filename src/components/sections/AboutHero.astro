@@ -1,15 +1,16 @@
 ---
-import { content } from '../../lib/i18n/use';
+import { getLocale } from '../../lib/i18n/locale';
+import { aboutContent } from '../../lib/about/page';
+import { getAbout } from '../../lib/store/collections';
 /**
  * About page hero - Figma breakdown:
  * 1) Ribbed mist BG only through the “About” title
  * 2) Surface gap, then photo sits lower so BG shows above it
  * 3) Intro copy matches Figma type + spacing under the image
  */
-import * as aboutBase from '../../lib/about/content';
-import { aboutBn } from '../../lib/i18n/bn/home';
+import { ABOUT_PAGE_LAYOUT } from '../../lib/about/content';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-const { ABOUT_PAGE_IMAGE, ABOUT_PAGE_INTRO, ABOUT_PAGE_INTRO_MORE, ABOUT_PAGE_LAYOUT, ABOUT_PAGE_TITLE } = content(Astro, aboutBase, aboutBn);
+const { ABOUT_PAGE_IMAGE, ABOUT_PAGE_INTRO, ABOUT_PAGE_INTRO_MORE, ABOUT_PAGE_TITLE } = aboutContent(getAbout(getLocale(Astro)));
 ---
 
 <section

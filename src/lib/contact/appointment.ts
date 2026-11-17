@@ -3,6 +3,7 @@
 export type AppointmentRequest = {
 	name: string;
 	email: string;
+	phone: string;
 	date: string;
 	service: string;
 	message: string;
@@ -13,21 +14,39 @@ export type AppointmentErrors = Partial<Record<AppointmentField, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type ValidationMessages = { name: string; email: string; emailInvalid: string; service: string };
+/** A phone number: an optional +, then 6 to 15 digits that may be spaced or joined with dashes, dots or brackets. */
+const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
+const MIN_PHONE_DIGITS = 6;
+const MAX_PHONE_DIGITS = 15;
+
+export function isPhoneNumber(value: string): boolean {
+	const digits = value.replace(/\D/g, '').length;
+	return PHONE_PATTERN.test(value.trim()) && digits >= MIN_PHONE_DIGITS && digits <= MAX_PHONE_DIGITS;
+}
+
+export type ValidationMessages = { name: string; email: string; emailInvalid: string; phone: string; phoneInvalid: string; service: string };
 
 const ENGLISH_MESSAGES: ValidationMessages = {
 	name: 'Please enter your name.',
 	email: 'Please enter your email.',
 	emailInvalid: 'Please enter a valid email address.',
+	phone: 'Please enter your phone number.',
+	phoneInvalid: 'Please enter a valid phone number.',
 	service: 'Please choose a service.',
 };
 
-/** `messages` lets the form show the errors in the visitor's language. */
-export function validateAppointment(request: AppointmentRequest, messages: ValidationMessages = ENGLISH_MESSAGES): AppointmentErrors {
+/**
+ * `messages` lets the form show the errors in the visitor's language. The short contact form needs a phone number
+ * (`requirePhone`); the booking form takes one if the visitor gives it, and checks it then.
+ */
+export function validateAppointment(request: AppointmentRequest, messages: ValidationMessages = ENGLISH_MESSAGES, requirePhone = false): AppointmentErrors {
 	const errors: AppointmentErrors = {};
 	if (!request.name.trim()) errors.name = messages.name;
 	if (!request.email.trim()) errors.email = messages.email;
 	else if (!EMAIL_PATTERN.test(request.email.trim())) errors.email = messages.emailInvalid;
+	if (!request.phone.trim()) {
+		if (requirePhone) errors.phone = messages.phone;
+	} else if (!isPhoneNumber(request.phone)) errors.phone = messages.phoneInvalid;
 	if (!request.service) errors.service = messages.service;
 	return errors;
 }
@@ -37,6 +56,7 @@ export function buildAppointmentMailto(to: string, request: AppointmentRequest):
 	const lines = [
 		`Name: ${request.name.trim()}`,
 		`Email: ${request.email.trim()}`,
+		`Phone: ${request.phone.trim() || 'Not given'}`,
 		`Preferred date: ${request.date || 'Not specified'}`,
 		`Service: ${request.service || 'Not specified'}`,
 		'',

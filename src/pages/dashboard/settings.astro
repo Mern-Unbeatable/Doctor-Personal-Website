@@ -1,13 +1,13 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
-import ContentForm from '../../components/dashboard/ContentForm.astro';
+import ContentForm, { type FormSection } from '../../components/dashboard/ContentForm.astro';
+import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
+import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
-import Panel from '../../components/dashboard/Panel.astro';
 import { SESSION_MAX_AGE_SECONDS } from '../../lib/auth/session';
 import { CLINIC_BN_FIELDS, CLINIC_FIELDS, clinicToForm } from '../../lib/dashboard/admin-config';
-import { shapeTranslation } from '../../lib/dashboard/schema';
-import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
+import { shapeTranslation } from '../../lib/dashboard/schema';
 import { SITE_BRAND } from '../../lib/site/nav';
 import type { ClinicSettings } from '../../lib/store/collections';
 import { editingEnabled, readFresh } from '../../lib/store/server';
@@ -19,6 +19,17 @@ const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
 const clinic = await readFresh<ClinicSettings>('clinic');
 const canEdit = editingEnabled();
 const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
+
+/** The settings, grouped the way the doctor thinks of them: who to contact, when, what it costs, where to follow. */
+const SECTIONS: readonly FormSection[] = [
+	{ id: 'contact', title: 'Contact details', description: 'The email, phone number and address shown on the contact page and in the footer.', icon: 'mail', keys: ['email', 'phone', 'location'] },
+	{ id: 'hours', title: 'Opening hours', description: 'The days and hours listed on the contact page.', icon: 'home', keys: ['hours'] },
+	{ id: 'timing', title: 'Appointment timing', description: 'The table of days, places and times on the booking page.', icon: 'calendar', keys: ['schedule'] },
+	{ id: 'online', title: 'Online video consultation', description: 'The fee, and the days and hours patients can book a video call.', icon: 'stethoscope', keys: ['online'] },
+	{ id: 'social', title: 'Social links', description: 'The links shown on the contact page and in the footer of every page.', icon: 'users', keys: ['contactSocials', 'footerSocials'] },
+];
+const BANGLA_KEYS = new Set(CLINIC_BN_FIELDS.map((field) => field.key));
+const sections = language === 'bn' ? SECTIONS.filter((section) => section.keys.some((key) => BANGLA_KEYS.has(key))).map((section) => ({ ...section, keys: section.keys.filter((key) => BANGLA_KEYS.has(key)) })) : SECTIONS;
 ---
 
 <DashboardLayout title={`Settings | ${SITE_BRAND}`}>
@@ -35,6 +46,40 @@ const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
 		) : null
 	}
 
+	<!-- Who is signed in -->
+	<section
+		data-account-card
+		data-dashboard-panel
+		class="mb-6 flex flex-col gap-4 rounded-3xl bg-feature p-5 text-surface sm:flex-row sm:items-center sm:justify-between xs:p-6"
+	>
+		<div class="flex min-w-0 items-start gap-4 sm:items-center">
+			<img
+				src={DASHBOARD_DOCTOR.avatar}
+				alt=""
+				width="64"
+				height="64"
+				class="size-16 shrink-0 rounded-full object-cover object-top ring-4 ring-surface/30"
+			/>
+			<div class="min-w-0">
+				<p class="m-0 font-display text-lg font-semibold leading-tight">{DASHBOARD_DOCTOR.name}</p>
+				<p data-account-email class="m-0 mt-0.5 truncate text-sm text-surface/85">{email}</p>
+				<p class="m-0 mt-1 text-xs text-surface/70">
+					You stay signed in for {sessionHours} hours, then the dashboard asks for your password again. To change the email or
+					password, update the three login values in the server settings.
+				</p>
+			</div>
+		</div>
+		<form method="post" action="/logout" class="shrink-0">
+			<button
+				type="submit"
+				class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-surface/40 bg-transparent px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-surface hover:text-brand sm:w-auto"
+			>
+				<DashboardIcon name="logout" class="size-4" />
+				Log out
+			</button>
+		</form>
+	</section>
+
 	<LanguageTabs href="/dashboard/settings" current={language} />
 	{
 		language === 'bn' ? (
@@ -45,63 +90,81 @@ const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
 		) : null
 	}
 
-	<div class="grid gap-6 2xl:grid-cols-[1fr_22rem]">
-		{
-			language === 'bn' ? (
-				<ContentForm
-					fields={CLINIC_BN_FIELDS}
-					values={shapeTranslation(CLINIC_BN_FIELDS, clinic.bn, clinic)}
-					reference={clinic as unknown as Record<string, unknown>}
-					language="bn"
-					action="/api/admin/clinic?lang=bn"
-					method="PUT"
-					afterSave="reload"
-					savedMessage="Bangla version saved."
-					submitLabel="Save Bangla version"
-					disabled={!canEdit}
-				/>
-			) : (
-				<ContentForm
-					fields={CLINIC_FIELDS}
-					values={clinicToForm(clinic)}
-					action="/api/admin/clinic"
-					method="PUT"
-					afterSave="reload"
-					savedMessage="Clinic settings saved."
-					submitLabel="Save settings"
-					disabled={!canEdit}
-				/>
-			)
-		}
+	<div class="grid items-start gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+		<!-- The sections: a list beside the form on a wide screen, a row of chips above it on a small one -->
+		<nav aria-label="Settings sections" data-settings-nav class="min-w-0 lg:sticky lg:top-6">
+			<ul class="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:bg-surface lg:p-3">
+				{
+					sections.map((section) => (
+						<li class="shrink-0">
+							<a
+								href={`#${section.id}`}
+								data-settings-link
+								class="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-surface px-3.5 py-2 text-sm font-medium text-muted no-underline transition hover:bg-mist/60 hover:text-brand aria-[current=true]:bg-brand aria-[current=true]:text-surface lg:bg-transparent"
+							>
+								<DashboardIcon name={section.icon} class="size-4 shrink-0" />
+								{section.title}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
 
-		<aside class="flex flex-col gap-6 self-start 2xl:sticky 2xl:top-8">
-			<Panel title="Your account">
-				<div class="flex items-center gap-4">
-					<img
-						src={DASHBOARD_DOCTOR.avatar}
-						alt=""
-						width="64"
-						height="64"
-						class="size-16 rounded-full object-cover object-top ring-4 ring-mist"
+		<div class="min-w-0">
+			{
+				language === 'bn' ? (
+					<ContentForm
+						fields={CLINIC_BN_FIELDS}
+						values={shapeTranslation(CLINIC_BN_FIELDS, clinic.bn, clinic)}
+						reference={clinic as unknown as Record<string, unknown>}
+						language="bn"
+						action="/api/admin/clinic?lang=bn"
+						method="PUT"
+						afterSave="reload"
+						savedMessage="Bangla version saved."
+						submitLabel="Save Bangla version"
+						disabled={!canEdit}
+						sections={sections}
 					/>
-					<div class="min-w-0">
-						<p class="m-0 font-display text-lg font-semibold text-ink">{DASHBOARD_DOCTOR.name}</p>
-						<p data-account-email class="m-0 truncate text-sm text-muted">{email}</p>
-					</div>
-				</div>
-				<p class="m-0 mt-4 text-sm text-muted">
-					You stay signed in for {sessionHours} hours, then the dashboard asks for your password again. To change the
-					email or password, update the three login values in the server settings.
-				</p>
-				<form method="post" action="/logout" class="mt-5">
-					<button
-						type="submit"
-						class="cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature"
-					>
-						Log out
-					</button>
-				</form>
-			</Panel>
-		</aside>
+				) : (
+					<ContentForm
+						fields={CLINIC_FIELDS}
+						values={clinicToForm(clinic)}
+						action="/api/admin/clinic"
+						method="PUT"
+						afterSave="reload"
+						savedMessage="Clinic settings saved."
+						submitLabel="Save settings"
+						disabled={!canEdit}
+						sections={sections}
+					/>
+				)
+			}
+		</div>
 	</div>
 </DashboardLayout>
+
+<script>
+	// Marks the section being read in the list beside the form, and the one just jumped to.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-settings-link]')];
+	const mark = (id: string) => links.forEach((link) => link.setAttribute('aria-current', String(link.hash === `#${id}`)));
+	const sections = links.map((link) => document.getElementById(link.hash.slice(1))).filter((el): el is HTMLElement => el !== null);
+	if (links.length > 0) {
+		mark(sections[0]?.id ?? '');
+		const visible = new Map<string, number>();
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top);
+					else visible.delete(entry.target.id);
+				}
+				const first = sections.find((section) => visible.has(section.id));
+				if (first) mark(first.id);
+			},
+			{ rootMargin: '-10% 0px -60% 0px' },
+		);
+		sections.forEach((section) => observer.observe(section));
+		links.forEach((link) => link.addEventListener('click', () => mark(link.hash.slice(1))));
+	}
+</script>

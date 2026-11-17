@@ -12,6 +12,7 @@ const API_PREFIX = '/api/admin';
 /** The permission area behind each dashboard page. Several areas means any of them is enough to open the page. */
 const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	appointments: ['appointments'],
+	about: ['about'],
 	patients: ['patients'],
 	'patient-care': ['patients'],
 	blog: ['blog'],

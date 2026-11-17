@@ -93,7 +93,6 @@ describe('creating records', () => {
 			titleLead: 'Sleep Matters:',
 			titleRest: 'A Doctor\'s Guide',
 			date: 'March 1, 2026',
-			readTime: '3 min read',
 			image: { src: '/assets/dr.webp', alt: 'x', width: 10, height: 10 },
 			intro: 'Good sleep protects your heart.',
 			sections: [{ heading: 'Why', body: 'Because.' }],
@@ -104,7 +103,7 @@ describe('creating records', () => {
 		expect(post.slug).toBe('sleep-matters-a-doctor-s-guide');
 		expect(post.href).toBe('/blog/sleep-matters-a-doctor-s-guide');
 		expect(post.title).toBe("Sleep Matters: A Doctor's Guide");
-		expect(post.meta).toBe('March 1, 2026 | 3 min read');
+		expect(post.meta).toBe('March 1, 2026');
 		expect(post.id).toBe(post.slug);
 	});
 

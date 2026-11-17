@@ -1,10 +1,11 @@
 ---
-import { content } from '../../lib/i18n/use';
+import { getLocale } from '../../lib/i18n/locale';
+import { aboutContent } from '../../lib/about/page';
+import { getAbout } from '../../lib/store/collections';
 import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
-import * as whyChooseBase from '../../lib/why-choose/content';
-import { whyChooseBn } from '../../lib/i18n/bn/home';
+import { WHY_CHOOSE_LAYOUT } from '../../lib/why-choose/content';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, WHY_CHOOSE_LAYOUT } = content(Astro, whyChooseBase, whyChooseBn);
+const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING } = aboutContent(getAbout(getLocale(Astro)));
 ---
 
 <section

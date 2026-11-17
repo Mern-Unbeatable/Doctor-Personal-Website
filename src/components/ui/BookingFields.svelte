@@ -34,7 +34,7 @@
 	const TYPES: readonly ConsultationType[] = ['offline', 'online'];
 	const SELECT_CLASS = `${FORM_FIELD_CLASS} cursor-pointer appearance-none pl-11 pr-12 transition hover:border-white focus:border-white`;
 	const LEADING_ICON = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/80';
-	const TRAILING_ICON = 'pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80';
+	const TRAILING_ICON = 'select-chevron pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80';
 	const GROUP_LABEL = 'font-body text-xs font-medium uppercase tracking-wider text-white/75';
 	const CHOICE = 'cursor-pointer rounded-lg border px-1 py-2.5 font-body text-sm leading-none transition';
 	const CHOSEN = 'border-white bg-white font-medium text-ink shadow-md';

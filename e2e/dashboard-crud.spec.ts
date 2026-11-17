@@ -57,7 +57,6 @@ test.describe('blog: create, edit, delete', () => {
 		await page.fill('[data-field][data-key="titleLead"] [data-input]', lead);
 		await page.fill('[data-field][data-key="titleRest"] [data-input]', 'Rest Well');
 		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		await page.fill('[data-field][data-key="readTime"] [data-input]', '3 min read');
 		const image = page.locator('[data-field][data-key="image"]');
 		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does
 		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {

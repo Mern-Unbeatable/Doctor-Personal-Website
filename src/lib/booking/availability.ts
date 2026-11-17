@@ -49,5 +49,13 @@ export function datesFor(schedule: WeeklySchedule, today: Date, windowDays = BOO
 export const formatDateLabel = (iso: string, locale: Locale): string =>
 	new Intl.DateTimeFormat(DATE_LOCALE[locale], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 
-export const formatTimeLabel = (time: string, locale: Locale): string =>
-	new Intl.DateTimeFormat(DATE_LOCALE[locale], { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(new Date(`1970-01-01T${time}:00Z`));
+const NOON_HOUR = 12;
+const BANGLA_PERIOD = { morning: 'পূর্বাহ্ণ', afternoon: 'অপরাহ্ণ' } as const;
+
+/** "1:30 PM"; in Bangla "১:৩০ অপরাহ্ণ" (Bangla digits and the Bangla words for before and after noon). */
+export function formatTimeLabel(time: string, locale: Locale): string {
+	const moment = new Date(`1970-01-01T${time}:00Z`);
+	if (locale !== 'bn') return new Intl.DateTimeFormat(DATE_LOCALE[locale], { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(moment);
+	const clock = new Intl.DateTimeFormat(DATE_LOCALE.bn, { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone: 'UTC' }).formatToParts(moment).filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
+	return `${clock} ${moment.getUTCHours() < NOON_HOUR ? BANGLA_PERIOD.morning : BANGLA_PERIOD.afternoon}`;
+}

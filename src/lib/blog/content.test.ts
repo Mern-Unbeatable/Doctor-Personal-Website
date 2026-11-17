@@ -79,9 +79,8 @@ describe('blog page content', () => {
 		expect(new Set(BLOG_POSTS.map((p) => p.id)).size).toBe(BLOG_POSTS.length);
 		for (const post of BLOG_POSTS.slice(BLOG_INITIAL_COUNT)) {
 			expect(post.title).toBe(`${post.titleLead} ${post.titleRest}`);
-			const [date, readTime] = post.meta.split(' | ');
-			expect(date, post.slug).toContain(', 2025');
-			expect(readTime, post.slug).toContain(' min read');
+			expect(post.meta, post.slug).toContain(', 2025');
+			expect(post.meta, post.slug).not.toContain('min read');
 			for (const split of post.splitSections ?? []) expect(split.items.length).toBeGreaterThanOrEqual(5);
 		}
 	});

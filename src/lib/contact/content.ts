@@ -51,6 +51,7 @@ export const CONTACT_SERVICE_OPTIONS = [
 export const CONTACT_FORM = {
 	namePlaceholder: 'Name',
 	emailPlaceholder: 'Email',
+	phonePlaceholder: 'Phone Number',
 	datePlaceholder: 'Choose Date',
 	servicePlaceholder: 'Choose Services',
 	messagePlaceholder: 'Message',

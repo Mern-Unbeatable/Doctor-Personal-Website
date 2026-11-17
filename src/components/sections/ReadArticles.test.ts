@@ -81,9 +81,9 @@ describe('ReadArticles: cards', () => {
 			expect(chunk).toContain(`href="${article.href}"`);
 			expect(chunk).toContain(article.titleLead);
 			expect(chunk).toContain(article.titleRest);
-			const [date, readTime] = article.meta.split(' | ');
+			const [date] = article.meta.split(' | ');
 			expect(chunk).toContain(date);
-			expect(chunk).toContain(readTime);
+			expect(chunk).not.toMatch(/min read|মিনিটের পাঠ/);
 		});
 	});
 
@@ -114,10 +114,11 @@ describe('ReadArticles: cards', () => {
 		}
 	});
 
-	test('date and read time are separated by a decorative divider', () => {
+	test('the meta line is only the date: no reading time and no divider', () => {
 		for (const chunk of cardChunks(html)) {
-			const meta = chunk.slice(chunk.indexOf('data-article-meta'));
-			expect(meta.slice(0, 500)).toMatch(/aria-hidden="true"[^>]*>\s*\|\s*</);
+			const meta = chunk.slice(chunk.indexOf('data-article-meta'), chunk.indexOf('</p>', chunk.indexOf('data-article-meta')));
+			expect(meta).not.toContain('|');
+			expect(meta).not.toMatch(/min read/);
 		}
 	});
 

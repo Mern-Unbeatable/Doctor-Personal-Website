@@ -94,3 +94,116 @@ html[lang='bn'] :is(h1, h2, h3, h4) {
 html[lang='bn'] * {
 	letter-spacing: normal;
 }
+
+/*
+ * One look for every dropdown on the site (forms, login, dashboards). `appearance: base-select` lets the list itself be
+ * styled: a rounded white card with soft shadow, a tick on the chosen row and a green highlight under the pointer.
+ * Browsers without it keep their own list, and the little arrow icons the forms draw by hand stay visible there.
+ */
+@supports (appearance: base-select) {
+	select,
+	select::picker(select) {
+		appearance: base-select;
+	}
+
+	/* The closed box keeps the look of its own form; only the arrow and the open list are shared. */
+	select {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		text-align: left;
+		position: relative;
+		padding-inline-end: 2.75rem;
+	}
+
+	select::picker-icon {
+		content: '';
+		position: absolute;
+		inset-inline-end: 1rem;
+		inset-block-start: 50%;
+		translate: 0 -50%;
+		width: 1.15em;
+		height: 1.15em;
+		background-color: currentColor;
+		opacity: 0.8;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+		transition: rotate 0.2s ease;
+	}
+	select:open::picker-icon {
+		rotate: 180deg;
+	}
+
+	/* The hand-drawn arrows are only for browsers that cannot style the list. */
+	.select-chevron {
+		display: none;
+	}
+
+	select::picker(select) {
+		box-sizing: border-box;
+		margin-block: 0.45rem;
+		padding: 0.4rem;
+		max-block-size: min(20rem, 60dvh);
+		overflow-y: auto;
+		border: 1px solid rgb(131 155 163 / 0.45);
+		border-radius: 1rem;
+		background: #f6fbfb;
+		box-shadow:
+			0 24px 48px -16px rgb(20 40 46 / 0.35),
+			0 4px 12px rgb(20 40 46 / 0.08);
+		opacity: 1;
+		transform: translateY(0);
+		transition:
+			opacity 0.16s ease,
+			transform 0.16s ease,
+			overlay 0.16s allow-discrete,
+			display 0.16s allow-discrete;
+	}
+	@starting-style {
+		select:open::picker(select) {
+			opacity: 0;
+			transform: translateY(-6px);
+		}
+	}
+
+	select option {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.65rem 0.85rem;
+		border-radius: 0.65rem;
+		background: transparent;
+		color: #141414;
+		font: inherit;
+		font-size: 0.9375rem;
+		line-height: 1.35;
+		cursor: pointer;
+		transition: background-color 0.12s ease;
+	}
+	select option:hover,
+	select option:focus-visible {
+		background: rgb(54 86 95 / 0.1);
+		outline: none;
+	}
+	select option:checked {
+		background: #36565f;
+		color: #e2f0f0;
+		font-weight: 500;
+	}
+	/* The grey "Choose ..." row is only a hint: it is not ticked and not dark. */
+	select option:disabled,
+	select option:disabled:checked {
+		background: transparent;
+		color: #6b7c84;
+		font-weight: 400;
+		cursor: default;
+	}
+	select option:disabled::checkmark {
+		visibility: hidden;
+	}
+	select option::checkmark {
+		order: 1;
+		margin-inline-start: auto;
+		color: inherit;
+	}
+}

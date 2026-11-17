@@ -1,0 +1,73 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import ContentForm from '../../components/dashboard/ContentForm.astro';
+import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import type { AboutPage } from '../../lib/about/page';
+import { ABOUT_BN_FIELDS, ABOUT_FIELDS } from '../../lib/dashboard/admin-config';
+import { shapeTranslation } from '../../lib/dashboard/schema';
+import { SITE_BRAND } from '../../lib/site/nav';
+import { editingEnabled, readFresh } from '../../lib/store/server';
+
+export const prerender = false;
+
+const about = await readFresh<AboutPage>('about');
+const canEdit = editingEnabled();
+const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
+const { bn: _bn, ...english } = about;
+---
+
+<DashboardLayout title={`About Page | ${SITE_BRAND}`}>
+	<PageHeader
+		title="About Page"
+		description="Every part of your About page: the top, education, areas of expertise, why choose you and your treatment approach. Changes show on the website as soon as you save."
+	/>
+
+	{
+		!canEdit ? (
+			<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+				This site is running on a read-only host, so editing is turned off here.
+			</p>
+		) : null
+	}
+
+	<LanguageTabs href="/dashboard/about" current={language} />
+	{
+		language === 'bn' ? (
+			<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
+				Write the Bangla version of each text. The pictures, icons and the number of items follow the English tab. Anything you leave
+				empty appears in English on the Bangla website.
+			</p>
+		) : null
+	}
+
+	<div class="max-w-4xl">
+		{
+			language === 'bn' ? (
+				<ContentForm
+					fields={ABOUT_BN_FIELDS}
+					values={shapeTranslation(ABOUT_BN_FIELDS, about.bn, english)}
+					reference={english as unknown as Record<string, unknown>}
+					language="bn"
+					action="/api/admin/about?lang=bn"
+					method="PUT"
+					afterSave="reload"
+					savedMessage="Bangla version saved."
+					submitLabel="Save Bangla version"
+					disabled={!canEdit}
+				/>
+			) : (
+				<ContentForm
+					fields={ABOUT_FIELDS}
+					values={english as unknown as Record<string, unknown>}
+					action="/api/admin/about"
+					method="PUT"
+					afterSave="reload"
+					savedMessage="About page saved."
+					submitLabel="Save About page"
+					disabled={!canEdit}
+				/>
+			)
+		}
+	</div>
+</DashboardLayout>

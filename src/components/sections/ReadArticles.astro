@@ -11,7 +11,7 @@ const { ARTICLES_COUNT, ARTICLES_CARD_CTA, ARTICLES_CTA, ARTICLES_HEADING, ARTIC
 const locale = getLocale(Astro);
 const ARTICLES = getBlogPosts(locale).slice(0, ARTICLES_COUNT);
 
-/** "January 27, 2025 | 4 min read" -> ["January 27, 2025", "4 min read"]. */
+/** Older saved posts still have "January 27, 2025 | 4 min read": only the date is shown. */
 const META_SEPARATOR = ' | ';
 ---
 
@@ -46,7 +46,7 @@ const META_SEPARATOR = ' | ';
 		>
 			{
 				ARTICLES.map((article) => {
-					const [date, readTime] = article.meta.split(META_SEPARATOR);
+					const [date] = article.meta.split(META_SEPARATOR);
 					return (
 						<li>
 							<a
@@ -81,9 +81,7 @@ const META_SEPARATOR = ' | ';
 											<span data-article-rest class="font-normal text-surface">{article.titleRest}</span>
 										</h3>
 										<p data-article-meta class="m-0 font-body text-[0.9375rem] font-normal leading-normal text-surface xs:text-base">
-											{date}
-											<span aria-hidden="true" class="mx-3 text-surface/80">|</span>
-											{readTime}
+{date}
 										</p>
 									</div>
 

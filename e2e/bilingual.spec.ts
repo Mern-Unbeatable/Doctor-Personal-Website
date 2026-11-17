@@ -326,6 +326,31 @@ test.describe('language switch', () => {
 });
 
 test.describe('booking form in Bangla', () => {
+	test('the Bangla contact form asks for the phone number in Bangla and saves it', async ({ page }) => {
+		let saved: Record<string, string> | undefined;
+		await page.route('**/api/appointments', async (route) => {
+			saved = route.request().postDataJSON();
+			await route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"apt-test"}' });
+		});
+		await page.goto('/bn/contact');
+		const form = page.locator('form[action^="mailto:"]');
+		await form.scrollIntoViewIfNeeded();
+		await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+		await expect(form.getByPlaceholder('ফোন নম্বর')).toBeVisible();
+		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
+		await expect(form.getByText('অনুগ্রহ করে আপনার ফোন নম্বর লিখুন।')).toBeVisible();
+		await form.getByPlaceholder('ফোন নম্বর').fill('abc');
+		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
+		await expect(form.getByText('অনুগ্রহ করে সঠিক ফোন নম্বর লিখুন।')).toBeVisible();
+		await form.getByPlaceholder('নাম').fill('রহিম');
+		await form.getByPlaceholder('ইমেইল').fill('rahim@example.com');
+		await form.getByPlaceholder('ফোন নম্বর').fill('০১৭১২৩৪৫৬৭৮'.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))));
+		await form.locator('select[name="service"]').selectOption({ index: 1 });
+		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
+		await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
+		expect(saved?.phone).toBe('01712345678');
+	});
+
 	test('labels, errors and the service list are Bangla, but the saved service name stays English', async ({ page }) => {
 		let saved: Record<string, string> | undefined;
 		await page.route('**/api/appointments', async (route) => {

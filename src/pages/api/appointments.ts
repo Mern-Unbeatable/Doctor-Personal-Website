@@ -31,6 +31,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 		await createWebsiteAppointment({
 			name: text('name'),
 			email: text('email'),
+			phone: text('phone'),
 			date: text('date'),
 			service: text('service'),
 			message: text('message'),

@@ -11,13 +11,6 @@ export const GET_IN_TOUCH_ABOUT_HEADING = {
 	line2: 'Appointments are available for in-person and virtual consultations, ensuring flexible and accessible care.',
 } as const;
 
-export const GET_IN_TOUCH_FORM = {
-	phoneLabel: 'Phone Number',
-	phoneName: 'phone',
-	phonePlaceholder: 'Phone Number',
-	submitLabel: 'Send',
-} as const;
-
 export const GET_IN_TOUCH_LAYOUT = {
 	sectionId: 'get-in-touch',
 	headingId: 'get-in-touch-heading',

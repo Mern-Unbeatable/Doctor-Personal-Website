@@ -62,6 +62,7 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Patient Care', icon: 'file', href: '/dashboard/patient-care', group: 'Clinic' },
 	{ label: 'Finance', icon: 'chart', href: '/dashboard/finance', group: 'Clinic' },
 	{ label: 'Compounders', icon: 'users', href: '/dashboard/compounders', group: 'Clinic' },
+	{ label: 'About Page', icon: 'users', href: '/dashboard/about', group: 'Website' },
 	{ label: 'Blog', icon: 'file', href: '/dashboard/blog', group: 'Website' },
 	{ label: 'Case Studies', icon: 'file', href: '/dashboard/case-studies', group: 'Website' },
 	{ label: 'Services', icon: 'stethoscope', href: '/dashboard/services', group: 'Website' },

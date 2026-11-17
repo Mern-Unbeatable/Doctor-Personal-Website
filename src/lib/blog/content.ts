@@ -49,6 +49,7 @@ export type BlogPost = {
 	/** Full title for detail page H1 */
 	title: string;
 	href: string;
+	/** The date, for example "January 27, 2025". Posts saved earlier may still end with " | 4 min read"; it is not shown. */
 	meta: string;
 	image: {
 		src: string;
@@ -70,7 +71,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Early Signs and Prevention',
 		title: 'Understanding Diabetes: Early Signs and Prevention.',
 		href: '/blog/understanding-diabetes-early-signs-and-prevention',
-		meta: 'January 27, 2025 | 4 min read',
+		meta: 'January 27, 2025',
 		image: {
 			src: '/assets/article-diabetes.webp',
 			alt: 'Doctor presenting diabetes care guidance on a clinic screen',
@@ -163,7 +164,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Long-Term Heart Health',
 		title: 'Managing High Blood Pressure: Long-Term Heart Health.',
 		href: '/blog/managing-high-blood-pressure-long-term-heart-health',
-		meta: 'January 27, 2025 | 4 min read',
+		meta: 'January 27, 2025',
 		image: {
 			src: '/assets/article-blood-pressure.webp',
 			alt: 'Doctor discussing blood pressure management with patients',
@@ -256,7 +257,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Disease Management',
 		title: 'Understanding Chronic Disease Management.',
 		href: '/blog/understanding-chronic-disease-management',
-		meta: 'January 27, 2025 | 4 min read',
+		meta: 'January 27, 2025',
 		image: {
 			src: '/assets/contact.webp',
 			alt: 'Doctor consulting with a patient using charts in a clinic',
@@ -349,7 +350,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Care for Adults',
 		title: 'The Importance of Preventive Care for Adults.',
 		href: '/blog/the-importance-of-preventive-care-for-adults',
-		meta: 'January 27, 2025 | 4 min read',
+		meta: 'January 27, 2025',
 		image: {
 			src: '/assets/service-preventive-care.webp',
 			alt: 'Doctor reviewing preventive care data with a patient on a tablet',
@@ -442,7 +443,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Diet, Activity and Medicines',
 		title: 'Living Well With High Cholesterol: Diet, Activity and Medicines',
 		href: '/blog/living-well-with-high-cholesterol-diet-activity-and-medicines',
-		meta: 'February 10, 2025 | 5 min read',
+		meta: 'February 10, 2025',
 		image: {
 			src: '/assets/article-hypertension-risk.webp',
 			alt: 'Doctor explaining heart health and cholesterol results to a patient',
@@ -535,7 +536,7 @@ export const BLOG_POSTS: readonly BlogPost[] = [
 		titleRest: 'Spotting Problems Early',
 		title: 'Thyroid Health: Spotting Problems Early',
 		href: '/blog/thyroid-health-spotting-problems-early',
-		meta: 'February 24, 2025 | 4 min read',
+		meta: 'February 24, 2025',
 		image: {
 			src: '/assets/expertise-heart-thyroid.webp',
 			alt: 'Doctor performing a thyroid ultrasound check on a patient in a clinic',

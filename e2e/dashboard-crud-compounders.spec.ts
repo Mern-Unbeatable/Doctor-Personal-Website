@@ -232,7 +232,6 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		await staff.fill('[data-field][data-key="titleLead"] [data-input]', lead);
 		await staff.fill('[data-field][data-key="titleRest"] [data-input]', 'Stay Well');
 		await staff.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		await staff.fill('[data-field][data-key="readTime"] [data-input]', '2 min read');
 		const image = staff.locator('[data-field][data-key="image"]');
 		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
 			el.value = '/assets/article-diabetes.webp';

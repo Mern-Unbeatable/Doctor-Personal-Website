@@ -1,0 +1,105 @@
+---
+/**
+ * About page - where the doctor sees patients: a card for every chamber (place, address, days, hours, fee) and one for
+ * the online video consultation. The places, days, hours and fees are read from the Chambers and Settings pages of the
+ * dashboard, so they are never written twice; only the heading and introduction belong to the About page.
+ */
+import { describeDays, describeHours } from '../../lib/chambers/format';
+import { getLocale, localePath } from '../../lib/i18n/locale';
+import { aboutContent } from '../../lib/about/page';
+import { getUi } from '../../lib/i18n/ui';
+import { getAbout, getChambers, getOnlineConsultation } from '../../lib/store/collections';
+import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
+
+const locale = getLocale(Astro);
+const { ABOUT_CHAMBERS_HEADING, ABOUT_CHAMBERS_INTRO } = aboutContent(getAbout(locale));
+const text = getUi(Astro).chambersSection;
+const chambers = getChambers(locale);
+const online = getOnlineConsultation(locale);
+
+const CARD = 'flex min-h-0 flex-col rounded-3xl bg-feature p-6 text-white xs:rounded-[1.75rem] xs:p-7 laptop:p-8';
+const LABEL = 'm-0 font-body text-[0.72rem] font-medium uppercase tracking-wider text-white/70';
+const VALUE = 'm-0 mt-1 font-body text-[0.9375rem] font-normal leading-snug text-white';
+---
+
+<section id="about-chambers" aria-labelledby="about-chambers-heading" class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(2.5rem,6vw,4.5rem)]">
+	<div class={SITE_CONTAINER}>
+		<header class="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between md:gap-10">
+			<div class="flex max-w-3xl flex-col gap-4">
+				<h2 id="about-chambers-heading" class:list={[SECTION_HEADING, 'text-ink']}>{ABOUT_CHAMBERS_HEADING}</h2>
+				{ABOUT_CHAMBERS_INTRO ? <p class="m-0 font-body text-[clamp(1rem,1.5vw,1.125rem)] leading-relaxed text-ink/80">{ABOUT_CHAMBERS_INTRO}</p> : null}
+			</div>
+			<a
+				data-chambers-book
+				href={localePath('/book-appointment', locale)}
+				class="inline-flex w-fit shrink-0 items-center justify-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white no-underline transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xs:px-6 xs:py-3.5"
+			>
+				{text.book}
+				<svg viewBox="0 0 24 24" class="size-4 shrink-0 xs:size-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+					<path d="M7 17 17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+			</a>
+		</header>
+
+		<ul data-chambers-list class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 laptop:grid-cols-3 laptop:gap-5">
+			{
+				chambers.map((chamber) => (
+					<li data-chamber-card={chamber.id} class={CARD}>
+						<span class="mb-5 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature" aria-hidden="true">
+							<svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+								<circle cx="12" cy="10" r="3"></circle>
+							</svg>
+						</span>
+						<h3 class="m-0 font-display text-[clamp(1.125rem,1.9vw,1.3125rem)] font-semibold leading-snug tracking-[-0.02em] text-white">{chamber.name}</h3>
+						<dl class="m-0 mt-5 flex flex-col gap-4">
+							<div>
+								<dt class={LABEL}>{text.address}</dt>
+								<dd data-chamber-address class={VALUE}>{chamber.address}</dd>
+							</div>
+							<div>
+								<dt class={LABEL}>{text.days}</dt>
+								<dd data-chamber-days class={VALUE}>{describeDays(chamber.schedule.days, locale)}</dd>
+							</div>
+							<div>
+								<dt class={LABEL}>{text.hours}</dt>
+								<dd data-chamber-hours class={VALUE}>{describeHours(chamber.schedule, locale)}</dd>
+							</div>
+						</dl>
+						<p class="m-0 mt-auto flex items-baseline justify-between gap-3 border-t border-white/20 pt-5 font-body text-sm text-white/85">
+							<span>{text.fee}</span>
+							<span data-chamber-fee class="font-display text-2xl font-semibold text-white">{chamber.offlineFee}</span>
+						</p>
+					</li>
+				))
+			}
+			<li data-chamber-card="online" class={CARD}>
+				<span class="mb-5 inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] bg-white text-feature" aria-hidden="true">
+					<svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m16 13 5.2 3a.5.5 0 0 0 .8-.4V8.4a.5.5 0 0 0-.8-.4L16 11"></path>
+						<rect x="2" y="6" width="14" height="12" rx="2"></rect>
+					</svg>
+				</span>
+				<h3 class="m-0 font-display text-[clamp(1.125rem,1.9vw,1.3125rem)] font-semibold leading-snug tracking-[-0.02em] text-white">{text.online}</h3>
+				<dl class="m-0 mt-5 flex flex-col gap-4">
+					<div>
+						<dt class={LABEL}>{text.address}</dt>
+						<dd class={VALUE}>{text.onlineHint}</dd>
+					</div>
+					<div>
+						<dt class={LABEL}>{text.days}</dt>
+						<dd data-chamber-days class={VALUE}>{describeDays(online.schedule.days, locale)}</dd>
+					</div>
+					<div>
+						<dt class={LABEL}>{text.hours}</dt>
+						<dd data-chamber-hours class={VALUE}>{describeHours(online.schedule, locale)}</dd>
+					</div>
+				</dl>
+				<p class="m-0 mt-auto flex items-baseline justify-between gap-3 border-t border-white/20 pt-5 font-body text-sm text-white/85">
+					<span>{text.fee}</span>
+					<span data-chamber-fee class="font-display text-2xl font-semibold text-white">{online.fee}</span>
+				</p>
+			</li>
+		</ul>
+	</div>
+</section>

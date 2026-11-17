@@ -21,7 +21,7 @@ interface Props {
 
 const { embedded = false } = Astro.props;
 
-/** "January 27, 2025 | 4 min read" -> ["January 27, 2025", "4 min read"]. */
+/** Older saved posts still have "January 27, 2025 | 4 min read": only the date is shown. */
 const META_SEPARATOR = ' | ';
 const ui = getUi(Astro);
 ---
@@ -39,7 +39,7 @@ const ui = getUi(Astro);
 		>
 			{
 				BLOG_POSTS.map((post, index) => {
-					const [date, readTime] = post.meta.split(META_SEPARATOR);
+					const [date] = post.meta.split(META_SEPARATOR);
 					const extra = index >= BLOG_INITIAL_COUNT;
 					return (
 						<li data-blog-item data-blog-extra={extra ? '' : undefined} class:list={[extra && 'hidden']}>
@@ -75,9 +75,7 @@ const ui = getUi(Astro);
 											<span data-blog-rest class="font-normal text-surface">{post.titleRest}</span>
 										</h2>
 										<p data-blog-meta class="m-0 font-body text-[0.9375rem] font-normal leading-normal text-surface xs:text-base">
-											{date}
-											<span aria-hidden="true" class="mx-3 text-surface/80">|</span>
-											{readTime}
+{date}
 										</p>
 									</div>
 
