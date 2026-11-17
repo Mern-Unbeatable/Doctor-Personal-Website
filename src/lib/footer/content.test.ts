@@ -3,17 +3,15 @@ import { describe, expect, test } from 'vitest';
 import {
 	FOOTER_COLUMNS,
 	FOOTER_CONNECT,
-	FOOTER_EMAIL,
 	FOOTER_LAYOUT,
 	FOOTER_PROFILE,
 	FOOTER_SOCIALS,
 } from './content';
 
 describe('footer content', () => {
-	test('exposes connect heading and email field', () => {
+	test('exposes the connect heading', () => {
 		expect(FOOTER_CONNECT.line1).toBe('Let’s Connect');
 		expect(FOOTER_CONNECT.line2).toBe('With Me');
-		expect(FOOTER_EMAIL.placeholder).toBe('Enter Your Email');
 	});
 
 	test('defines profile, socials, and link columns', () => {

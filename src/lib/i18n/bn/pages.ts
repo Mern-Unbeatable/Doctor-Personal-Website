@@ -22,7 +22,6 @@ import type { Loose } from '../localize';
 
 export const footerBn: Loose<typeof Footer> = {
 	FOOTER_CONNECT: { line1: 'যুক্ত থাকুন', line2: 'আমার সঙ্গে' },
-	FOOTER_EMAIL: { label: 'ইমেইল', placeholder: 'আপনার ইমেইল লিখুন' },
 	FOOTER_PROFILE: {
 		name: 'ডা. টমাস',
 		role: 'মেডিসিন বিশেষজ্ঞ',

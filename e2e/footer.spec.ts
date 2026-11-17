@@ -32,30 +32,18 @@ test('footer link columns all fit inside the light panel at 1020px', async ({ pa
 	expect(legal!.x + legal!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
 });
 
-/** Figma: the email line is about half the strip wide and starts near where the heartbeat starts. */
-/** Narrower laptops share the strip with the large heading, so they can only get close to the Figma 0.51. */
-const FIELD_SHARE_MIN_BY_WIDTH: Record<number, number> = { 1100: 0.45, 1405: 0.48, 1920: 0.48 };
-const FIELD_SHARE_MAX = 0.56;
-
-for (const width of [1100, 1405, 1920]) {
-	test(`footer email field is about half the connect strip wide at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 800 });
-		await page.goto('/');
-		await page.evaluate(() => document.fonts.ready);
-		const footer = page.getByRole('contentinfo');
-		await footer.scrollIntoViewIfNeeded();
-
-		const { fieldWidth, stripWidth, rightGap, pulseLeft, fieldLeft } = await page.evaluate(() => {
-			const field = document.querySelector('[data-footer-email]')!.getBoundingClientRect();
-			const strip = document.querySelector('[data-footer-pulse]')!.parentElement!.getBoundingClientRect();
-			const pulse = document.querySelector('[data-footer-pulse]')!.getBoundingClientRect();
-			return { fieldWidth: field.width, stripWidth: strip.width, rightGap: strip.right - field.right, pulseLeft: pulse.left, fieldLeft: field.left };
+/** The connect strip of the footer is a heading only: there is no email field in it, in either language, at any width. */
+for (const path of ['/', '/about', '/bn', '/bn/about']) {
+	for (const width of [1440, 1024, 768, 425, 375, 320]) {
+		test(`footer connect strip on ${path} at ${width}px: heading only, no email field, nothing scrolls sideways`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto(path);
+			const footer = page.getByRole('contentinfo');
+			await footer.scrollIntoViewIfNeeded();
+			await expect(footer.locator('#footer-heading, h2').first()).toBeVisible();
+			await expect(footer.locator('[data-footer-email], input[type="email"], #footer-email')).toHaveCount(0);
+			await expect(page.getByPlaceholder(/Enter Your Email|আপনার ইমেইল লিখুন/)).toHaveCount(0);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 		});
-		const share = fieldWidth / stripWidth;
-		expect(share).toBeGreaterThanOrEqual(FIELD_SHARE_MIN_BY_WIDTH[width]!);
-		expect(share).toBeLessThanOrEqual(FIELD_SHARE_MAX);
-		// The field starts at (not far inside) the heartbeat's left edge, as in the Figma.
-		expect(Math.abs(fieldLeft - pulseLeft)).toBeLessThanOrEqual(stripWidth * 0.08);
-		expect(rightGap).toBeGreaterThan(0);
-	});
+	}
 }

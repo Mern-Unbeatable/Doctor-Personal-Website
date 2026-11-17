@@ -111,4 +111,5 @@ export const getInTouchBn: Loose<typeof GetInTouch> = {
 		line1: 'ডা. টমাস এখন নতুন রোগী নিচ্ছেন।',
 		line2: 'সরাসরি ও অনলাইন, দুই ভাবেই পরামর্শ পাওয়া যায়, ফলে সেবা থাকে নমনীয় ও সবার নাগালের মধ্যে।',
 	},
+	GET_IN_TOUCH_FORM: { phoneLabel: 'ফোন নম্বর', phonePlaceholder: 'ফোন নম্বর', submitLabel: 'পাঠান' },
 };

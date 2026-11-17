@@ -4,7 +4,6 @@ import {
 	FOOTER_COLUMNS,
 	FOOTER_CONNECT,
 	FOOTER_COPYRIGHT_SUFFIX,
-	FOOTER_EMAIL,
 	FOOTER_LAYOUT,
 	FOOTER_PROFILE,
 	FOOTER_SOCIALS,
@@ -31,7 +30,6 @@ describe('Footer: content and links', () => {
 		expect(html).toContain(FOOTER_CONNECT.line2);
 		expect(html).toContain(FOOTER_PROFILE.name);
 		expect(html).toContain(FOOTER_PROFILE.role);
-		expect(html).toContain(`placeholder="${FOOTER_EMAIL.placeholder}"`);
 		expect(html).toContain('aria-label="Site"');
 		expect(html).toContain(FOOTER_COPYRIGHT_SUFFIX);
 		expect(html).toContain('2026');
@@ -66,24 +64,11 @@ describe('Footer: connect strip', () => {
 		expect(markup).toContain('vector-effect="non-scaling-stroke"');
 	});
 
-	test('email field is an underlined row with a thin arrow submit', () => {
-		const form = openingTag(html, 'data-footer-email');
-		expect(form).toContain('border-b');
-		expect(html).toContain('aria-label="Submit email"');
-		const afterForm = html.slice(html.indexOf('data-footer-email'));
-		expect(afterForm.slice(0, afterForm.indexOf('</form>'))).toContain('stroke-width="1.5"');
-	});
-});
-
-describe('Footer: email placeholder', () => {
-	test('the placeholder is a soft, faded hint rather than solid white text', () => {
-		const input = openingTag(html, 'id="footer-email"');
-		expect(input).toContain('placeholder:text-white/60');
-		expect(input).not.toContain('placeholder:text-white/85');
-	});
-
-	test('what the visitor types stays fully white', () => {
-		expect(openingTag(html, 'id="footer-email"')).toContain(' text-white ');
+	test('the connect strip is only the heading and the pulse: no email field, form or submit button', () => {
+		expect(html).not.toContain('data-footer-email');
+		expect(html).not.toContain('id="footer-email"');
+		expect(html).not.toContain('Submit email');
+		expect(html).not.toContain('type="email"');
 	});
 });
 

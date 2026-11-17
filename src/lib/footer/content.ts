@@ -5,12 +5,6 @@ export const FOOTER_CONNECT = {
 	line2: 'With Me',
 } as const;
 
-export const FOOTER_EMAIL = {
-	label: 'Email',
-	name: 'email',
-	placeholder: 'Enter Your Email',
-} as const;
-
 export const FOOTER_PROFILE = {
 	name: 'Dr. Thomas',
 	role: 'Medicine Specialist',

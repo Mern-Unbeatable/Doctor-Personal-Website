@@ -122,7 +122,6 @@ export interface Ui {
 	/** The cards that show where the doctor sees patients (About page). */
 	chambersSection: { address: string; days: string; hours: string; fee: string; online: string; onlineHint: string; book: string; empty: string };
 	footerLabel: string;
-	submitEmail: string;
 	labels: { blogArticles: string; contactDetails: string; socialLinks: string; serviceOfferings: string };
 	carousel: {
 		services: string;
@@ -257,7 +256,6 @@ export const UI_EN: Ui = {
 	},
 	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Consultation fee', online: 'Online video consultation', onlineHint: 'From home, by video call', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
 	footerLabel: 'Site',
-	submitEmail: 'Submit email',
 	labels: {
 		blogArticles: 'Blog articles',
 		contactDetails: 'Contact details',
@@ -439,7 +437,6 @@ export const UI_BN: Ui = {
 	},
 	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'পরামর্শ ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
 	footerLabel: 'সাইট',
-	submitEmail: 'ইমেইল জমা দিন',
 	labels: {
 		blogArticles: 'ব্লগ নিবন্ধ',
 		contactDetails: 'যোগাযোগের তথ্য',

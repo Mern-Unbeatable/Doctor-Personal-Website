@@ -38,7 +38,7 @@ test.describe('Home page', () => {
 		}
 
 		await expect(page.getByRole('contentinfo')).toBeVisible();
-		await expect(page.getByPlaceholder(/Enter Your Email/i)).toBeVisible();
+		await expect(page.getByPlaceholder(/Enter Your Email/i)).toHaveCount(0);
 
 		// Full-page capture for UI review
 		await page.evaluate(() => window.scrollTo(0, 0));

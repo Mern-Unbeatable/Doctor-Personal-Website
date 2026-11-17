@@ -6,7 +6,7 @@ import * as footerBase from '../../lib/footer/content';
 import { footerBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getClinic } from '../../lib/store/collections';
-const { FOOTER_COLUMNS, FOOTER_CONNECT, FOOTER_COPYRIGHT_SUFFIX, FOOTER_EMAIL, FOOTER_LAYOUT, FOOTER_PROFILE } = content(Astro, footerBase, footerBn);
+const { FOOTER_COLUMNS, FOOTER_CONNECT, FOOTER_COPYRIGHT_SUFFIX, FOOTER_LAYOUT, FOOTER_PROFILE } = content(Astro, footerBase, footerBn);
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
 const FOOTER_SOCIALS = getClinic(locale).footerSocials;
@@ -92,36 +92,6 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 						<span class="block whitespace-nowrap">{FOOTER_CONNECT.line2}</span>
 					</h2>
 
-					<form
-						data-footer-email
-						class="flex w-full min-w-0 flex-1 items-center border-b border-white/90 pb-3 min-[900px]:max-w-[min(60%,48rem)] laptop:pb-3.5"
-						action={`#${FOOTER_LAYOUT.sectionId}`}
-						method="get"
-					>
-						<label class="sr-only" for="footer-email">{FOOTER_EMAIL.label}</label>
-						<input
-							id="footer-email"
-							type="email"
-							name={FOOTER_EMAIL.name}
-							placeholder={FOOTER_EMAIL.placeholder}
-							autocomplete="email"
-							class="min-w-0 flex-1 border-0 bg-transparent font-body text-base font-normal text-white outline-none placeholder:text-white/60 laptop:text-[1.0625rem]"
-						/>
-						<button
-							type="submit"
-							class="ml-3 inline-flex shrink-0 items-center justify-center text-white transition hover:opacity-80"
-							aria-label={ui.submitEmail}
-						>
-							<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path
-									d="M7 17L17 7M17 7H9M17 7V15"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-linecap="round"
-									stroke-linejoin="round"></path>
-							</svg>
-						</button>
-					</form>
 				</div>
 			</div>
 
