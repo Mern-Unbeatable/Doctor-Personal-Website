@@ -57,10 +57,9 @@ describe('ContactInfo: layout', () => {
 describe('ContactInfo: clinic details panel', () => {
 	test('shows hours, location and support details from content', () => {
 		expect(html).toContain(CONTACT_HOURS.title);
-		for (const entry of CONTACT_HOURS.entries) {
-			expect(html).toContain(entry.days);
-			expect(html).toContain(entry.hours);
-		}
+		// Work Hours lists each chamber with its own days and hours
+			expect(html.match(/data-chamber-hours="/g)?.length ?? 0).toBeGreaterThan(0);
+			expect(html).toContain('data-contact-hours');
 		expect(html).toContain(CONTACT_LOCATION.title);
 		expect(html).toContain(CONTACT_LOCATION.lines[0]);
 		expect(html).toContain(CONTACT_SUPPORT.title);

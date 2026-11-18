@@ -17,6 +17,66 @@ async function fillValid(page: Page) {
 	return form;
 }
 
+test('the contact form has a Chamber dropdown listing the clinics, and the chosen one is sent', async ({ page }) => {
+	let saved: Record<string, string> | undefined;
+	await page.route('**/api/appointments', async (route) => {
+		saved = route.request().postDataJSON();
+		await route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"apt-test"}' });
+	});
+	await page.goto('/contact');
+	await page.locator('form[action^="mailto:"]').scrollIntoViewIfNeeded();
+	await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+	const form = page.locator('form[action^="mailto:"]');
+	const chamber = form.locator('select[data-chamber-choice]');
+	const names = await chamber.locator('option:not([value=""])').allInnerTexts();
+	expect(names.length).toBeGreaterThan(0);
+	await form.getByPlaceholder('Name').fill('Jane Doe');
+	await form.getByPlaceholder('Email').fill('jane@example.com');
+	await form.locator('input[name="phone"]').fill('01712-345678');
+	await form.locator('select[name="service"]').selectOption({ index: 1 });
+	await chamber.selectOption({ index: 1 });
+	await form.getByRole('button', { name: /book appointment/i }).click();
+	await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
+	expect(saved?.message).toContain(names[0]!.trim());
+});
+
+test('changing the chamber in Work Hours does not move the photo, the details panel or the form fields', async ({ page }) => {
+	await page.goto('/contact');
+	const hours = page.locator('select[data-hours-chamber]');
+	const spots = () =>
+		page.evaluate(() =>
+			['[data-contact-details]', '[data-contact-grid] figure', 'form[action^="mailto:"] input[name="name"]', 'form[action^="mailto:"] button[type="submit"]'].map((selector) => {
+				const box = document.querySelector(selector)!.getBoundingClientRect();
+				return [box.top, box.height];
+			}),
+		);
+	const before = await spots();
+	const total = await hours.locator('option').count();
+	for (let index = 1; index < total; index += 1) {
+		await hours.selectOption({ index });
+		expect(await spots(), `after choosing chamber ${index + 1}`).toEqual(before);
+	}
+});
+
+test('Work Hours has a chamber dropdown that shows the time of that clinic, in step with the form dropdown', async ({ page }) => {
+	await page.goto('/contact');
+	const hours = page.locator('select[data-hours-chamber]');
+	const items = page.locator('[data-chamber-hours]');
+	const names = await hours.locator('option').allInnerTexts();
+	expect(names.length).toBeGreaterThan(1);
+	await expect(page.locator('[data-chamber-hours]:visible')).toHaveCount(1);
+	await expect(items.first()).toBeVisible();
+	await hours.selectOption({ index: 1 });
+	await expect(items.nth(1)).toBeVisible();
+	await expect(items.first()).toBeHidden();
+	await expect(items.nth(1)).toContainText(/[0-9]/);
+	await page.locator('form[action^="mailto:"]').scrollIntoViewIfNeeded();
+	await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+	await page.locator('select[data-chamber-choice]').selectOption({ index: 1 });
+	await expect(items.first()).toBeVisible();
+	await expect(hours).toHaveValue(await items.first().getAttribute('data-chamber-hours') ?? '');
+});
+
 for (const path of ['/book-appointment', '/contact']) {
 	test.describe(`Appointment form on ${path}`, () => {
 		test.beforeEach(async ({ page }) => {

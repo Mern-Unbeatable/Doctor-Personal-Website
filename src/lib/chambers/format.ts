@@ -34,9 +34,20 @@ export function describeDays(days: readonly number[], locale: Locale): string {
 		.join(', ');
 }
 
+const range = (from: string, to: string, locale: Locale) => `${formatTimeLabel(from, locale)} - ${formatTimeLabel(to, locale)}`;
+
+/** "11:00 AM - 7:00 PM": the opening hours alone. */
+export const describeOpening = (schedule: WeeklySchedule, locale: Locale): string => range(schedule.from, schedule.to, locale);
+
+/** "1:00 PM - 2:00 PM": the break, or an empty string when the chamber has none. */
+export const describeBreak = (schedule: WeeklySchedule, locale: Locale): string =>
+	schedule.breakFrom && schedule.breakTo ? range(schedule.breakFrom, schedule.breakTo, locale) : '';
+
+/** The word for "break" in the visitor's language. */
+export const breakWord = (locale: Locale): string => BREAK[locale];
+
 /** "11:00 AM - 7:00 PM (break 1:00 PM - 2:00 PM)". */
 export function describeHours(schedule: WeeklySchedule, locale: Locale): string {
-	const range = (from: string, to: string) => `${formatTimeLabel(from, locale)} - ${formatTimeLabel(to, locale)}`;
-	const hours = range(schedule.from, schedule.to);
-	return schedule.breakFrom && schedule.breakTo ? `${hours} (${BREAK[locale]} ${range(schedule.breakFrom, schedule.breakTo)})` : hours;
+	const pause = describeBreak(schedule, locale);
+	return pause ? `${describeOpening(schedule, locale)} (${BREAK[locale]} ${pause})` : describeOpening(schedule, locale);
 }

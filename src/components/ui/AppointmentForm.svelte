@@ -35,6 +35,8 @@
 		saveUrl?: string;
 		/** Turns on the full booking steps (type, chamber, date, time, fee). Without it the form is the short contact form. */
 		booking?: { chambers: readonly Chamber[]; onlineFee: string; onlineSchedule: WeeklySchedule; text: BookingText; locale: Locale; phoneLabel: string };
+		/** The places the doctor sees patients, for the short contact form's "Chamber" dropdown. Left out: no dropdown. */
+		chamberList?: { items: readonly { id: string; name: string }[]; label: string; placeholder: string };
 	}
 
 	let {
@@ -46,6 +48,7 @@
 		email = CONTACT_SUPPORT.email.value,
 		saveUrl = '/api/appointments',
 		booking = undefined,
+		chamberList = undefined,
 	}: Props = $props();
 
 	const phoneLabel = $derived(booking?.phoneLabel ?? labels.phonePlaceholder);
@@ -96,6 +99,10 @@
 			request.message = [choices.details, request.message.trim()].filter(Boolean).join('\n\n');
 		}
 		if (!readyToSend) return;
+
+		// The short form: the place the visitor chose goes in front of the message so the doctor reads it.
+		const place = chamberList?.items.find((item) => item.id === String(data.get('chamberChoice') ?? ''));
+		if (place && chamberList) request.message = [`${chamberList.label}: ${place.name}`, request.message.trim()].filter(Boolean).join('\n\n');
 
 		// 1) Save the request on the website so the doctor sees it in the dashboard.
 		sending = true;
@@ -232,6 +239,21 @@
 			<Calendar class="size-5" strokeWidth={1.75} />
 		</span>
 	</div>
+	{/if}
+
+	{#if chamberList && !booking}
+		<div class="relative shrink-0">
+			<label class="sr-only" for="{idPrefix}-chamber">{chamberList.label}</label>
+			<select id="{idPrefix}-chamber" name="chamberChoice" data-chamber-choice class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12">
+				<option value="" selected class="bg-feature text-ink">{chamberList.placeholder}</option>
+				{#each chamberList.items as item (item.id)}
+					<option value={item.id} class="bg-feature text-ink">{item.name}</option>
+				{/each}
+			</select>
+			<span class="select-chevron pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
+				<ChevronDown class="size-5" strokeWidth={1.75} />
+			</span>
+		</div>
 	{/if}
 
 	<div class="relative shrink-0">
