@@ -191,7 +191,7 @@
 			name="phoneCountry"
 			data-phone-country
 			aria-label={labels.countryLabel}
-			class="w-[6.5rem] shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-4 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10"
+			class="w-26 shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-4 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10"
 		>
 			<!-- The box shows only the code; the open list also names the country (see global.css). -->
 			<button type="button"><selectedcontent></selectedcontent></button>
