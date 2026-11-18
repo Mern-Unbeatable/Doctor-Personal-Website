@@ -57,6 +57,23 @@ describe('ConsultationFees: header', () => {
 	});
 });
 
+describe('ConsultationFees: no separate Offline / Online fee cards', () => {
+	test('the two fee cards above the packages are gone: the packages carry the prices', () => {
+		expect(html).not.toContain('data-consultation-fee');
+		expect(html).not.toContain('data-consultation-chamber');
+		expect(html).not.toContain('data-consultation-amount');
+		expect(html).not.toContain('Offline Consultation');
+		expect(html).not.toContain('Online Video Consultation');
+		expect(html).not.toContain('In person at the chamber');
+	});
+
+	test('the Packages heading and the Offline | Online toggle are still there', () => {
+		expect(html).toContain('Packages');
+		expect(html).toContain('data-package-tab="offline"');
+		expect(html).toContain('data-package-tab="online"');
+	});
+});
+
 describe('ConsultationFees: cards', () => {
 	test('renders one card per plan with its name', () => {
 		cardChunks(html).forEach((chunk, index) => {

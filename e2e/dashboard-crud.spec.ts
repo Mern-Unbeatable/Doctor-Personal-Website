@@ -417,7 +417,7 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		return form;
 	}
 
-	test('changing a chamber fee shows on the home page and in the booking form, and is restored', async ({ page }) => {
+	test('changing a chamber fee shows in the booking form and on the chamber card, and is restored', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/chambers');
 		await expect(page.locator('[data-record-row]')).toHaveCount(2);
@@ -428,8 +428,8 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 
-		await page.goto('/');
-		await expect(page.locator('#fees [data-consultation-chamber]', { hasText: 'Popular Clinic' })).toContainText('$99');
+		await page.goto('/about');
+		await expect(page.locator('[data-chamber-card="popular-clinic"] [data-chamber-fee]')).toHaveText('$99');
 		const form = await openBookingForm(page);
 		await form.locator('[data-booking-chamber]').selectOption('popular-clinic');
 		await expect(form.locator('[data-booking-fee]')).toContainText('$99');
@@ -471,7 +471,7 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await expect(page).toHaveURL(/\/dashboard\/chambers\/city-care$/);
 	});
 
-	test('the online video fee and hours are set in Settings and show on the home page and in the booking form', async ({ page }) => {
+	test('the online video fee and hours are set in Settings and show on the online card and in the booking form', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/settings');
 		const fee = page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]');
@@ -480,8 +480,8 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
 
-		await page.goto('/');
-		await expect(page.locator('#fees [data-consultation-fee="online"] [data-consultation-amount]')).toContainText('$61');
+		await page.goto('/about');
+		await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('$61');
 		const form = await openBookingForm(page);
 		await form.locator('[data-booking-type="online"]').click();
 		await expect(form.locator('[data-booking-fee]')).toContainText('$61');

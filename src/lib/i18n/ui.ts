@@ -23,15 +23,6 @@ export interface BookingText {
 
 export interface HomeSectionsText {
 	packages: { label: string; offline: string; online: string; heading: string };
-	consultation: {
-		offlineTitle: string;
-		offlineHint: string;
-		onlineTitle: string;
-		onlineHint: string;
-		perVisit: string;
-		perSession: string;
-		chambers: string;
-	};
 	videos: { heading: string; play: string };
 }
 
@@ -230,15 +221,6 @@ export const UI_EN: Ui = {
 	},
 	sections: {
 		packages: { label: 'Package type', offline: 'Offline', online: 'Online', heading: 'Packages' },
-		consultation: {
-			offlineTitle: 'Offline Consultation',
-			offlineHint: 'In person at the chamber',
-			onlineTitle: 'Online Video Consultation',
-			onlineHint: 'From home, by video call',
-			perVisit: '/visit',
-			perSession: '/session',
-			chambers: 'Chambers',
-		},
 		videos: { heading: 'Health Videos', play: 'Play video: {title}' },
 	},
 	booking: {
@@ -414,15 +396,6 @@ export const UI_BN: Ui = {
 	},
 	sections: {
 		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন', heading: 'প্যাকেজ' },
-		consultation: {
-			offlineTitle: 'অফলাইন পরামর্শ',
-			offlineHint: 'চেম্বারে সরাসরি',
-			onlineTitle: 'অনলাইন ভিডিও পরামর্শ',
-			onlineHint: 'ঘরে বসে, ভিডিও কলে',
-			perVisit: '/ভিজিট',
-			perSession: '/সেশন',
-			chambers: 'চেম্বার',
-		},
 		videos: { heading: 'স্বাস্থ্যবিষয়ক ভিডিও', play: 'ভিডিও চালান: {title}' },
 	},
 	booking: {

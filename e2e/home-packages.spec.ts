@@ -17,18 +17,14 @@ const names = (list: Locator) => list.locator('h3').evaluateAll((els) => els.map
 const tab = (page: Page, category: 'offline' | 'online') => page.locator(`#fees [data-package-tab="${category}"]`);
 const panel = (page: Page, category: 'offline' | 'online') => page.locator(`#fees [data-package-panel="${category}"]`);
 
-test.describe('consultation fees', () => {
-	test('shows the offline fee with every chamber and the online video fee', async ({ page }) => {
+test.describe('fees section', () => {
+	test('has no separate Offline / Online consultation cards: the packages carry the prices', async ({ page }) => {
 		await openHome(page);
-		const offline = page.locator('#fees [data-consultation-fee="offline"]');
-		const online = page.locator('#fees [data-consultation-fee="online"]');
-		await expect(offline).toBeVisible();
-		await expect(online).toBeVisible();
-		await expect(offline.locator('[data-consultation-chamber]')).not.toHaveCount(0);
-		await expect(offline.locator('[data-consultation-chamber]').first()).toContainText('$');
-		await expect(online.locator('[data-consultation-amount]')).toContainText('$');
-		// one fee for online, so no chamber list there
-		await expect(online.locator('[data-consultation-chamber]')).toHaveCount(0);
+		await expect(page.locator('#fees [data-consultation-fee]')).toHaveCount(0);
+		await expect(page.locator('#fees [data-consultation-chamber]')).toHaveCount(0);
+		await expect(page.locator('#fees').getByText('In person at the chamber')).toHaveCount(0);
+		await expect(page.locator('#fees [data-package-tabs]')).toBeVisible();
+		await expect(page.locator('#fees h3', { hasText: 'Packages' })).toBeVisible();
 	});
 });
 
@@ -86,12 +82,10 @@ test.describe('Offline | Online package toggle', () => {
 		expect(active).not.toBe(idle);
 	});
 
-	test('in Bangla the options and the fee cards are Bangla', async ({ page }) => {
+	test('in Bangla the options and the package cards are Bangla', async ({ page }) => {
 		await openHome(page, '/bn');
 		await expect(tab(page, 'offline')).toHaveText(/[ঀ-৿]/);
 		await expect(tab(page, 'online')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('#fees [data-consultation-fee="offline"] h3')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('#fees [data-consultation-fee="online"] h3')).toHaveText(/[ঀ-৿]/);
 		await tab(page, 'online').click();
 		await expect(panel(page, 'online').locator('h3').first()).toHaveText(/[ঀ-৿]/);
 	});

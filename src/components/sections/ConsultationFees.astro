@@ -5,7 +5,7 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as feesBase from '../../lib/fees/content';
 import { feesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getChambers, getFeePlans, getOnlineConsultation } from '../../lib/store/collections';
+import { getFeePlans } from '../../lib/store/collections';
 import { getUi } from '../../lib/i18n/ui';
 import { PACKAGE_CATEGORIES, plansByCategory, type PackageCategory } from '../../lib/fees/content';
 import PackageToggle from '../ui/PackageToggle.svelte';
@@ -14,13 +14,8 @@ const locale = getLocale(Astro);
 const ALL_PLANS = getFeePlans(locale);
 const ui = getUi(Astro);
 const text = ui.sections;
-const chambers = getChambers(locale);
-const onlineFee = getOnlineConsultation(locale).fee;
 const PANEL_ID_PREFIX = 'fees-panel-';
 const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
-const consultationTitle = 'm-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink';
-const priceClass = 'font-display text-[clamp(1.5rem,2.2vw,2rem)] font-semibold leading-none tracking-[-0.03em] text-ink';
-const unitClass = 'ml-1 font-body text-base font-normal text-muted';
 ---
 
 <section
@@ -44,38 +39,6 @@ const unitClass = 'ml-1 font-body text-base font-normal text-muted';
 				{FEES_SUBTITLE}
 			</p>
 		</header>
-
-		<div class="mb-12 grid grid-cols-1 gap-5 md:mb-14 md:grid-cols-2 md:gap-6 laptop:mb-16">
-			<article data-consultation-fee="offline" class="rounded-[1.75rem] border border-brand-soft bg-surface p-6 xs:rounded-4xl xs:p-7">
-				<h3 class={consultationTitle}>{text.consultation.offlineTitle}</h3>
-				<p class="mt-1 mb-0 font-body text-base text-muted">{text.consultation.offlineHint}</p>
-				<ul class="m-0 mt-5 flex list-none flex-col gap-4 p-0">
-					{
-						chambers.map((chamber) => (
-							<li data-consultation-chamber class="flex items-start justify-between gap-4">
-								<span class="min-w-0">
-									<span class="block font-body text-base font-medium text-ink">{chamber.name}</span>
-									<span class="block font-body text-sm text-muted">{chamber.address}</span>
-								</span>
-								<span class={`${priceClass} shrink-0`}>
-									{chamber.offlineFee}
-									<span class={unitClass}>{text.consultation.perVisit}</span>
-								</span>
-							</li>
-						))
-					}
-				</ul>
-			</article>
-
-			<article data-consultation-fee="online" class="rounded-[1.75rem] border border-brand-soft bg-surface p-6 xs:rounded-4xl xs:p-7">
-				<h3 class={consultationTitle}>{text.consultation.onlineTitle}</h3>
-				<p class="mt-1 mb-0 font-body text-base text-muted">{text.consultation.onlineHint}</p>
-				<p data-consultation-amount class={`${priceClass} mt-5 mb-0`}>
-					{onlineFee}
-					<span class={unitClass}>{text.consultation.perSession}</span>
-				</p>
-			</article>
-		</div>
 
 		<h3 class="m-0 mb-4 text-center font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink">{text.packages.heading}</h3>
 		<div class="mb-8 md:mb-10">
