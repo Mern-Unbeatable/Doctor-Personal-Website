@@ -22,7 +22,7 @@ export interface BookingText {
 }
 
 export interface HomeSectionsText {
-	packages: { label: string; offline: string; online: string; heading: string };
+	packages: { label: string; offline: string; online: string };
 	videos: { heading: string; play: string };
 }
 
@@ -220,7 +220,7 @@ export const UI_EN: Ui = {
 		},
 	},
 	sections: {
-		packages: { label: 'Package type', offline: 'Offline', online: 'Online', heading: 'Packages' },
+		packages: { label: 'Package type', offline: 'Offline', online: 'Online' },
 		videos: { heading: 'Health Videos', play: 'Play video: {title}' },
 	},
 	booking: {
@@ -395,7 +395,7 @@ export const UI_BN: Ui = {
 		},
 	},
 	sections: {
-		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন', heading: 'প্যাকেজ' },
+		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন' },
 		videos: { heading: 'স্বাস্থ্যবিষয়ক ভিডিও', play: 'ভিডিও চালান: {title}' },
 	},
 	booking: {

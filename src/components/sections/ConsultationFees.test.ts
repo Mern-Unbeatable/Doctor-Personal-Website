@@ -67,8 +67,11 @@ describe('ConsultationFees: no separate Offline / Online fee cards', () => {
 		expect(html).not.toContain('In person at the chamber');
 	});
 
-	test('the Packages heading and the Offline | Online toggle are still there', () => {
-		expect(html).toContain('Packages');
+	test('the Offline | Online toggle sits right under the subtitle, with no extra Packages heading', () => {
+		expect(html).not.toMatch(/<h3[^>]*>\s*Packages\s*<\/h3>/);
+		const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+		expect(header).toContain('mb-8');
+		expect(header).not.toContain('laptop:mb-20');
 		expect(html).toContain('data-package-tab="offline"');
 		expect(html).toContain('data-package-tab="online"');
 	});

@@ -24,7 +24,23 @@ test.describe('fees section', () => {
 		await expect(page.locator('#fees [data-consultation-chamber]')).toHaveCount(0);
 		await expect(page.locator('#fees').getByText('In person at the chamber')).toHaveCount(0);
 		await expect(page.locator('#fees [data-package-tabs]')).toBeVisible();
-		await expect(page.locator('#fees h3', { hasText: 'Packages' })).toBeVisible();
+		await expect(page.locator('#fees h3', { hasText: /^Packages$/ })).toHaveCount(0);
+	});
+
+	test('the toggle sits close under the subtitle and is centred, at every width', async ({ page }) => {
+		for (const width of [1440, 1024, 768, 425, 375, 320]) {
+			await page.setViewportSize({ width, height: 900 });
+			await openHome(page);
+			const gap = await page.evaluate(() => {
+				const subtitle = document.querySelector('#fees [data-fees-subtitle]')!.getBoundingClientRect();
+				const toggle = document.querySelector('#fees [data-package-tabs]')!.getBoundingClientRect();
+				const section = document.querySelector('#fees')!.getBoundingClientRect();
+				return { gap: toggle.top - subtitle.bottom, offCentre: Math.abs(toggle.left + toggle.width / 2 - (section.left + section.width / 2)) };
+			});
+			expect(gap.gap, `${width}px: toggle close under the subtitle`).toBeGreaterThanOrEqual(20);
+			expect(gap.gap, `${width}px: toggle close under the subtitle`).toBeLessThanOrEqual(64);
+			expect(gap.offCentre, `${width}px: toggle centred`).toBeLessThanOrEqual(2);
+		}
 	});
 });
 

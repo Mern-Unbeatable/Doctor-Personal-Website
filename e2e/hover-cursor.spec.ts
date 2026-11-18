@@ -63,6 +63,8 @@ const snapshotOf = (page: Page, id: string) =>
 /** Scrolls down and back up so every part that loads only when it comes into view is ready, then waits for it. */
 async function loadWholePage(page: Page) {
 	await page.evaluate(async () => {
+		// The pages scroll smoothly; the test needs jumps, or a slow scroll is still moving while a control is hovered.
+		document.documentElement.style.scrollBehavior = 'auto';
 		for (let y = 0; y < document.body.scrollHeight; y += 500) {
 			window.scrollTo(0, y);
 			await new Promise((resolve) => setTimeout(resolve, 50));
@@ -70,6 +72,8 @@ async function loadWholePage(page: Page) {
 		window.scrollTo(0, 0);
 	});
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0, undefined, { timeout: 10_000 }).catch(() => undefined);
+	// Sections far from the screen are drawn lazily with a guessed height; draw them all so nothing moves under the mouse while testing.
+	await page.addStyleTag({ content: 'main section, main article { content-visibility: visible !important; }' });
 }
 
 async function checkPage(page: Page, path: string) {
