@@ -231,3 +231,43 @@ html[lang='bn'] * {
 		color: inherit;
 	}
 }
+
+/* The shared confirmation popup (ConfirmModal) fades and rises in, and fades out, instead of snapping. */
+dialog[data-confirm-dialog] {
+	opacity: 0;
+	transform: translateY(0.75rem) scale(0.96);
+	transition:
+		opacity 0.22s ease,
+		transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+		overlay 0.22s allow-discrete,
+		display 0.22s allow-discrete;
+}
+dialog[data-confirm-dialog][open] {
+	opacity: 1;
+	transform: none;
+}
+dialog[data-confirm-dialog]::backdrop {
+	opacity: 0;
+	transition:
+		opacity 0.22s ease,
+		overlay 0.22s allow-discrete,
+		display 0.22s allow-discrete;
+}
+dialog[data-confirm-dialog][open]::backdrop {
+	opacity: 1;
+}
+@starting-style {
+	dialog[data-confirm-dialog][open] {
+		opacity: 0;
+		transform: translateY(0.75rem) scale(0.96);
+	}
+	dialog[data-confirm-dialog][open]::backdrop {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	dialog[data-confirm-dialog],
+	dialog[data-confirm-dialog]::backdrop {
+		transition-duration: 0.01ms;
+	}
+}

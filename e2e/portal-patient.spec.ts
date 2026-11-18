@@ -169,6 +169,9 @@ test.describe('documents', () => {
 		await row.locator('[data-doc-delete]').click();
 		const popup = page.locator('dialog[data-confirm-dialog]');
 		await expect(popup).toBeVisible();
+		// it fades and rises in rather than snapping: the open state is reached by a timed transition
+		expect(await popup.evaluate((el) => getComputedStyle(el).transitionDuration)).toContain('0.22s');
+		await expect(popup).toHaveCSS('opacity', '1');
 		await expect(popup.locator('[data-confirm-title]')).toHaveText('Delete this document?');
 		await expect(popup.locator('[data-confirm-message]')).toContainText('Old scan');
 		await popup.locator('[data-confirm-no]').click();
