@@ -3,6 +3,7 @@
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { deleteFile, getFile, putFile } from '../../lib/portal/file-store';
 	import type { PortalText } from '../../lib/portal/text';
+	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
 	interface Props {
 		text: PortalText;
@@ -36,6 +37,7 @@
 	let dragging = $state(false);
 	/** The document that is asking "are you sure?" before it goes. */
 	let deletingId = $state<string | null>(null);
+	let askOpen = $state(false);
 	let deleted = $state(false);
 
 	function confirmDelete(id: string) {
@@ -71,6 +73,7 @@
 	});
 
 	const sorted = $derived(sortNewest(documents).map(withUrl));
+	const deletingDoc = $derived(sorted.find((doc) => doc.id === deletingId));
 	const previewed = $derived(sorted.find((doc) => doc.id === previewId));
 	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
 
@@ -245,24 +248,25 @@
 							<a data-doc-download href={doc.dataUrl} download={doc.fileName} class={BUTTON}>{text['doc.download']}</a>
 						{/if}
 						{#if mode === 'patient' && onDelete}
-							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false))} class={DANGER}>{text['doc.delete']}</button>
+							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false), (askOpen = true))} class={DANGER}>{text['doc.delete']}</button>
 						{/if}
 					</div>
-					{#if deletingId === doc.id}
-						<div data-doc-delete-ask role="alertdialog" aria-label={text['doc.delete.ask']} class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:col-span-2">
-							<p class="m-0 font-body text-sm text-red-800">{text['doc.delete.ask']}</p>
-							<div class="flex gap-2">
-								<button type="button" data-doc-delete-confirm onclick={() => confirmDelete(doc.id)} class="cursor-pointer rounded-lg border-0 bg-red-700 px-3 py-1.5 font-body text-sm font-medium text-white transition hover:bg-red-800">{text['doc.delete.confirm']}</button>
-								<button type="button" data-doc-delete-cancel onclick={() => (deletingId = null)} class={BUTTON}>{text['doc.delete.cancel']}</button>
-							</div>
-						</div>
-					{/if}
 				</li>
 			{:else}
 				<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">{text['doc.list.empty']}</li>
 			{/each}
 		</ul>
 	</section>
+
+	<ConfirmModal
+		bind:open={askOpen}
+		title={text['doc.delete.title']}
+		message={fillTemplate(text['doc.delete.message'], { name: deletingDoc?.name ?? '' })}
+		confirmLabel={text['doc.delete.confirm']}
+		cancelLabel={text['doc.delete.cancel']}
+		onconfirm={() => deletingId && confirmDelete(deletingId)}
+		oncancel={() => (deletingId = null)}
+	/>
 
 	{#if previewed}
 		<div data-doc-preview role="dialog" aria-modal="true" aria-label={fillTemplate(text['doc.preview'], { name: previewed.name })} class="fixed inset-0 z-50 flex flex-col bg-ink">

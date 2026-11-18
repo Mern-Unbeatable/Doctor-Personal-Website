@@ -167,13 +167,17 @@ test.describe('documents', () => {
 		expect(await row.locator('[data-doc-delete]').evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
 
 		await row.locator('[data-doc-delete]').click();
-		await expect(row.locator('[data-doc-delete-ask]')).toBeVisible();
-		await row.locator('[data-doc-delete-cancel]').click();
-		await expect(row.locator('[data-doc-delete-ask]')).toHaveCount(0);
+		const popup = page.locator('dialog[data-confirm-dialog]');
+		await expect(popup).toBeVisible();
+		await expect(popup.locator('[data-confirm-title]')).toHaveText('Delete this document?');
+		await expect(popup.locator('[data-confirm-message]')).toContainText('Old scan');
+		await popup.locator('[data-confirm-no]').click();
+		await expect(popup).toBeHidden();
 		await expect(rows).toHaveCount(3);
 
 		await row.locator('[data-doc-delete]').click();
-		await row.locator('[data-doc-delete-confirm]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(popup).toBeHidden();
 		await expect(rows).toHaveCount(2);
 		await expect(page.locator('[data-doc-deleted]')).toBeVisible();
 		await expect(page.getByText('Old scan')).toHaveCount(0);
@@ -192,7 +196,7 @@ test.describe('documents', () => {
 		await expect(page.locator('[data-doc-preview]')).toBeVisible();
 		await page.locator('[data-doc-preview-close]').click();
 		await page.locator('[data-document-row]').first().locator('[data-doc-delete]').click();
-		await page.locator('[data-doc-delete-confirm]').click();
+		await page.locator('dialog[data-confirm-dialog] [data-confirm-yes]').click();
 		await expect(page.locator('[data-document-row]')).toHaveCount(1);
 	});
 
