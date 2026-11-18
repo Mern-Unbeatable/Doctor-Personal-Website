@@ -54,6 +54,7 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 			choices={getServiceChoices(locale)}
 			labels={CONTACT_FORM}
 			messages={getUi(Astro).validation}
+			countries={getUi(Astro).login.phone.countries}
 			email={getClinic().email}
 			booking={{
 				chambers: getChambers(locale),

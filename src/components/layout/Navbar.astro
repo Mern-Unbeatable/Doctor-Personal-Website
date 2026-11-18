@@ -208,11 +208,17 @@ function isActiveNav(href: string) {
 
 	// Choosing a language is remembered, so the next visit opens in it.
 	// One listener on the page, so it keeps working after the page content is swapped by a page change.
-	document.addEventListener('click', (event) => {
-		const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-lang-switch] a[data-lang]');
-		const code = link?.dataset.lang;
-		if (isLocale(code)) rememberLanguage(code);
-	});
+	// It listens on the way down (capture), before the page router starts loading the next page: the router must
+	// already send the new language, or the server would send the visitor back to the language they just left.
+	document.addEventListener(
+		'click',
+		(event) => {
+			const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('[data-lang-switch] a[data-lang]');
+			const code = link?.dataset.lang;
+			if (isLocale(code)) rememberLanguage(code);
+		},
+		{ capture: true },
+	);
 
 	/**
 	 * Scroll behaviour of the floating bar (the home hero and the pages that use the overlay bar).

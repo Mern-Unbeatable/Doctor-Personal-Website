@@ -59,12 +59,30 @@ test.describe('every dropdown is the same', () => {
 		const look = await select.evaluate((element) => {
 			const picker = getComputedStyle(element, '::picker(select)');
 			const option = element.querySelector('option:not([disabled])')!;
-			return { open: element.matches(':open'), radius: parseFloat(picker.borderTopLeftRadius), shadow: picker.boxShadow, optionRadius: parseFloat(getComputedStyle(option).borderTopLeftRadius) };
+			return { open: element.matches(':open'), radius: parseFloat(picker.borderTopLeftRadius), shadow: picker.boxShadow, scrollbar: picker.scrollbarWidth, optionRadius: parseFloat(getComputedStyle(option).borderTopLeftRadius) };
 		});
 		expect(look.open).toBe(true);
 		expect(look.radius).toBeGreaterThanOrEqual(12);
 		expect(look.shadow).not.toBe('none');
 		expect(look.optionRadius).toBeGreaterThanOrEqual(8);
+		// a slim scrollbar, not the thick grey system one
+		expect(look.scrollbar).toBe('thin');
+		await page.keyboard.press('Escape');
+	});
+
+	test('the country code list is tall enough to show every country without scrolling, on a normal screen', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 1000 });
+		await open(page, '/contact');
+		const field = page.locator('form[action^="mailto:"] [data-phone-country]');
+		await field.scrollIntoViewIfNeeded();
+		await field.click();
+		const fits = await field.evaluate((el) => {
+			const picker = getComputedStyle(el, '::picker(select)');
+			return { maxHeight: parseFloat(picker.maxBlockSize), scrollbar: picker.scrollbarWidth, options: el.querySelectorAll('option').length };
+		});
+		expect(fits.options).toBe(10);
+		expect(fits.maxHeight).toBeGreaterThanOrEqual(10 * 40);
+		expect(fits.scrollbar).toBe('thin');
 		await page.keyboard.press('Escape');
 	});
 

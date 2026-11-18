@@ -1,3 +1,5 @@
+import { validatePhone } from '../auth-ui/phone';
+
 /** Appointment-request validation and mailto delivery (no backend required). */
 
 export type AppointmentRequest = {
@@ -49,6 +51,16 @@ export function validateAppointment(request: AppointmentRequest, messages: Valid
 	} else if (!isPhoneNumber(request.phone)) errors.phone = messages.phoneInvalid;
 	if (!request.service) errors.service = messages.service;
 	return errors;
+}
+
+/**
+ * The phone number as the form sends it: the country code, then the number typed beside it without its leading 0
+ * ("+880 1712345678"). Nothing typed is no number at all. `problem` says the typed number cannot be right for that country.
+ */
+export function composePhone(dial: string, typed: string): { phone: string; problem: boolean } {
+	if (typed.trim() === '') return { phone: '', problem: false };
+	const check = validatePhone(dial, typed);
+	return check.ok ? { phone: `${dial} ${check.e164.slice(dial.length)}`, problem: false } : { phone: '', problem: true };
 }
 
 export function buildAppointmentMailto(to: string, request: AppointmentRequest): string {

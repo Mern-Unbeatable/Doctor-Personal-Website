@@ -32,11 +32,36 @@ describe('FORM_FIELD_CLASS (Figma outlined fields)', () => {
 
 describe('AppointmentForm: fields', () => {
 	test('renders the five labelled fields with prefixed ids', () => {
-		for (const field of ['name', 'email', 'date', 'service', 'message']) {
+		for (const field of ['name', 'email', 'phone', 'date', 'service', 'message']) {
 			expect(html).toContain(`id="test-${field}"`);
 			expect(html).toContain(`for="test-${field}"`);
 		}
-		expect(html.match(/<option/g)).toHaveLength(CONTACT_SERVICE_OPTIONS.length + 1);
+		const services = html.match(/<select[^>]*name="service"[\s\S]*?<\/select>/)?.[0] ?? '';
+		expect(services.match(/<option/g)).toHaveLength(CONTACT_SERVICE_OPTIONS.length + 1);
+	});
+
+	test('the phone number has a country code beside it, in the same box, with Bangladesh first', () => {
+		const field = html.match(/<div[^>]*data-phone-field[^>]*>[\s\S]*?<\/select>/)?.[0] ?? '';
+		expect(field).toContain('name="phoneCountry"');
+		expect(html).toContain('name="phone"');
+		expect(field).toContain('aria-label="Country code"');
+		const first = field.match(/<option[^>]*>/)?.[0] ?? '';
+		expect(first).toContain('value="+880"');
+		expect(first).toContain('selected');
+		expect(field).toContain('+91');
+		expect(field).toContain('+1<');
+	});
+
+	test('the open list names each country and shows the code; the closed box shows only the code', () => {
+		const field = html.match(/<select[^>]*name="phoneCountry"[\s\S]*?<\/select>/)?.[0] ?? '';
+		// a customisable select: the box shows a copy of the chosen option, whose country name is hidden by the style
+		expect(field).toContain('<selectedcontent');
+		for (const name of ['Bangladesh', 'India', 'Pakistan', 'United Arab Emirates']) expect(field).toContain(`>${name}</span>`);
+		expect(field).toContain('data-cc-name');
+		expect(field).toContain('data-cc-dial');
+		// no short label that would replace the country name in the list, and no tooltip over it
+		expect(field).not.toMatch(/<option[^>]*label=/);
+		expect(field).not.toContain('title=');
 	});
 
 	test('text fields use the outlined field style', () => {

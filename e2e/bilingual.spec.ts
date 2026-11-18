@@ -245,6 +245,8 @@ test.describe('Bangla website', () => {
 	});
 
 	test('the long Bangla pages do not scroll sideways at any width', async ({ page }) => {
+		// It opens about twenty pages at six widths each, so it needs more than the usual 30 seconds when the machine is busy.
+		test.setTimeout(120_000);
 		const paths = ['/bn/privacy', '/bn/terms'];
 		for (const list of ['/bn/blog', '/bn/services', '/bn/areas-of-expertise', '/bn/case-study']) {
 			await page.goto(list);
@@ -275,13 +277,16 @@ test.describe('language switch', () => {
 	test('English to Bangla and back keeps you on the same page', async ({ page }) => {
 		await page.goto('/about');
 		await expect(page.locator('[data-lang-switch] [aria-current="true"]')).toHaveText('EN');
+		// The switch remembers the language in a cookie when it is clicked, so wait until the page's script is ready.
+		await expect(page.locator('html')).toHaveAttribute('data-nav-ready', '');
 		await page.locator('[data-lang-switch] a[hreflang="bn"]').click();
 		await expect(page).toHaveURL(/\/bn\/about$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-lang-switch] [aria-current="true"]')).toHaveText('বাং');
+		await expect(page.locator('html')).toHaveAttribute('data-nav-ready', '');
 
 		await page.locator('[data-lang-switch] a[hreflang="en"]').click();
-		await expect(page).toHaveURL(/\/about$/);
+		await expect(page).toHaveURL(/localhost:4321\/about$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	});
 
@@ -326,6 +331,17 @@ test.describe('language switch', () => {
 });
 
 test.describe('booking form in Bangla', () => {
+	test('the country list of the phone number is in Bangla', async ({ page }) => {
+		await page.goto('/bn/contact');
+		const form = page.locator('form[action^="mailto:"]');
+		await form.scrollIntoViewIfNeeded();
+		await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+		const names = await form.locator('[data-phone-country] option [data-cc-name]').evaluateAll((nodes) => nodes.map((node) => node.textContent ?? ''));
+		expect(names.length).toBeGreaterThan(5);
+		for (const name of names) expect(name).toMatch(BANGLA);
+		expect(names[0]).toBe('বাংলাদেশ');
+	});
+
 	test('the Bangla contact form asks for the phone number in Bangla and saves it', async ({ page }) => {
 		let saved: Record<string, string> | undefined;
 		await page.route('**/api/appointments', async (route) => {
@@ -348,7 +364,7 @@ test.describe('booking form in Bangla', () => {
 		await form.locator('select[name="service"]').selectOption({ index: 1 });
 		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
 		await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
-		expect(saved?.phone).toBe('01712345678');
+		expect(saved?.phone).toBe('+880 1712345678');
 	});
 
 	test('labels, errors and the service list are Bangla, but the saved service name stays English', async ({ page }) => {

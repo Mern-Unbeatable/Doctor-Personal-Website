@@ -10,10 +10,12 @@
 	import type { ValidationMessages } from '../../lib/contact/appointment';
 	import {
 		buildAppointmentMailto,
+		composePhone,
 		validateAppointment,
 		type AppointmentErrors,
 		type AppointmentRequest,
 	} from '../../lib/contact/appointment';
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE } from '../../lib/auth-ui/phone';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
 
 	interface Props {
@@ -25,6 +27,8 @@
 		labels?: typeof CONTACT_FORM;
 		/** The error messages, in the visitor's language. */
 		messages?: ValidationMessages;
+		/** Country names for the country code list, by two-letter code, in the visitor's language. */
+		countries?: Record<string, string>;
 		/** Clinic email, used only by the email fallback. */
 		email?: string;
 		/** Where requests are saved. */
@@ -38,6 +42,7 @@
 		choices = CONTACT_SERVICE_OPTIONS.map((name) => ({ value: name, label: name })),
 		labels = CONTACT_FORM,
 		messages = undefined,
+		countries = {},
 		email = CONTACT_SUPPORT.email.value,
 		saveUrl = '/api/appointments',
 		booking = undefined,
@@ -54,14 +59,13 @@
 	let resetCount = $state(0);
 
 	/** The booking choices as the form holds them (hidden fields), turned into what the doctor will read. */
-	function readBooking(data: FormData, chambers: readonly Chamber[], onlineFee: string) {
+	function readBooking(data: FormData, chambers: readonly Chamber[], onlineFee: string, phone: string) {
 		const selection = {
 			type: (data.get('type') === 'online' ? 'online' : 'offline') as ConsultationType,
 			chamberId: String(data.get('chamber') ?? ''),
 			date: String(data.get('date') ?? ''),
 			time: String(data.get('time') ?? ''),
 		};
-		const phone = String(data.get('phone') ?? '');
 		return { problems: bookingProblems(selection, chambers), details: describeBooking(selection, chambers, onlineFee, phone), date: selection.date };
 	}
 
@@ -76,11 +80,16 @@
 			]),
 		) as AppointmentRequest;
 
+		// The phone number is sent with the country code chosen beside it.
+		const phone = composePhone(String(data.get('phoneCountry') ?? DEFAULT_COUNTRY_CODE), String(data.get('phone') ?? ''));
+		request.phone = phone.phone;
+
 		errors = validateAppointment(request, messages, !booking);
+		if (phone.problem) errors.phone = messages?.phoneInvalid ?? 'Please enter a valid phone number.';
 		sent = '';
 		let readyToSend = Object.keys(errors).length === 0;
 		if (booking) {
-			const choices = readBooking(data, booking.chambers, booking.onlineFee);
+			const choices = readBooking(data, booking.chambers, booking.onlineFee, request.phone);
 			attempted = choices.problems;
 			readyToSend = readyToSend && Object.keys(choices.problems).length === 0;
 			request.date = choices.date;
@@ -165,18 +174,37 @@
 	{/if}
 
 	<label class="sr-only" for="{idPrefix}-phone">{phoneLabel}</label>
-	<input
-		id="{idPrefix}-phone"
-		name="phone"
-		type="tel"
-		inputmode="tel"
-		autocomplete="tel"
-		required={!booking}
+	<!-- The country code and the number share one box, like one field. -->
+	<div
+		data-phone-field
 		aria-invalid={errors.phone ? 'true' : undefined}
-		aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
-		placeholder={phoneLabel}
-		class={FORM_FIELD_CLASS}
-	/>
+		class="flex items-stretch rounded-[0.625rem] border border-white/90 transition focus-within:border-white focus-within:bg-white/5"
+	>
+		<select
+			name="phoneCountry"
+			data-phone-country
+			aria-label={labels.countryLabel}
+			class="w-[6.5rem] shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-4 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10"
+		>
+			<!-- The box shows only the code; the open list also names the country (see global.css). -->
+			<button type="button"><selectedcontent></selectedcontent></button>
+			{#each COUNTRY_CODES as country (country.iso)}
+				<option value={country.dial} selected={country.dial === DEFAULT_COUNTRY_CODE}><span data-cc-name>{countries[country.iso] ?? country.name}</span> <span data-cc-dial>{country.dial}</span></option>
+			{/each}
+		</select>
+		<input
+			id="{idPrefix}-phone"
+			name="phone"
+			type="tel"
+			inputmode="tel"
+			autocomplete="tel-national"
+			required={!booking}
+			aria-invalid={errors.phone ? 'true' : undefined}
+			aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
+			placeholder={phoneLabel}
+			class="min-w-0 flex-1 rounded-r-[0.625rem] border-0 bg-transparent px-4 py-3 font-body text-[0.9375rem] font-normal text-white outline-none placeholder:text-white/80"
+		/>
+	</div>
 	{#if errors.phone}
 		<p id="{idPrefix}-phone-error" class="m-0 text-sm text-white" role="alert">{errors.phone}</p>
 	{/if}

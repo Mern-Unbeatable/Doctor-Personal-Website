@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildAppointmentMailto, validateAppointment } from './appointment';
+import { buildAppointmentMailto, composePhone, validateAppointment } from './appointment';
 
 const valid = {
 	name: 'Jane Doe',
@@ -36,6 +36,34 @@ describe('validateAppointment', () => {
 
 	test('date and message are optional', () => {
 		expect(validateAppointment({ ...valid, date: '', message: '' })).toEqual({});
+	});
+});
+
+describe('composePhone: the country code and the number typed beside it', () => {
+	test('a Bangladesh number is written with the code, without the leading 0', () => {
+		expect(composePhone('+880', '01712345678')).toEqual({ phone: '+880 1712345678', problem: false });
+		expect(composePhone('+880', '1712-345 678')).toEqual({ phone: '+880 1712345678', problem: false });
+	});
+
+	test('other countries keep their own code', () => {
+		expect(composePhone('+91', '98765 43210')).toEqual({ phone: '+91 9876543210', problem: false });
+		expect(composePhone('+1', '(415) 555-0100')).toEqual({ phone: '+1 4155550100', problem: false });
+	});
+
+	test('nothing typed is no phone number, not a problem', () => {
+		expect(composePhone('+880', '')).toEqual({ phone: '', problem: false });
+		expect(composePhone('+880', '   ')).toEqual({ phone: '', problem: false });
+	});
+
+	test('letters or a number that is too short for the country are a problem', () => {
+		expect(composePhone('+880', 'call me').problem).toBe(true);
+		expect(composePhone('+880', '12345').problem).toBe(true);
+		expect(composePhone('+91', '123').problem).toBe(true);
+	});
+
+	test('the composed number passes the form check', () => {
+		const base = { name: 'Jane', email: 'jane@example.com', date: '', service: 'x', message: '' };
+		expect(validateAppointment({ ...base, phone: composePhone('+880', '01712345678').phone }, undefined, true).phone).toBeUndefined();
 	});
 });
 

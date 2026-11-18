@@ -52,6 +52,7 @@ export const CONTACT_FORM = {
 	namePlaceholder: 'Name',
 	emailPlaceholder: 'Email',
 	phonePlaceholder: 'Phone Number',
+	countryLabel: 'Country code',
 	datePlaceholder: 'Choose Date',
 	servicePlaceholder: 'Choose Services',
 	messagePlaceholder: 'Message',

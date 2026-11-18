@@ -212,7 +212,7 @@ test.describe('booking form to dashboard', () => {
 		await form.getByPlaceholder('Email').fill('visitor@example.com');
 		await form.locator('select[name=service]').selectOption({ index: 1 });
 		await form.getByPlaceholder('Message').fill('Persistent cough');
-		await form.locator('input[name=phone]').fill('+8801712345678');
+		await form.locator('input[name=phone]').fill('01712345678');
 		// the booking steps: a chamber, a date and a time
 		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
@@ -232,7 +232,7 @@ test.describe('booking form to dashboard', () => {
 		expect(note).toContain('Consultation: Offline');
 		expect(note).toContain('Chamber: Popular Clinic');
 		expect(note).toContain('Fee: $70');
-		expect(note).toContain('Phone: +8801712345678');
+		expect(note).toContain('Phone: +880 1712345678');
 		expect(note).toContain('Persistent cough');
 		await page.locator('[data-field][data-key="status"] [data-input]').selectOption('confirmed');
 		await page.locator('[data-field][data-key="date"] [data-input]').fill('2030-01-15');

@@ -141,6 +141,7 @@ const ui = getUi(Astro);
 					choices={getServiceChoices(locale)}
 					labels={CONTACT_FORM}
 					messages={ui.validation}
+					countries={ui.login.phone.countries}
 					email={clinic.email}
 				/>
 			</div>

@@ -5,7 +5,7 @@ async function fillValid(page: Page) {
 	const form = page.locator('form[action^="mailto:"]');
 	await form.getByPlaceholder('Name').fill('Jane Doe');
 	await form.getByPlaceholder('Email').fill('jane@example.com');
-	await form.locator('input[name="phone"]').fill('+880 1712-345678');
+	await form.locator('input[name="phone"]').fill('01712-345678');
 	await form.locator('select[name="service"]').selectOption({ index: 1 });
 	await form.getByPlaceholder('Message').fill('Hello doctor');
 	// the booking page also needs a chamber, a date and a time
@@ -49,6 +49,70 @@ for (const path of ['/book-appointment', '/contact']) {
 			await expect(form.locator('input[name="phone"]')).toHaveAttribute('aria-invalid', 'true');
 		});
 
+		test('the phone number has a country code in the same box, Bangladesh first, and the chosen code is sent', async ({ page }) => {
+			let saved: Record<string, string> | undefined;
+			await page.route('**/api/appointments', async (route) => {
+				saved = route.request().postDataJSON();
+				await route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"apt-test"}' });
+			});
+			const form = await fillValid(page);
+			const country = form.locator('[data-phone-country]');
+			await expect(country).toHaveValue('+880');
+			const box = await form.locator('[data-phone-field]').boundingBox();
+			const select = await country.boundingBox();
+			const number = await form.locator('input[name="phone"]').boundingBox();
+			expect(select!.x).toBeLessThan(number!.x);
+			expect(Math.abs(select!.y - number!.y)).toBeLessThanOrEqual(2);
+			expect(number!.x + number!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
+			await country.selectOption('+91');
+			await form.locator('input[name="phone"]').fill('98765 43210');
+			await form.getByRole('button', { name: /book appointment/i }).click();
+			await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
+			expect(saved?.phone).toBe('+91 9876543210');
+		});
+
+		test('the country box shows only the code on one line, and the open list names each country', async ({ page }) => {
+			const form = page.locator('form[action^="mailto:"]');
+			const country = form.locator('[data-phone-country]');
+			// what the closed box shows: the copy of the chosen option, which hides the country name
+			const closed = await country.evaluate((el) => {
+				const copy = el.querySelector('selectedcontent')!;
+				const visible = [...copy.querySelectorAll('[data-cc-dial]')].map((node) => node.textContent);
+				const name = copy.querySelector('[data-cc-name]');
+				return { visible, nameHidden: !name || getComputedStyle(name).display === 'none' };
+			});
+			expect(closed).toEqual({ visible: ['+880'], nameHidden: true });
+			const sizes = await form.evaluate((el) => {
+				const select = el.querySelector('[data-phone-country]')!.getBoundingClientRect();
+				const number = el.querySelector('input[name="phone"]')!.getBoundingClientRect();
+				return { selectHeight: select.height, numberHeight: number.height };
+			});
+			expect(Math.abs(sizes.selectHeight - sizes.numberHeight), 'the code box is as tall as the number box: the code did not wrap').toBeLessThanOrEqual(2);
+			await country.click();
+			const list = await country.evaluate((el) => {
+				const names = [...el.querySelectorAll('option [data-cc-name]')].map((node) => node.textContent);
+				const field = el.closest('[data-phone-field]')!.getBoundingClientRect();
+				return { names, open: el.matches(':open'), fieldLeft: field.left, fieldRight: field.right, viewport: innerWidth };
+			});
+			expect(list.names).toContain('Bangladesh');
+			expect(list.names).toContain('United Arab Emirates');
+			expect(list.open).toBe(true);
+			await page.keyboard.press('Escape');
+		});
+
+		test('a Bangladesh number that is too short is named, and nothing is sent', async ({ page }) => {
+			let sent = false;
+			await page.route('**/api/appointments', async (route) => {
+				sent = true;
+				await route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"x"}' });
+			});
+			const form = await fillValid(page);
+			await form.locator('input[name="phone"]').fill('12345');
+			await form.getByRole('button', { name: /book appointment/i }).click();
+			await expect(form.getByText('Please enter a valid phone number.')).toBeVisible();
+			expect(sent).toBe(false);
+		});
+
 		test('the dropdown lists the clinic services', async ({ page }) => {
 			const options = await page.locator('form[action^="mailto:"] select[name="service"] option').allInnerTexts();
 			expect(options.length).toBeGreaterThan(2);
@@ -67,7 +131,7 @@ for (const path of ['/book-appointment', '/contact']) {
 			await expect(form.getByRole('status')).toContainText(/received/i);
 			await expect(form.locator('[data-form-result="saved"]')).toBeVisible();
 			await expect(form.getByRole('alert')).toHaveCount(0);
-			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712-345678', message: expect.stringContaining('Hello doctor') });
+			expect(saved).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712345678', message: expect.stringContaining('Hello doctor') });
 			// The form clears itself after a successful save.
 			await expect(form.getByPlaceholder('Name')).toHaveValue('');
 		});

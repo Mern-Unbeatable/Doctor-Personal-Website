@@ -145,6 +145,9 @@ html[lang='bn'] * {
 		padding: 0.4rem;
 		max-block-size: min(20rem, 60dvh);
 		overflow-y: auto;
+		/* a slim, quiet scrollbar instead of the thick grey system one */
+		scrollbar-width: thin;
+		scrollbar-color: rgb(54 86 95 / 0.4) transparent;
 		border: 1px solid rgb(131 155 163 / 0.45);
 		border-radius: 1rem;
 		background: #f6fbfb;
@@ -200,6 +203,27 @@ html[lang='bn'] * {
 	}
 	select option:disabled::checkmark {
 		visibility: hidden;
+	}
+
+	/* The country code in a phone field: the box shows only "+880", the open list names the country too. */
+	select[data-phone-country] > button {
+		display: contents;
+	}
+	select[data-phone-country] selectedcontent [data-cc-name] {
+		display: none;
+	}
+	select[data-phone-country]::picker(select) {
+		min-inline-size: 16rem;
+		/* ten countries: tall enough to show them all on a normal screen */
+		max-block-size: min(28rem, 75dvh);
+	}
+	select[data-phone-country] option [data-cc-name] {
+		flex: 1 1 auto;
+	}
+	select[data-phone-country] option [data-cc-dial] {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+		opacity: 0.7;
 	}
 	select option::checkmark {
 		order: 1;
