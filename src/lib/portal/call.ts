@@ -72,3 +72,9 @@ export function sendMessage(list: readonly ChatMessage[], text: string, from: Ch
 	if (!trimmed) return list;
 	return [...list, { id: `msg-${now}-${list.length}`, from, text: trimmed, at: now }];
 }
+
+/** The chat without one message (the same list comes back when there is no such message). */
+export const removeMessage = (list: readonly ChatMessage[], id: string): ChatMessage[] => list.filter((message) => message.id !== id);
+
+/** The call history without one call. */
+export const removeCall = (list: readonly CallRecord[], id: string): CallRecord[] => list.filter((record) => record.id !== id);

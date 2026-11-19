@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
-import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, sendMessage, startCall, toggleCamera, toggleMic } from './call';
+import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, removeCall, removeMessage, sendMessage, startCall, toggleCamera, toggleMic } from './call';
 import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, type StorageLike } from './store';
 import { PORTAL_BN } from '../i18n/bn/portal';
 import { PORTAL_EN } from './text';
@@ -214,6 +214,26 @@ describe('deleting a document', () => {
 		expect(next.notifications).toEqual(SAMPLE_PORTAL.notifications);
 		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
 		expect(removeDocument(SAMPLE_PORTAL, 'nope')).toEqual(SAMPLE_PORTAL);
+	});
+});
+
+describe('deleting a message or a call', () => {
+	test('one message goes and the rest stay in order; an unknown id changes nothing', () => {
+		const [first, second] = SAMPLE_PORTAL.messages;
+		expect(removeMessage(SAMPLE_PORTAL.messages, first!.id)).toEqual([second]);
+		expect(removeMessage(SAMPLE_PORTAL.messages, 'nope')).toEqual(SAMPLE_PORTAL.messages);
+	});
+
+	test('one call goes from the history; an unknown id changes nothing', () => {
+		const [record] = SAMPLE_PORTAL.calls;
+		expect(removeCall(SAMPLE_PORTAL.calls, record!.id)).toEqual([]);
+		expect(removeCall(SAMPLE_PORTAL.calls, 'nope')).toEqual(SAMPLE_PORTAL.calls);
+	});
+
+	test('the originals are not changed', () => {
+		const before = [...SAMPLE_PORTAL.messages];
+		removeMessage(SAMPLE_PORTAL.messages, before[0]!.id);
+		expect(SAMPLE_PORTAL.messages).toEqual(before);
 	});
 });
 

@@ -320,9 +320,8 @@ test.describe('talking to the doctor', () => {
 		await tab(page, 'consult').click();
 	});
 
-	test('a video call connects, has a microphone and a camera switch, and ends into the history', async ({ page }) => {
+	test('a video call connects, has a microphone and a camera switch, and ends', async ({ page }) => {
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'idle');
-		const before = await page.locator('[data-call-record]').count();
 		await page.locator('[data-call-start="video"]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'connecting');
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
@@ -336,35 +335,6 @@ test.describe('talking to the doctor', () => {
 
 		await page.locator('[data-call-end]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
-		await expect(page.locator('[data-call-record]')).toHaveCount(before + 1);
-	});
-
-	test('the history shows the latest three calls, and Show more opens the rest', async ({ page }) => {
-		for (let call = 0; call < 4; call += 1) {
-			await page.locator('[data-call-start="audio"]').click();
-			await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
-			await page.locator('[data-call-end]').click();
-			await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
-		}
-		const records = page.locator('[data-call-record]');
-		const toggle = page.locator('[data-call-history-toggle]');
-		await expect(records).toHaveCount(3);
-		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-		await expect(toggle).toContainText('Show more (2)');
-		expect(await toggle.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
-
-		await toggle.click();
-		await expect(records).toHaveCount(5);
-		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-		await expect(toggle).toContainText('Show less');
-
-		await toggle.click();
-		await expect(records).toHaveCount(3);
-	});
-
-	test('with three calls or fewer there is no Show more button', async ({ page }) => {
-		await expect(page.locator('[data-call-record]')).not.toHaveCount(0);
-		await expect(page.locator('[data-call-history-toggle]')).toHaveCount(0);
 	});
 
 	test('an audio call has no camera switch', async ({ page }) => {
@@ -380,21 +350,11 @@ test.describe('talking to the doctor', () => {
 		await page.locator('[data-call-end]').click();
 	});
 
-	test('a message is sent, empty ones are not, and the voice button fills the box with a demo text', async ({ page }) => {
-		const before = await page.locator('[data-chat-message]').count();
-		await page.locator('[data-chat-send]').click();
-		await expect(page.locator('[data-chat-message]')).toHaveCount(before);
-		await page.locator('[data-chat-input]').fill('I will bring my reports.');
-		await page.locator('[data-chat-send]').click();
-		await expect(page.locator('[data-chat-message]')).toHaveCount(before + 1);
-		await expect(page.locator('[data-chat-message]').last()).toContainText('I will bring my reports.');
-		await expect(page.locator('[data-chat-input]')).toHaveValue('');
 
-		await page.locator('[data-chat-voice]').click();
-		await expect(page.locator('[data-chat-voice]')).toHaveAttribute('aria-pressed', 'true');
-		await page.locator('[data-chat-voice]').click();
-		await expect(page.locator('[data-chat-voice]')).toHaveAttribute('aria-pressed', 'false');
-		await expect(page.locator('[data-chat-input]')).not.toHaveValue('');
+	test('the patient has no call history and no message box on this screen', async ({ page }) => {
+		await expect(page.locator('[data-call-history]')).toHaveCount(0);
+		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
+		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 	});
 });
 
@@ -529,6 +489,37 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.locator('[data-chat-input]').fill('Please bring your sugar log.');
 		await page.locator('[data-chat-send]').click();
 		await expect(page.locator('[data-chat-message]').last()).toContainText('Please bring your sugar log.');
+	});
+
+	test('the doctor can delete one message, clear the chat, delete one call and clear the history, each after "are you sure?"', async ({ page }) => {
+		await doctorOpens(page, 'communication');
+		const popup = page.locator('dialog[data-confirm-name="consult"]');
+		const messages = page.locator('[data-chat-message]');
+		const records = page.locator('[data-call-record]');
+		const total = await messages.count();
+		await messages.first().hover();
+		await messages.first().locator('[data-chat-delete]').click();
+		await popup.locator('[data-confirm-no]').click();
+		await expect(messages).toHaveCount(total);
+		await messages.first().hover();
+		await messages.first().locator('[data-chat-delete]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(messages).toHaveCount(total - 1);
+		await page.locator('[data-chat-clear]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(messages).toHaveCount(0);
+
+		// one more call, so that there are two: one to delete by itself and one left for Clear history
+		await page.locator('[data-call-start="audio"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await page.locator('[data-call-end]').click();
+		const calls = await records.count();
+		await records.first().locator('[data-call-delete]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(records).toHaveCount(calls - 1);
+		await page.locator('[data-call-clear]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(records).toHaveCount(0);
 	});
 });
 

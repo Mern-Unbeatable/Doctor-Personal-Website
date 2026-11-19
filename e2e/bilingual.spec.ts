@@ -110,13 +110,11 @@ test.describe('Bangla website', () => {
 		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 		await page.locator('[data-otp-verify]').click();
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
-		await page.locator('[data-portal-nav="consult"]').click();
-		await page.locator('[data-chat-input]').fill('hello');
-		await page.locator('[data-chat-send]').click();
+		await page.locator('[data-portal-nav="documents"]').click();
+		await expect(page.locator('[data-portal-main]')).not.toContainText('Prescription, October visit');
 		await page.goto('/patient');
-		await page.locator('[data-portal-nav="consult"]').click();
-		await expect(page.locator('[data-portal-main]')).toContainText('Good morning doctor');
-		await expect(page.locator('[data-portal-main]')).toContainText('hello');
+		await page.locator('[data-portal-nav="documents"]').click();
+		await expect(page.locator('[data-portal-main]')).toContainText('Prescription, October visit');
 	});
 
 	test('the navigation bar fits at every phone and tablet width, in both languages', async ({ page }) => {

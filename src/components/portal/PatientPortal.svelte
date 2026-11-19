@@ -79,10 +79,10 @@
 	);
 
 	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));
-	/** Only the new messages are saved: the list shown has the sample ones in the page's language, and they must stay as stored. */
-	const addMessages = (next: readonly ChatMessage[]) => {
-		const saved = new Set(data.messages.map((message) => message.id));
-		update({ ...data, messages: [...data.messages, ...next.filter((message) => !saved.has(message.id))] });
+	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
+	const setMessages = (next: readonly ChatMessage[]) => {
+		const stored = new Map(data.messages.map((message) => [message.id, message]));
+		update({ ...data, messages: next.map((message) => stored.get(message.id) ?? message) });
 	};
 	const remove = (id: string) => update(removeDocument(data, id));
 
@@ -194,7 +194,9 @@
 				calls={data.calls}
 				messages={shown.messages}
 				onCalls={(next: CallRecord[]) => update({ ...data, calls: next })}
-				onMessages={addMessages}
+				onMessages={setMessages}
+				showHistory={false}
+				showChat={false}
 			/>
 		</section>
 	</PortalFrame>
