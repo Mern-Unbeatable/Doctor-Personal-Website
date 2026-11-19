@@ -3,6 +3,7 @@
 	import DocumentsPanel from './DocumentsPanel.svelte';
 	import NotificationsPanel from './NotificationsPanel.svelte';
 	import PortalFrame from './PortalFrame.svelte';
+	import ProfilePanel from './ProfilePanel.svelte';
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
@@ -10,6 +11,7 @@
 	import type { Locale } from '../../lib/i18n/locale';
 	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
+	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
@@ -28,9 +30,9 @@
 
 	let { text, locale, chambers, bookHref, signInHref, homeHref, langLinks }: Props = $props();
 
-	type Section = 'overview' | 'documents' | 'notifications' | 'consult';
-	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'consult'];
-	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', consult: 'users' };
+	type Section = 'overview' | 'documents' | 'notifications' | 'consult' | 'profile';
+	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'consult', 'profile'];
+	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', consult: 'users', profile: 'user' };
 	const SAMPLE_SLOT_INDEX = 2;
 	const RECENT_COUNT = 5;
 
@@ -40,6 +42,7 @@
 	const phone = session?.phone ?? '';
 
 	let data = $state<PortalData>(loadPortal(localStorage));
+	let profile = $state<PatientProfile>(loadProfile(localStorage, phone));
 	let active = $state<Section>('overview');
 	let previewId = $state<string | null>(null);
 
@@ -84,6 +87,10 @@
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
 		update({ ...data, messages: next.map((message) => stored.get(message.id) ?? message) });
 	};
+	const saveDetails = (next: PatientProfile) => {
+		profile = next;
+		saveProfile(localStorage, phone, next);
+	};
 	const remove = (id: string) => update(removeDocument(data, id));
 
 	function viewDocument(id: string) {
@@ -101,7 +108,7 @@
 </script>
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
@@ -198,6 +205,10 @@
 				showHistory={false}
 				showChat={false}
 			/>
+		</section>
+
+		<section data-portal-section="profile" hidden={active !== 'profile'}>
+			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
 		</section>
 	</PortalFrame>
 {/if}

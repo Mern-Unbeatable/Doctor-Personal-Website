@@ -106,11 +106,11 @@
 	<aside
 		data-portal-sidebar
 		class={[
-			'flex min-w-0 flex-col gap-2 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:overflow-x-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
+			'flex min-w-0 flex-col gap-2 bg-surface px-4 pb-4 pt-4 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:sticky lg:top-0 lg:h-dvh lg:overflow-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
 			collapsed && 'lg:px-2.5',
 		]}
 	>
-		<div class={['relative flex items-center gap-3 lg:flex-col lg:gap-1.5 lg:text-center', collapsed && 'lg:gap-3']}>
+		<div class={['relative flex items-center gap-3 lg:shrink-0 lg:flex-col lg:gap-1.5 lg:text-center', collapsed && 'lg:gap-3']}>
 			<button
 				type="button"
 				data-portal-sidebar-toggle
@@ -157,7 +157,7 @@
 		</div>
 
 		{#if items.length > 0}
-			<nav aria-label={text['portal.menu']} class="min-w-0 lg:flex-1">
+			<nav aria-label={text['portal.menu']} class="min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden">
 				<ul class="m-0 flex list-none gap-1.5 overflow-x-auto p-0 pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0">
 					{#each items as item, index (item.id)}
 						{#if item.group && item.group !== items[index - 1]?.group}
@@ -190,7 +190,7 @@
 			</nav>
 		{/if}
 
-		<div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-col lg:items-stretch lg:gap-2.5 lg:border-t lg:border-line lg:pt-4">
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:shrink-0 lg:flex-col lg:items-stretch lg:gap-2.5 lg:border-t lg:border-line lg:pt-4">
 			<div class={['flex min-w-0 flex-1 items-center justify-between gap-3 lg:flex-col lg:gap-2', hideWhenCollapsed]}>
 				<div role="group" aria-label={text['portal.language']} class="inline-flex w-fit items-center rounded-lg border border-brand-soft p-0.5 text-sm">
 					{#each LANGUAGES as language (language.code)}

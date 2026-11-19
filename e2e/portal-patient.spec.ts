@@ -38,7 +38,7 @@ test.describe('overview', () => {
 		await expect(page.locator('[data-recent="prescriptions"] li')).toHaveCount(1);
 	});
 
-	test('the four sections are in a menu, Overview first, and one shows at a time', async ({ page }) => {
+	test('the five sections are in a menu, Overview first, and one shows at a time', async ({ page }) => {
 		await expect(tab(page, 'overview')).toHaveAttribute('aria-current', 'page');
 		await expect(section(page, 'overview')).toBeVisible();
 		await expect(section(page, 'documents')).toBeHidden();
@@ -456,7 +456,7 @@ test.describe('Bangla', () => {
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
-		for (const id of ['overview', 'documents', 'notifications', 'consult']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
+		for (const id of ['overview', 'documents', 'notifications', 'consult', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
 		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৿]/);
 		await tab(page, 'documents').click();
 		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৿]/);
@@ -467,12 +467,77 @@ test.describe('Bangla', () => {
 	});
 });
 
+test.describe('profile', () => {
+	const field = (page: Page, name: string) => page.locator(`[data-profile-field="${name}"]`);
+
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'profile').click();
+	});
+
+	test('shows the phone number as read only and a bar of how much is filled', async ({ page }) => {
+		await expect(section(page, 'profile')).toBeVisible();
+		await expect(page.locator('[data-profile-phone]')).toHaveValue(/8801680092067/);
+		await expect(page.locator('[data-profile-phone]')).toHaveAttribute('readonly', '');
+		await expect(page.locator('[data-profile-complete]')).toContainText('0 of 8');
+	});
+
+	test('saving keeps the details after a reload, shows a toast, and puts the name in the sidebar', async ({ page }) => {
+		await field(page, 'fullName').fill('Rahim Uddin');
+		await field(page, 'email').fill('rahim@example.com');
+		await field(page, 'gender').selectOption('male');
+		await field(page, 'bloodGroup').selectOption('O+');
+		await expect(page.locator('[data-profile-unsaved]')).toBeVisible();
+		await page.locator('[data-profile-save]').click();
+		await expect(page.locator('[data-toast]').first()).toContainText('saved');
+		await expect(page.locator('[data-portal-sidebar]')).toContainText('Rahim Uddin');
+		await expect(page.locator('[data-profile-complete]')).toContainText('4 of 8');
+		await page.reload();
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await tab(page, 'profile').click();
+		await expect(field(page, 'fullName')).toHaveValue('Rahim Uddin');
+		await expect(field(page, 'bloodGroup')).toHaveValue('O+');
+	});
+
+	test('a wrong email, birth date or emergency number is refused with a message and nothing is saved', async ({ page }) => {
+		await field(page, 'email').fill('not-an-email');
+		await page.locator('[data-profile-save]').click();
+		await expect(page.locator('[data-profile-error]')).toContainText('name@example.com');
+		await field(page, 'email').fill('');
+		await field(page, 'dateOfBirth').fill('2999-01-01');
+		await page.locator('[data-profile-save]').click();
+		await expect(page.locator('[data-profile-error]')).toContainText('birth');
+		await field(page, 'dateOfBirth').fill('');
+		await field(page, 'emergencyPhone').fill('12');
+		await page.locator('[data-profile-save]').click();
+		await expect(page.locator('[data-profile-error]')).toContainText('digits');
+		expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('portal-profile:')))).toEqual([]);
+	});
+
+	test('Undo changes puts back what was saved', async ({ page }) => {
+		await field(page, 'fullName').fill('Karim');
+		await page.locator('[data-profile-reset]').click();
+		await expect(field(page, 'fullName')).toHaveValue('');
+		await expect(page.locator('[data-profile-reset]')).toBeDisabled();
+	});
+
+	test('in Bangla the page is Bangla', async ({ page }) => {
+		await signInAsPatient(page, '/login?lang=bn');
+		await tab(page, 'profile').click();
+		await expect(page.locator('[data-profile-save]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-profile-complete]')).toHaveText(/[ঀ-৿]/);
+		await field(page, 'email').fill('bad');
+		await page.locator('[data-profile-save]').click();
+		await expect(page.locator('[data-profile-error]')).toHaveText(/[ঀ-৿]/);
+	});
+});
+
 test.describe('fits every screen', () => {
 	for (const width of WIDTHS) {
 		test(`${width}px: every section fits without scrolling sideways`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 800 });
 			await signInAsPatient(page);
-			for (const id of ['overview', 'documents', 'notifications', 'consult']) {
+			for (const id of ['overview', 'documents', 'notifications', 'consult', 'profile']) {
 				await tab(page, id).click();
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);
