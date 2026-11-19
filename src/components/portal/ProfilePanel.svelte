@@ -33,9 +33,19 @@
 	let draft = $state<PatientProfile>({ ...profile });
 	let error = $state('');
 	let photo = $state<string | null>(null);
+	/** True while the buttons float: the end of the form is not on screen yet. */
+	let stuck = $state(false);
+	let sentinel: HTMLElement | undefined = $state();
 
 	$effect(() => {
 		if (visible) photo = loadPhoto(localStorage, phone);
+	});
+
+	$effect(() => {
+		if (!sentinel || !('IntersectionObserver' in window)) return;
+		const observer = new IntersectionObserver(([entry]) => (stuck = !entry?.isIntersecting), { threshold: 0 });
+		observer.observe(sentinel);
+		return () => observer.disconnect();
 	});
 
 	const dirty = $derived(JSON.stringify(trimmed(draft)) !== JSON.stringify(profile));
@@ -156,9 +166,13 @@
 
 		{#if error}<p data-profile-error role="alert" class="m-0 font-body text-sm font-medium text-ink">{error}</p>{/if}
 		{#if dirty && !error}<p data-profile-unsaved class="m-0 font-body text-sm text-muted">{text['profile.unsaved']}</p>{/if}
-		<div class="flex flex-wrap gap-2">
-			<button type="submit" data-profile-save class="cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature">{text['profile.save']}</button>
-			<button type="button" data-profile-reset disabled={!dirty} onclick={undo} class="cursor-pointer rounded-lg border border-card-border bg-transparent px-5 py-2.5 font-body text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-50">{text['profile.reset']}</button>
+		<!-- Like the doctor dashboard: the buttons float at the bottom while the form is long, and rest in place at the end. -->
+		<div data-form-actions data-stuck={stuck ? '' : undefined} class="group pointer-events-none sticky bottom-4 z-10 flex justify-end">
+			<div class="pointer-events-auto flex items-center gap-3 rounded-2xl p-2 transition-[background-color,box-shadow] duration-200 group-data-stuck:bg-surface group-data-stuck:shadow-[0_8px_28px_rgb(20_20_20/0.16)]">
+				<button type="button" data-profile-reset disabled={!dirty} onclick={undo} class="cursor-pointer rounded-lg border border-card-border bg-transparent px-5 py-2.5 font-body text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-50">{text['profile.reset']}</button>
+				<button type="submit" data-profile-save class="cursor-pointer rounded-lg border-0 bg-brand px-6 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature">{text['profile.save']}</button>
+			</div>
 		</div>
+		<div bind:this={sentinel} aria-hidden="true" class="-mt-5 h-px"></div>
 	</form>
 </div>
