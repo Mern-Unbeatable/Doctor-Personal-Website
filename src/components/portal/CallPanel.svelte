@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Mic, MicOff, Phone, PhoneOff, SendHorizontal, Trash2, User, Video, VideoOff } from '@lucide/svelte';
+	import { ChevronRight, CircleCheck, Mic, MicOff, Phone, PhoneOff, SendHorizontal, Trash2, User, Video, VideoOff } from '@lucide/svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { appendCall, endCall, formatDuration, initialCall, markConnected, removeCall, removeMessage, sendMessage, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { Locale } from '../../lib/i18n/locale';
@@ -42,6 +42,8 @@
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
 	const CTA = 'inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-0 bg-brand px-4 py-3.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-40';
 	const ROUND = 'grid size-12 cursor-pointer place-items-center rounded-full border-0 bg-surface/20 text-surface backdrop-blur-sm transition hover:bg-surface/35 aria-pressed:bg-surface aria-pressed:text-brand disabled:cursor-not-allowed disabled:opacity-40';
+	const OPTION = 'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-card-border/50 bg-surface p-4 text-left font-body transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none';
+	const TIPS = ['call.tip.1', 'call.tip.2', 'call.tip.3'] as const;
 	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
 	let call = $state(initialCall());
@@ -127,10 +129,11 @@
 	};
 
 	const modeLabel = (mode: CallMode) => text[`call.mode.${mode}`];
+	const waiting = $derived(!busy);
 	const dotClass = $derived(call.status === 'in-call' ? 'bg-emerald-500 motion-safe:animate-pulse' : call.status === 'connecting' ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-muted/50');
 </script>
 
-<div data-call-panel class={['grid min-w-0 gap-6', showChat ? 'min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : 'max-w-3xl']}>
+<div data-call-panel class={['grid min-w-0 gap-6', showChat ? 'min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]']}>
 	<!-- Talk: who, the call screen, the two start buttons and the history -->
 	<section class={CARD} aria-label={text['call.title']}>
 		<header class="flex flex-wrap items-center justify-between gap-3">
@@ -147,9 +150,15 @@
 			</p>
 		</header>
 
-		<div class="relative grid aspect-video min-h-72 min-w-0 place-items-center overflow-hidden rounded-2xl bg-linear-to-br from-feature to-brand text-surface">
+		<div class={['relative grid min-w-0 place-items-center overflow-hidden rounded-2xl bg-linear-to-br from-feature to-brand text-surface', showChat ? 'aspect-video min-h-72' : 'min-h-80 flex-1 lg:min-h-96']}>
+			<!-- soft light, so the screen is not a flat box -->
+			<span class="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
+			<span class="pointer-events-none absolute -bottom-20 -right-12 size-64 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
+			{#if waiting}
+				<span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink/30 px-2.5 py-1 font-body text-xs font-medium text-surface backdrop-blur-sm"><span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>{text['call.available']}</span>
+			{/if}
 			<div class={['flex flex-col items-center gap-3 px-4 text-center', busy && 'pb-14']}>
-				<span class={['grid size-20 place-items-center rounded-full bg-surface/15 ring-4 xs:size-24', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
+				<span class={['grid size-20 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 xs:size-24 lg:size-28', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
 					<User class="size-9 xs:size-10" strokeWidth={1.5} />
 				</span>
 				<span class="font-display text-xl">{otherParty}</span>
@@ -185,11 +194,13 @@
 			{/if}
 		</div>
 
+		{#if showChat}
 		<div class="grid gap-3 min-[480px]:grid-cols-2">
 			<button type="button" data-call-start="video" disabled={busy} onclick={() => begin('video')} class={CTA}><Video class="size-5" aria-hidden="true" />{text['call.startVideo']}</button>
 			<button type="button" data-call-start="audio" disabled={busy} onclick={() => begin('audio')} class={CTA}><Phone class="size-5" aria-hidden="true" />{text['call.startAudio']}</button>
 		</div>
 		<p class="m-0 text-center font-body text-xs text-muted">{text['call.demo']}</p>
+		{/if}
 
 		{#if showHistory}
 			<div class="flex flex-col gap-3 border-t border-card-border/40 pt-5" data-call-history>
@@ -229,6 +240,35 @@
 			</div>
 		{/if}
 	</section>
+
+	{#if !showChat}
+		<!-- Choose how to talk, and what to do before starting -->
+		<aside class={CARD} aria-label={text['call.choose']}>
+			<h2 class={HEADING}>{text['call.choose']}</h2>
+			<div class="flex flex-col gap-3">
+				<button type="button" data-call-start="video" disabled={busy} onclick={() => begin('video')} class={OPTION}>
+					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><Video class="size-5" /></span>
+					<span class="flex min-w-0 flex-1 flex-col"><span class="font-display text-base font-semibold text-ink">{text['call.startVideo']}</span><span class="text-sm text-muted">{text['call.video.hint']}</span></span>
+					<ChevronRight class="size-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+				</button>
+				<button type="button" data-call-start="audio" disabled={busy} onclick={() => begin('audio')} class={OPTION}>
+					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><Phone class="size-5" /></span>
+					<span class="flex min-w-0 flex-1 flex-col"><span class="font-display text-base font-semibold text-ink">{text['call.startAudio']}</span><span class="text-sm text-muted">{text['call.audio.hint']}</span></span>
+					<ChevronRight class="size-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+				</button>
+			</div>
+
+			<div class="flex flex-col gap-3 rounded-2xl bg-mist/60 p-4">
+				<h3 class="m-0 font-display text-base font-semibold text-ink">{text['call.tips.title']}</h3>
+				<ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+					{#each TIPS as tip}
+						<li class="flex items-start gap-2.5 font-body text-sm leading-snug text-ink"><CircleCheck class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{text[tip]}</li>
+					{/each}
+				</ul>
+			</div>
+			<p class="m-0 mt-auto text-center font-body text-xs text-muted">{text['call.demo']}</p>
+		</aside>
+	{/if}
 
 	{#if showChat}
 		<!-- Messages: the chat and the box to write in -->
