@@ -257,6 +257,98 @@ test.describe('documents', () => {
 	});
 });
 
+test.describe('updating a document', () => {
+	test.beforeEach(async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+	});
+
+	test('Update opens a form with the current name; Cancel changes nothing, an empty name is refused', async ({ page }) => {
+		const row = page.locator('[data-document-row]', { hasText: 'Prescription, October visit' });
+		await row.locator('[data-doc-update]').click();
+		const form = row.locator('[data-doc-edit]');
+		await expect(form).toBeVisible();
+		await expect(form.locator('[data-doc-edit-name]')).toHaveValue('Prescription, October visit');
+		await expect(form.locator('[data-doc-edit-chosen]')).toContainText('prescription-october.pdf');
+		await form.locator('[data-doc-edit-name]').fill('   ');
+		await form.locator('[data-doc-edit-save]').click();
+		await expect(form.locator('[data-doc-edit-error]')).toHaveText('Please give the document a name.');
+		await form.locator('[data-doc-edit-cancel]').click();
+		await expect(form).toHaveCount(0);
+		await expect(row).toContainText('Prescription, October visit');
+	});
+
+	test('a new name, a new kind and a new file are saved, shown in the list and in the notification, and kept after a reload', async ({ page }) => {
+		const row = page.locator('[data-document-row]', { hasText: 'Prescription, October visit' });
+		await row.locator('[data-doc-update]').click();
+		const form = row.locator('[data-doc-edit]');
+		await form.locator('[data-doc-edit-name]').fill('Prescription, November visit');
+		await form.locator('[data-doc-edit-type]').selectOption('report');
+		await form.locator('[data-doc-edit-file]').setInputFiles({ name: 'november.png', mimeType: 'image/png', buffer: PNG });
+		await expect(form.locator('[data-doc-edit-chosen]')).toContainText('november.png');
+		await form.locator('[data-doc-edit-save]').click();
+
+		await expect(page.locator('[data-doc-updated]')).toBeVisible();
+		const updated = page.locator('[data-document-row]', { hasText: 'Prescription, November visit' });
+		await expect(updated).toHaveCount(1);
+		await expect(updated.locator('[data-doc-type]')).toHaveText('Medical report');
+		await expect(page.getByText('Prescription, October visit')).toHaveCount(0);
+
+		await tab(page, 'notifications').click();
+		await expect(page.locator('[data-notification]', { hasText: 'Prescription, November visit' })).toHaveCount(1);
+
+		await page.reload();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await tab(page, 'documents').click();
+		await expect(page.locator('[data-document-row]', { hasText: 'Prescription, November visit' })).toHaveCount(1);
+	});
+
+	test('a file that is not allowed is refused in the form', async ({ page }) => {
+		const row = page.locator('[data-document-row]').first();
+		await row.locator('[data-doc-update]').click();
+		await row.locator('[data-doc-edit-file]').setInputFiles({ name: 'virus.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('MZ') });
+		await expect(row.locator('[data-doc-edit-error]')).not.toHaveText('');
+	});
+});
+
+test.describe('toasts on the patient dashboard', () => {
+	test('upload, update and delete each show a toast that can be closed and goes away by itself', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		const toast = page.locator('[data-toast]');
+
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('Toast scan');
+		await page.locator('[data-upload-submit]').click();
+		await expect(toast).toHaveText(/Uploaded. The doctor has been told./);
+		await expect(toast).toHaveAttribute('data-toast', 'success');
+		await toast.locator('[data-toast-close]').click();
+		await expect(toast).toHaveCount(0);
+		await page.locator('[data-doc-preview-close]').click();
+
+		const row = page.locator('[data-document-row]', { hasText: 'Toast scan' });
+		await row.locator('[data-doc-update]').click();
+		await row.locator('[data-doc-edit-name]').fill('Toast scan two');
+		await row.locator('[data-doc-edit-save]').click();
+		await expect(toast).toHaveText(/The document was updated./);
+
+		await page.locator('[data-document-row]', { hasText: 'Toast scan two' }).locator('[data-doc-delete]').click();
+		await page.locator('dialog[data-confirm-name="document"] [data-confirm-yes]').click();
+		await expect(toast.filter({ hasText: 'The document was deleted.' })).toBeVisible();
+		// by itself, after a few seconds
+		await expect(toast).toHaveCount(0, { timeout: 8000 });
+	});
+
+	test('the toast and its close button are Bangla on the Bangla dashboard', async ({ page }) => {
+		await signInAsPatient(page, '/login?lang=bn');
+		await tab(page, 'documents').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-toast]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-toast-close]')).toHaveText(/[ঀ-৿]/);
+	});
+});
+
 test.describe('notifications', () => {
 	test.beforeEach(async ({ page }) => {
 		await signInAsPatient(page);

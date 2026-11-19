@@ -11,7 +11,7 @@
 	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
-	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, type PortalData } from '../../lib/portal/store';
+	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -170,7 +170,7 @@
 		</section>
 
 		<section data-portal-section="documents" hidden={active !== 'documents'}>
-			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onPreview={(id) => (previewId = id)} />
+			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onUpdate={(id, changes) => update(updateDocument(data, id, changes))} onPreview={(id) => (previewId = id)} />
 		</section>
 
 		<section data-portal-section="notifications" hidden={active !== 'notifications'}>

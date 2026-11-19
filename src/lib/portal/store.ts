@@ -60,6 +60,23 @@ export const removeDocument = (data: PortalData, id: string): PortalData => ({
 	notifications: data.notifications.filter((item) => item.documentId !== id),
 });
 
+/** What can be changed on a document after it is uploaded. A new file brings its own name, kind, size and (when small) data. */
+export type DocumentChanges = Partial<Pick<PatientDocument, 'name' | 'type' | 'fileName' | 'mime' | 'size' | 'uploadedAt' | 'dataUrl'>>;
+
+/** One document changed: the patient's own words for it, and the notifications about it follow its new name. */
+export function updateDocument(data: PortalData, id: string, changes: DocumentChanges): PortalData {
+	return {
+		...data,
+		documents: data.documents.map((doc) => {
+			if (doc.id !== id) return doc;
+			const next = { ...doc, ...changes };
+			if ('dataUrl' in changes && changes.dataUrl === undefined) delete next.dataUrl;
+			return next;
+		}),
+		notifications: changes.name === undefined ? data.notifications : data.notifications.map((item) => (item.documentId === id ? { ...item, documentName: changes.name } : item)),
+	};
+}
+
 /** The words of each sample item, by its id, as they are called in the dashboard text. */
 const SAMPLE_WORDS = {
 	'doc-sample-rx': 'sample.doc.rx',
@@ -67,6 +84,10 @@ const SAMPLE_WORDS = {
 	'msg-sample-1': 'sample.msg.1',
 	'msg-sample-2': 'sample.msg.2',
 } as const;
+
+/** The stored name of each sample document: only a sample that still has it is shown in the page's language; a renamed one keeps the patient's name. */
+const STOCK_NAMES = new Map(SAMPLE_PORTAL.documents.map((doc) => [doc.id, doc.name]));
+const isStock = (id: string | undefined, name: string | undefined): boolean => id !== undefined && STOCK_NAMES.get(id) === name;
 
 const sampleWords = (text: PortalText, id: string | undefined): string | undefined => {
 	const key = id === undefined ? undefined : SAMPLE_WORDS[id as keyof typeof SAMPLE_WORDS];
@@ -79,8 +100,8 @@ const sampleWords = (text: PortalText, id: string | undefined): string | undefin
  */
 export const localizeSample = (data: PortalData, text: PortalText): PortalData => ({
 	...data,
-	documents: data.documents.map((doc) => ({ ...doc, name: sampleWords(text, doc.id) ?? doc.name })),
-	notifications: data.notifications.map((item) => ({ ...item, documentName: sampleWords(text, item.documentId) ?? item.documentName })),
+	documents: data.documents.map((doc) => ({ ...doc, name: (isStock(doc.id, doc.name) ? sampleWords(text, doc.id) : undefined) ?? doc.name })),
+	notifications: data.notifications.map((item) => ({ ...item, documentName: (isStock(item.documentId, item.documentName) ? sampleWords(text, item.documentId) : undefined) ?? item.documentName })),
 	messages: data.messages.map((message) => ({ ...message, text: sampleWords(text, message.id) ?? message.text })),
 });
 

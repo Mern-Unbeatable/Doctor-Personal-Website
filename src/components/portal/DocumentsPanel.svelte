@@ -4,6 +4,8 @@
 	import { deleteFile, getFile, putFile } from '../../lib/portal/file-store';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
+	import type { DocumentChanges } from '../../lib/portal/store';
+	import { showToast } from '../../lib/ui/toast';
 
 	interface Props {
 		text: PortalText;
@@ -17,10 +19,12 @@
 		onUpload?: (doc: PatientDocument) => void;
 		/** Only the patient can delete. */
 		onDelete?: (id: string) => void;
+		/** Only the patient can change a document: its name, its kind, or the file itself. */
+		onUpdate?: (id: string, changes: DocumentChanges) => void;
 		onPreview?: (id: string | null) => void;
 	}
 
-	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onPreview }: Props = $props();
+	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview }: Props = $props();
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
@@ -47,6 +51,7 @@
 		forget(id);
 		deletingId = null;
 		deleted = true;
+		showToast(text['doc.deleted']);
 	}
 
 	/** Bigger files are kept as files; each one opens from a temporary address made from the stored copy. */
@@ -88,14 +93,20 @@
 		}
 	}
 
+	/** Why a file cannot be used, in words; empty when it can. */
+	async function problemWith(file: File): Promise<string> {
+		const check = validateFile(file);
+		const problem: FileCheck = check.ok && !(await looksReal(file)) ? { ok: false, reason: 'damaged' } : check;
+		return problem.ok ? '' : problemText(problem);
+	}
+
 	async function choose(file: File | undefined) {
 		success = false;
 		if (!file) return;
-		const check = validateFile(file);
-		const problem: FileCheck = check.ok && !(await looksReal(file)) ? { ok: false, reason: 'damaged' } : check;
-		if (!problem.ok) {
+		const problem = await problemWith(file);
+		if (problem) {
 			chosen = null;
-			error = problemText(problem);
+			error = problem;
 			return;
 		}
 		error = '';
@@ -134,6 +145,59 @@
 		name = '';
 		error = '';
 		success = true;
+		showToast(text['doc.upload.success']);
+	}
+
+	/** The document being updated, and what the form holds so far. */
+	let editingId = $state<string | null>(null);
+	let editName = $state('');
+	let editType = $state<DocumentType>('document');
+	let editFile = $state<File | null>(null);
+	let editError = $state('');
+	let updated = $state(false);
+
+	function startEdit(doc: PatientDocument) {
+		editingId = doc.id;
+		editName = doc.name;
+		editType = doc.type;
+		editFile = null;
+		editError = '';
+		updated = false;
+	}
+
+	async function pickEditFile(file: File | undefined) {
+		if (!file) return;
+		const problem = await problemWith(file);
+		editError = problem;
+		editFile = problem ? null : file;
+	}
+
+	async function saveEdit(event: SubmitEvent) {
+		event.preventDefault();
+		const id = editingId;
+		const name = editName.trim();
+		if (!id) return;
+		if (!name) {
+			editError = text['doc.update.noName'];
+			return;
+		}
+		const changes: DocumentChanges = { name, type: editType };
+		if (editFile) {
+			const file = editFile;
+			const dataUrl = await readAsDataUrl(file);
+			Object.assign(changes, { fileName: file.name, mime: file.type, size: file.size, uploadedAt: Date.now(), dataUrl });
+			forget(id);
+			if (dataUrl) void deleteFile(id);
+			else {
+				await putFile(id, file);
+				fileUrls = { ...fileUrls, [id]: URL.createObjectURL(file) };
+				asked.add(id);
+			}
+		}
+		onUpdate?.(id, changes);
+		editingId = null;
+		updated = true;
+		showToast(text['doc.update.done']);
 	}
 
 	const ZOOM_STEPS = [50, 75, 100, 125, 150, 200];
@@ -230,6 +294,7 @@
 
 	<section class="flex min-w-0 flex-col gap-3" aria-label={text['doc.list.title']}>
 		<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['doc.list.title']}</h2>
+		{#if updated}<p data-doc-updated role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.update.done']}</p>{/if}
 		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
 		<ul class="m-0 grid list-none gap-3 p-0">
 			{#each sorted as doc (doc.id)}
@@ -243,6 +308,9 @@
 						{#if mode === 'doctor'}<span class="wrap-break-word font-body text-sm text-muted">{fillTemplate(text['doc.by'], { patient: doc.patient })}</span>{/if}
 					</div>
 					<div class="flex flex-wrap gap-2">
+						{#if mode === 'patient' && onUpdate}
+							<button type="button" data-doc-update aria-expanded={editingId === doc.id} onclick={() => (editingId === doc.id ? (editingId = null) : startEdit(doc))} class={BUTTON}>{text['doc.update']}</button>
+						{/if}
 						<button type="button" data-doc-view onclick={() => onPreview?.(previewId === doc.id ? null : doc.id)} aria-expanded={previewId === doc.id} class={BUTTON}>{text['doc.view']}</button>
 						{#if doc.dataUrl}
 							<a data-doc-download href={doc.dataUrl} download={doc.fileName} class={BUTTON}>{text['doc.download']}</a>
@@ -251,6 +319,38 @@
 							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false), (askOpen = true))} class={DANGER}>{text['doc.delete']}</button>
 						{/if}
 					</div>
+					{#if editingId === doc.id}
+						<form data-doc-edit onsubmit={saveEdit} novalidate class="flex flex-col gap-4 rounded-xl border border-card-border/50 bg-mist/40 p-4 sm:col-span-2">
+							<h3 class="m-0 font-display text-base font-semibold text-ink">{text['doc.update.title']}</h3>
+							<div class="grid gap-4 md:grid-cols-2">
+								<label class="flex flex-col gap-1.5">
+									<span class="font-body text-sm font-medium text-ink">{text['doc.upload.name']}</span>
+									<input data-doc-edit-name bind:value={editName} autocomplete="off" class={FIELD} />
+								</label>
+								<label class="flex flex-col gap-1.5">
+									<span class="font-body text-sm font-medium text-ink">{text['doc.upload.type']}</span>
+									<select data-doc-edit-type bind:value={editType} class={FIELD}>
+										{#each DOCUMENT_TYPES as option (option)}
+											<option value={option}>{text[`doc.type.${option}`]}</option>
+										{/each}
+									</select>
+								</label>
+							</div>
+							<div class="flex flex-col gap-1.5">
+								<span class="font-body text-sm font-medium text-ink">{text['doc.update.file']}</span>
+								<label class="flex flex-wrap items-center gap-3 font-body text-sm text-muted">
+									<span class={BUTTON}>{text['doc.upload.browse']}</span>
+									<span data-doc-edit-chosen class="min-w-0 wrap-break-word">{editFile ? `${fillTemplate(text['doc.upload.chosen'], { name: editFile.name })} (${formatSize(editFile.size)})` : fillTemplate(text['doc.update.keep'], { file: doc.fileName })}</span>
+									<input data-doc-edit-file type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => pickEditFile(event.currentTarget.files?.[0])} class="sr-only" />
+								</label>
+							</div>
+							{#if editError}<p data-doc-edit-error role="alert" class="m-0 font-body text-sm font-medium text-ink">{editError}</p>{/if}
+							<div class="flex flex-wrap gap-2">
+								<button type="submit" data-doc-edit-save class={PRIMARY}>{text['doc.update.save']}</button>
+								<button type="button" data-doc-edit-cancel onclick={() => (editingId = null)} class={BUTTON}>{text['doc.update.cancel']}</button>
+							</div>
+						</form>
+					{/if}
 				</li>
 			{:else}
 				<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">{text['doc.list.empty']}</li>

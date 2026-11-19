@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
 import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, removeCall, removeMessage, sendMessage, startCall, toggleCamera, toggleMic } from './call';
-import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, type StorageLike } from './store';
+import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type StorageLike } from './store';
 import { PORTAL_BN } from '../i18n/bn/portal';
 import { PORTAL_EN } from './text';
 import { resolveStaff } from '../staff/access';
@@ -214,6 +214,39 @@ describe('deleting a document', () => {
 		expect(next.notifications).toEqual(SAMPLE_PORTAL.notifications);
 		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
 		expect(removeDocument(SAMPLE_PORTAL, 'nope')).toEqual(SAMPLE_PORTAL);
+	});
+});
+
+describe('updating a document', () => {
+	const rx = SAMPLE_PORTAL.documents[0]!;
+
+	test('a new name and kind change that document and the notifications about it, and nothing else', () => {
+		const next = updateDocument(SAMPLE_PORTAL, rx.id, { name: 'Prescription, November visit', type: 'report' });
+		expect(next.documents[0]).toMatchObject({ id: rx.id, name: 'Prescription, November visit', type: 'report', fileName: rx.fileName, size: rx.size });
+		expect(next.documents[1]).toEqual(SAMPLE_PORTAL.documents[1]);
+		expect(next.notifications.find((item) => item.documentId === rx.id)?.documentName).toBe('Prescription, November visit');
+		expect(next.notifications.find((item) => item.documentId !== rx.id)).toEqual(SAMPLE_PORTAL.notifications.find((item) => item.documentId !== rx.id));
+		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
+	});
+
+	test('a new file brings its own file facts, and a file too big to keep inside drops the old data address', () => {
+		const withData = updateDocument(SAMPLE_PORTAL, rx.id, { dataUrl: 'data:old' });
+		const next = updateDocument(withData, rx.id, { fileName: 'new.pdf', mime: 'application/pdf', size: 9000, dataUrl: undefined });
+		expect(next.documents[0]).toMatchObject({ fileName: 'new.pdf', size: 9000 });
+		expect('dataUrl' in next.documents[0]!).toBe(false);
+	});
+
+	test('an unknown id changes nothing, and the original is not touched', () => {
+		expect(updateDocument(SAMPLE_PORTAL, 'nope', { name: 'x' })).toEqual(SAMPLE_PORTAL);
+		updateDocument(SAMPLE_PORTAL, rx.id, { name: 'changed' });
+		expect(SAMPLE_PORTAL.documents[0]!.name).toBe(rx.name);
+	});
+
+	test('in Bangla a renamed sample keeps the name the patient gave it, an untouched one is still Bangla', () => {
+		const bangla = localizeSample(updateDocument(SAMPLE_PORTAL, rx.id, { name: 'My own name' }), PORTAL_BN);
+		expect(bangla.documents[0]!.name).toBe('My own name');
+		expect(bangla.notifications.find((item) => item.documentId === rx.id)?.documentName).toBe('My own name');
+		expect(bangla.documents[1]!.name).toBe(PORTAL_BN['sample.doc.lab']);
 	});
 });
 

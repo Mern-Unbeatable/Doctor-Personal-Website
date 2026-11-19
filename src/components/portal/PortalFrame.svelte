@@ -6,6 +6,7 @@
 	import { clearPhoto, loadPhoto, photoProblem, savePhoto, squarePhoto } from '../../lib/portal/photo';
 	import type { NavItem } from '../../lib/portal/nav';
 	import type { PortalText } from '../../lib/portal/text';
+	import Toaster from '../ui/Toaster.svelte';
 
 	/**
 	 * The frame of the patient and compounder dashboards, drawn like the doctor dashboard: a white sidebar with the
@@ -226,3 +227,5 @@
 		</div>
 	</main>
 </div>
+
+<Toaster closeLabel={text['toast.close']} />
