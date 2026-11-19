@@ -30,6 +30,8 @@ export const markRead = (list: readonly PortalNotification[], id: string): Porta
 export const markAllRead = (list: readonly PortalNotification[], audience: Audience): PortalNotification[] =>
 	list.map((item) => (item.for === audience ? { ...item, read: true } : item));
 
+export const removeNotification = (list: readonly PortalNotification[], id: string): PortalNotification[] => list.filter((item) => item.id !== id);
+
 export const unreadCount = (list: readonly PortalNotification[], audience: Audience): number => list.filter((item) => item.for === audience && !item.read).length;
 
 export const sortNotifications = (list: readonly PortalNotification[]): PortalNotification[] => [...list].sort((a, b) => b.at - a.at);

@@ -12,9 +12,12 @@
 		cancelLabel?: string;
 		onconfirm?: () => void;
 		oncancel?: () => void;
+		/** Tells popups apart when one page holds several (tests and scripts can find this one). */
+		name?: string;
 	}
 
-	let { open = $bindable(false), title = 'Delete?', message = '', confirmLabel = 'Delete', cancelLabel = 'Cancel', onconfirm, oncancel }: Props = $props();
+	let { open = $bindable(false), title = 'Delete?', message = '', confirmLabel = 'Delete', cancelLabel = 'Cancel', onconfirm, oncancel, name = undefined }: Props = $props();
+	const uid = $props.id();
 
 	let dialog = $state<HTMLDialogElement>();
 
@@ -38,8 +41,9 @@
 <dialog
 	bind:this={dialog}
 	data-confirm-dialog
-	aria-labelledby="confirm-title"
-	aria-describedby="confirm-message"
+	data-confirm-name={name}
+	aria-labelledby="{uid}-title"
+	aria-describedby="{uid}-message"
 	{onclose}
 	class="m-auto w-[min(92vw,26rem)] rounded-3xl border-0 bg-surface p-0 text-ink shadow-[0_24px_60px_rgb(20_20_20/0.3)] backdrop:bg-ink/50 backdrop:backdrop-blur-[2px]"
 >
@@ -49,8 +53,8 @@
 				<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"></path>
 			</svg>
 		</span>
-		<h2 id="confirm-title" data-confirm-title class="m-0 font-display text-xl font-semibold">{title}</h2>
-		<p id="confirm-message" data-confirm-message class="m-0 text-sm leading-relaxed text-muted">{message}</p>
+		<h2 id="{uid}-title" data-confirm-title class="m-0 font-display text-xl font-semibold">{title}</h2>
+		<p id="{uid}-message" data-confirm-message class="m-0 text-sm leading-relaxed text-muted">{message}</p>
 	</div>
 	<div class="flex justify-end gap-3 border-t border-line px-6 py-4">
 		<button

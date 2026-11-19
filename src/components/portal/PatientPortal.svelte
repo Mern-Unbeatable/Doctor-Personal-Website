@@ -10,7 +10,7 @@
 	import type { Locale } from '../../lib/i18n/locale';
 	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
-	import { markAllRead, markRead, unreadCount } from '../../lib/portal/notifications';
+	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import type { PortalText } from '../../lib/portal/text';
@@ -181,6 +181,7 @@
 				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
 				onViewDocument={viewDocument}
+					onDelete={(id) => update({ ...data, notifications: removeNotification(data.notifications, id) })}
 			/>
 		</section>
 

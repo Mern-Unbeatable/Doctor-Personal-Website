@@ -167,7 +167,7 @@ test.describe('documents', () => {
 		expect(await row.locator('[data-doc-delete]').evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
 
 		await row.locator('[data-doc-delete]').click();
-		const popup = page.locator('dialog[data-confirm-dialog]');
+		const popup = page.locator('dialog[data-confirm-name="document"]');
 		await expect(popup).toBeVisible();
 		// it fades and rises in rather than snapping: the open state is reached by a timed transition
 		expect(await popup.evaluate((el) => getComputedStyle(el).transitionDuration)).toContain('0.22s');
@@ -199,7 +199,7 @@ test.describe('documents', () => {
 		await expect(page.locator('[data-doc-preview]')).toBeVisible();
 		await page.locator('[data-doc-preview-close]').click();
 		await page.locator('[data-document-row]').first().locator('[data-doc-delete]').click();
-		await page.locator('dialog[data-confirm-dialog] [data-confirm-yes]').click();
+		await page.locator('dialog[data-confirm-name="document"] [data-confirm-yes]').click();
 		await expect(page.locator('[data-document-row]')).toHaveCount(1);
 	});
 
@@ -277,6 +277,40 @@ test.describe('notifications', () => {
 		await page.locator('[data-notification-view]').first().click();
 		await expect(section(page, 'documents')).toBeVisible();
 		await expect(page.locator('[data-doc-preview]')).toBeVisible();
+	});
+});
+
+test.describe('deleting a notification', () => {
+	test('Delete asks first in the shared popup; Keep it changes nothing, Yes removes it for good, and the badge follows', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'notifications').click();
+		const items = page.locator('[data-notification]');
+		const before = await items.count();
+		expect(before).toBeGreaterThan(0);
+		const unreadBefore = await page.locator('[data-notification][data-read="false"]').count();
+		const popup = page.locator('dialog[data-confirm-name="notification"]');
+
+		await items.first().locator('[data-notification-delete]').click();
+		await expect(popup).toBeVisible();
+		await expect(popup.locator('[data-confirm-title]')).toHaveText('Delete this notification?');
+		await popup.locator('[data-confirm-no]').click();
+		await expect(popup).toBeHidden();
+		await expect(items).toHaveCount(before);
+
+		// the unread one (the only one to start with): after it is deleted the badge goes and the list says it is empty
+		const unread = page.locator('[data-notification][data-read="false"]').first();
+		await unread.locator('[data-notification-delete]').click();
+		await popup.locator('[data-confirm-yes]').click();
+		await expect(popup).toBeHidden();
+		await expect(items).toHaveCount(before - 1);
+		await expect(page.locator('[data-notification][data-read="false"]')).toHaveCount(unreadBefore - 1);
+		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveCount(0);
+		await expect(page.getByText('No notifications.')).toBeVisible();
+
+		await page.reload();
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await tab(page, 'notifications').click();
+		await expect(items).toHaveCount(before - 1);
 	});
 });
 

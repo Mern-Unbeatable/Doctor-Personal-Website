@@ -2,6 +2,7 @@
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { sortNotifications, unreadCount, type Audience, type PortalNotification } from '../../lib/portal/notifications';
 	import type { PortalText } from '../../lib/portal/text';
+	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
 	interface Props {
 		text: PortalText;
@@ -11,15 +12,21 @@
 		onMarkRead: (id: string) => void;
 		onMarkAll: () => void;
 		onViewDocument: (documentId: string) => void;
+		/** When given, each notification can be deleted (after an "are you sure?"). */
+		onDelete?: (id: string) => void;
 	}
 
-	let { text, audience, notifications, onMarkRead, onMarkAll, onViewDocument }: Props = $props();
+	let { text, audience, notifications, onMarkRead, onMarkAll, onViewDocument, onDelete }: Props = $props();
 
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3 py-1.5 font-body text-sm font-medium text-brand transition hover:bg-mist/60';
 
 	const mine = $derived(sortNotifications(notifications.filter((item) => item.for === audience)));
 	const unread = $derived(unreadCount(notifications, audience));
 	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+
+	const DANGER = 'cursor-pointer rounded-lg border border-red-300 bg-transparent px-3 py-1.5 font-body text-sm font-medium text-red-700 transition hover:bg-red-50';
+	let deletingId = $state<string | null>(null);
+	let askOpen = $state(false);
 
 	const sentence = (item: PortalNotification) =>
 		fillTemplate(text[`ntf.text.${item.kind}.${audience}`], { name: item.documentName ?? '', patient: item.patient ?? '' });
@@ -47,6 +54,9 @@
 					{#if !item.read}
 						<button type="button" data-notification-mark onclick={() => onMarkRead(item.id)} class={BUTTON}>{text['ntf.markRead']}</button>
 					{/if}
+						{#if onDelete}
+							<button type="button" data-notification-delete onclick={() => ((deletingId = item.id), (askOpen = true))} class={DANGER}>{text['ntf.delete']}</button>
+						{/if}
 				</div>
 			</li>
 		{:else}
@@ -54,3 +64,16 @@
 		{/each}
 	</ul>
 </section>
+
+{#if onDelete}
+	<ConfirmModal
+		name="notification"
+		bind:open={askOpen}
+		title={text['ntf.delete.title']}
+		message={text['ntf.delete.message']}
+		confirmLabel={text['ntf.delete.confirm']}
+		cancelLabel={text['ntf.delete.cancel']}
+		onconfirm={() => deletingId && onDelete(deletingId)}
+		oncancel={() => (deletingId = null)}
+	/>
+{/if}

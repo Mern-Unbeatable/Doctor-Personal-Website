@@ -259,6 +259,7 @@
 	</section>
 
 	<ConfirmModal
+		name="document"
 		bind:open={askOpen}
 		title={text['doc.delete.title']}
 		message={fillTemplate(text['doc.delete.message'], { name: deletingDoc?.name ?? '' })}
