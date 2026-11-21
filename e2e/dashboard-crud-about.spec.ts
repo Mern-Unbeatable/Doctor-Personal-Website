@@ -42,22 +42,58 @@ test.describe('About page in the dashboard', () => {
 	test('is in the Website menu and has a section for every part of the About page', async ({ page }) => {
 		await signIn(page);
 		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'About Page', exact: true }).click();
-		await expect(page).toHaveURL(/\/dashboard\/about$/);
+		await expect(page).toHaveURL(/\/dashboard\/about(\?section=hero)?$/);
 		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('About Page');
-		for (const title of ['Top of the page', 'Education and credentials', 'Areas of expertise', 'Why choose me', 'Treatment approach']) await expect(section(page, title)).toBeVisible();
+		// one section at a time, from a list; the first one is open
+		await expect(section(page, 'Top of the page')).toBeVisible();
+		await expect(section(page, 'Education and credentials')).toBeHidden();
+		await page.locator('[data-section-select]').selectOption('all');
+		for (const title of ['Top of the page', 'Education and credentials', 'Areas of expertise', 'Why choose me', 'Treatment approach', 'Where I see patients']) await expect(section(page, title)).toBeVisible();
 		await expect(input(section(page, 'Top of the page'), 'title')).toHaveValue('About');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Save About page' })).toBeVisible();
 	});
 
-	test('it needs the doctor to sign in', async ({ page }) => {
+	test('a Section list shows one part at a time, Previous and Next step through, and the address remembers it', async ({ page }) => {
+		await signIn(page);
 		await page.goto('/dashboard/about');
+		const select = page.locator('[data-section-select]');
+		const titles = ['Top of the page', 'Education and credentials', 'Areas of expertise', 'Why choose me', 'Treatment approach', 'Where I see patients'];
+		await expect(select.locator('option')).toHaveText([...titles.map((title, index) => `${index + 1}. ${title}`), 'All sections']);
+		await expect(select).toHaveValue('hero');
+		await expect(page.locator('[data-section-prev]')).toBeDisabled();
+		await expect(page.locator('[data-chambers-note]')).toBeHidden();
+
+		await page.locator('[data-section-next]').click();
+		await expect(select).toHaveValue('education');
+		await expect(section(page, 'Education and credentials')).toBeVisible();
+		await expect(section(page, 'Top of the page')).toBeHidden();
+		await expect(page).toHaveURL(/section=education/);
+		await expect(page.locator('[data-language-tab="bn"]')).toHaveAttribute('href', /section=education/);
+
+		await select.selectOption('chambers');
+		await expect(section(page, 'Where I see patients')).toBeVisible();
+		await expect(page.locator('[data-chambers-note]')).toBeVisible();
+		await expect(page.locator('[data-section-next]')).toBeDisabled();
+		await page.locator('[data-section-prev]').click();
+		await expect(select).toHaveValue('approach');
+
+		await page.reload();
+		await expect(select).toHaveValue('approach');
+		await expect(section(page, 'Treatment approach')).toBeVisible();
+		await expect(section(page, 'Top of the page')).toBeHidden();
+		await page.goto('/dashboard/about?section=nonsense');
+		await expect(select).toHaveValue('hero');
+	});
+
+	test('it needs the doctor to sign in', async ({ page }) => {
+		await page.goto('/dashboard/about?section=all');
 		await expect(page).toHaveURL(/\/login$/);
 	});
 
 	test('a change in every section shows on the About page, and the Bangla page keeps its Bangla', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/about');
+		await page.goto('/dashboard/about?section=all');
 		const hero = section(page, 'Top of the page');
 		await input(hero, 'title').fill(`About ${MARK}`);
 		await input(hero, 'intro').fill(`${MARK} first paragraph about the doctor.`);
@@ -95,7 +131,7 @@ test.describe('About page in the dashboard', () => {
 
 	test('the Bangla tab changes the Bangla page only', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/about?lang=bn');
+		await page.goto('/dashboard/about?lang=bn&section=all');
 		await expect(page.locator('[data-bangla-note]')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Save Bangla version' })).toBeVisible();
 		const hero = section(page, 'Top of the page');
@@ -113,7 +149,7 @@ test.describe('About page in the dashboard', () => {
 
 	test('a section can be left without its required text: the form says so and saves nothing', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/about');
+		await page.goto('/dashboard/about?section=all');
 		await input(section(page, 'Top of the page'), 'title').fill('');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-field][data-key="title"] [data-error], [data-field-error]').first()).toBeVisible();
@@ -125,7 +161,7 @@ test.describe('About page in the dashboard', () => {
 		await signIn(page);
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 900 });
-			await page.goto('/dashboard/about');
+			await page.goto('/dashboard/about?section=all');
 			expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `${width}px`).toBe(false);
 		}
 	});
@@ -167,7 +203,7 @@ test.describe('the chamber cards are changed and uploaded from the dashboard', (
 
 	test('the online card has its own title, second line and photo, edited on the About page', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/about');
+		await page.goto('/dashboard/about?section=chambers');
 		await expect(page.locator('[data-chambers-note]')).toContainText('Chambers');
 		const box = section(page, 'Where I see patients');
 		await input(box, 'onlineTitle').fill(`Video visit ${MARK}`);

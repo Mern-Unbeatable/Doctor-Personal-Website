@@ -3,6 +3,7 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import ContentForm from '../../components/dashboard/ContentForm.astro';
 import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
+import SectionPicker from '../../components/dashboard/SectionPicker.astro';
 import type { AboutPage } from '../../lib/about/page';
 import { ABOUT_BN_FIELDS, ABOUT_FIELDS } from '../../lib/dashboard/admin-config';
 import { shapeTranslation } from '../../lib/dashboard/schema';
@@ -15,6 +16,10 @@ const about = await readFresh<AboutPage>('about');
 const canEdit = editingEnabled();
 const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
 const { bn: _bn, ...english } = about;
+// One section at a time, picked from the list. The first one opens unless the address says another (?section=).
+const sections = ABOUT_FIELDS.map((field) => ({ key: field.key, label: field.label }));
+const requested = Astro.url.searchParams.get('section') ?? '';
+const section = requested === 'all' || sections.some((item) => item.key === requested) ? requested : (sections[0]?.key ?? 'all');
 ---
 
 <DashboardLayout title={`About Page | ${SITE_BRAND}`}>
@@ -31,7 +36,12 @@ const { bn: _bn, ...english } = about;
 		) : null
 	}
 
-	<LanguageTabs href="/dashboard/about" current={language} />
+	<div class="flex flex-wrap items-start gap-x-4">
+		<LanguageTabs href="/dashboard/about" current={language} />
+		<div class="min-w-0 flex-1 basis-full sm:basis-96">
+			<SectionPicker sections={sections} current={section} />
+		</div>
+	</div>
 	{
 		language === 'bn' ? (
 			<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
@@ -43,7 +53,7 @@ const { bn: _bn, ...english } = about;
 
 	{
 		language === 'en' ? (
-			<p data-chambers-note class="mb-5 max-w-3xl rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+			<p data-chambers-note data-section-note="chambers" hidden={section !== 'chambers' && section !== 'all'} class="mb-5 max-w-3xl rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
 				The cards under "Where I see patients" are made from your <a href="/dashboard/chambers" class="font-medium text-brand underline">Chambers</a> (name, address,
 				fee, weekly hours and a photo) and from the online fee and hours in <a href="/dashboard/settings" class="font-medium text-brand underline">Settings</a>.
 				Add, change or upload there and the cards update at once on this page and on the booking page.
@@ -65,6 +75,7 @@ const { bn: _bn, ...english } = about;
 					savedMessage="Bangla version saved."
 					submitLabel="Save Bangla version"
 					disabled={!canEdit}
+					visiblePart={section}
 				/>
 			) : (
 				<ContentForm
@@ -76,6 +87,7 @@ const { bn: _bn, ...english } = about;
 					savedMessage="About page saved."
 					submitLabel="Save About page"
 					disabled={!canEdit}
+					visiblePart={section}
 				/>
 			)
 		}
