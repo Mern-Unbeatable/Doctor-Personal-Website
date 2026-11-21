@@ -15,6 +15,7 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	about: ['about'],
 	patients: ['patients'],
 	'patient-care': ['patients'],
+	notifications: ['patients'],
 	blog: ['blog'],
 	'case-studies': ['website'],
 	services: ['website'],

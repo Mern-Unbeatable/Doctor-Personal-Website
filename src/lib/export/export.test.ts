@@ -82,6 +82,9 @@ describe('patient exports', () => {
 		expect(text).toContain('(Stacy Mitchell) Tj');
 		expect(text).toContain('(34 years, Female) Tj');
 		expect(text).toContain('(Type 2 diabetes) Tj');
+		// brackets are written with a backslash in front of them in a PDF
+		expect(text).toContain(String.raw`(Offline \(chamber\)) Tj`);
+		expect(asText(patientRecordPdf(patient({ visitType: 'online' }), 'Dr. Thomas', NOW))).toContain(String.raw`(Online \(video\)) Tj`);
 		expect(text).toContain('(Needs a check in March.) Tj');
 		expect(text).toContain('(-) Tj');
 		expect(asText(patientRecordPdf(patient(), 'Dr. Thomas', NOW))).toContain('(No notes.) Tj');

@@ -271,3 +271,21 @@ dialog[data-confirm-dialog][open]::backdrop {
 		transition-duration: 0.01ms;
 	}
 }
+
+/*
+ * The doctor and compounder menu has many items. On a short window (860px tall or less, the phone menu among them)
+ * the small gaps between the items are taken out, so every item and Log out stay in view without scrolling. The
+ * patient sidebar does the same, so the two sidebars keep matching.
+ */
+@media (max-height: 860px) {
+	[data-dashboard-nav],
+	[data-dashboard-nav] > div {
+		gap: 0;
+	}
+}
+
+@media (max-height: 860px) and (min-width: 64rem) {
+	[data-portal-sidebar] nav ul {
+		gap: 0;
+	}
+}

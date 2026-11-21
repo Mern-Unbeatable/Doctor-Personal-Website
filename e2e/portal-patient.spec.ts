@@ -251,8 +251,26 @@ test.describe('documents', () => {
 		await expect(page.locator('[data-document-row]')).toHaveCount(2);
 	});
 
+	test('the example documents open and download as a small PDF', async ({ page }) => {
+		const row = page.locator('[data-document-row]').first();
+		await expect(row.locator('[data-doc-download]')).toBeVisible();
+		await row.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview] object')).toBeVisible();
+		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview');
+	});
+
 	test('a file with no kept preview says so', async ({ page }) => {
-		await page.locator('[data-document-row]').first().locator('[data-doc-view]').click();
+		// a document saved without its file, as the demonstration can leave it when the browser cleared its file storage
+		await page.evaluate(() => {
+			const key = 'mock-portal-data';
+			const data = JSON.parse(localStorage.getItem(key) ?? 'null') ?? { documents: [], notifications: [], messages: [], calls: [] };
+			data.documents.unshift({ id: 'doc-missing-file', name: 'Lost scan', type: 'document', fileName: 'lost.pdf', mime: 'application/pdf', size: 2048, uploadedAt: Date.now(), patient: '+8801680092067' });
+			localStorage.setItem(key, JSON.stringify(data));
+		});
+		await page.reload();
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		await tab(page, 'documents').click();
+		await page.locator('[data-document-row]', { hasText: 'Lost scan' }).locator('[data-doc-view]').click();
 		await expect(page.locator('[data-doc-preview]')).toContainText('No preview');
 	});
 });
@@ -583,15 +601,20 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-upload-zone]')).toHaveCount(0);
 		await expect(page.locator('[data-doc-delete]')).toHaveCount(0);
 
-		await page.locator('[data-care-tab="notifications"]').click();
+		// the Notifications tab is gone from Patient Care: it is its own item in the menu
+		await expect(page.locator('[data-care-tab="notifications"]')).toHaveCount(0);
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Notifications', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/notifications$/);
+		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('Notifications');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 		const unread = page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' });
 		await expect(unread).toHaveCount(1);
-		await expect(page.locator('[data-care-tab="notifications"] [data-badge]')).not.toHaveCount(0);
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]')).toBeVisible();
 		await unread.locator('[data-notification-mark]').click();
 		await expect(page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' })).toHaveCount(0);
 	});
 
-	test('the doctor menu shows the number of new patient notifications on Patient Care, and it goes when they are read', async ({ page }) => {
+	test('the doctor menu shows the number of new patient notifications on Notifications, and it goes when they are read', async ({ page }) => {
 		await signInAsPatient(page);
 		await tab(page, 'documents').click();
 		await page.locator('[data-upload-input]').setInputFiles({ name: 'lab.png', mimeType: 'image/png', buffer: PNG });
@@ -604,18 +627,17 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.fill('input[name=password]', PASSWORD);
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
-		const badge = page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]');
+		const badge = page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]');
 		await expect(badge).toBeVisible();
 		expect(Number(await badge.textContent())).toBeGreaterThanOrEqual(1);
-		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]', { hasText: 'Patient Care' })).toContainText(/\d/);
+		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]', { hasText: 'Notifications' })).toContainText(/\d/);
 
-		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Patient Care', exact: true }).click();
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Notifications', exact: true }).click();
 		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator('[data-care-tab="notifications"]').click();
 		await page.locator('[data-notifications-mark-all]').click();
-		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]')).toBeHidden();
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]')).toBeHidden();
 		await page.reload();
-		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="patient-care"]')).toBeHidden();
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]')).toBeHidden();
 	});
 
 	test('a big PDF the patient uploaded opens for the doctor too', async ({ page }) => {

@@ -8,7 +8,7 @@ import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
-import { onlineOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
+import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 
 /** Everything the dashboard needs to list, edit, create and delete one kind of record. */
@@ -831,11 +831,20 @@ const patients: AdminConfig<Patient> = {
 		{ key: 'phone', label: 'Phone', type: 'text' },
 		{ key: 'email', label: 'Email', type: 'email' },
 		text('condition', 'Main condition'),
+		{
+			key: 'visitType',
+			label: 'Consultation type',
+			type: 'select',
+			options: [
+				{ value: 'offline', label: 'Offline (visits the chamber)' },
+				{ value: 'online', label: 'Online (video consultation)' },
+			],
+		},
 		{ key: 'visits', label: 'Number of visits', type: 'number', min: 0, max: 999 },
 		{ key: 'lastVisit', label: 'Last visit', type: 'date' },
 		area('notes', 'Notes', { rows: 4 }),
 	],
-	toForm: (p) => ({ ...p }),
+	toForm: (p) => ({ ...p, visitType: visitTypeOf(p) }),
 	fromForm: (v, existing) => ({
 		id: existing?.id ?? newId('pat'),
 		name: asString(v.name),
@@ -844,6 +853,7 @@ const patients: AdminConfig<Patient> = {
 		phone: asString(v.phone),
 		email: asString(v.email),
 		condition: asString(v.condition),
+		visitType: asString(v.visitType) === 'online' ? 'online' : 'offline',
 		notes: asString(v.notes),
 		visits: Number(v.visits) || 0,
 		lastVisit: asString(v.lastVisit),
@@ -1041,6 +1051,6 @@ export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, includesLabel: "What's included:", period: '/visit', cta: { label: 'Book Appointment', href: '/book-appointment' } };
 	if (config.name === 'chambers') return { ...blank, schedule: scheduleToForm({ days: [1, 2, 3, 4, 5], from: '10:00', to: '17:00', slotMinutes: 30 }) };
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
-	if (config.name === 'patients') return { ...blank, gender: 'Female' };
+	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
 	return blank;
 }

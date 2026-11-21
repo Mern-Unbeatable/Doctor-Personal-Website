@@ -4,6 +4,7 @@
 	import { deleteFile, getFile, putFile } from '../../lib/portal/file-store';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
+	import { isSampleDocument, sampleFileUrl } from '../../lib/portal/sample-file';
 	import type { DocumentChanges } from '../../lib/portal/store';
 	import { showToast } from '../../lib/ui/toast';
 
@@ -57,7 +58,8 @@
 	/** Bigger files are kept as files; each one opens from a temporary address made from the stored copy. */
 	let fileUrls = $state<Record<string, string>>({});
 	const asked = new Set<string>();
-	const withUrl = (doc: PatientDocument): PatientDocument => ({ ...doc, dataUrl: doc.dataUrl ?? fileUrls[doc.id] });
+	/** The example documents have no file of their own; a small PDF is made for them. */
+	const withUrl = (doc: PatientDocument): PatientDocument => ({ ...doc, dataUrl: doc.dataUrl ?? fileUrls[doc.id] ?? (isSampleDocument(doc) ? sampleFileUrl(doc) : undefined) });
 
 	function forget(id: string) {
 		const url = fileUrls[id];

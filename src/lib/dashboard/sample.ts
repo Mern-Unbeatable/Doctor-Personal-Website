@@ -38,16 +38,17 @@ interface SamplePatient {
 	gender: 'Male' | 'Female';
 	phone: string;
 	condition: string;
+	visitType: 'offline' | 'online';
 	visits: number;
 	lastVisitDaysAgo: number;
 }
 
 export const SAMPLE_PATIENTS: readonly SamplePatient[] = [
-	{ id: 'p1', name: 'Stacy Mitchell', initials: 'SM', age: 34, gender: 'Female', phone: '+1 415 555 0142', condition: 'Type 2 diabetes', visits: 12, lastVisitDaysAgo: 7 },
-	{ id: 'p2', name: 'Amy Dunham', initials: 'AD', age: 41, gender: 'Female', phone: '+1 415 555 0177', condition: 'Preventive care', visits: 4, lastVisitDaysAgo: 30 },
-	{ id: 'p3', name: 'Robert Hayes', initials: 'RH', age: 58, gender: 'Male', phone: '+1 628 555 0119', condition: 'Hypertension', visits: 19, lastVisitDaysAgo: 14 },
-	{ id: 'p4', name: 'Susan Myers', initials: 'SM', age: 47, gender: 'Female', phone: '+1 415 555 0190', condition: 'Asthma', visits: 8, lastVisitDaysAgo: 2 },
-	{ id: 'p5', name: 'Demi Joan', initials: 'DJ', age: 29, gender: 'Female', phone: '+1 650 555 0133', condition: 'Thyroid screening', visits: 3, lastVisitDaysAgo: 4 },
-	{ id: 'p6', name: 'Denzel White', initials: 'DW', age: 26, gender: 'Male', phone: '+1 510 555 0121', condition: 'Seasonal flu', visits: 2, lastVisitDaysAgo: 1 },
-	{ id: 'p7', name: 'Daniel Ortiz', initials: 'DO', age: 52, gender: 'Male', phone: '+1 408 555 0108', condition: 'High cholesterol', visits: 15, lastVisitDaysAgo: 21 },
+	{ id: 'p1', name: 'Stacy Mitchell', initials: 'SM', age: 34, gender: 'Female', phone: '+1 415 555 0142', condition: 'Type 2 diabetes', visitType: 'offline', visits: 12, lastVisitDaysAgo: 7 },
+	{ id: 'p2', name: 'Amy Dunham', initials: 'AD', age: 41, gender: 'Female', phone: '+1 415 555 0177', condition: 'Preventive care', visitType: 'offline', visits: 4, lastVisitDaysAgo: 30 },
+	{ id: 'p3', name: 'Robert Hayes', initials: 'RH', age: 58, gender: 'Male', phone: '+1 628 555 0119', condition: 'Hypertension', visitType: 'offline', visits: 19, lastVisitDaysAgo: 14 },
+	{ id: 'p4', name: 'Susan Myers', initials: 'SM', age: 47, gender: 'Female', phone: '+1 415 555 0190', condition: 'Asthma', visitType: 'online', visits: 8, lastVisitDaysAgo: 2 },
+	{ id: 'p5', name: 'Demi Joan', initials: 'DJ', age: 29, gender: 'Female', phone: '+1 650 555 0133', condition: 'Thyroid screening', visitType: 'online', visits: 3, lastVisitDaysAgo: 4 },
+	{ id: 'p6', name: 'Denzel White', initials: 'DW', age: 26, gender: 'Male', phone: '+1 510 555 0121', condition: 'Seasonal flu', visitType: 'offline', visits: 2, lastVisitDaysAgo: 1 },
+	{ id: 'p7', name: 'Daniel Ortiz', initials: 'DO', age: 52, gender: 'Male', phone: '+1 408 555 0108', condition: 'High cholesterol', visitType: 'online', visits: 15, lastVisitDaysAgo: 21 },
 ];

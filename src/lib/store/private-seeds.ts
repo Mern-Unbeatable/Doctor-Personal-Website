@@ -45,6 +45,7 @@ export function seedPatients(now: Date): Patient[] {
 		phone: sample.phone,
 		email: '',
 		condition: sample.condition,
+		visitType: sample.visitType,
 		notes: '',
 		visits: sample.visits,
 		lastVisit: isoDay(new Date(now.getTime() - sample.lastVisitDaysAgo * DAY)),

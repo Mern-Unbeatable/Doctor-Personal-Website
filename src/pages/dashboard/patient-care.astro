@@ -2,12 +2,34 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import PatientCare from '../../components/dashboard/PatientCare.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { listRecords } from '../../lib/store/admin-api';
+import { visitTypeOf, type Patient } from '../../lib/store/collections';
+import { editingEnabled } from '../../lib/store/server';
 import { SITE_BRAND } from '../../lib/site/nav';
+import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
 export const prerender = false;
+
+const user = Astro.locals.user;
+const isCompounder = user?.role === 'compounder';
+// A compounder talks to patients through the clinic, not by call or chat: that stays with the doctor.
+const canTalk = !isCompounder;
+// A patient's name opens their record only for someone who may change it.
+const canOpen = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/patients/record'));
+
+const patients = ((await listRecords('patients')) as unknown as Patient[]).map((patient) => ({
+	id: patient.id,
+	name: patient.name,
+	age: patient.age,
+	gender: patient.gender,
+	phone: patient.phone,
+	condition: patient.condition,
+	lastVisit: patient.lastVisit,
+	visitType: visitTypeOf(patient),
+}));
 ---
 
 <DashboardLayout title={`Patient Care | ${SITE_BRAND}`}>
-	<PageHeader title="Patient Care" description="Documents your patients upload, their notifications, and calls and messages with them." />
-	<PatientCare client:only="svelte" />
+	<PageHeader title="Patient Care" description="Your offline and online patients, and the documents they upload." />
+	<PatientCare client:only="svelte" {patients} {canTalk} {canOpen} />
 </DashboardLayout>

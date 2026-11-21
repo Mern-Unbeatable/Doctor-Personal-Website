@@ -1,4 +1,4 @@
-import type { Patient } from '../store/collections';
+import { visitTypeOf, type Patient } from '../store/collections';
 import { buildPdf, type PdfBlock } from './pdf';
 
 /** The patient PDFs of the dashboard: the whole list on one file, or the record of one patient. */
@@ -66,6 +66,7 @@ export function patientRecordPdf(patient: Patient, brand: string, now: Date): Ui
 			kind: 'fields',
 			rows: [
 				['Main condition', patient.condition],
+				['Consultation', visitTypeOf(patient) === 'online' ? 'Online (video)' : 'Offline (chamber)'],
 				['Number of visits', String(patient.visits)],
 				['Last visit', exportDate(patient.lastVisit)],
 			],

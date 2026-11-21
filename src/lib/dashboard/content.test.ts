@@ -52,6 +52,7 @@ describe('static dashboard content', () => {
 			'Appointments',
 			'Patients',
 			'Patient Care',
+			'Notifications',
 			'Finance',
 			'Compounders',
 			'About Page',

@@ -235,6 +235,12 @@ export interface Appointment {
 	createdAt: string;
 }
 
+/** How the patient is seen: in a chamber (offline) or by video (online). */
+export type VisitType = 'offline' | 'online';
+
+/** Older records have no type; they were all seen in a chamber. */
+export const visitTypeOf = (patient: { visitType?: unknown }): VisitType => (patient.visitType === 'online' ? 'online' : 'offline');
+
 export interface Patient {
 	id: string;
 	name: string;
@@ -243,6 +249,8 @@ export interface Patient {
 	phone: string;
 	email: string;
 	condition: string;
+	/** Missing on records saved before this existed: read it with visitTypeOf. */
+	visitType?: VisitType;
 	notes: string;
 	visits: number;
 	/** YYYY-MM-DD or empty. */
