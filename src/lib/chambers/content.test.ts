@@ -32,7 +32,6 @@ describe('chamber schedules (sample data)', () => {
 			for (const day of schedule.days) expect(day).toBeGreaterThanOrEqual(0), expect(day).toBeLessThanOrEqual(6);
 			expect(schedule.from < schedule.to).toBe(true);
 			expect(schedule.slotMinutes).toBeGreaterThan(0);
-			if (schedule.breakFrom && schedule.breakTo) expect(schedule.from <= schedule.breakFrom && schedule.breakTo <= schedule.to).toBe(true);
 		}
 	});
 

@@ -6,7 +6,7 @@
  * with the place already chosen). The places, days, hours and fees come from the dashboard, never written twice.
  */
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
-import { describeDays, describeHours } from '../../lib/chambers/format';
+import { describeDays, describeOpening } from '../../lib/chambers/format';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import { aboutContent } from '../../lib/about/page';
@@ -44,7 +44,7 @@ const cards: Card[] = [
 		title: chamber.name,
 		place: chamber.address,
 		days: describeDays(chamber.schedule.days, locale),
-		hours: describeHours(chamber.schedule, locale),
+		hours: describeOpening(chamber.schedule, locale),
 		fee: chamber.offlineFee,
 		href: localePath(`/book-appointment?chamber=${chamber.id}`, locale),
 		photo: chamber.image?.src ? { ...chamber.image, alt: chamber.image.alt || chamber.name } : undefined,
@@ -55,7 +55,7 @@ const cards: Card[] = [
 		title: ABOUT_CHAMBERS_ONLINE.title || text.online,
 		place: ABOUT_CHAMBERS_ONLINE.hint || text.onlineHint,
 		days: describeDays(online.schedule.days, locale),
-		hours: describeHours(online.schedule, locale),
+		hours: describeOpening(online.schedule, locale),
 		fee: online.fee,
 		href: localePath('/book-appointment?type=online', locale),
 		photo: ABOUT_CHAMBERS_ONLINE.image.src ? { ...ABOUT_CHAMBERS_ONLINE.image, alt: ABOUT_CHAMBERS_ONLINE.image.alt || ABOUT_CHAMBERS_ONLINE.title } : undefined,

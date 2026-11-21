@@ -16,16 +16,12 @@ const toMinutes = (time: string): number => {
 const toTime = (minutes: number): string =>
 	`${String(Math.floor(minutes / MINUTES_PER_HOUR)).padStart(2, '0')}:${String(minutes % MINUTES_PER_HOUR).padStart(2, '0')}`;
 
-/** The start times of the appointments in one day: every slot that fits before closing and is not in the break. */
+/** The start times of the appointments in one day: every slot that fits before closing. */
 export function slotsFor(schedule: WeeklySchedule): string[] {
 	const end = toMinutes(schedule.to);
-	const breakStart = schedule.breakFrom ? toMinutes(schedule.breakFrom) : Infinity;
-	const breakEnd = schedule.breakTo ? toMinutes(schedule.breakTo) : -Infinity;
 	const slots: string[] = [];
 	for (let start = toMinutes(schedule.from); start + schedule.slotMinutes <= end; start += schedule.slotMinutes) {
-		const finish = start + schedule.slotMinutes;
-		const inBreak = start < breakEnd && finish > breakStart;
-		if (!inBreak) slots.push(toTime(start));
+		slots.push(toTime(start));
 	}
 	return slots;
 }

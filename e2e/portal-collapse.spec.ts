@@ -28,7 +28,7 @@ test.describe('collapsing the sidebar', () => {
 		await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBe(76);
 		// every menu item is still there as an icon with its name as a tooltip, and the words are hidden
 		const items = page.locator('[data-portal-nav]');
-		await expect(items).toHaveCount(4);
+		await expect(items).toHaveCount(5);
 		await expect(items.first().locator('svg')).toBeVisible();
 		await expect(items.first()).toHaveAttribute('title', /.+/);
 		await expect(items.first().locator('[data-portal-label]')).toBeHidden();

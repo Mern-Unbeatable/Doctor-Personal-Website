@@ -151,7 +151,7 @@ describe('creating records', () => {
 		const keys = config.fields(ctx).map((field) => field.key);
 		expect(keys).toEqual(['name', 'address', 'offlineFee', 'schedule', 'image']);
 		const schedule = config.fields(ctx).find((field) => field.key === 'schedule') as unknown as { fields: { key: string }[] };
-		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to', 'slotMinutes', 'breakFrom', 'breakTo']);
+		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to']);
 	});
 
 	test('a home service card has no link field; its link is worked out from the title', () => {

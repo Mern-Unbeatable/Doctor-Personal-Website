@@ -6,7 +6,6 @@ import type { WeeklySchedule } from './content';
 
 const INTL_LOCALE: Record<Locale, string> = { en: 'en-US', bn: 'bn-BD' };
 const TO: Record<Locale, string> = { en: ' to ', bn: ' থেকে ' };
-const BREAK: Record<Locale, string> = { en: 'break', bn: 'বিরতি' };
 const RANGE_MIN_DAYS = 3;
 /** 4 January 1970 was a Sunday, so day 0 is Sunday, as everywhere else in the site. */
 const FIRST_SUNDAY = Date.UTC(1970, 0, 4);
@@ -38,16 +37,3 @@ const range = (from: string, to: string, locale: Locale) => `${formatTimeLabel(f
 
 /** "11:00 AM - 7:00 PM": the opening hours alone. */
 export const describeOpening = (schedule: WeeklySchedule, locale: Locale): string => range(schedule.from, schedule.to, locale);
-
-/** "1:00 PM - 2:00 PM": the break, or an empty string when the chamber has none. */
-export const describeBreak = (schedule: WeeklySchedule, locale: Locale): string =>
-	schedule.breakFrom && schedule.breakTo ? range(schedule.breakFrom, schedule.breakTo, locale) : '';
-
-/** The word for "break" in the visitor's language. */
-export const breakWord = (locale: Locale): string => BREAK[locale];
-
-/** "11:00 AM - 7:00 PM (break 1:00 PM - 2:00 PM)". */
-export function describeHours(schedule: WeeklySchedule, locale: Locale): string {
-	const pause = describeBreak(schedule, locale);
-	return pause ? `${describeOpening(schedule, locale)} (${BREAK[locale]} ${pause})` : describeOpening(schedule, locale);
-}

@@ -181,9 +181,6 @@ const chamber = (overrides: Record<string, unknown> = {}) => ({
 		days: { sunday: false, monday: true, tuesday: false, wednesday: true, thursday: false, friday: false, saturday: false },
 		from: '10:00',
 		to: '16:00',
-		slotMinutes: 30,
-		breakFrom: '',
-		breakTo: '',
 	},
 	...overrides,
 });

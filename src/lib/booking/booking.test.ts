@@ -7,19 +7,17 @@ const POPULAR = CHAMBERS[0]!;
 const OTHER = CHAMBERS[1]!;
 
 describe('time slots', () => {
-	test('start every slot length, skip the break, and stop before closing time', () => {
+	test('start every slot length, with no gap, and stop before closing time', () => {
 		const slots = slotsFor(POPULAR.schedule);
 		expect(slots[0]).toBe('11:00');
-		expect(slots).toContain('12:30');
-		expect(slots).not.toContain('13:00');
-		expect(slots).not.toContain('13:30');
-		expect(slots).toContain('14:00');
+		expect(slots).toContain('13:00');
+		expect(slots).toContain('13:30');
 		expect(slots.at(-1)).toBe('18:30');
-		// 11:00 to 19:00 is 16 half hours, minus the two in the one hour break
-		expect(slots).toHaveLength(14);
+		// 11:00 to 19:00 is 16 half hours
+		expect(slots).toHaveLength(16);
 	});
 
-	test('a schedule with no break gives every slot', () => {
+	test('a short day gives every slot', () => {
 		const slots = slotsFor({ days: [1], from: '09:00', to: '10:30', slotMinutes: 30 });
 		expect(slots).toEqual(['09:00', '09:30', '10:00']);
 	});

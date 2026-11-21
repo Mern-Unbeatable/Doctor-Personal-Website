@@ -9,10 +9,8 @@ export interface WeeklySchedule {
 	days: readonly number[];
 	from: string;
 	to: string;
+	/** How long each appointment is. Fixed for the whole site (SLOT_MINUTES); the dashboard does not ask for it. */
 	slotMinutes: number;
-	/** An optional pause with no appointments, for example lunch. */
-	breakFrom?: string;
-	breakTo?: string;
 }
 
 /** A picture of the chamber, uploaded in the dashboard. */
@@ -39,7 +37,7 @@ const MONDAY = 1;
 const FRIDAY = 5;
 const SATURDAY = 6;
 const WEEKDAYS = [MONDAY, 2, 3, 4, FRIDAY];
-const SLOT_MINUTES = 30;
+export const SLOT_MINUTES = 30;
 
 export const CHAMBERS: readonly Chamber[] = [
 	{
@@ -47,7 +45,7 @@ export const CHAMBERS: readonly Chamber[] = [
 		name: 'Popular Clinic',
 		address: '120 Market Street, San Francisco, CA',
 		offlineFee: '$70',
-		schedule: { days: WEEKDAYS, from: '11:00', to: '19:00', slotMinutes: SLOT_MINUTES, breakFrom: '13:00', breakTo: '14:00' },
+		schedule: { days: WEEKDAYS, from: '11:00', to: '19:00', slotMinutes: SLOT_MINUTES },
 	},
 	{
 		id: 'city-care',
@@ -61,14 +59,12 @@ export const CHAMBERS: readonly Chamber[] = [
 /** One fee for every online video consultation. */
 export const ONLINE_CONSULTATION_FEE = '$50';
 
-/** Online video visits: Monday to Saturday, with a lunch break. */
+/** Online video visits: Monday to Saturday. */
 export const ONLINE_SCHEDULE: WeeklySchedule = {
 	days: [...WEEKDAYS, SATURDAY],
 	from: '09:00',
 	to: '17:00',
 	slotMinutes: SLOT_MINUTES,
-	breakFrom: '12:30',
-	breakTo: '13:30',
 };
 
 export const getChamber = (id: string): Chamber | undefined => CHAMBERS.find((chamber) => chamber.id === id);

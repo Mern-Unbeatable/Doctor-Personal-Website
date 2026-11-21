@@ -62,8 +62,6 @@ test.describe('chamber, location, fee, dates and slots', () => {
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		const slots = form.locator('[data-booking-slot]');
 		expect(await slots.count()).toBeGreaterThan(5);
-		// the lunch break is not offered
-		await expect(form.locator('[data-booking-slot][data-time="13:00"]')).toHaveCount(0);
 		await slots.first().click();
 		await expect(slots.first()).toHaveAttribute('aria-checked', 'true');
 		await slots.nth(1).click();

@@ -4,7 +4,7 @@ import type { ExpertiseCard } from '../expertise/content';
 import type { FaqItem } from '../faq/content';
 import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
 import type { Chamber } from '../chambers/content';
-import { MAX_SLOT_MINUTES, MIN_SLOT_MINUTES, WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
+import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
@@ -462,14 +462,11 @@ const featuredServices: AdminConfig<FeaturedService> = {
 
 const capitalize = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
-/** The weekly hours as the dashboard asks for them: seven day switches, opening and closing time, appointment length and an optional break. */
+/** The weekly hours as the dashboard asks for them: seven day switches, and the opening and closing time. */
 const SCHEDULE_FIELDS: Field[] = [
 	{ key: 'days', label: 'Open on', type: 'group', fields: WEEKDAY_KEYS.map((day) => ({ key: day, label: capitalize(day), type: 'boolean' as const })) },
 	{ key: 'from', label: 'Opens at', type: 'time', required: true },
 	{ key: 'to', label: 'Closes at', type: 'time', required: true },
-	{ key: 'slotMinutes', label: 'Minutes for each appointment', type: 'number', required: true, min: MIN_SLOT_MINUTES, max: MAX_SLOT_MINUTES },
-	{ key: 'breakFrom', label: 'Break starts (optional)', type: 'time' },
-	{ key: 'breakTo', label: 'Break ends (optional)', type: 'time', hint: 'Leave both empty for no break.' },
 ];
 
 /** The problems of a schedule, named by the path of the field inside the form. */

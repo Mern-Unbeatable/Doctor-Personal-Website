@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { describeDays, describeHours } from './format';
+import { describeDays, describeOpening } from './format';
 
 const BANGLA = /[ঀ-৿]/;
 
@@ -30,20 +30,15 @@ describe('describeDays', () => {
 	});
 });
 
-describe('describeHours', () => {
-	test('opening to closing time, in 12-hour style', () => {
-		expect(describeHours({ days: [1], from: '11:00', to: '19:00', slotMinutes: 30 }, 'en')).toMatch(/11:00\s?AM.+7:00\s?PM/);
-	});
+describe('describeOpening', () => {
+	const hours = { days: [1], from: '11:00', to: '19:00', slotMinutes: 30 };
 
-	test('a lunch break is added when there is one', () => {
-		const withBreak = describeHours({ days: [1], from: '11:00', to: '19:00', slotMinutes: 30, breakFrom: '13:00', breakTo: '14:00' }, 'en');
-		expect(withBreak).toMatch(/1:00\s?PM/);
-		expect(withBreak).toMatch(/2:00\s?PM/);
-		expect(describeHours({ days: [1], from: '11:00', to: '19:00', slotMinutes: 30 }, 'en')).not.toContain('(');
+	test('opening to closing time, in 12-hour style', () => {
+		expect(describeOpening(hours, 'en')).toMatch(/11:00[\s ]?AM.+7:00[\s ]?PM/);
 	});
 
 	test('Bangla has no English letters', () => {
-		const text = describeHours({ days: [1], from: '11:00', to: '19:00', slotMinutes: 30, breakFrom: '13:00', breakTo: '14:00' }, 'bn');
+		const text = describeOpening(hours, 'bn');
 		expect(text).toMatch(BANGLA);
 		expect(text).not.toMatch(/[A-Za-z]/);
 	});
