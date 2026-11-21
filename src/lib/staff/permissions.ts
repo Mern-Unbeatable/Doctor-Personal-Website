@@ -60,11 +60,17 @@ export function setAction(permissions: Permissions, module: ModuleId, action: Ac
 	return withModule(permissions, definition, on ? [...current, action] : current.filter((item) => item !== action));
 }
 
-/** The whole module on (viewing only, the doctor adds the rest) or off. */
+/** The whole module on (every action it offers) or off. This is what the doctor's dashboard does with one tick. */
 export function setModule(permissions: Permissions, module: ModuleId, on: boolean): Permissions {
 	const definition = moduleOf(module);
 	if (!definition) return permissions;
-	return withModule(permissions, definition, on ? ['view'] : []);
+	return withModule(permissions, definition, on ? definition.actions : []);
+}
+
+/** True when the module is open with every action it offers. Older saved lists may open only some of them. */
+export function hasFullAccess(permissions: Permissions, module: ModuleId): boolean {
+	const definition = moduleOf(module);
+	return definition !== undefined && definition.actions.every((action) => can(permissions, module, action));
 }
 
 /** The modules a compounder can open, in the order of the catalogue. */

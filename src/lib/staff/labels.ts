@@ -1,4 +1,4 @@
-import type { ActionId, ModuleId } from './permissions';
+import type { ModuleId } from './permissions';
 
 /** Words shown in the dashboard for each module and action. */
 export const MODULE_LABELS: Record<ModuleId, string> = {
@@ -13,15 +13,4 @@ export const MODULE_LABELS: Record<ModuleId, string> = {
 	documents: 'Document Management',
 	chambers: 'Chambers and Hours',
 	reviews: 'Patient Reviews',
-};
-
-export const ACTION_LABELS: Record<ActionId, string> = {
-	view: 'View',
-	create: 'Create',
-	add: 'Add',
-	edit: 'Edit',
-	update: 'Update',
-	delete: 'Delete',
-	publish: 'Publish',
-	manage: 'Manage',
 };

@@ -6,6 +6,7 @@ import {
 	accessibleModules,
 	can,
 	isAdminOnly,
+	hasFullAccess,
 	setAction,
 	setModule,
 	type Permissions,
@@ -93,12 +94,19 @@ describe('granting and revoking', () => {
 		expect(p).toEqual({});
 	});
 
-	test('setModule gives viewing only, and takes the whole module away again', () => {
+	test('setModule gives every action the module offers, and takes the whole module away again', () => {
 		let p = setModule({}, 'packages', true);
-		expect(p.packages).toEqual(['view']);
-		p = setAction(p, 'packages', 'update', true);
+		expect(p.packages).toEqual(['view', 'add', 'edit', 'update', 'delete', 'publish']);
+		expect(hasFullAccess(p, 'packages')).toBe(true);
 		p = setModule(p, 'packages', false);
 		expect(p.packages).toBeUndefined();
+		expect(hasFullAccess(p, 'packages')).toBe(false);
+	});
+
+	test('an older list that opens only some actions is not full access', () => {
+		const p = setAction({}, 'blog', 'edit', true);
+		expect(can(p, 'blog', 'view')).toBe(true);
+		expect(hasFullAccess(p, 'blog')).toBe(false);
 	});
 
 	test('changing one module does not touch another, and the input is never changed', () => {

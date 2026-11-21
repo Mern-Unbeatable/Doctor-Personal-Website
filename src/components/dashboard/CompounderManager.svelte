@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE } from '../../lib/auth-ui/phone';
-	import { ACTION_LABELS, MODULE_LABELS } from '../../lib/staff/labels';
-	import { PERMISSION_MODULES, accessibleModules, can, setAction, setModule, type ActionId, type ModuleId } from '../../lib/staff/permissions';
+	import { MODULE_LABELS } from '../../lib/staff/labels';
+	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
 		addCompounder,
 		setCompounderActive,
@@ -36,6 +36,9 @@
 	let noteTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const opened = $derived(list.find((item) => item.id === openId));
+	/** The ticks of the open person that are not saved yet. Nothing changes for the compounder until Save. */
+	let draft = $state<Permissions | null>(null);
+	const shown = $derived(draft ?? opened?.permissions ?? {});
 
 	async function persist(next: Compounder[]): Promise<boolean> {
 		try {
@@ -85,19 +88,32 @@
 			return;
 		}
 		commit(result.list);
-		if (!editing.id) openId = result.value.id;
+		if (!editing.id) {
+			openId = result.value.id;
+			draft = null;
+		}
 		editing = null;
 		errors = {};
 	}
 
 	const accessCount = (item: Compounder) => accessibleModules(item.permissions).length;
 
-	function toggleAction(item: Compounder, module: ModuleId, action: ActionId, on: boolean) {
-		commit(setCompounderPermissions(list, item.id, setAction(item.permissions, module, action, on)));
+	function toggleModule(module: ModuleId, on: boolean) {
+		draft = setModule(shown, module, on);
+		savedNote = false;
 	}
 
-	function toggleModule(item: Compounder, module: ModuleId, on: boolean) {
-		commit(setCompounderPermissions(list, item.id, setModule(item.permissions, module, on)));
+	async function savePermissions(item: Compounder) {
+		if (!draft) return;
+		const next = draft;
+		await commit(setCompounderPermissions(list, item.id, next));
+		if (!saveFailed) draft = null;
+	}
+
+	function openProfile(item: Compounder) {
+		openId = openId === item.id ? null : item.id;
+		draft = null;
+		savedNote = false;
 	}
 </script>
 
@@ -161,7 +177,7 @@
 					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {PERMISSION_MODULES.length} areas</span>
 				</div>
 				<div class="flex flex-wrap gap-2">
-					<button type="button" data-compounder-open onclick={() => (openId = openId === item.id ? null : item.id)} aria-expanded={openId === item.id} class={BUTTON}>Permissions</button>
+					<button type="button" data-compounder-open onclick={() => openProfile(item)} aria-expanded={openId === item.id} class={BUTTON}>Permissions</button>
 					<button type="button" data-compounder-edit onclick={() => startEdit(item)} class={BUTTON}>Edit</button>
 				</div>
 			</li>
@@ -183,30 +199,29 @@
 				</label>
 			</div>
 
-			<div class="flex flex-wrap items-center justify-between gap-2">
+			<div class="flex flex-col gap-1">
 				<h3 class="m-0 font-display text-base font-semibold text-ink">What this person can do</h3>
-				<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
-				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
+				<p class="m-0 font-body text-sm text-muted">Tick an area to give full access to it: seeing, adding, changing, deleting and publishing. Then press Save.</p>
 			</div>
 
 			<div class="grid gap-3 min-[1200px]:grid-cols-2">
 				{#each PERMISSION_MODULES as module (module.id)}
-					<fieldset class="m-0 min-w-0 rounded-xl border border-card-border/40 bg-surface/60 p-3.5">
-						<legend class="sr-only">{MODULE_LABELS[module.id]}</legend>
-						<label class="flex cursor-pointer items-center gap-3 font-body text-sm font-medium text-ink">
-							<input type="checkbox" data-permission-module={module.id} checked={can(opened.permissions, module.id, 'view')} onchange={(event) => toggleModule(opened, module.id, event.currentTarget.checked)} class="size-4 accent-brand" />
-							{MODULE_LABELS[module.id]}
-						</label>
-						<div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 pl-7">
-							{#each module.actions as action (action)}
-								<label class="flex cursor-pointer items-center gap-2 font-body text-sm text-ink">
-									<input type="checkbox" data-permission={`${module.id}:${action}`} checked={can(opened.permissions, module.id, action)} onchange={(event) => toggleAction(opened, module.id, action, event.currentTarget.checked)} class="size-4 accent-brand" />
-									{ACTION_LABELS[action]}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
+					<label class="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-card-border/40 bg-surface/60 p-3.5 font-body text-sm font-medium text-ink transition hover:bg-surface">
+						<input type="checkbox" data-permission-module={module.id} checked={can(shown, module.id, 'view')} onchange={(event) => toggleModule(module.id, event.currentTarget.checked)} class="size-4 shrink-0 accent-brand" />
+						<span class="min-w-0 flex-1">{MODULE_LABELS[module.id]}</span>
+						{#if can(shown, module.id, 'view') && !hasFullAccess(shown, module.id)}
+							<span data-permission-limited={module.id} class="shrink-0 rounded-full bg-mist px-2 py-0.5 text-xs font-normal text-muted">Some actions only</span>
+						{/if}
+					</label>
 				{/each}
+			</div>
+
+			<div class="flex flex-wrap items-center gap-3">
+				<button type="button" data-permissions-save disabled={!draft} onclick={() => savePermissions(opened)} class="{PRIMARY} disabled:cursor-not-allowed disabled:opacity-50">Save</button>
+				<button type="button" data-permissions-undo disabled={!draft} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
+				{#if draft}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
+				<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
+				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
 			</div>
 		</section>
 	{/if}

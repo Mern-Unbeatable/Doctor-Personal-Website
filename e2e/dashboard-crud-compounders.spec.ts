@@ -21,6 +21,8 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeEach(() => rmSync(compounderFile, { force: true }));
 test.afterAll(() => {
+	// The list goes back to the one from the server settings, so the tests that run after this one start from it.
+	rmSync(compounderFile, { force: true });
 	if (!existsSync(dataDir)) return;
 	for (const file of readdirSync(dataDir)) if (!filesBefore.has(file)) rmSync(path.join(dataDir, file), { force: true });
 });
@@ -56,7 +58,16 @@ async function compounderWindow(browser: Browser): Promise<Page> {
 	return page;
 }
 
-const box = (page: Page, key: string) => page.locator(`[data-compounder-profile] [data-permission="${key}"]`);
+/** The one tick of an area in the doctor's Compounders page. */
+const area = (page: Page, module: string) => page.locator(`[data-compounder-profile] [data-permission-module="${module}"]`);
+const savePermissions = (page: Page) => page.locator('[data-permissions-save]').click();
+
+/** Gives the first compounder exactly these actions, as an older saved list could have them (the page itself only gives whole areas). */
+async function setActions(page: Page, permissions: Record<string, string[]>) {
+	const { compounders } = (await (await page.request.get('/api/admin/compounders')).json()) as { compounders: { permissions: unknown }[] };
+	compounders[0]!.permissions = permissions;
+	expect((await page.request.put('/api/admin/compounders', { data: { compounders }, headers: HEADER })).ok()).toBe(true);
+}
 const menuOf = async (page: Page) => (await page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]').allTextContents()).map((name) => name.trim());
 
 test.describe('compounders: list, add, edit', () => {
@@ -135,37 +146,67 @@ test.describe('compounders: permissions', () => {
 
 	test('every area the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
 		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents']) {
-			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${module}"]`), module).toBeVisible();
+			await expect(area(page, module), module).toBeVisible();
 		}
-		for (const area of ['settings', 'finance', 'compounders', 'account']) {
-			await expect(page.locator(`[data-compounder-profile] [data-permission-module="${area}"]`), area).toHaveCount(0);
+		for (const closed of ['settings', 'finance', 'compounders', 'account']) {
+			await expect(area(page, closed), closed).toHaveCount(0);
 		}
 	});
 
-	test('the compounder from the settings starts with every area and action open', async ({ page }) => {
-		for (const key of ['blog:view', 'blog:create', 'blog:edit', 'blog:delete', 'blog:publish', 'faq:add', 'appointments:manage', 'fees:manage']) await expect(box(page, key), key).toBeChecked();
+	test('each area is one tick, with no line of actions under it', async ({ page }) => {
+		await expect(page.locator('[data-compounder-profile] [data-permission]')).toHaveCount(0);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(11);
 	});
 
-	test('taking viewing away takes the whole area away, and the server remembers it', async ({ page }) => {
-		await box(page, 'faq:view').uncheck();
-		await expect(box(page, 'faq:edit')).not.toBeChecked();
+	test('the compounder from the settings starts with every area open in full', async ({ page }) => {
+		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews']) await expect(area(page, module), module).toBeChecked();
+		await expect(page.locator('[data-permission-limited]')).toHaveCount(0);
+	});
+
+	test('nothing is saved until Save is pressed, and Undo changes puts the ticks back', async ({ page }) => {
+		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
+		await area(page, 'faq').uncheck();
+		await expect(page.locator('[data-permissions-unsaved]')).toBeVisible();
+		await expect(page.locator('[data-permissions-save]')).toBeEnabled();
 		await openProfile(page);
-		await expect(box(page, 'faq:view')).not.toBeChecked();
-		await expect(box(page, 'faq:edit')).not.toBeChecked();
+		await expect(area(page, 'faq')).toBeChecked();
+
+		await area(page, 'faq').uncheck();
+		await page.locator('[data-permissions-undo]').click();
+		await expect(area(page, 'faq')).toBeChecked();
+		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
 	});
 
-	test('a whole area can be switched off and on again (viewing only)', async ({ page }) => {
-		const toggle = page.locator('[data-compounder-profile] [data-permission-module="packages"]');
-		await toggle.uncheck();
-		await expect(box(page, 'packages:view')).not.toBeChecked();
-		await toggle.check();
-		await expect(box(page, 'packages:view')).toBeChecked();
-		await expect(box(page, 'packages:update')).not.toBeChecked();
+	test('unticking an area and pressing Save takes the whole area away, and the server remembers it', async ({ page }) => {
+		await area(page, 'faq').uncheck();
+		await savePermissions(page);
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
+		await openProfile(page);
+		await expect(area(page, 'faq')).not.toBeChecked();
+		await expect(area(page, 'blog')).toBeChecked();
 	});
 
-	test('an action an area does not offer has no box', async ({ page }) => {
-		await expect(box(page, 'fees:delete')).toHaveCount(0);
-		await expect(box(page, 'fees:manage')).toHaveCount(1);
+	test('ticking Appointments or Patients gives the whole area with one tick', async ({ page }) => {
+		await area(page, 'appointments').uncheck();
+		await area(page, 'patients').uncheck();
+		await savePermissions(page);
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await area(page, 'appointments').check();
+		await area(page, 'patients').check();
+		await savePermissions(page);
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		const { compounders } = (await (await page.request.get('/api/admin/compounders')).json()) as { compounders: { permissions: Record<string, string[]> }[] };
+		expect(compounders[0]!.permissions.appointments).toEqual(['view', 'create', 'edit', 'delete', 'manage']);
+		expect(compounders[0]!.permissions.patients).toEqual(['view', 'add', 'edit', 'delete']);
+	});
+
+	test('an area saved with only some actions is shown as ticked, with a note', async ({ page }) => {
+		await setActions(page, { blog: ['view', 'edit'] });
+		await openProfile(page);
+		await expect(area(page, 'blog')).toBeChecked();
+		await expect(page.locator('[data-permission-limited="blog"]')).toBeVisible();
+		await expect(area(page, 'faq')).not.toBeChecked();
 	});
 });
 
@@ -183,7 +224,8 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 
 		await doctorSignIn(page);
 		await openProfile(page);
-		await box(page, 'blog:view').uncheck();
+		await area(page, 'blog').uncheck();
+		await savePermissions(page);
 		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
 
 		await staff.goto('/dashboard');
@@ -198,8 +240,7 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 	test('without Delete the compounder has no delete button and the server refuses a delete; Create and Edit still work', async ({ page, browser }) => {
 		await doctorSignIn(page);
 		await openProfile(page);
-		await box(page, 'blog:delete').uncheck();
-		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await setActions(page, { blog: ['view', 'create', 'edit', 'publish'], faq: ['view'] });
 
 		const staff = await compounderWindow(browser);
 		await staff.goto('/dashboard/blog');
@@ -212,8 +253,7 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 	test('with view only the compounder can read but not add, change or delete', async ({ page, browser }) => {
 		await doctorSignIn(page);
 		await openProfile(page);
-		for (const action of ['create', 'edit', 'delete', 'publish']) await box(page, `blog:${action}`).uncheck();
-		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await setActions(page, { blog: ['view'], faq: ['view'] });
 
 		const staff = await compounderWindow(browser);
 		await staff.goto('/dashboard/blog');
