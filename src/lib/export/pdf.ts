@@ -37,6 +37,15 @@ const ROW_GAP = 4;
 const UNKNOWN_CHAR = 63;
 const SPACE_WIDTH = 278;
 const WIDTH_UNITS = 1000;
+const TITLE_GAP = 10;
+const HEADING_GAP = 8;
+const HEADING_ROOM = 10;
+const HEADING_RULE_OFFSET = 2;
+const LABEL_SHARE = 0.3;
+const HEADER_BASELINE = MARGIN - 4;
+const HEADER_RULE = MARGIN + 2;
+const FOOTER_BASELINE = PAGE_HEIGHT - MARGIN + 6;
+const RULE_WIDTH = 0.5;
 
 /** Helvetica letter widths for the characters from space (32) to tilde (126), in 1/1000 of the font size. */
 const WIDTHS = [
@@ -98,6 +107,7 @@ const INK = gray(0.1);
 const MUTED = gray(0.45);
 const RULE = gray(0.82);
 const HEADER_FILL = gray(0.93);
+const RIGHT_EDGE = MARGIN + CONTENT_WIDTH;
 
 /** Draws one page of operations. y is measured from the top, and is turned into the PDF's bottom-up number here. */
 class Page {
@@ -112,94 +122,120 @@ class Page {
 	}
 
 	line(x1: number, x2: number, top: number, color = RULE): void {
-		this.ops.push(`${color} RG 0.5 w ${num(x1)} ${num(PAGE_HEIGHT - top)} m ${num(x2)} ${num(PAGE_HEIGHT - top)} l S`);
+		this.ops.push(`${color} RG ${RULE_WIDTH} w ${num(x1)} ${num(PAGE_HEIGHT - top)} m ${num(x2)} ${num(PAGE_HEIGHT - top)} l S`);
 	}
+}
+
+/** The pages being filled, and where the next line goes. y is measured down from the top of the page. */
+class Layout {
+	readonly pages: Page[] = [new Page()];
+	private y = TOP;
+
+	private get page(): Page {
+		return this.pages[this.pages.length - 1]!;
+	}
+
+	private newPage(): void {
+		this.pages.push(new Page());
+		this.y = TOP;
+	}
+
+	/** Starts a new page when the next `height` does not fit on this one. */
+	private room(height: number): void {
+		if (this.y + height > PAGE_HEIGHT - BOTTOM) this.newPage();
+	}
+
+	private lines(lines: string[], x: number, size: number, style: { bold?: boolean; color?: string } = {}): void {
+		for (const line of lines) {
+			this.room(size * LEADING);
+			this.y += size;
+			this.page.text(line, x, this.y, size, style);
+			this.y += size * (LEADING - 1);
+		}
+	}
+
+	title(block: Extract<PdfBlock, { kind: 'title' }>): void {
+		this.lines(wrap(block.text, TITLE, CONTENT_WIDTH, true), MARGIN, TITLE, { bold: true });
+		if (block.subtitle) this.lines(wrap(block.subtitle, BODY, CONTENT_WIDTH), MARGIN, BODY, { color: MUTED });
+		this.y += TITLE_GAP;
+	}
+
+	heading(block: Extract<PdfBlock, { kind: 'heading' }>): void {
+		this.y += HEADING_GAP;
+		this.room(HEADING * LEADING + HEADING_ROOM);
+		this.lines(wrap(block.text, HEADING, CONTENT_WIDTH, true), MARGIN, HEADING, { bold: true });
+		this.page.line(MARGIN, RIGHT_EDGE, this.y + HEADING_RULE_OFFSET);
+		this.y += HEADING_GAP;
+	}
+
+	paragraph(block: Extract<PdfBlock, { kind: 'paragraph' }>): void {
+		this.lines(wrap(block.text, BODY, CONTENT_WIDTH), MARGIN, BODY);
+		this.y += ROW_GAP;
+	}
+
+	fields(block: Extract<PdfBlock, { kind: 'fields' }>): void {
+		const labelWidth = CONTENT_WIDTH * LABEL_SHARE;
+		for (const [label, value] of block.rows) {
+			const lines = wrap(value || '-', BODY, CONTENT_WIDTH - labelWidth);
+			this.room(lines.length * BODY * LEADING + ROW_GAP);
+			this.page.text(pdfSafe(label), MARGIN, this.y + BODY, BODY, { color: MUTED });
+			this.lines(lines, MARGIN + labelWidth, BODY);
+			this.y += ROW_GAP;
+		}
+	}
+
+	table(block: Extract<PdfBlock, { kind: 'table' }>): void {
+		const widths = block.columns.map((column) => column.share * CONTENT_WIDTH);
+		const starts = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
+		this.tableHeading(block.columns, starts);
+		for (const row of block.rows) this.tableRow(block.columns, row, widths, starts);
+		this.y += ROW_GAP * 2;
+	}
+
+	private tableHeading(columns: readonly { label: string }[], starts: readonly number[]): void {
+		const height = SMALL * LEADING + CELL_PAD * 2;
+		this.room(height * 2);
+		this.page.rect(MARGIN, this.y, CONTENT_WIDTH, height, HEADER_FILL);
+		columns.forEach((column, index) => this.page.text(pdfSafe(column.label).toUpperCase(), starts[index]! + CELL_PAD, this.y + CELL_PAD + SMALL, SMALL, { bold: true, color: MUTED }));
+		this.y += height;
+	}
+
+	private tableRow(columns: readonly { label: string }[], row: readonly string[], widths: readonly number[], starts: readonly number[]): void {
+		const cells = row.map((cell, index) => wrap(cell || '-', BODY, widths[index]! - CELL_PAD * 2));
+		const height = Math.max(...cells.map((lines) => lines.length)) * BODY * LEADING + CELL_PAD * 2;
+		if (this.y + height > PAGE_HEIGHT - BOTTOM) {
+			this.newPage();
+			this.tableHeading(columns, starts);
+		}
+		cells.forEach((lines, index) => lines.forEach((line, lineIndex) => this.page.text(line, starts[index]! + CELL_PAD, this.y + CELL_PAD + BODY + lineIndex * BODY * LEADING, BODY)));
+		this.y += height;
+		this.page.line(MARGIN, RIGHT_EDGE, this.y);
+	}
+}
+
+/** The small text on every page: a header with a line under it, and a footer with the page number. */
+function addPageFurniture(pages: readonly Page[], options: PdfOptions): void {
+	pages.forEach((page, index) => {
+		page.text(pdfSafe(options.header), MARGIN, HEADER_BASELINE, SMALL, { color: MUTED });
+		page.line(MARGIN, RIGHT_EDGE, HEADER_RULE);
+		page.text(pdfSafe(options.footer), MARGIN, FOOTER_BASELINE, SMALL, { color: MUTED });
+		const label = `Page ${index + 1} of ${pages.length}`;
+		page.text(label, RIGHT_EDGE - textWidth(label, SMALL), FOOTER_BASELINE, SMALL, { color: MUTED });
+	});
 }
 
 /** Lays the blocks out on pages and returns the finished PDF file. */
 export function buildPdf(blocks: readonly PdfBlock[], options: PdfOptions): Uint8Array<ArrayBuffer> {
-	const pages: Page[] = [];
-	let page = new Page();
-	let y = TOP;
-	pages.push(page);
-
-	const newPage = () => {
-		page = new Page();
-		pages.push(page);
-		y = TOP;
-	};
-	const room = (height: number) => {
-		if (y + height > PAGE_HEIGHT - BOTTOM) newPage();
-	};
-
-	const drawLines = (lines: string[], x: number, size: number, bold = false, color?: string) => {
-		for (const line of lines) {
-			room(size * LEADING);
-			y += size;
-			page.text(line, x, y, size, { bold, color });
-			y += size * (LEADING - 1);
-		}
-	};
-
+	const layout = new Layout();
 	for (const block of blocks) {
-		if (block.kind === 'title') {
-			drawLines(wrap(block.text, TITLE, CONTENT_WIDTH, true), MARGIN, TITLE, true);
-			if (block.subtitle) drawLines(wrap(block.subtitle, BODY, CONTENT_WIDTH), MARGIN, BODY, false, MUTED);
-			y += 10;
-		} else if (block.kind === 'heading') {
-			y += 8;
-			room(HEADING * LEADING + 10);
-			drawLines(wrap(block.text, HEADING, CONTENT_WIDTH, true), MARGIN, HEADING, true);
-			page.line(MARGIN, MARGIN + CONTENT_WIDTH, y + 2);
-			y += 8;
-		} else if (block.kind === 'paragraph') {
-			drawLines(wrap(block.text, BODY, CONTENT_WIDTH), MARGIN, BODY);
-			y += ROW_GAP;
-		} else if (block.kind === 'fields') {
-			const labelWidth = CONTENT_WIDTH * 0.3;
-			for (const [label, value] of block.rows) {
-				const lines = wrap(value || '-', BODY, CONTENT_WIDTH - labelWidth);
-				room(lines.length * BODY * LEADING + ROW_GAP);
-				page.text(pdfSafe(label), MARGIN, y + BODY, BODY, { color: MUTED });
-				drawLines(lines, MARGIN + labelWidth, BODY);
-				y += ROW_GAP;
-			}
-		} else {
-			const widths = block.columns.map((column) => column.share * CONTENT_WIDTH);
-			const starts = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
-			const drawHeader = () => {
-				const height = SMALL * LEADING + CELL_PAD * 2;
-				room(height * 2);
-				page.rect(MARGIN, y, CONTENT_WIDTH, height, HEADER_FILL);
-				block.columns.forEach((column, index) => page.text(pdfSafe(column.label).toUpperCase(), starts[index]! + CELL_PAD, y + CELL_PAD + SMALL, SMALL, { bold: true, color: MUTED }));
-				y += height;
-			};
-			drawHeader();
-			for (const row of block.rows) {
-				const cells = row.map((cell, index) => wrap(cell || '-', BODY, widths[index]! - CELL_PAD * 2));
-				const height = Math.max(...cells.map((lines) => lines.length)) * BODY * LEADING + CELL_PAD * 2;
-				if (y + height > PAGE_HEIGHT - BOTTOM) {
-					newPage();
-					drawHeader();
-				}
-				cells.forEach((lines, index) => lines.forEach((line, lineIndex) => page.text(line, starts[index]! + CELL_PAD, y + CELL_PAD + BODY + lineIndex * BODY * LEADING, BODY)));
-				y += height;
-				page.line(MARGIN, MARGIN + CONTENT_WIDTH, y);
-			}
-			y += ROW_GAP * 2;
-		}
+		if (block.kind === 'title') layout.title(block);
+		else if (block.kind === 'heading') layout.heading(block);
+		else if (block.kind === 'paragraph') layout.paragraph(block);
+		else if (block.kind === 'fields') layout.fields(block);
+		else layout.table(block);
 	}
-
-	const total = pages.length;
-	pages.forEach((current, index) => {
-		current.text(pdfSafe(options.header), MARGIN, MARGIN - 4, SMALL, { color: MUTED });
-		current.line(MARGIN, MARGIN + CONTENT_WIDTH, MARGIN + 2);
-		current.text(pdfSafe(options.footer), MARGIN, PAGE_HEIGHT - MARGIN + 6, SMALL, { color: MUTED });
-		const label = `Page ${index + 1} of ${total}`;
-		current.text(label, MARGIN + CONTENT_WIDTH - textWidth(label, SMALL), PAGE_HEIGHT - MARGIN + 6, SMALL, { color: MUTED });
-	});
-
-	return serialize(pages);
+	addPageFurniture(layout.pages, options);
+	return serialize(layout.pages);
 }
 
 /** Numbers the objects, writes them in order and adds the table of byte positions the format asks for. */

@@ -23,6 +23,7 @@ export interface BookingText {
 
 export interface HomeSectionsText {
 	packages: { label: string; offline: string; online: string };
+	payments: { heading: string; subtitle: string; mobile: string; card: string };
 	videos: { heading: string; play: string };
 }
 
@@ -221,6 +222,7 @@ export const UI_EN: Ui = {
 	},
 	sections: {
 		packages: { label: 'Package type', offline: 'Offline', online: 'Online' },
+		payments: { heading: 'Payment Methods', subtitle: 'Ways to pay for your consultation.', mobile: 'Mobile banking', card: 'Cards and international payments' },
 		videos: { heading: 'Health Videos', play: 'Play video: {title}' },
 	},
 	booking: {
@@ -396,6 +398,7 @@ export const UI_BN: Ui = {
 	},
 	sections: {
 		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন' },
+		payments: { heading: 'পেমেন্ট পদ্ধতি', subtitle: 'পরামর্শের ফি দেওয়ার মাধ্যম।', mobile: 'মোবাইল ব্যাংকিং', card: 'কার্ড ও আন্তর্জাতিক পেমেন্ট' },
 		videos: { heading: 'স্বাস্থ্যবিষয়ক ভিডিও', play: 'ভিডিও চালান: {title}' },
 	},
 	booking: {

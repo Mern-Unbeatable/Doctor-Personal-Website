@@ -9,6 +9,7 @@ import { getFeePlans } from '../../lib/store/collections';
 import { getUi } from '../../lib/i18n/ui';
 import { PACKAGE_CATEGORIES, plansByCategory, type PackageCategory } from '../../lib/fees/content';
 import PackageToggle from '../ui/PackageToggle.svelte';
+import PaymentMethods from './PaymentMethods.astro';
 const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, splitPrice } = content(Astro, feesBase, feesBn);
 const locale = getLocale(Astro);
 const ALL_PLANS = getFeePlans(locale);
@@ -186,5 +187,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 				</ul>
 			))
 		}
+
+		<PaymentMethods />
 	</div>
 </section>
