@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Building2, CalendarDays, Check, ChevronDown, Clock, MapPin, Video } from '@lucide/svelte';
-	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
+	import { datesFor, formatDateLabel, formatTimeLabel, slotsByPeriod, slotsFor } from '../../lib/booking/availability';
 	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
 		bookingProblems,
@@ -49,6 +49,7 @@
 	const chamber = $derived(chambers.find((item) => item.id === selection.chamberId));
 	const dates = $derived(schedule ? datesFor(schedule, new Date()) : []);
 	const slots = $derived(schedule && selection.date ? slotsFor(schedule) : []);
+	const periods = $derived(slotsByPeriod(slots));
 	const stillMissing = $derived(bookingProblems(selection, chambers));
 	const shownErrors = $derived({
 		chamber: attempted.chamber && stillMissing.chamber,
@@ -156,22 +157,27 @@
 	{#if slots.length > 0}
 		<div class="flex flex-col gap-2.5" role="radiogroup" aria-label={text.time}>
 			<span class="{GROUP_LABEL} flex items-center gap-1.5"><Clock class="size-3.5" strokeWidth={2} aria-hidden="true" />{text.time}</span>
-			<div class="grid grid-cols-3 gap-2 xs:grid-cols-4">
-				{#each slots as time (time)}
-					<button
-						type="button"
-						role="radio"
-						aria-checked={selection.time === time}
-						data-booking-slot
-						data-time={time}
-						onclick={() => (selection = chooseTime(selection, time))}
-						class={[CHOICE, 'flex items-center justify-center gap-1', selection.time === time ? CHOSEN : OPEN]}
-					>
-						{#if selection.time === time}<Check class="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />{/if}
-						{formatTimeLabel(time, locale)}
-					</button>
-				{/each}
-			</div>
+			{#each periods as part (part.period)}
+				<div data-booking-period={part.period} class="flex flex-col gap-2">
+					<span class="font-body text-xs text-white/65">{text.periods[part.period]}</span>
+					<div class="grid grid-cols-3 gap-2 xs:grid-cols-4">
+						{#each part.times as time (time)}
+							<button
+								type="button"
+								role="radio"
+								aria-checked={selection.time === time}
+								data-booking-slot
+								data-time={time}
+								onclick={() => (selection = chooseTime(selection, time))}
+								class={[CHOICE, 'flex items-center justify-center gap-1', selection.time === time ? CHOSEN : OPEN]}
+							>
+								{#if selection.time === time}<Check class="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />{/if}
+								{formatTimeLabel(time, locale)}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/each}
 			{#if shownErrors.time}
 				<p data-booking-error="time" class="m-0 text-sm text-white" role="alert">{text.errors.time}</p>
 			{/if}
@@ -180,8 +186,23 @@
 		<p class="m-0 flex items-center gap-2 font-body text-sm text-white/85"><Clock class="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />{text.timeWaiting}</p>
 	{/if}
 
-	<p data-booking-fee hidden={!fee} class="m-0 flex items-center justify-between gap-3 rounded-xl border border-white/25 bg-black/15 px-5 py-4 font-body text-sm uppercase tracking-wider text-white/85">
-		<span>{text.fee}</span>
-		<span class="font-display text-3xl font-semibold normal-case tracking-normal text-white">{fee}</span>
-	</p>
+	<section data-booking-summary aria-label={text.summary.title} class="flex flex-col rounded-xl border border-white/25 bg-black/15">
+		<h3 class="m-0 px-5 pt-4 font-body text-xs font-medium uppercase tracking-wider text-white/75">{text.summary.title}</h3>
+		<dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-5 py-3 font-body text-sm">
+			<dt class="text-white/70">{text.type}</dt>
+			<dd data-summary="type" class="m-0 text-right font-medium text-white">{typeLabel(selection.type)}</dd>
+			{#if selection.type === 'offline'}
+				<dt class="text-white/70">{text.summary.place}</dt>
+				<dd data-summary="place" class={['m-0 text-right', chamber ? 'font-medium text-white' : 'text-white/60']}>{chamber ? chamber.name : text.summary.notChosen}</dd>
+			{/if}
+			<dt class="text-white/70">{text.summary.date}</dt>
+			<dd data-summary="date" class={['m-0 text-right', selection.date ? 'font-medium text-white' : 'text-white/60']}>{selection.date ? formatDateLabel(selection.date, locale) : text.summary.notChosen}</dd>
+			<dt class="text-white/70">{text.summary.time}</dt>
+			<dd data-summary="time" class={['m-0 text-right', selection.time ? 'font-medium text-white' : 'text-white/60']}>{selection.time ? formatTimeLabel(selection.time, locale) : text.summary.notChosen}</dd>
+		</dl>
+		<p data-booking-fee hidden={!fee} class="m-0 flex items-center justify-between gap-3 border-t border-white/20 px-5 py-4 font-body text-sm uppercase tracking-wider text-white/85">
+			<span>{text.fee}</span>
+			<span class="font-display text-3xl font-semibold normal-case tracking-normal text-white">{fee}</span>
+		</p>
+	</section>
 </div>

@@ -55,3 +55,21 @@ export function formatTimeLabel(time: string, locale: Locale): string {
 	const clock = new Intl.DateTimeFormat(DATE_LOCALE.bn, { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone: 'UTC' }).formatToParts(moment).filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
 	return `${clock} ${moment.getUTCHours() < NOON_HOUR ? BANGLA_PERIOD.morning : BANGLA_PERIOD.afternoon}`;
 }
+
+export type DayPeriod = 'morning' | 'afternoon' | 'evening';
+
+const AFTERNOON_FROM_HOUR = 12;
+const EVENING_FROM_HOUR = 17;
+
+/** Morning before noon, afternoon until five, evening after. */
+export function periodOf(time: string): DayPeriod {
+	const hour = Number(time.slice(0, 2));
+	if (hour < AFTERNOON_FROM_HOUR) return 'morning';
+	return hour < EVENING_FROM_HOUR ? 'afternoon' : 'evening';
+}
+
+/** The times of a day in the order they are given, split into morning, afternoon and evening; an empty part is left out. */
+export function slotsByPeriod(slots: readonly string[]): { period: DayPeriod; times: string[] }[] {
+	const parts: DayPeriod[] = ['morning', 'afternoon', 'evening'];
+	return parts.map((period) => ({ period, times: slots.filter((time) => periodOf(time) === period) })).filter((part) => part.times.length > 0);
+}

@@ -256,6 +256,7 @@
 		</div>
 	{/if}
 
+	{#if booking}<span class="font-body text-xs font-medium uppercase tracking-wider text-white/75">{booking.text.service}</span>{/if}
 	<div class="relative shrink-0">
 		<label class="sr-only" for="{idPrefix}-service">{labels.servicePlaceholder}</label>
 		<select
@@ -282,6 +283,7 @@
 		<p id="{idPrefix}-service-error" class="m-0 text-sm text-white" role="alert">{errors.service}</p>
 	{/if}
 
+	{#if booking}<span aria-hidden="true" class="font-body text-xs font-medium uppercase tracking-wider text-white/75">{booking.text.message}</span>{/if}
 	<label class="sr-only" for="{idPrefix}-message">{labels.messagePlaceholder}</label>
 	<textarea
 		id="{idPrefix}-message"
@@ -294,7 +296,7 @@
 	<button
 		type="submit"
 		disabled={sending}
-		class="mt-1.5 inline-flex disabled:cursor-wait disabled:opacity-70 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85"
+		class={['mt-1.5 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white transition hover:bg-brand/85 disabled:cursor-wait disabled:opacity-70', booking && 'py-3.5 font-medium shadow-[0_8px_20px_rgb(20_20_20/0.2)]']}
 	>
 		{sending ? labels.sendingLabel : labels.submitLabel}
 		<ArrowUpRight class="size-4" />

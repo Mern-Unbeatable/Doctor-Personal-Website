@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE } from '../chambers/content';
-import { BOOKING_WINDOW_DAYS, datesFor, formatDateLabel, formatTimeLabel, slotsFor, weekdayOf } from './availability';
+import { BOOKING_WINDOW_DAYS, datesFor, formatDateLabel, formatTimeLabel, periodOf, slotsByPeriod, slotsFor, weekdayOf } from './availability';
 import { bookingProblems, chooseChamber, chooseDate, chooseTime, chooseType, describeBooking, emptySelection, feeFor, scheduleFor } from './selection';
 
 const POPULAR = CHAMBERS[0]!;
@@ -157,5 +157,24 @@ describe('the details sent with the request', () => {
 		expect(text).not.toContain('Chamber');
 		expect(text).not.toContain('Phone');
 		expect(text).toContain(ONLINE_CONSULTATION_FEE);
+	});
+});
+
+describe('parts of the day', () => {
+	test('before noon is morning, until five is afternoon, then evening', () => {
+		expect(periodOf('09:00')).toBe('morning');
+		expect(periodOf('11:30')).toBe('morning');
+		expect(periodOf('12:00')).toBe('afternoon');
+		expect(periodOf('16:30')).toBe('afternoon');
+		expect(periodOf('17:00')).toBe('evening');
+		expect(periodOf('18:30')).toBe('evening');
+	});
+
+	test('the times are split in order, and a part with no time is left out', () => {
+		expect(slotsByPeriod(slotsFor(POPULAR.schedule)).map((part) => part.period)).toEqual(['morning', 'afternoon', 'evening']);
+		expect(slotsByPeriod(['10:00', '10:30', '13:00']).map((part) => part.times)).toEqual([['10:00', '10:30'], ['13:00']]);
+		expect(slotsByPeriod([])).toEqual([]);
+		const all = slotsFor(POPULAR.schedule);
+		expect(slotsByPeriod(all).flatMap((part) => part.times)).toEqual(all);
 	});
 });

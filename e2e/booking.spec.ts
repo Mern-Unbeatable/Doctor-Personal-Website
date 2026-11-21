@@ -56,6 +56,33 @@ test.describe('chamber, location, fee, dates and slots', () => {
 		for (const value of values) expect(POPULAR!.schedule.days, value).toContain(weekdayOf(value));
 	});
 
+	test('the times are grouped by the part of the day, and the summary follows the choices with the fee at the bottom', async ({ page }) => {
+		const form = await openBooking(page);
+		await expect(form.locator('[data-booking-summary]')).toBeVisible();
+		await expect(form.locator('[data-summary="date"]')).toHaveText('Not chosen yet');
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"]`)).toBeVisible();
+		await expect(form.locator('[data-booking-period="morning"]')).toContainText('Morning');
+		await expect(form.locator('[data-booking-period="morning"] [data-booking-slot]').first()).toHaveAttribute('data-time', '11:00');
+		await expect(form.locator('[data-booking-period="evening"] [data-booking-slot]').first()).toHaveAttribute('data-time', '17:00');
+		await expect(form.locator('[data-summary="place"]')).toHaveText(POPULAR!.name);
+		await expect(form.locator('[data-summary="time"]')).toHaveText('Not chosen yet');
+		await form.locator('[data-booking-slot][data-time="13:30"]').click();
+		await expect(form.locator('[data-summary="time"]')).toHaveText(/1:30[\s ]?PM/);
+		await expect(form.locator('[data-summary="date"]')).not.toHaveText('Not chosen yet');
+		await expect(form.locator('[data-booking-summary] [data-booking-fee]')).toContainText(POPULAR!.offlineFee);
+	});
+
+	test('in Bangla the parts of the day and the summary are Bangla', async ({ page }) => {
+		const form = await openBooking(page, '/bn/book-appointment');
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"] > span`)).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-summary]')).toContainText('আপনার অ্যাপয়েন্টমেন্ট');
+		await expect(form.locator('[data-summary="time"]')).toHaveText('এখনো বাছা হয়নি');
+	});
+
 	test('a date shows its time slots; a slot can be chosen and changed', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
