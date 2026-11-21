@@ -3,8 +3,9 @@ import DashboardIcon from './DashboardIcon.astro';
 
 /**
  * A long page made of sections (the About page) shows one section at a time. The doctor picks it from a list, or
- * steps with Previous and Next; "All sections" shows the whole page again. The choice is kept in the address
- * (?section=), so a reload or a shared link opens the same section. The form still saves every section together.
+ * steps with Previous and Next; "All sections" shows the whole page again. A row of bars shows where the doctor is.
+ * The choice is kept in the address (?section=), so a reload or a shared link opens the same section. The form still
+ * saves every section together.
  */
 interface Section {
 	key: string;
@@ -20,34 +21,48 @@ interface Props {
 const { sections, current } = Astro.props;
 const ALL = 'all';
 const selected = current === ALL || sections.some((section) => section.key === current) ? current : (sections[0]?.key ?? ALL);
+
+const BUTTON =
+	'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3.5 py-2.5 text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 ---
 
-<div data-section-picker data-sections={JSON.stringify(sections.map((section) => section.key))} class="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-2.5 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
-	<label for="section-select" class="flex items-center gap-2 pl-2 text-sm font-medium text-ink">
-		<DashboardIcon name="grid" class="size-4 text-brand" />
-		Section
-	</label>
-	<div class="min-w-56 flex-1 sm:max-w-sm">
-		<select
-			id="section-select"
-			data-section-select
-			class="w-full cursor-pointer rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-		>
-			{sections.map((section, index) => <option value={section.key} selected={section.key === selected}>{`${index + 1}. ${section.label}`}</option>)}
-			<option value={ALL} selected={selected === ALL}>All sections</option>
-		</select>
+<div data-section-picker data-sections={JSON.stringify(sections.map((section) => section.key))} class="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-[0_1px_2px_rgb(20_20_20/0.05)] xs:p-5">
+	<div class="flex flex-wrap items-end gap-3">
+		<div class="flex min-w-56 flex-1 flex-col gap-1.5">
+			<label for="section-select" class="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
+				<DashboardIcon name="grid" class="size-3.5 text-brand" />
+				Section to edit
+			</label>
+			<select
+				id="section-select"
+				data-section-select
+				class="w-full cursor-pointer rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm font-medium text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+			>
+				{sections.map((section, index) => <option value={section.key} selected={section.key === selected}>{`${index + 1}. ${section.label}`}</option>)}
+				<option value={ALL} selected={selected === ALL}>All sections</option>
+			</select>
+		</div>
+		<div class="flex items-center gap-2">
+			<button type="button" data-section-prev aria-label="Previous section" class={BUTTON}>
+				<DashboardIcon name="chevrons-left" class="size-4" />
+				<span class="max-xs:sr-only">Previous</span>
+			</button>
+			<button type="button" data-section-next aria-label="Next section" class={BUTTON}>
+				<span class="max-xs:sr-only">Next</span>
+				<DashboardIcon name="chevrons-right" class="size-4" />
+			</button>
+		</div>
 	</div>
-	<div class="flex items-center gap-2">
-		<button type="button" data-section-prev aria-label="Previous section" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-2 text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent">
-			<DashboardIcon name="chevrons-left" class="size-4" />
-			<span class="max-xs:sr-only">Previous</span>
-		</button>
-		<button type="button" data-section-next aria-label="Next section" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-2 text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent">
-			<span class="max-xs:sr-only">Next</span>
-			<DashboardIcon name="chevrons-right" class="size-4" />
-		</button>
+
+	<div class="flex flex-col gap-2">
+		<div data-section-bars aria-hidden="true" class="flex gap-1.5">
+			{sections.map((_, index) => <span data-section-bar={index} class="h-1.5 flex-1 rounded-full bg-mist transition-colors duration-200 data-[done=true]:bg-brand data-[now=true]:bg-feature" />)}
+		</div>
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted">
+			<span data-section-count role="status">Section 1 of {sections.length}</span>
+			<span data-section-hint>Save keeps every section, not only this one.</span>
+		</div>
 	</div>
-	<p data-section-hint class="m-0 w-full pl-2 text-xs text-muted sm:w-auto sm:flex-1 sm:text-right">Save keeps every section, not only this one.</p>
 </div>
 
 <script>
@@ -58,7 +73,9 @@ const selected = current === ALL || sections.some((section) => section.key === c
 		const select = picker.querySelector<HTMLSelectElement>('[data-section-select]');
 		const prev = picker.querySelector<HTMLButtonElement>('[data-section-prev]');
 		const next = picker.querySelector<HTMLButtonElement>('[data-section-next]');
-		if (!select || !prev || !next) return;
+		const count = picker.querySelector<HTMLElement>('[data-section-count]');
+		const bars = [...picker.querySelectorAll<HTMLElement>('[data-section-bar]')];
+		if (!select || !prev || !next || !count) return;
 		const keys: string[] = JSON.parse(picker.dataset.sections ?? '[]');
 
 		function show(key: string) {
@@ -69,6 +86,11 @@ const selected = current === ALL || sections.some((section) => section.key === c
 			prev!.disabled = index <= 0;
 			next!.disabled = index < 0 || index >= keys.length - 1;
 			select!.value = key;
+			count!.textContent = key === ALL ? `All ${keys.length} sections` : `Section ${index + 1} of ${keys.length}`;
+			bars.forEach((bar, at) => {
+				bar.dataset.done = String(key === ALL || at < index);
+				bar.dataset.now = String(key !== ALL && at === index);
+			});
 
 			const address = new URL(window.location.href);
 			address.searchParams.set(PARAM, key);
@@ -82,8 +104,7 @@ const selected = current === ALL || sections.some((section) => section.key === c
 		}
 
 		const step = (by: number) => {
-			const index = keys.indexOf(select.value);
-			const target = keys[index + by];
+			const target = keys[keys.indexOf(select.value) + by];
 			if (target) show(target);
 		};
 

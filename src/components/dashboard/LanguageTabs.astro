@@ -3,9 +3,11 @@ interface Props {
 	/** The address of the page without ?lang (the English tab is this address; the Bangla tab adds ?lang=bn). */
 	href: string;
 	current: 'en' | 'bn';
+	/** No space under the tabs, when the page lays them out itself. */
+	flush?: boolean;
 }
 
-const { href, current } = Astro.props;
+const { href, current, flush = false } = Astro.props;
 
 const TABS = [
 	{ code: 'en', label: 'English', address: href },
@@ -13,7 +15,7 @@ const TABS = [
 ] as const;
 ---
 
-<div role="tablist" aria-label="Language of this content" data-language-tabs class="mb-5 inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
+<div role="tablist" aria-label="Language of this content" data-language-tabs class:list={[flush ? '' : 'mb-5', 'inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]']}>
 	{
 		TABS.map((tab) => (
 			<a

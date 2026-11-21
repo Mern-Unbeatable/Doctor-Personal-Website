@@ -36,32 +36,28 @@ const section = requested === 'all' || sections.some((item) => item.key === requ
 		) : null
 	}
 
-	<div class="flex flex-wrap items-start gap-x-4">
-		<LanguageTabs href="/dashboard/about" current={language} />
-		<div class="min-w-0 flex-1 basis-full sm:basis-96">
-			<SectionPicker sections={sections} current={section} />
+	<div class="flex w-full flex-col gap-4">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<LanguageTabs href="/dashboard/about" current={language} flush />
 		</div>
-	</div>
-	{
-		language === 'bn' ? (
-			<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
-				Write the Bangla version of each text. The pictures, icons and the number of items follow the English tab. Anything you leave
-				empty appears in English on the Bangla website.
+		<SectionPicker sections={sections} current={section} />
+		{
+			language === 'bn' ? (
+			<p data-bangla-note class="m-0 flex gap-3 rounded-2xl border border-brand-soft/40 bg-surface/70 px-4 py-3.5 text-sm text-ink">
+				<svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+				<span>Write the Bangla version of each text. The pictures, icons and the number of items follow the English tab. Anything you leave empty appears in English on the Bangla website.</span>
 			</p>
-		) : null
-	}
-
-	{
-		language === 'en' ? (
-			<p data-chambers-note data-section-note="chambers" hidden={section !== 'chambers' && section !== 'all'} class="mb-5 max-w-3xl rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
-				The cards under "Where I see patients" are made from your <a href="/dashboard/chambers" class="font-medium text-brand underline">Chambers</a> (name, address,
-				fee, weekly hours and a photo) and from the online fee and hours in <a href="/dashboard/settings" class="font-medium text-brand underline">Settings</a>.
-				Add, change or upload there and the cards update at once on this page and on the booking page.
+			) : null
+		}
+		{
+			language === 'en' ? (
+			<p data-chambers-note data-section-note="chambers" hidden={section !== 'chambers' && section !== 'all'} class="m-0 flex gap-3 rounded-2xl border border-brand-soft/40 bg-surface/70 px-4 py-3.5 text-sm text-ink">
+				<svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+				<span>The cards under "Where I see patients" are made from your <a href="/dashboard/chambers" class="font-medium text-brand underline">Chambers</a> (name, address, fee, weekly hours and a photo) and from the online fee and hours in <a href="/dashboard/settings" class="font-medium text-brand underline">Settings</a>. Add, change or upload there and the cards update at once on this page and on the booking page.</span>
 			</p>
-		) : null
-	}
+			) : null
+		}
 
-	<div class="max-w-4xl">
 		{
 			language === 'bn' ? (
 				<ContentForm

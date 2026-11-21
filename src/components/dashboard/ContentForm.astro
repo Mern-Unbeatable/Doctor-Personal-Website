@@ -52,6 +52,9 @@ const {
 	visiblePart,
 } = Astro.props;
 
+// A part that is one titled group is not drawn as a box inside the card: its title is a heading with a line under it.
+const PART_CLASS =
+	'[&>[data-field]>fieldset]:border-0 [&>[data-field]>fieldset]:bg-transparent [&>[data-field]>fieldset]:p-0 [&>[data-field]>fieldset>legend]:float-left [&>[data-field]>fieldset>legend]:mb-5 [&>[data-field]>fieldset>legend]:w-full [&>[data-field]>fieldset>legend]:border-b [&>[data-field]>fieldset>legend]:border-line [&>[data-field]>fieldset>legend]:px-0 [&>[data-field]>fieldset>legend]:pb-3 [&>[data-field]>fieldset>legend]:font-display [&>[data-field]>fieldset>legend]:text-xl [&>[data-field]>fieldset>legend]:font-semibold [&>[data-field]>fieldset>legend+*]:clear-both';
 const partHidden = (key: string) => visiblePart !== undefined && visiblePart !== 'all' && visiblePart !== key;
 
 const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find((field) => field.key === key)).filter((field): field is Field => field !== undefined);
@@ -89,12 +92,12 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 				))}
 			</div>
 		) : (
-			<div class="flex flex-col gap-6 rounded-3xl bg-surface p-5 xs:p-6 lg:p-8">
+			<div class:list={['flex flex-col rounded-3xl bg-surface p-5 xs:p-6 lg:p-8', visiblePart === undefined ? 'gap-6' : 'gap-10']}>
 				{fields.map((field) =>
 					visiblePart === undefined ? (
 						<FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />
 					) : (
-						<div data-form-part={field.key} hidden={partHidden(field.key)}>
+						<div data-form-part={field.key} hidden={partHidden(field.key)} class={PART_CLASS}>
 							<FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />
 						</div>
 					),
