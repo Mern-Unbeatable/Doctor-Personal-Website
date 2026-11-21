@@ -11,8 +11,10 @@ async function fillValid(page: Page) {
 	// the booking page also needs a chamber, a date and a time
 	if (await form.locator('[data-booking-fields]').count()) {
 		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-open]').click();
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-confirm]').click();
 	}
 	return form;
 }

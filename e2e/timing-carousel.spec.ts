@@ -104,7 +104,7 @@ test.describe('from the About page and from a link', () => {
 		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').click();
 		await expect(page).toHaveURL(/\/book-appointment\?chamber=city-care$/);
-		await page.locator('[data-booking-fields]').scrollIntoViewIfNeeded();
+		await page.locator('form').filter({ has: page.locator('[data-booking-fields]') }).scrollIntoViewIfNeeded();
 		await expect(page.locator('[data-booking-chamber]')).toHaveValue('city-care');
 	});
 
@@ -113,13 +113,13 @@ test.describe('from the About page and from a link', () => {
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').click();
 		await expect(page).toHaveURL(/\/bn\/book-appointment\?type=online$/);
-		await page.locator('[data-booking-fields]').scrollIntoViewIfNeeded();
+		await page.locator('form').filter({ has: page.locator('[data-booking-fields]') }).scrollIntoViewIfNeeded();
 		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
 	});
 
 	test('a link with a place that does not exist is ignored', async ({ page }) => {
 		await open(page, '/book-appointment?chamber=nowhere');
-		await page.locator('[data-booking-fields]').scrollIntoViewIfNeeded();
+		await page.locator('form').filter({ has: page.locator('[data-booking-fields]') }).scrollIntoViewIfNeeded();
 		await expect(page.locator('[data-booking-chamber]')).toHaveValue('');
 	});
 });

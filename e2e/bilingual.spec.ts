@@ -391,8 +391,10 @@ test.describe('booking form in Bangla', () => {
 		await form.locator('select[name="service"]').selectOption({ index: 1 });
 		// the booking steps: chamber, date and time
 		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-open]').click();
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-confirm]').click();
 		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
 		await expect(form.getByRole('status')).toContainText('ধন্যবাদ');
 		expect(saved?.service).toBe('General Medicine Consultation');

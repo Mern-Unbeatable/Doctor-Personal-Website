@@ -232,8 +232,8 @@ html[lang='bn'] * {
 	}
 }
 
-/* The shared confirmation popup (ConfirmModal) fades and rises in, and fades out, instead of snapping. */
-dialog[data-confirm-dialog] {
+/* The shared confirmation popup (ConfirmModal) and the date and time window of the booking form fade and rises in, and fades out, instead of snapping. */
+dialog:is([data-confirm-dialog], [data-booking-dialog]) {
 	opacity: 0;
 	transform: translateY(0.75rem) scale(0.96);
 	transition:
@@ -242,32 +242,32 @@ dialog[data-confirm-dialog] {
 		overlay 0.22s allow-discrete,
 		display 0.22s allow-discrete;
 }
-dialog[data-confirm-dialog][open] {
+dialog:is([data-confirm-dialog], [data-booking-dialog])[open] {
 	opacity: 1;
 	transform: none;
 }
-dialog[data-confirm-dialog]::backdrop {
+dialog:is([data-confirm-dialog], [data-booking-dialog])::backdrop {
 	opacity: 0;
 	transition:
 		opacity 0.22s ease,
 		overlay 0.22s allow-discrete,
 		display 0.22s allow-discrete;
 }
-dialog[data-confirm-dialog][open]::backdrop {
+dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
 	opacity: 1;
 }
 @starting-style {
-	dialog[data-confirm-dialog][open] {
+	dialog:is([data-confirm-dialog], [data-booking-dialog])[open] {
 		opacity: 0;
 		transform: translateY(0.75rem) scale(0.96);
 	}
-	dialog[data-confirm-dialog][open]::backdrop {
+	dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
 		opacity: 0;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	dialog[data-confirm-dialog],
-	dialog[data-confirm-dialog]::backdrop {
+	dialog:is([data-confirm-dialog], [data-booking-dialog]),
+	dialog:is([data-confirm-dialog], [data-booking-dialog])::backdrop {
 		transition-duration: 0.01ms;
 	}
 }

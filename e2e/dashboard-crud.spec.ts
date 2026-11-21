@@ -215,8 +215,10 @@ test.describe('booking form to dashboard', () => {
 		await form.locator('input[name=phone]').fill('01712345678');
 		// the booking steps: a chamber, a date and a time
 		await form.locator('[data-booking-chamber]').selectOption({ index: 1 });
+		await form.locator('[data-booking-open]').click();
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-confirm]').click();
 		await form.locator('button[type=submit]').click();
 		await expect(page.locator('[data-form-result="saved"]').first()).toContainText('received');
 

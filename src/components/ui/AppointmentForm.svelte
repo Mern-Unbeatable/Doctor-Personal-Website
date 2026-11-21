@@ -51,6 +51,10 @@
 		chamberList = undefined,
 	}: Props = $props();
 
+	/** The cells of the booking grid, in the order they are read. The booking choices (BookingFields) come between the service and the message. */
+	const BOOKING_CELL = { name: 'order-1', email: 'order-2', phone: 'order-3', service: 'order-4', message: 'order-6 md:col-span-2' } as const;
+	const cell = (key: keyof typeof BOOKING_CELL) => (booking ? `flex flex-col gap-1.5 ${BOOKING_CELL[key]}` : 'contents');
+
 	const phoneLabel = $derived(booking?.phoneLabel ?? labels.phonePlaceholder);
 	let dateFocused = $state(false);
 	let errors = $state<AppointmentErrors>({});
@@ -136,7 +140,7 @@
 
 <!-- Without JS the browser falls back to a plain mailto submission. -->
 <form
-	class="flex min-h-0 flex-1 flex-col gap-6"
+	class={['flex min-h-0 flex-1 flex-col', booking ? 'gap-5' : 'gap-6']}
 	action="mailto:{email}"
 	method="post"
 	enctype="text/plain"
@@ -148,6 +152,8 @@
 		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 	</div>
 
+	<div class={booking ? 'grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2' : 'contents'}>
+	<div class={cell('name')}>
 	<label class="sr-only" for="{idPrefix}-name">{labels.namePlaceholder}</label>
 	<input
 		id="{idPrefix}-name"
@@ -163,7 +169,9 @@
 	{#if errors.name}
 		<p id="{idPrefix}-name-error" class="m-0 text-sm text-white" role="alert">{errors.name}</p>
 	{/if}
+	</div>
 
+	<div class={cell('email')}>
 	<label class="sr-only" for="{idPrefix}-email">{labels.emailPlaceholder}</label>
 	<input
 		id="{idPrefix}-email"
@@ -179,7 +187,9 @@
 	{#if errors.email}
 		<p id="{idPrefix}-email-error" class="m-0 text-sm text-white" role="alert">{errors.email}</p>
 	{/if}
+	</div>
 
+	<div class={cell('phone')}>
 	<label class="sr-only" for="{idPrefix}-phone">{phoneLabel}</label>
 	<!-- The country code and the number share one box, like one field. -->
 	<div
@@ -215,6 +225,7 @@
 	{#if errors.phone}
 		<p id="{idPrefix}-phone-error" class="m-0 text-sm text-white" role="alert">{errors.phone}</p>
 	{/if}
+	</div>
 
 	{#if booking}
 
@@ -256,7 +267,7 @@
 		</div>
 	{/if}
 
-	{#if booking}<span class="font-body text-xs font-medium uppercase tracking-wider text-white/75">{booking.text.service}</span>{/if}
+	<div class={cell('service')}>
 	<div class="relative shrink-0">
 		<label class="sr-only" for="{idPrefix}-service">{labels.servicePlaceholder}</label>
 		<select
@@ -282,16 +293,20 @@
 	{#if errors.service}
 		<p id="{idPrefix}-service-error" class="m-0 text-sm text-white" role="alert">{errors.service}</p>
 	{/if}
+	</div>
 
-	{#if booking}<span aria-hidden="true" class="font-body text-xs font-medium uppercase tracking-wider text-white/75">{booking.text.message}</span>{/if}
+	<div class={cell('message')}>
 	<label class="sr-only" for="{idPrefix}-message">{labels.messagePlaceholder}</label>
 	<textarea
 		id="{idPrefix}-message"
 		name="message"
-		rows="4"
+		rows={booking ? 2 : 4}
 		placeholder={labels.messagePlaceholder}
-		class="{FORM_FIELD_CLASS} min-h-32 flex-1 resize-none"
+		class="{FORM_FIELD_CLASS} {booking ? 'min-h-20' : 'min-h-32 flex-1'} resize-none"
 	></textarea>
+	</div>
+
+	</div>
 
 	<button
 		type="submit"

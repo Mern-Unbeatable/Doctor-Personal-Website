@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CHAMBERS } from '../src/lib/chambers/content';
 
 /**
@@ -17,6 +17,10 @@ async function openBooking(page: Page, path = '/book-appointment') {
 	return form;
 }
 
+/** The date and time are chosen in a window that the "Choose date & time" button opens. */
+const openPicker = (form: Locator) => form.locator('[data-booking-open]').click();
+const closePicker = (form: Locator) => form.locator('[data-booking-close]').click();
+
 const weekdayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 
 test.describe('consultation type', () => {
@@ -26,6 +30,7 @@ test.describe('consultation type', () => {
 		await expect(form.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'false');
 		await expect(form.locator('[data-booking-chamber]')).toBeVisible();
 		await expect(form.locator('[data-booking-location]')).toBeHidden();
+		await expect(form.locator('[data-booking-open]')).toBeDisabled();
 		await expect(form.locator('[data-booking-date]')).toBeDisabled();
 		await expect(form.locator('[data-booking-slot]')).toHaveCount(0);
 		await expect(form.locator('[data-booking-fee]')).toBeHidden();
@@ -37,6 +42,9 @@ test.describe('consultation type', () => {
 		await expect(form.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(form.locator('[data-booking-chamber]')).toBeHidden();
 		await expect(form.locator('[data-booking-fee]')).toContainText('$50');
+		await expect(form.locator('[data-booking-open]')).toBeEnabled();
+		await expect(form.locator('[data-booking-online-note]')).toBeVisible();
+		await openPicker(form);
 		await expect(form.locator('[data-booking-date]')).toBeEnabled();
 		expect(await form.locator('[data-booking-date] option:not([value=""])').count()).toBeGreaterThan(0);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
@@ -50,42 +58,83 @@ test.describe('chamber, location, fee, dates and slots', () => {
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
 		await expect(form.locator('[data-booking-location]')).toContainText(POPULAR!.address);
 		await expect(form.locator('[data-booking-fee]')).toContainText(POPULAR!.offlineFee);
+		await expect(form.locator('[data-booking-open]')).toBeEnabled();
 		await expect(form.locator('[data-booking-date]')).toBeEnabled();
 		const values = await form.locator('[data-booking-date] option:not([value=""])').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
 		expect(values.length).toBeGreaterThan(5);
 		for (const value of values) expect(POPULAR!.schedule.days, value).toContain(weekdayOf(value));
 	});
 
-	test('the times are grouped by the part of the day, and the summary follows the choices with the fee at the bottom', async ({ page }) => {
+	test('the date and time open in a window: times are grouped by the part of the day, and the choice shows on the button', async ({ page }) => {
 		const form = await openBooking(page);
-		await expect(form.locator('[data-booking-summary]')).toBeVisible();
-		await expect(form.locator('[data-summary="date"]')).toHaveText('Not chosen yet');
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(form.locator('[data-booking-chosen]')).toHaveText('Choose date & time');
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
+		await expect(form.locator('[data-booking-dialog]')).toBeVisible();
+		await expect(form.locator('[data-booking-confirm]')).toBeDisabled();
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"]`)).toBeVisible();
 		await expect(form.locator('[data-booking-period="morning"]')).toContainText('Morning');
 		await expect(form.locator('[data-booking-period="morning"] [data-booking-slot]').first()).toHaveAttribute('data-time', '11:00');
 		await expect(form.locator('[data-booking-period="evening"] [data-booking-slot]').first()).toHaveAttribute('data-time', '17:00');
-		await expect(form.locator('[data-summary="place"]')).toHaveText(POPULAR!.name);
-		await expect(form.locator('[data-summary="time"]')).toHaveText('Not chosen yet');
 		await form.locator('[data-booking-slot][data-time="13:30"]').click();
-		await expect(form.locator('[data-summary="time"]')).toHaveText(/1:30[\s ]?PM/);
-		await expect(form.locator('[data-summary="date"]')).not.toHaveText('Not chosen yet');
-		await expect(form.locator('[data-booking-summary] [data-booking-fee]')).toContainText(POPULAR!.offlineFee);
+		await expect(form.locator('[data-booking-picked]')).toContainText(/1:30[\s\u202f]?PM/);
+		await form.locator('[data-booking-confirm]').click();
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(form.locator('[data-booking-chosen]')).toHaveText(/1:30[\s\u202f]?PM/);
+		await expect(form.locator('[data-booking-fee]')).toContainText(POPULAR!.offlineFee);
 	});
 
-	test('in Bangla the parts of the day and the summary are Bangla', async ({ page }) => {
-		const form = await openBooking(page, '/bn/book-appointment');
+	test('the window closes with the Close button, the Escape key and a click outside, and keeps the choice', async ({ page }) => {
+		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await form.locator('[data-booking-slot]').first().click();
+		await closePicker(form);
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(form.locator('input[name="time"]')).toHaveValue('11:00');
+		await openPicker(form);
+		await page.keyboard.press('Escape');
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await openPicker(form);
+		await page.mouse.click(5, 5);
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(form.locator('input[name="time"]')).toHaveValue('11:00');
+	});
+
+	test('the form keeps its height whatever is chosen, and the window does not move the page', async ({ page }) => {
+		const form = await openBooking(page);
+		const height = async () => (await form.boundingBox())!.height;
+		const before = await height();
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
+		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-confirm]').click();
+		await form.locator('[data-booking-type="online"]').click();
+		await form.locator('[data-booking-type="offline"]').click();
+		expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(2);
+		const tall = (await page.locator('[data-booking-fields]').evaluate((element) => element.closest('form')!.getBoundingClientRect().height)) as number;
+		expect(tall, 'the form is short enough to see at once').toBeLessThan(760);
+	});
+
+	test('in Bangla the parts of the day and the window words are Bangla', async ({ page }) => {
+		const form = await openBooking(page, '/bn/book-appointment');
+		await expect(form.locator('[data-booking-chosen]')).toHaveText(/[ঀ-৿]/);
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"] > span`)).toHaveText(/[ঀ-৿]/);
-		await expect(form.locator('[data-booking-summary]')).toContainText('আপনার অ্যাপয়েন্টমেন্ট');
-		await expect(form.locator('[data-summary="time"]')).toHaveText('এখনো বাছা হয়নি');
+		await expect(form.locator('[data-booking-confirm]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-dialog] h3')).toHaveText(/[ঀ-৿]/);
 	});
 
 	test('a date shows its time slots; a slot can be chosen and changed', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		const slots = form.locator('[data-booking-slot]');
 		expect(await slots.count()).toBeGreaterThan(5);
@@ -99,8 +148,10 @@ test.describe('chamber, location, fee, dates and slots', () => {
 	test('changing the chamber clears the date and the time and updates the address, fee and dates', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
+		await closePicker(form);
 		await expect(form.locator('input[name="time"]')).not.toHaveValue('');
 
 		await form.locator('[data-booking-chamber]').selectOption(CITY!.id);
@@ -117,6 +168,7 @@ test.describe('chamber, location, fee, dates and slots', () => {
 	test('changing the date clears only the time', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
 		await form.locator('[data-booking-date]').selectOption({ index: 2 });
@@ -127,11 +179,14 @@ test.describe('chamber, location, fee, dates and slots', () => {
 	test('switching to Online and back clears everything chosen', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await closePicker(form);
 		await form.locator('[data-booking-type="online"]').click();
 		await form.locator('[data-booking-type="offline"]').click();
 		await expect(form.locator('[data-booking-chamber]')).toHaveValue('');
 		await expect(form.locator('[data-booking-date]')).toBeDisabled();
+		await expect(form.locator('[data-booking-open]')).toBeDisabled();
 	});
 });
 
@@ -152,7 +207,9 @@ test.describe('missing choices', () => {
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
 		await form.locator('button[type=submit]').click();
 		await expect(form.locator('[data-booking-error="date"]')).toBeVisible();
+		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
+		await closePicker(form);
 		await form.locator('button[type=submit]').click();
 		await expect(form.locator('[data-booking-error="time"]')).toBeVisible();
 		expect(requests).toBe(0);
@@ -167,11 +224,16 @@ test.describe('Bangla', () => {
 		await form.locator('button[type=submit]').click();
 		await expect(form.locator('[data-booking-error="chamber"]')).toHaveText(/[ঀ-৿]/);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
-		await expect(form.locator('[data-booking-location]')).toHaveText(/[ঀ-৿]/);
+		// the date and time are still missing, and the line under the fields says so in Bangla
+		await expect(form.locator('[data-booking-error="date"]')).toHaveText(/[ঀ-৿]/);
 		await expect(form.locator('[data-booking-fee]')).toContainText(POPULAR!.offlineFee);
+		await openPicker(form);
 		await expect(form.locator('[data-booking-date] option').nth(1)).toHaveText(/[ঀ-৿]/);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await expect(form.locator('[data-booking-slot]').first()).toHaveText(/[ঀ-৿]/);
+		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-confirm]').click();
+		await expect(form.locator('[data-booking-location]')).toHaveText(/[ঀ-৿]/);
 	});
 });
 
@@ -189,10 +251,15 @@ test.describe('fits every screen', () => {
 			for (const path of ['/book-appointment', '/bn/book-appointment']) {
 				const form = await openBooking(page, path);
 				await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+				await openPicker(form);
 				await form.locator('[data-booking-date]').selectOption({ index: 1 });
 				await page.evaluate(() => document.fonts.ready);
+				const window = (await form.locator('[data-booking-dialog]').boundingBox())!;
+				expect(window.x, `${path} at ${width}px: window inside the screen`).toBeGreaterThanOrEqual(0);
+				expect(window.x + window.width, `${path} at ${width}px: window inside the screen`).toBeLessThanOrEqual(width);
+				await closePicker(form);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} at ${width}px`).toBeLessThanOrEqual(0);
-				const box = (await form.locator('[data-booking-fields]').boundingBox())!;
+				const box = (await form.boundingBox())!;
 				expect(box.x + box.width, `${path} at ${width}px fields inside the screen`).toBeLessThanOrEqual(width);
 			}
 		});

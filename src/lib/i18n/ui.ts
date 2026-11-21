@@ -21,10 +21,8 @@ export interface BookingText {
 	errors: { chamber: string; date: string; time: string };
 	/** The parts of the day the times are grouped in. */
 	periods: { morning: string; afternoon: string; evening: string };
-	/** The box that sums up the choices before sending. */
-	summary: { title: string; place: string; date: string; time: string; notChosen: string };
-	service: string;
-	message: string;
+	/** The date and time window, and the button that opens it. */
+	pick: { title: string; placeholder: string; confirm: string; close: string; onlineNote: string };
 }
 
 export interface HomeSectionsText {
@@ -244,12 +242,10 @@ export const UI_EN: Ui = {
 		time: 'Available time',
 		timeWaiting: 'Choose a date to see the times',
 		fee: 'Consultation fee',
-		phone: 'Phone number (optional)',
+		phone: 'Phone (optional)',
 		errors: { chamber: 'Please choose a chamber.', date: 'Please choose a date.', time: 'Please choose a time.' },
 		periods: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
-		summary: { title: 'Your appointment', place: 'Place', date: 'Date', time: 'Time', notChosen: 'Not chosen yet' },
-		service: 'Reason for the visit',
-		message: 'Message (optional)',
+		pick: { title: 'Choose date & time', placeholder: 'Choose date & time', confirm: 'Confirm', close: 'Close', onlineNote: 'Video call, from anywhere' },
 	},
 	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Fee', online: 'Online video consultation', onlineHint: 'From home, by video call', onlineTag: 'Online', inPerson: 'In person', how: 'How', choose: 'Book here', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
 	footerLabel: 'Site',
@@ -427,9 +423,7 @@ export const UI_BN: Ui = {
 		phone: 'ফোন নম্বর (ঐচ্ছিক)',
 		errors: { chamber: 'অনুগ্রহ করে একটি চেম্বার বেছে নিন।', date: 'অনুগ্রহ করে একটি তারিখ বেছে নিন।', time: 'অনুগ্রহ করে একটি সময় বেছে নিন।' },
 		periods: { morning: 'সকাল', afternoon: 'দুপুর ও বিকেল', evening: 'সন্ধ্যা' },
-		summary: { title: 'আপনার অ্যাপয়েন্টমেন্ট', place: 'স্থান', date: 'তারিখ', time: 'সময়', notChosen: 'এখনো বাছা হয়নি' },
-		service: 'যে কারণে আসছেন',
-		message: 'বার্তা (ঐচ্ছিক)',
+		pick: { title: 'তারিখ ও সময় বেছে নিন', placeholder: 'তারিখ ও সময় বেছে নিন', confirm: 'নিশ্চিত করুন', close: 'বন্ধ করুন', onlineNote: 'ভিডিও কল, যেকোনো জায়গা থেকে' },
 	},
 	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', onlineTag: 'অনলাইন', inPerson: 'সরাসরি', how: 'কীভাবে', choose: 'এখানে সময় নিন', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
 	footerLabel: 'সাইট',
