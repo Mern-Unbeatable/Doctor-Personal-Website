@@ -86,6 +86,12 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 								View on site
 							</a>
 						) : null}
+						{!isNew && config.name === 'patients' ? (
+							<a href={`/api/admin/patients/export?id=${encodeURIComponent(item!.id)}`} download data-export-pdf class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline transition hover:bg-mist/60">
+								<DashboardIcon name="download" class="size-4" />
+								Export PDF
+							</a>
+						) : null}
 						{!isNew && canDelete ? (
 							<button
 								type="button"

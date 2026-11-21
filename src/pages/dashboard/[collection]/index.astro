@@ -25,6 +25,8 @@ const allow = (method: string, withId: boolean) =>
 const canCreate = serverEditing && allow('POST', false);
 const canChange = serverEditing && allow('PUT', true);
 const canDelete = serverEditing && allow('DELETE', true);
+// Only the patient records can be taken out as a PDF, by anyone who may look at them.
+const canExport = config?.name === 'patients';
 const columns = config?.columns ?? [];
 const strongColumn = columns.find((column) => column.kind === 'strong') ?? columns[0];
 const thumbColumn = columns.find((column) => column.kind === 'thumb');
@@ -64,16 +66,24 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 						<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{config.label}</h1>
 						<p class="m-0 text-[0.95rem] text-muted">{config.description}</p>
 					</div>
-					{canCreate ? (
-						<a
-							href={`/dashboard/${config.name}/new`}
-							data-new-record
-							class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature"
-						>
-							<DashboardIcon name="plus" class="size-4" />
-							New {config.singular}
-						</a>
-					) : null}
+					<span class="flex flex-wrap items-center gap-3">
+						{canExport && items.length > 0 ? (
+							<a href="/api/admin/patients/export" download data-export-pdf class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline transition hover:bg-mist/60">
+								<DashboardIcon name="download" class="size-4" />
+								Export PDF
+							</a>
+						) : null}
+						{canCreate ? (
+							<a
+								href={`/dashboard/${config.name}/new`}
+								data-new-record
+								class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature"
+							>
+								<DashboardIcon name="plus" class="size-4" />
+								New {config.singular}
+							</a>
+						) : null}
+					</span>
 				</header>
 
 				{!serverEditing ? (
