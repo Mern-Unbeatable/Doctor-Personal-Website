@@ -199,7 +199,7 @@ test.describe('dashboard pages', () => {
 
 	test('settings shows the signed-in email and the clinic form', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/settings');
+		await page.goto('/dashboard/settings?section=all');
 		await expect(page.locator('[data-account-email]')).toHaveText(EMAIL);
 		await expect(page.locator('[data-field][data-key="email"]')).toBeVisible();
 		await expect(page.locator('[data-field][data-key="schedule"]')).toBeVisible();

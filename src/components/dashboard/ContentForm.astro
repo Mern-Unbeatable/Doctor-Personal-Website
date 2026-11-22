@@ -12,6 +12,8 @@ export interface FormSection {
 	icon: NavIcon;
 	/** The keys of the fields in this card, in order. */
 	keys: readonly string[];
+	/** When the card holds several fields, a short tab name for each (same order as keys): one field shows at a time. */
+	tabLabels?: readonly string[];
 }
 
 interface Props {
@@ -75,7 +77,7 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 		sections ? (
 			<div class="flex flex-col gap-5">
 				{sections.map((section) => (
-					<section data-settings-section={section.id} id={section.id} class="scroll-mt-6 rounded-3xl bg-surface p-5 xs:p-6 lg:p-8">
+					<section data-settings-section={section.id} data-form-part={visiblePart === undefined ? undefined : section.id} hidden={partHidden(section.id)} id={section.id} class="scroll-mt-6 rounded-3xl bg-surface p-5 xs:p-6 lg:p-8">
 						<header class="mb-6 flex items-start gap-4 border-b border-line pb-5">
 							<span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-surface" aria-hidden="true">
 								<DashboardIcon name={section.icon} class="size-5" />
@@ -85,9 +87,37 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 								<p data-settings-section-hint class="m-0 mt-1 text-sm text-muted">{section.description}</p>
 							</div>
 						</header>
-						<div class="flex flex-col gap-6">
-							{fieldsOf(section).map((field) => <FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />)}
-						</div>
+						{section.tabLabels && fieldsOf(section).length > 1 ? (
+							<div data-settings-tabs class="flex flex-col gap-6">
+								<div role="tablist" aria-label={section.title} class="flex flex-wrap gap-2">
+									{fieldsOf(section).map((field, index) => (
+										<button
+											type="button"
+											role="tab"
+											id={`tab-${field.key}`}
+											data-settings-tab={field.key}
+											aria-selected={index === 0}
+											aria-controls={`panel-${field.key}`}
+											class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-card-border/50 bg-transparent px-4 py-2 font-body text-sm font-medium text-ink transition hover:bg-mist/50 aria-selected:border-brand aria-selected:bg-brand aria-selected:text-surface"
+										>
+											{section.tabLabels?.[index] ?? field.label}
+											{Array.isArray(values[field.key]) ? (
+												<span data-settings-tab-count class="rounded-full bg-mist px-2 py-0.5 text-xs font-medium text-brand">{(values[field.key] as unknown[]).length}</span>
+											) : null}
+										</button>
+									))}
+								</div>
+								{fieldsOf(section).map((field, index) => (
+									<div role="tabpanel" id={`panel-${field.key}`} aria-labelledby={`tab-${field.key}`} data-settings-tab-panel={field.key} hidden={index !== 0}>
+										<FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />
+									</div>
+								))}
+							</div>
+						) : (
+							<div class="flex flex-col gap-6">
+								{fieldsOf(section).map((field) => <FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />)}
+							</div>
+						)}
 					</section>
 				))}
 			</div>
@@ -135,3 +165,36 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 	</div>
 	<div data-form-actions-sentinel aria-hidden="true" class="-mt-5 h-px"></div>
 </form>
+
+<script>
+	// A card with tabs shows one field at a time (Settings > Social links).
+	for (const tabs of document.querySelectorAll<HTMLElement>('[data-settings-tabs]')) {
+		const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('[data-settings-tab]')];
+		const panels = [...tabs.querySelectorAll<HTMLElement>('[data-settings-tab-panel]')];
+		const show = (key: string) => {
+			for (const button of buttons) button.setAttribute('aria-selected', String(button.dataset.settingsTab === key));
+			for (const panel of panels) panel.hidden = panel.dataset.settingsTabPanel !== key;
+		};
+		for (const [index, button] of buttons.entries()) {
+			button.addEventListener('click', () => show(button.dataset.settingsTab ?? ''));
+			button.addEventListener('keydown', (event) => {
+				if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+				const next = buttons[(index + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+				next.focus();
+				show(next.dataset.settingsTab ?? '');
+			});
+		}
+		// The numbers on the tabs follow the links being added or removed.
+		const count = () => {
+			for (const button of buttons) {
+				const panel = panels.find((item) => item.dataset.settingsTabPanel === button.dataset.settingsTab);
+				const badge = button.querySelector<HTMLElement>('[data-settings-tab-count]');
+				const total = panel ? String(panel.querySelectorAll('[data-item]').length) : '';
+				if (badge && badge.textContent !== total) badge.textContent = total;
+			}
+		};
+		// Watch the lists only (not the tabs), or changing a number would start the watch again.
+		const watcher = new MutationObserver(count);
+		for (const panel of panels) watcher.observe(panel, { childList: true, subtree: true });
+	}
+</script>

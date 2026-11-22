@@ -4,6 +4,7 @@ import ContentForm, { type FormSection } from '../../components/dashboard/Conten
 import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
 import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
+import SectionPicker from '../../components/dashboard/SectionPicker.astro';
 import { SESSION_MAX_AGE_SECONDS } from '../../lib/auth/session';
 import { CLINIC_BN_FIELDS, CLINIC_FIELDS, clinicToForm } from '../../lib/dashboard/admin-config';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
@@ -26,10 +27,14 @@ const SECTIONS: readonly FormSection[] = [
 	{ id: 'hours', title: 'Opening hours', description: 'The days and hours listed on the contact page.', icon: 'home', keys: ['hours'] },
 	{ id: 'timing', title: 'Appointment timing', description: 'The table of days, places and times on the booking page.', icon: 'calendar', keys: ['schedule'] },
 	{ id: 'online', title: 'Online video consultation', description: 'The fee, and the days and hours patients can book a video call.', icon: 'stethoscope', keys: ['online'] },
-	{ id: 'social', title: 'Social links', description: 'The links shown on the contact page and in the footer of every page.', icon: 'users', keys: ['contactSocials', 'footerSocials'] },
+	{ id: 'social', title: 'Social links', description: 'The links shown on the contact page and in the footer of every page.', icon: 'users', keys: ['contactSocials', 'footerSocials'], tabLabels: ['Contact page', 'Footer'] },
 ];
 const BANGLA_KEYS = new Set(CLINIC_BN_FIELDS.map((field) => field.key));
 const sections = language === 'bn' ? SECTIONS.filter((section) => section.keys.some((key) => BANGLA_KEYS.has(key))).map((section) => ({ ...section, keys: section.keys.filter((key) => BANGLA_KEYS.has(key)) })) : SECTIONS;
+// One section at a time, picked from the list (same as the About page). The first opens unless the address says another (?section=).
+const pickerSections = sections.map((item) => ({ key: item.id, label: item.title }));
+const requested = Astro.url.searchParams.get('section') ?? '';
+const section = requested === 'all' || pickerSections.some((item) => item.key === requested) ? requested : (pickerSections[0]?.key ?? 'all');
 ---
 
 <DashboardLayout title={`Settings | ${SITE_BRAND}`}>
@@ -80,91 +85,51 @@ const sections = language === 'bn' ? SECTIONS.filter((section) => section.keys.s
 		</form>
 	</section>
 
-	<LanguageTabs href="/dashboard/settings" current={language} />
-	{
-		language === 'bn' ? (
-			<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
-				Write the Bangla version of the address, opening hours and appointment table. The phone number, email and links are the same in both languages.
-				Anything you leave empty appears in English on the Bangla website.
-			</p>
-		) : null
-	}
-
-	<div class="grid items-start gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-		<!-- The sections: a list beside the form on a wide screen, a row of chips above it on a small one -->
-		<nav aria-label="Settings sections" data-settings-nav class="min-w-0 lg:sticky lg:top-6">
-			<ul class="m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:bg-surface lg:p-3">
-				{
-					sections.map((section) => (
-						<li class="shrink-0">
-							<a
-								href={`#${section.id}`}
-								data-settings-link
-								class="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-surface px-3.5 py-2 text-sm font-medium text-muted no-underline transition hover:bg-mist/60 hover:text-brand aria-[current=true]:bg-brand aria-[current=true]:text-surface lg:bg-transparent"
-							>
-								<DashboardIcon name={section.icon} class="size-4 shrink-0" />
-								{section.title}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</nav>
-
-		<div class="min-w-0">
-			{
-				language === 'bn' ? (
-					<ContentForm
-						fields={CLINIC_BN_FIELDS}
-						values={shapeTranslation(CLINIC_BN_FIELDS, clinic.bn, clinic)}
-						reference={clinic as unknown as Record<string, unknown>}
-						language="bn"
-						action="/api/admin/clinic?lang=bn"
-						method="PUT"
-						afterSave="reload"
-						savedMessage="Bangla version saved."
-						submitLabel="Save Bangla version"
-						disabled={!canEdit}
-						sections={sections}
-					/>
-				) : (
-					<ContentForm
-						fields={CLINIC_FIELDS}
-						values={clinicToForm(clinic)}
-						action="/api/admin/clinic"
-						method="PUT"
-						afterSave="reload"
-						savedMessage="Clinic settings saved."
-						submitLabel="Save settings"
-						disabled={!canEdit}
-						sections={sections}
-					/>
-				)
-			}
+	<div class="flex w-full flex-col gap-4">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<LanguageTabs href="/dashboard/settings" current={language} flush />
 		</div>
+		<SectionPicker sections={pickerSections} current={section} />
+		{
+			language === 'bn' ? (
+				<p data-bangla-note class="m-0 flex gap-3 rounded-2xl border border-brand-soft/40 bg-surface/70 px-4 py-3.5 text-sm text-ink">
+					<svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+					<span>Write the Bangla version of the address, opening hours and appointment table. The phone number, email and links are the same in both languages. Anything you leave empty appears in English on the Bangla website.</span>
+				</p>
+			) : null
+		}
+
+		{
+			language === 'bn' ? (
+				<ContentForm
+					fields={CLINIC_BN_FIELDS}
+					values={shapeTranslation(CLINIC_BN_FIELDS, clinic.bn, clinic)}
+					reference={clinic as unknown as Record<string, unknown>}
+					language="bn"
+					action="/api/admin/clinic?lang=bn"
+					method="PUT"
+					afterSave="reload"
+					savedMessage="Bangla version saved."
+					submitLabel="Save Bangla version"
+					disabled={!canEdit}
+					sections={sections}
+					visiblePart={section}
+				/>
+			) : (
+				<ContentForm
+					fields={CLINIC_FIELDS}
+					values={clinicToForm(clinic)}
+					action="/api/admin/clinic"
+					method="PUT"
+					afterSave="reload"
+					savedMessage="Clinic settings saved."
+					submitLabel="Save settings"
+					disabled={!canEdit}
+					sections={sections}
+					visiblePart={section}
+				/>
+			)
+		}
 	</div>
 </DashboardLayout>
 
-<script>
-	// Marks the section being read in the list beside the form, and the one just jumped to.
-	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-settings-link]')];
-	const mark = (id: string) => links.forEach((link) => link.setAttribute('aria-current', String(link.hash === `#${id}`)));
-	const sections = links.map((link) => document.getElementById(link.hash.slice(1))).filter((el): el is HTMLElement => el !== null);
-	if (links.length > 0) {
-		mark(sections[0]?.id ?? '');
-		const visible = new Map<string, number>();
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top);
-					else visible.delete(entry.target.id);
-				}
-				const first = sections.find((section) => visible.has(section.id));
-				if (first) mark(first.id);
-			},
-			{ rootMargin: '-10% 0px -60% 0px' },
-		);
-		sections.forEach((section) => observer.observe(section));
-		links.forEach((link) => link.addEventListener('click', () => mark(link.hash.slice(1))));
-	}
-</script>

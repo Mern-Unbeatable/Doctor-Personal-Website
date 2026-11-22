@@ -205,6 +205,18 @@ function findWrapper(scope: Element, parts: string[]): HTMLElement | null {
 	return wrapper; // image.src and similar: show under the image field
 }
 
+/** A field with an error may sit in a section or tab that is not showing: open it, so the message is seen. */
+function revealField(field: HTMLElement): void {
+	const part = field.closest<HTMLElement>('[data-form-part]');
+	const select = document.querySelector<HTMLSelectElement>('[data-section-select]');
+	if (part?.hidden && select && part.dataset.formPart) {
+		select.value = part.dataset.formPart;
+		select.dispatchEvent(new Event('change'));
+	}
+	const panel = field.closest<HTMLElement>('[data-settings-tab-panel]');
+	if (panel?.hidden) document.querySelector<HTMLElement>(`[data-settings-tab="${panel.dataset.settingsTabPanel}"]`)?.click();
+}
+
 function clearErrors(form: HTMLElement): void {
 	form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
 		el.textContent = '';
@@ -481,6 +493,7 @@ function initForm(form: HTMLFormElement): void {
 		const errors = result.data.errors as Record<string, string> | undefined;
 		if (errors) {
 			const first = showErrors(form, errors);
+			if (first) revealField(first);
 			first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 			toast('Please fix the highlighted fields.', 'error');
 		} else {
