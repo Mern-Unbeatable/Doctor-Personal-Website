@@ -657,48 +657,16 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview');
 	});
 
-	test('the doctor has the same call and message panel, and sees the patient history', async ({ page }) => {
+	test('the doctor has the same call screen as the patient: two ways to start, no message box or history', async ({ page }) => {
 		await doctorOpens(page, 'communication');
 		await expect(page.locator('[data-call-panel]')).toBeVisible();
-		await expect(page.locator('[data-chat-message]')).not.toHaveCount(0);
-		await expect(page.locator('[data-call-record]')).not.toHaveCount(0);
+		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
+		await expect(page.locator('[data-call-history]')).toHaveCount(0);
+		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 		await page.locator('[data-call-start="audio"]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
 		await page.locator('[data-call-end]').click();
-		await page.locator('[data-chat-input]').fill('Please bring your sugar log.');
-		await page.locator('[data-chat-send]').click();
-		await expect(page.locator('[data-chat-message]').last()).toContainText('Please bring your sugar log.');
-	});
-
-	test('the doctor can delete one message, clear the chat, delete one call and clear the history, each after "are you sure?"', async ({ page }) => {
-		await doctorOpens(page, 'communication');
-		const popup = page.locator('dialog[data-confirm-name="consult"]');
-		const messages = page.locator('[data-chat-message]');
-		const records = page.locator('[data-call-record]');
-		const total = await messages.count();
-		await messages.first().hover();
-		await messages.first().locator('[data-chat-delete]').click();
-		await popup.locator('[data-confirm-no]').click();
-		await expect(messages).toHaveCount(total);
-		await messages.first().hover();
-		await messages.first().locator('[data-chat-delete]').click();
-		await popup.locator('[data-confirm-yes]').click();
-		await expect(messages).toHaveCount(total - 1);
-		await page.locator('[data-chat-clear]').click();
-		await popup.locator('[data-confirm-yes]').click();
-		await expect(messages).toHaveCount(0);
-
-		// one more call, so that there are two: one to delete by itself and one left for Clear history
-		await page.locator('[data-call-start="audio"]').click();
-		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
-		await page.locator('[data-call-end]').click();
-		const calls = await records.count();
-		await records.first().locator('[data-call-delete]').click();
-		await popup.locator('[data-confirm-yes]').click();
-		await expect(records).toHaveCount(calls - 1);
-		await page.locator('[data-call-clear]').click();
-		await popup.locator('[data-confirm-yes]').click();
-		await expect(records).toHaveCount(0);
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
 	});
 });
 

@@ -94,7 +94,7 @@
 	const begin = (mode: CallMode) => (call = startCall(call, mode));
 
 	function finish() {
-		const { state, record } = endCall(call, Date.now(), otherParty);
+		const { state, record } = endCall(call, Date.now(), text['call.doctor']);
 		call = state;
 		if (record) onCalls(appendCall(calls, record));
 	}
