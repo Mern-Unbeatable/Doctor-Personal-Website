@@ -17,6 +17,8 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	'patient-care': ['patients'],
 	notifications: ['patients'],
 	blog: ['blog'],
+	// The health videos under the Blog page are part of the Blog permission.
+	videos: ['blog'],
 	'case-studies': ['website'],
 	services: ['website'],
 	'featured-services': ['website'],

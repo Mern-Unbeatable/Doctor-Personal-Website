@@ -39,6 +39,7 @@ export type NavIcon =
 	| 'tag'
 	| 'help'
 	| 'award'
+	| 'video'
 	| 'logout'
 	| 'plus'
 	| 'external'
@@ -66,6 +67,7 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Compounders', icon: 'users', href: '/dashboard/compounders', group: 'Clinic' },
 	{ label: 'About Page', icon: 'users', href: '/dashboard/about', group: 'Website' },
 	{ label: 'Blog', icon: 'file', href: '/dashboard/blog', group: 'Website' },
+	{ label: 'Health Videos', icon: 'video', href: '/dashboard/videos', group: 'Website' },
 	{ label: 'Case Studies', icon: 'file', href: '/dashboard/case-studies', group: 'Website' },
 	{ label: 'Services', icon: 'stethoscope', href: '/dashboard/services', group: 'Website' },
 	{ label: 'Home Services', icon: 'home', href: '/dashboard/featured-services', group: 'Website' },

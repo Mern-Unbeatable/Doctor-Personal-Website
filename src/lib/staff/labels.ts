@@ -4,7 +4,7 @@ import type { ModuleId } from './permissions';
 export const MODULE_LABELS: Record<ModuleId, string> = {
 	appointments: 'Appointment Management',
 	patients: 'Patient Management',
-	blog: 'Blog Management',
+	blog: 'Blog and Health Videos',
 	about: 'About Section Management',
 	faq: 'FAQ Management',
 	website: 'Website Content Management',

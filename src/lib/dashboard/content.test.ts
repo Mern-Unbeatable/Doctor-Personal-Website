@@ -57,6 +57,7 @@ describe('static dashboard content', () => {
 			'Compounders',
 			'About Page',
 			'Blog',
+			'Health Videos',
 			'Case Studies',
 			'Services',
 			'Home Services',

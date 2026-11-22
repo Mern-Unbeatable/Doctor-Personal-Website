@@ -4,7 +4,7 @@ import { SEEDS } from '../store/collections';
 import { ADMIN_CONFIGS, CLINIC_BN_FIELDS, getAdminConfig } from './admin-config';
 import { cleanValue, shapeTranslation, type Field } from './schema';
 
-const TRANSLATED = ['blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq'] as const;
+const TRANSLATED = ['blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos'] as const;
 
 type Seed = { id: string; bn?: unknown } & Record<string, unknown>;
 

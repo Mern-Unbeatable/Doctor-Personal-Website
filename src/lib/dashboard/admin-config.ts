@@ -8,6 +8,7 @@ import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
+import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
 import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 
@@ -209,6 +210,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 	},
 	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
 	faq: { fields: [text('question', 'Question'), area('answer', 'Answer')] },
+	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', fields: [text('alt', 'Description (read aloud by screen readers)')] }] },
 };
 
 function ensureSlug(title: string, existing: { slug: string } | undefined, all: readonly { slug: string; id: string }[]): string {
@@ -703,6 +705,50 @@ const reviews: AdminConfig<PatientReview> = {
 	searchText: (r) => `${r.name} ${r.quote}`,
 };
 
+/** The picture YouTube itself shows for a video. It is filled in when no picture is uploaded, so the form shows it as empty. */
+const YOUTUBE_PICTURE_PREFIX = 'https://i.ytimg.com/';
+const YOUTUBE_LINK_PROBLEM = 'Paste a YouTube video link, for example https://www.youtube.com/watch?v=abcdefghijk.';
+
+const videos: AdminConfig<VideoItem> = {
+	name: 'videos',
+	label: 'Health Videos',
+	singular: 'video',
+	description: 'The videos under the Blog page. Paste a YouTube link and a title. New videos appear first.',
+	group: 'website',
+	icon: 'file',
+	newestFirst: true,
+	fields: () => [
+		text('title', 'Video title', { required: true, placeholder: 'Understanding Diabetes: A Simple Guide' }),
+		text('url', 'YouTube link', { required: true, placeholder: 'https://www.youtube.com/watch?v=...', hint: 'Paste the video address from YouTube. A normal link, a youtu.be link or a Shorts link all work.' }),
+		{ ...imageField('picture', 'Picture', false), hint: 'Optional. Without a picture, the one YouTube shows for the video is used. Click Upload photo to choose your own; it is resized automatically.' },
+	],
+	toForm: (video) => ({
+		title: video.title,
+		url: video.url,
+		picture: video.thumbnail.src.startsWith(YOUTUBE_PICTURE_PREFIX) ? { src: '', alt: '', width: 0, height: 0 } : { ...video.thumbnail, width: 0, height: 0 },
+	}),
+	fromForm: (v, existing, all) => {
+		const title = asString(v.title);
+		const url = asString(v.url).trim();
+		const own = photoOf(v.picture);
+		const youtubeId = parseYoutubeId(url);
+		return {
+			id: existing?.id ?? uniqueSlug(slugify(title).slice(0, 48), all.map((item) => item.id)),
+			title,
+			url,
+			thumbnail: own ? { src: own.src, alt: own.alt || title } : { src: youtubeId ? youtubeThumbnailUrl(youtubeId) : '', alt: title },
+		};
+	},
+	validate: (v): Record<string, string> => (parseYoutubeId(asString(v.url).trim()) ? {} : { url: YOUTUBE_LINK_PROBLEM }),
+	columns: [
+		{ label: 'Video', kind: 'strong', value: (video) => video.title },
+		{ label: 'Link', value: (video) => video.url },
+		{ label: 'Picture', kind: 'thumb', value: (video) => video.thumbnail.src },
+	],
+	searchText: (video) => `${video.title} ${video.url}`,
+	publicPath: () => '/blog',
+};
+
 const faq: AdminConfig<FaqItem> = {
 	name: 'faq',
 	label: 'FAQ',
@@ -1039,6 +1085,7 @@ export const ADMIN_CONFIGS = [
 	chambers,
 	reviews,
 	faq,
+	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 
 export function getAdminConfig(name: string): AdminConfig | undefined {

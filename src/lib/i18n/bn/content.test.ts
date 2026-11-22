@@ -121,6 +121,7 @@ describe('Bangla for the items that ship with the site', () => {
 		fees: 'fees',
 		reviews: 'reviews',
 		faq: 'faq',
+		videos: 'videos',
 	};
 
 	for (const [seedName, key] of Object.entries(COLLECTION_OF)) {

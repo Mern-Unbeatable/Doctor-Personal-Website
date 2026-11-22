@@ -230,7 +230,7 @@ export const PORTAL_BN: PortalText = {
 
 	'module.appointments': 'অ্যাপয়েন্টমেন্ট ব্যবস্থাপনা',
 	'module.patients': 'রোগী ব্যবস্থাপনা',
-	'module.blog': 'ব্লগ ব্যবস্থাপনা',
+	'module.blog': 'ব্লগ ও স্বাস্থ্যবিষয়ক ভিডিও',
 	'module.about': 'পরিচিতি অংশের ব্যবস্থাপনা',
 	'module.faq': 'সচরাচর জিজ্ঞাসার ব্যবস্থাপনা',
 	'module.website': 'ওয়েবসাইটের বিষয়বস্তু ব্যবস্থাপনা',

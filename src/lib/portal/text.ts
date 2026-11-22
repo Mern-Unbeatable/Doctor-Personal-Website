@@ -234,7 +234,7 @@ export const PORTAL_EN = {
 
 	'module.appointments': 'Appointment Management',
 	'module.patients': 'Patient Management',
-	'module.blog': 'Blog Management',
+	'module.blog': 'Blog and Health Videos',
 	'module.about': 'About Section Management',
 	'module.faq': 'FAQ Management',
 	'module.website': 'Website Content Management',

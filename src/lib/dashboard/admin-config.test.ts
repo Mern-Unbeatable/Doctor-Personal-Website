@@ -55,7 +55,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq']);
+		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});

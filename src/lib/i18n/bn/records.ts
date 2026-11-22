@@ -6,7 +6,9 @@ import type { FeePlan } from '../../fees/content';
 import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
 import type { ClinicSettings, FeaturedService } from '../../store/collections';
+import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
+import { VIDEOS_BN } from './videos';
 import { CHAMBERS_BN } from './chambers';
 import { blogLongBn } from './long-blog';
 import { caseStudiesLongBn } from './long-cases';
@@ -315,6 +317,9 @@ export const clinicBn: Loose<ClinicSettings> = {
 	],
 };
 
+/** The sample videos: the Bangla title, and the Bangla description of the picture. */
+const videosBn: By<VideoItem> = Object.fromEntries(Object.entries(VIDEOS_BN).map(([id, video]) => [id, { title: video.title, thumbnail: { alt: video.alt } }]));
+
 /** All built-in translations of saved records, keyed by collection name. */
 export const RECORD_TRANSLATIONS = {
 	blog: blogBn,
@@ -326,4 +331,5 @@ export const RECORD_TRANSLATIONS = {
 	chambers: CHAMBERS_BN,
 	reviews: reviewsBn,
 	faq: faqBn,
+	videos: videosBn,
 } as const;

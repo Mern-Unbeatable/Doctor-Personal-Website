@@ -173,7 +173,7 @@
 								aria-current={activeId === item.id ? 'page' : undefined}
 								onclick={() => onSelect?.(item.id)}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh-360px)/36-11px),14px)]',
+									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-2 text-left font-body text-[0.92rem] transition lg:py-[clamp(3px,calc((100dvh-350px)/38-11px),14px)]',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}

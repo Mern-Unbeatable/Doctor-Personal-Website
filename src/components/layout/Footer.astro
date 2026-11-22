@@ -6,6 +6,7 @@ import * as footerBase from '../../lib/footer/content';
 import { footerBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import { getClinic } from '../../lib/store/collections';
+import PaymentLogos from '../sections/PaymentLogos.astro';
 const { FOOTER_COLUMNS, FOOTER_CONNECT, FOOTER_COPYRIGHT_SUFFIX, FOOTER_LAYOUT, FOOTER_PROFILE } = content(Astro, footerBase, footerBn);
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
@@ -188,12 +189,20 @@ const SOCIAL_GLYPHS: Record<string, readonly string[]> = {
 					</div>
 				</div>
 
-				<p
-					data-footer-copyright
-					class="mb-0 mt-10 text-center font-body text-base font-normal text-muted laptop:mt-14"
-				>
-					© {year} {FOOTER_COPYRIGHT_SUFFIX}
-				</p>
+				<!-- Bottom row: the copyright on the left, the payment logos on the right -->
+				<div data-footer-bottom class="mt-10 flex flex-col items-center gap-6 border-t border-line pt-6 min-[900px]:flex-row min-[900px]:justify-between min-[900px]:gap-10 laptop:mt-14">
+					<p
+						data-footer-copyright
+						class="m-0 text-center font-body text-base font-normal text-muted min-[900px]:text-left"
+					>
+						© {year} {FOOTER_COPYRIGHT_SUFFIX}
+					</p>
+					<div data-footer-payments class="flex w-full min-w-0 flex-col items-center gap-3 min-[900px]:w-auto min-[900px]:max-w-[38rem] min-[900px]:flex-1 min-[900px]:flex-row min-[900px]:justify-end min-[900px]:gap-4">
+						<span class="shrink-0 whitespace-nowrap font-body text-sm font-semibold text-ink">{ui.sections.payments.payWith}</span>
+						<span class="hidden h-14 w-px shrink-0 bg-line min-[900px]:block" aria-hidden="true"></span>
+						<PaymentLogos class="min-w-0 max-w-[34rem] min-[900px]:flex-1" />
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>

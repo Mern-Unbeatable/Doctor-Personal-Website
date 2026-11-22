@@ -282,6 +282,12 @@ dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
 	[data-dashboard-nav] > div {
 		gap: 0;
 	}
+
+	/* the small group titles (Clinic, Website, Account) take less room, so the menu items keep their size */
+	[data-dashboard-nav] > div > p {
+		padding-bottom: 0;
+		line-height: 1.1;
+	}
 }
 
 @media (max-height: 860px) and (min-width: 64rem) {

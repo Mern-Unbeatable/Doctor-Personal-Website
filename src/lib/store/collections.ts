@@ -11,6 +11,7 @@ import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type Chamber, type 
 import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { SERVICES_CARDS } from '../services/content';
+import { VIDEOS, type VideoItem } from '../videos/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
 import { ABOUT_PAGE_SEED, type AboutPage } from '../about/page';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
@@ -51,6 +52,7 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('chambers', 'Chambers', 'public'),
 	info('reviews', 'Patient reviews', 'public'),
 	info('faq', 'FAQ', 'public'),
+	info('videos', 'Health videos', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
 	info('about', 'About page', 'public'),
 	info('appointments', 'Appointments', 'private'),
@@ -107,6 +109,7 @@ const SEEDED = {
 	chambers: withBangla(CHAMBERS, RECORD_TRANSLATIONS.chambers),
 	reviews: withBangla(PATIENT_REVIEWS, RECORD_TRANSLATIONS.reviews),
 	faq: withBangla(FAQ_PAGE_ITEMS, RECORD_TRANSLATIONS.faq),
+	videos: withBangla(VIDEOS, RECORD_TRANSLATIONS.videos),
 };
 
 /** The built-in content, used until a collection is first saved from the dashboard. */
@@ -124,6 +127,8 @@ export const getChambers = (locale: Locale = DEFAULT_LOCALE): readonly Chamber[]
 export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
 export const getReviews = (locale: Locale = DEFAULT_LOCALE): readonly PatientReview[] => records('reviews', SEEDED.reviews, locale);
 export const getFaqItems = (locale: Locale = DEFAULT_LOCALE): readonly FaqItem[] => records('faq', SEEDED.faq, locale);
+/** The health videos under the Blog list: what the doctor or a compounder saved, or the sample videos. */
+export const getVideos = (locale: Locale = DEFAULT_LOCALE): readonly VideoItem[] => records('videos', SEEDED.videos, locale);
 
 export type FeaturedService = {
 	id: string;
