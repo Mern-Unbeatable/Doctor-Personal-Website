@@ -198,6 +198,10 @@ export const PORTAL_EN = {
 	'call.tip.1': 'Sit somewhere quiet, with a good internet connection.',
 	'call.tip.2': 'Keep your reports and medicines close to you.',
 	'call.tip.3': 'Allow the microphone and camera when your browser asks.',
+	'call.doctor.video.hint': 'See the patient face to face',
+	'call.doctor.tip.1': 'Sit somewhere quiet, with a good internet connection.',
+	'call.doctor.tip.2': 'Keep the patient’s reports and prescriptions open.',
+	'call.doctor.tip.3': 'Allow the microphone and camera when your browser asks.',
 
 	'staff.title': 'Compounder dashboard',
 	'staff.nav.overview': 'Overview',

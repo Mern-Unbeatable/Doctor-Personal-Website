@@ -79,6 +79,8 @@
 				messages={data.messages}
 				onCalls={(next) => update({ ...data, calls: next })}
 				onMessages={(next) => update({ ...data, messages: [...next] })}
+				showHistory={false}
+				showChat={false}
 			/>
 		{/if}
 	</div>

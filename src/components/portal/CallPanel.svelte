@@ -43,7 +43,10 @@
 	const CTA = 'inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-0 bg-brand px-4 py-3.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-40';
 	const ROUND = 'grid size-12 cursor-pointer place-items-center rounded-full border-0 bg-surface/20 text-surface backdrop-blur-sm transition hover:bg-surface/35 aria-pressed:bg-surface aria-pressed:text-brand disabled:cursor-not-allowed disabled:opacity-40';
 	const OPTION = 'group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-card-border/50 bg-surface p-4 text-left font-body transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none';
-	const TIPS = ['call.tip.1', 'call.tip.2', 'call.tip.3'] as const;
+	const PATIENT_TIPS = ['call.tip.1', 'call.tip.2', 'call.tip.3'] as const;
+	const DOCTOR_TIPS = ['call.doctor.tip.1', 'call.doctor.tip.2', 'call.doctor.tip.3'] as const;
+	const tips = $derived(role === 'doctor' ? DOCTOR_TIPS : PATIENT_TIPS);
+	const videoHint = $derived(role === 'doctor' ? text['call.doctor.video.hint'] : text['call.video.hint']);
 	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
 	let call = $state(initialCall());
@@ -248,7 +251,7 @@
 			<div class="flex flex-col gap-3">
 				<button type="button" data-call-start="video" disabled={busy} onclick={() => begin('video')} class={OPTION}>
 					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><Video class="size-5" /></span>
-					<span class="flex min-w-0 flex-1 flex-col"><span class="font-display text-base font-semibold text-ink">{text['call.startVideo']}</span><span class="text-sm text-muted">{text['call.video.hint']}</span></span>
+					<span class="flex min-w-0 flex-1 flex-col"><span class="font-display text-base font-semibold text-ink">{text['call.startVideo']}</span><span class="text-sm text-muted">{videoHint}</span></span>
 					<ChevronRight class="size-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
 				</button>
 				<button type="button" data-call-start="audio" disabled={busy} onclick={() => begin('audio')} class={OPTION}>
@@ -261,7 +264,7 @@
 			<div class="flex flex-col gap-3 rounded-2xl bg-mist/60 p-4">
 				<h3 class="m-0 font-display text-base font-semibold text-ink">{text['call.tips.title']}</h3>
 				<ul class="m-0 flex list-none flex-col gap-2.5 p-0">
-					{#each TIPS as tip}
+					{#each tips as tip}
 						<li class="flex items-start gap-2.5 font-body text-sm leading-snug text-ink"><CircleCheck class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />{text[tip]}</li>
 					{/each}
 				</ul>

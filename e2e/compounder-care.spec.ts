@@ -145,6 +145,11 @@ test.describe('the doctor keeps the call and chat', () => {
 		await expect(page.locator('[data-care-patients]')).toBeVisible();
 		await page.locator('[data-care-tab="communication"]').click();
 		await expect(page.locator('[data-call-panel]')).toBeVisible();
+		// Same screen as the patient dashboard: the call and the two ways to start it, no message box or call history.
+		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
+		await expect(page.locator('[data-call-start="audio"]')).toBeVisible();
+		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
+		await expect(page.locator('[data-call-history]')).toHaveCount(0);
 	});
 });
 
