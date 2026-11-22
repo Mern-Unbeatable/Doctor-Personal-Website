@@ -12,7 +12,7 @@ describe('payment logos', () => {
 	});
 
 	test('the words are Bangla in the Bangla site and English in the English one', () => {
-		for (const word of ['heading', 'subtitle', 'alt', 'payWith'] as const) {
+		for (const word of ['alt', 'payWith'] as const) {
 			expect(uiFor('bn').sections.payments[word]).toMatch(/[ঀ-৿]/);
 			expect(uiFor('en').sections.payments[word]).not.toMatch(/[ঀ-৿]/);
 		}

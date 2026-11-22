@@ -27,7 +27,7 @@ export interface BookingText {
 
 export interface HomeSectionsText {
 	packages: { label: string; offline: string; online: string };
-	payments: { heading: string; subtitle: string; alt: string; payWith: string };
+	payments: { alt: string; payWith: string };
 	videos: { heading: string; play: string };
 }
 
@@ -226,7 +226,7 @@ export const UI_EN: Ui = {
 	},
 	sections: {
 		packages: { label: 'Package type', offline: 'Offline', online: 'Online' },
-		payments: { heading: 'Payment Methods', subtitle: 'Ways to pay for your consultation.', alt: 'Accepted payment methods: Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay and other banks and mobile wallets', payWith: 'Pay With' },
+		payments: { alt: 'Accepted payment methods: Visa, Mastercard, American Express, UnionPay, bKash, Nagad, Rocket, Upay and other banks and mobile wallets', payWith: 'Pay With' },
 		videos: { heading: 'Health Videos', play: 'Play video: {title}' },
 	},
 	booking: {
@@ -404,7 +404,7 @@ export const UI_BN: Ui = {
 	},
 	sections: {
 		packages: { label: 'প্যাকেজের ধরন', offline: 'অফলাইন', online: 'অনলাইন' },
-		payments: { heading: 'পেমেন্ট পদ্ধতি', subtitle: 'পরামর্শের ফি দেওয়ার মাধ্যম।', alt: 'গ্রহণযোগ্য পেমেন্ট মাধ্যম: ভিসা, মাস্টারকার্ড, আমেরিকান এক্সপ্রেস, ইউনিয়নপে, বিকাশ, নগদ, রকেট, উপায় এবং অন্যান্য ব্যাংক ও মোবাইল ওয়ালেট', payWith: 'পেমেন্ট করুন' },
+		payments: { alt: 'গ্রহণযোগ্য পেমেন্ট মাধ্যম: ভিসা, মাস্টারকার্ড, আমেরিকান এক্সপ্রেস, ইউনিয়নপে, বিকাশ, নগদ, রকেট, উপায় এবং অন্যান্য ব্যাংক ও মোবাইল ওয়ালেট', payWith: 'পেমেন্ট করুন' },
 		videos: { heading: 'স্বাস্থ্যবিষয়ক ভিডিও', play: 'ভিডিও চালান: {title}' },
 	},
 	booking: {

@@ -1,7 +1,6 @@
 /**
- * The ways to pay: one picture of the payment logos (cards, banks and mobile wallets), shown in two places, under the
- * consultation fees on the home page and in the footer. The pictures are logos only: the site does not take payments yet.
- * The file is in public/assets/payments; replace it under the same name to change what is shown.
+ * The ways to pay: one picture of the payment logos (cards, banks and mobile wallets), shown in the footer of every page.
+ * It is logos only: the site does not take payments yet. The file is in public/assets/payments; replace it under the same name to change what is shown.
  */
 export const PAYMENT_LOGOS = {
 	src: '/assets/payments/SSLCommerz-Payment.png',
