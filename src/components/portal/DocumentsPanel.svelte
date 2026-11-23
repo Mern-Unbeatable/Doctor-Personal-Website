@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte';
 	import { DOCUMENT_TYPES, HEADER_BYTES, MAX_PREVIEW_BYTES, canPreview, matchesKind, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { deleteFile, getFile, putFile } from '../../lib/portal/file-store';
@@ -228,6 +229,22 @@
 		return () => (document.body.style.overflow = before);
 	});
 
+	// The document that was open last is marked in the list, and the list scrolls to it when the view closes, so the
+	// reader lands where they were and can tell which one it was.
+	let lastViewed = $state<string | null>(null);
+	let wasViewing = false;
+	$effect(() => {
+		if (previewed) {
+			lastViewed = previewed.id;
+			wasViewing = true;
+			return;
+		}
+		if (!wasViewing) return;
+		wasViewing = false;
+		const id = untrack(() => lastViewed);
+		void tick().then(() => requestAnimationFrame(() => document.querySelector(`[data-document-row][data-id="${CSS.escape(id ?? '')}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })));
+	});
+
 	/** Close goes one step back in the history when the view added a step, so Back and Close agree. */
 	function closeView() {
 		if (history.state?.documentView) history.back();
@@ -300,7 +317,7 @@
 		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
 		<ul class="m-0 grid list-none gap-3 p-0">
 			{#each sorted as doc (doc.id)}
-				<li data-document-row data-id={doc.id} class="grid min-w-0 gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+				<li data-document-row data-id={doc.id} data-recent={doc.id === lastViewed ? "" : undefined} class={["grid min-w-0 gap-3 rounded-2xl border p-4 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", doc.id === lastViewed ? "border-brand/70 bg-mist ring-2 ring-brand/25" : "border-card-border/40 bg-surface/70"]}>
 					<div class="flex min-w-0 flex-col gap-1">
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{doc.name}</span>
 						<span class="font-body text-sm text-muted">

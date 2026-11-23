@@ -227,6 +227,13 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await expect(page).toHaveURL(/\/dashboard\/patient-care\?doc=/);
 		await readyIslands(page);
 		await expect(page.locator('[data-doc-preview-title]')).toHaveText('Chat prescription');
+		// closing the view lands on that document in the list, which is marked as the one just viewed
+		await page.locator('[data-doc-preview-close]').click();
+		const recent = page.locator('[data-document-row][data-recent]');
+		await expect(recent).toHaveCount(1);
+		await expect(recent).toContainText('Chat prescription');
+		await expect.poll(() => recent.evaluate((el) => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= window.innerHeight)).toBe(true);
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
 		await page.context().clearCookies();
 		await patientSignsIn(page);
