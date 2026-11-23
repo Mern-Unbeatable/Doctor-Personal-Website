@@ -116,9 +116,6 @@
 				bind:value={draft}
 				onkeydown={onKeydown}
 				rows="1"
-				data-gramm="false"
-				data-gramm_editor="false"
-				data-enable-grammarly="false"
 				placeholder={text['chat.placeholder']}
 				class="slim-scroll field-sizing-content max-h-32 min-h-10 min-w-0 flex-1 resize-none border-0 bg-transparent px-2 py-2.5 font-body leading-5 text-sm text-ink outline-none placeholder:text-muted"
 			></textarea>
