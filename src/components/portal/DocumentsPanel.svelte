@@ -317,7 +317,7 @@
 		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
 		<ul class="m-0 grid list-none gap-3 p-0">
 			{#each sorted as doc (doc.id)}
-				<li data-document-row data-id={doc.id} data-recent={doc.id === lastViewed ? "" : undefined} class={["grid min-w-0 gap-3 rounded-2xl border p-4 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", doc.id === lastViewed ? "border-brand/70 bg-mist ring-2 ring-brand/25" : "border-card-border/40 bg-surface/70"]}>
+				<li data-document-row data-id={doc.id} data-recent={doc.id === lastViewed ? "" : undefined} class={["grid min-w-0 gap-3 rounded-2xl border p-4 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", doc.id === lastViewed ? "border-brand/70 bg-mist ring-2 ring-brand/25 [&_.text-muted]:text-ink" : "border-card-border/40 bg-surface/70"]}>
 					<div class="flex min-w-0 flex-col gap-1">
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{doc.name}</span>
 						<span class="font-body text-sm text-muted">
