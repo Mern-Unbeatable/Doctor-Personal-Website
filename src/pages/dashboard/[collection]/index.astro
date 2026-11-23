@@ -191,6 +191,12 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 													{canChange || canDelete ? (
 														<span class="inline-flex items-center gap-2">
 														{canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? '')) ? (
+							<a href={`/dashboard/messages?patient=${encodeURIComponent(String((item as { phone?: string }).phone ?? ''))}`} data-open-chat title="Chat" aria-label={`Chat with ${name}`} class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 laptop:size-8 laptop:justify-center laptop:border-transparent laptop:p-0">
+								<DashboardIcon name="chat" class="size-4" />
+								<span class="laptop:sr-only">Chat</span>
+							</a>
+						) : null}
+						{canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? '')) ? (
 															<button type="button" data-send-document data-id={item.id} data-name={name} title="Send document" aria-label={`Send a document to ${name}`} class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand transition hover:bg-mist/60 laptop:size-8 laptop:cursor-pointer laptop:justify-center laptop:border-transparent laptop:p-0">
 																<DashboardIcon name="upload" class="size-4" />
 																<span class="laptop:sr-only">Send document</span>

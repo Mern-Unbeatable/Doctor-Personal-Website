@@ -1,4 +1,5 @@
 import type { PatientDocument } from './documents';
+import { samePhone } from './patient';
 
 export type Audience = 'patient' | 'doctor';
 export type NotificationKind = 'document-uploaded' | 'document-sent' | 'prescription-ready' | 'message';
@@ -31,11 +32,11 @@ export function notifySent(doc: PatientDocument, now: number): PortalNotificatio
 }
 
 /**
- * A new chat message tells the other side. One unread "new message" is enough: more messages before it is read do not
- * pile up more notifications.
+ * A new chat message tells the other side. One unread "new message" per patient is enough: more messages before it is
+ * read do not pile up more notifications.
  */
 export function notifyMessage(list: readonly PortalNotification[], audience: Audience, patient: string, now: number): PortalNotification[] {
-	if (list.some((item) => item.for === audience && item.kind === 'message' && !item.read)) return [...list];
+	if (list.some((item) => item.for === audience && item.kind === 'message' && !item.read && samePhone(item.patient ?? '', patient))) return [...list];
 	return [{ id: `ntf-msg-${now}-${audience}`, for: audience, kind: 'message', at: now, read: false, patient }, ...list];
 }
 

@@ -24,7 +24,8 @@ const isActive = (href: string) => (href === '/dashboard' ? path === href : path
 
 // Labels and headings disappear when the desktop sidebar is collapsed; the phone menu keeps them.
 const HIDE_WHEN_COLLAPSED = 'lg:in-data-[sidebar=collapsed]:hidden';
-const NOTIFICATIONS_PATH = '/dashboard/notifications';
+// The menu items that show a number of new things, and the kind of number each shows.
+const BADGES: Record<string, string> = { '/dashboard/notifications': 'notifications', '/dashboard/messages': 'messages' };
 ---
 
 <div class="flex h-full flex-col gap-2">
@@ -89,14 +90,14 @@ const NOTIFICATIONS_PATH = '/dashboard/notifications';
 								data-dashboard-nav-item
 								aria-current={active ? 'page' : undefined}
 								class:list={[
-									'relative flex items-center gap-3 rounded-xl px-3 py-1.5 lg:py-[clamp(3px,calc((100dvh-350px)/38-11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									'relative flex items-center gap-3 rounded-xl px-3 py-[5px] lg:py-[clamp(2px,calc((100dvh-372px)/40-11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
 									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
 								]}
 							>
 								<DashboardIcon name={item.icon} class="size-[1.15rem] shrink-0" />
 								<span class:list={['truncate', HIDE_WHEN_COLLAPSED]}>{item.label}</span>
-								{item.href === NOTIFICATIONS_PATH ? (
-									<span data-nav-badge="notifications" hidden aria-hidden="true" class="ml-auto grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface lg:in-data-[sidebar=collapsed]:absolute lg:in-data-[sidebar=collapsed]:right-1 lg:in-data-[sidebar=collapsed]:top-0.5 lg:in-data-[sidebar=collapsed]:ml-0 lg:in-data-[sidebar=collapsed]:min-w-4 lg:in-data-[sidebar=collapsed]:px-1 lg:in-data-[sidebar=collapsed]:text-[0.65rem] lg:in-data-[sidebar=collapsed]:leading-4" />
+								{BADGES[item.href] ? (
+									<span data-nav-badge={BADGES[item.href]} hidden aria-hidden="true" class="ml-auto grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface lg:in-data-[sidebar=collapsed]:absolute lg:in-data-[sidebar=collapsed]:right-1 lg:in-data-[sidebar=collapsed]:top-0.5 lg:in-data-[sidebar=collapsed]:ml-0 lg:in-data-[sidebar=collapsed]:min-w-4 lg:in-data-[sidebar=collapsed]:px-1 lg:in-data-[sidebar=collapsed]:text-[0.65rem] lg:in-data-[sidebar=collapsed]:leading-4" />
 								) : null}
 							</a>
 						);
@@ -128,13 +129,16 @@ const NOTIFICATIONS_PATH = '/dashboard/notifications';
 	const MOST_SHOWN = 99;
 
 	function showUnread() {
-		let unread = 0;
+		const counts: Record<string, number> = { notifications: 0, messages: 0 };
 		try {
-			unread = unreadCount(loadPortal(localStorage).notifications, 'doctor');
+			const list = loadPortal(localStorage).notifications;
+			counts.notifications = unreadCount(list, 'doctor');
+			counts.messages = list.filter((item) => item.for === 'doctor' && item.kind === 'message' && !item.read).length;
 		} catch {
 			/* storage blocked: no badge */
 		}
-		for (const badge of document.querySelectorAll<HTMLElement>('[data-nav-badge="notifications"]')) {
+		for (const badge of document.querySelectorAll<HTMLElement>('[data-nav-badge]')) {
+			const unread = counts[badge.dataset.navBadge ?? ''] ?? 0;
 			badge.hidden = unread === 0;
 			// Nothing in it while hidden, so the menu item's text is only its name.
 			badge.textContent = unread === 0 ? '' : unread > MOST_SHOWN ? `${MOST_SHOWN}+` : String(unread);

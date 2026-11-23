@@ -139,6 +139,7 @@ export const PORTAL_EN = {
 	'ntf.delete.confirm': 'Yes, delete',
 	'ntf.delete.cancel': 'Keep it',
 	'ntf.viewDocument': 'View document',
+	'ntf.openChat': 'Open chat',
 	'ntf.text.document-uploaded.patient': 'Your document "{name}" was uploaded and the doctor has been told.',
 	'ntf.text.document-uploaded.doctor': 'New document uploaded by {patient}: "{name}"',
 	'ntf.text.document-sent.patient': '{doctor} sent you "{name}".',

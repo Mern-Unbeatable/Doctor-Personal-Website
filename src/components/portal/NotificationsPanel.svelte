@@ -12,11 +12,13 @@
 		onMarkRead: (id: string) => void;
 		onMarkAll: () => void;
 		onViewDocument: (documentId: string) => void;
+		/** When given, a new-message notification has an "Open chat" button that opens the chat with that patient. */
+		onOpenChat?: (patient: string) => void;
 		/** When given, each notification can be deleted (after an "are you sure?"). */
 		onDelete?: (id: string) => void;
 	}
 
-	let { text, audience, notifications, onMarkRead, onMarkAll, onViewDocument, onDelete }: Props = $props();
+	let { text, audience, notifications, onMarkRead, onMarkAll, onViewDocument, onOpenChat, onDelete }: Props = $props();
 
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3 py-1.5 font-body text-sm font-medium text-brand transition hover:bg-mist/60';
 
@@ -50,6 +52,9 @@
 				<div class="flex flex-wrap gap-2">
 					{#if item.documentId}
 						<button type="button" data-notification-view onclick={() => onViewDocument(item.documentId ?? '')} class={BUTTON}>{text['ntf.viewDocument']}</button>
+					{/if}
+					{#if item.kind === 'message' && onOpenChat}
+						<button type="button" data-notification-open-chat onclick={() => onOpenChat(item.patient ?? '')} class={BUTTON}>{text['ntf.openChat']}</button>
 					{/if}
 					{#if !item.read}
 						<button type="button" data-notification-mark onclick={() => onMarkRead(item.id)} class={BUTTON}>{text['ntf.markRead']}</button>

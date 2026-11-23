@@ -28,6 +28,7 @@ export const DASHBOARD_DOCTOR = {
 export type NavIcon =
 	| 'download'
 	| 'upload'
+	| 'chat'
 	| 'grid'
 	| 'calendar'
 	| 'users'
@@ -63,6 +64,7 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Appointments', icon: 'calendar', href: '/dashboard/appointments', group: 'Clinic' },
 	{ label: 'Patients', icon: 'users', href: '/dashboard/patients', group: 'Clinic' },
 	{ label: 'Patient Care', icon: 'file', href: '/dashboard/patient-care', group: 'Clinic' },
+	{ label: 'Messages', icon: 'chat', href: '/dashboard/messages', group: 'Clinic' },
 	{ label: 'Notifications', icon: 'mail', href: '/dashboard/notifications', group: 'Clinic' },
 	{ label: 'Finance', icon: 'chart', href: '/dashboard/finance', group: 'Clinic' },
 	{ label: 'Compounders', icon: 'users', href: '/dashboard/compounders', group: 'Clinic' },

@@ -136,12 +136,16 @@ test.describe('the doctor sends a document to the patient', () => {
 	});
 });
 
-test.describe('chat between the doctor and the patient', () => {
+test.describe('chat between the doctor and the patient (the Messages page)', () => {
+	const thread = (page: Page) => page.locator('[data-thread]');
+
 	test('the doctor writes, the patient is told, reads it and replies, and the doctor sees the reply', async ({ page }) => {
 		await doctorSignsIn(page);
-		await page.goto('/dashboard/patient-care');
+		await page.goto('/dashboard/messages');
 		await readyIslands(page);
-		await page.locator('[data-care-tab="chat"]').click();
+		// the patient has chatted before, so is in the list, by name, and the chat is open
+		await expect(thread(page)).toHaveCount(1);
+		await expect(thread(page).first()).toContainText('Stacy Mitchell');
 		await expect(page.locator('[data-chat-panel]')).toBeVisible();
 		await page.locator('[data-chat-input]').fill('Please take the medicine after food.');
 		await page.locator('[data-chat-send]').click();
@@ -157,21 +161,75 @@ test.describe('chat between the doctor and the patient', () => {
 		await page.locator('[data-chat-send]').click();
 		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('I will');
 
+		// back with the doctor: the notification has an Open chat button that opens that patient's chat
 		await doctorSignsIn(page);
 		await page.goto('/dashboard/notifications');
 		await readyIslands(page);
-		await expect(page.locator('[data-notification]', { hasText: 'New message from' }).first()).toBeVisible();
-		await page.goto('/dashboard/patient-care');
+		const note = page.locator('[data-notification]', { hasText: 'New message from' }).first();
+		await expect(note).toBeVisible();
+		await note.locator('[data-notification-open-chat]').click();
+		await expect(page).toHaveURL(/\/dashboard\/messages\?patient=/);
 		await readyIslands(page);
-		await page.locator('[data-care-tab="chat"]').click();
 		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('I will');
+	});
+
+	test('a new message shows as unread in the list and the menu, and opening it reads it but keeps the patient in the list', async ({ page }) => {
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="consult"]').click();
+		await page.locator('[data-chat-input]').fill('Is it fine to walk every day?');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('walk every day');
+
+		await page.context().clearCookies();
+		await doctorSignsIn(page);
+		await page.goto('/dashboard');
+		await readyIslands(page);
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="messages"]')).toHaveText('1');
+		await page.goto('/dashboard/messages?patient=none');
+		await readyIslands(page);
+		await expect(thread(page).filter({ hasText: 'Stacy Mitchell' })).toHaveAttribute('data-unread', 'true');
+		await expect(thread(page).filter({ hasText: 'Stacy Mitchell' }).locator('[data-thread-unread]')).toHaveText('1');
+		await thread(page).filter({ hasText: 'Stacy Mitchell' }).click();
+		await expect(page.locator('[data-chat-message]', { hasText: 'walk every day' })).toBeVisible();
+		await expect(thread(page).filter({ hasText: 'Stacy Mitchell' })).toHaveAttribute('data-unread', 'false');
+		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="messages"]')).toBeHidden();
+		await page.reload();
+		await readyIslands(page);
+		await expect(thread(page).filter({ hasText: 'Stacy Mitchell' })).toHaveCount(1);
+	});
+
+	test('the Chat icon in the Patients list opens the chat with that patient', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patients');
+		await readyIslands(page);
+		await expect(page.locator('[data-open-chat]')).toHaveCount(1);
+		await page.locator('[data-open-chat]').click();
+		await expect(page).toHaveURL(/\/dashboard\/messages\?patient=/);
+		await readyIslands(page);
+		await expect(page.locator('[data-chat-panel] h2')).toContainText('Stacy Mitchell');
+	});
+
+	test('Send document in the chat sends to the patient who is open', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await page.locator('[data-chat-panel] [data-send-document]').click();
+		await expect(page.locator('[data-send-patient]')).toContainText('Stacy Mitchell');
+		await page.locator('[data-send-file]').setInputFiles({ name: 'rx.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-send-name]').fill('Chat prescription');
+		await page.locator('[data-send-submit]').click();
+		await expect(page.locator('[data-send-dialog]')).toBeHidden();
+
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="documents"]').click();
+		await expect(page.locator('[data-document-row]', { hasText: 'Chat prescription' })).toBeVisible();
 	});
 
 	test('a message can be deleted after "are you sure?"', async ({ page }) => {
 		await doctorSignsIn(page);
-		await page.goto('/dashboard/patient-care');
+		await page.goto('/dashboard/messages');
 		await readyIslands(page);
-		await page.locator('[data-care-tab="chat"]').click();
 		await page.locator('[data-chat-input]').fill('Delete me please');
 		await page.locator('[data-chat-send]').click();
 		const message = page.locator('[data-chat-message]', { hasText: 'Delete me please' });
@@ -180,5 +238,20 @@ test.describe('chat between the doctor and the patient', () => {
 		await message.locator('[data-chat-delete]').click();
 		await page.locator('[data-confirm-name="chat"] [data-confirm-yes]').click();
 		await expect(message).toHaveCount(0);
+	});
+
+	test('on a phone the list comes first, then the chat, with a way back', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 });
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await expect(thread(page).first()).toBeVisible();
+		await expect(page.locator('[data-chat-panel]')).toBeHidden();
+		await thread(page).first().click();
+		await expect(page.locator('[data-chat-panel]')).toBeVisible();
+		await expect(page.locator('[data-thread-list]')).toBeHidden();
+		await page.locator('[data-thread-back]').click();
+		await expect(thread(page).first()).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 	});
 });

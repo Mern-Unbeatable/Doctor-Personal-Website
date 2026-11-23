@@ -19,6 +19,7 @@
 
 	let dialog = $state<HTMLDialogElement>();
 	let patientName = $state('');
+	let patientPhone = $state(PORTAL_PATIENT_PHONE);
 	let chosen = $state<File | null>(null);
 	let name = $state('');
 	let type = $state<DocumentType>('prescription');
@@ -39,6 +40,7 @@
 			if (!button) return;
 			reset();
 			patientName = button.dataset.name ?? '';
+			patientPhone = button.dataset.phone ?? PORTAL_PATIENT_PHONE;
 			dialog?.showModal();
 		}
 		document.addEventListener('click', onClick);
@@ -91,7 +93,7 @@
 		const file = chosen;
 		const now = Date.now();
 		const dataUrl = await readAsDataUrl(file);
-		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient: PORTAL_PATIENT_PHONE, dataUrl, from: 'doctor' }, now);
+		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient: patientPhone, dataUrl, from: 'doctor' }, now);
 		if (!dataUrl) await putFile(doc.id, file);
 		savePortal(localStorage, addDoctorUpload(loadPortal(localStorage), doc, now));
 		showToast(`Sent "${doc.name}" to ${patientName}.`);

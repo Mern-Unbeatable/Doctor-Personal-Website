@@ -16,6 +16,7 @@
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
+	import { threadMessages, withThread } from '../../lib/portal/threads';
 	import type { PortalText } from '../../lib/portal/text';
 
 	interface Props {
@@ -55,6 +56,8 @@
 	/** What is shown: the sample items in the page's language. `data` is what is saved. */
 	const shown = $derived(locale === 'bn' ? localizeSample(data, text) : data);
 	const documents = $derived(shown.documents);
+	/** Only this patient's own chat with the doctor. */
+	const mine = $derived(threadMessages(shown.messages, phone));
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(data.notifications, 'patient'));
 	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
@@ -72,7 +75,7 @@
 		[
 			...documents.filter((doc) => doc.patient === phone).map((doc) => ({ at: doc.uploadedAt, text: fillTemplate(text['activity.uploaded'], { name: doc.name }) })),
 			...data.calls.map((call) => ({ at: call.startedAt, text: fillTemplate(text['activity.call'], { mode: text[`call.mode.${call.mode}`], with: call.with, duration: formatDuration(call.durationSec) }) })),
-			...data.messages.filter((message) => message.from === 'patient').map((message) => ({ at: message.at, text: text['activity.message'] })),
+			...threadMessages(data.messages, phone).filter((message) => message.from === 'patient').map((message) => ({ at: message.at, text: text['activity.message'] })),
 		]
 			.sort((a, b) => b.at - a.at)
 			.slice(0, RECENT_COUNT),
@@ -86,7 +89,7 @@
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
-		update(withMessages(data, next.map((message) => stored.get(message.id) ?? message), 'patient', phone, Date.now()));
+		update(withMessages(data, withThread(data.messages, phone, next.map((message) => stored.get(message.id) ?? message)), 'patient', phone, Date.now()));
 	};
 	const saveDetails = (next: PatientProfile) => {
 		profile = next;
@@ -200,13 +203,13 @@
 				role="patient"
 				partner={phone}
 				calls={data.calls}
-				messages={shown.messages}
+				messages={mine}
 				onCalls={(next: CallRecord[]) => update({ ...data, calls: next })}
 				onMessages={setMessages}
 				showHistory={false}
 				showChat={false}
 			/>
-			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={shown.messages} onMessages={setMessages} /></div>
+			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={mine} onMessages={setMessages} /></div>
 		</section>
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>

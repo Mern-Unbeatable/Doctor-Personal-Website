@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Mic, SendHorizontal, Trash2 } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
 	import { removeMessage, sendMessage, type ChatMessage } from '../../lib/portal/call';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
@@ -17,9 +18,15 @@
 		partner: string;
 		messages: readonly ChatMessage[];
 		onMessages: (next: readonly ChatMessage[]) => void;
+		/** A title instead of "Messages" (the doctor's page names the patient). */
+		heading?: string;
+		/** A taller list of messages, for a page that is only the chat. */
+		tall?: boolean;
+		/** Buttons beside "Clear chat". */
+		actions?: Snippet;
 	}
 
-	let { text, role, partner, messages, onMessages }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, actions }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
@@ -37,7 +44,7 @@
 
 	// The newest message is always in view.
 	$effect(() => {
-		void messages.length;
+		void messages;
 		if (chatList) chatList.scrollTop = chatList.scrollHeight;
 	});
 
@@ -75,15 +82,18 @@
 <section data-chat-panel class={CARD} aria-label={text['chat.title']}>
 	<header class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="m-0 font-display text-lg font-semibold text-ink">
-			{text['chat.title']}
+			{heading ?? text['chat.title']}
 			{#if messages.length > 0}<span data-chat-count class="ml-1.5 rounded-full bg-mist px-2 py-0.5 font-body text-xs font-medium text-brand">{messages.length}</span>{/if}
 		</h2>
-		{#if messages.length > 0}
-			<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
-		{/if}
+		<div class="flex flex-wrap items-center gap-2">
+			{@render actions?.()}
+			{#if messages.length > 0}
+				<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
+			{/if}
+		</div>
 	</header>
 
-	<ul bind:this={chatList} class="m-0 flex max-h-96 min-h-56 list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4" aria-live="polite">
+	<ul bind:this={chatList} class={['m-0 flex list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4', tall ? 'h-[min(28rem,55dvh)] lg:h-[min(34rem,62dvh)]' : 'max-h-96 min-h-56']} aria-live="polite">
 		{#each messages as message (message.id)}
 			{@const mine = message.from === role}
 			<li data-chat-message data-from={message.from} class={['group flex max-w-[88%] items-end gap-1.5', mine ? 'flex-row-reverse self-end' : 'self-start']}>

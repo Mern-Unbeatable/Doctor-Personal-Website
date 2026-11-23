@@ -135,6 +135,7 @@ export const PORTAL_BN: PortalText = {
 	'ntf.delete.confirm': 'হ্যাঁ, মুছুন',
 	'ntf.delete.cancel': 'রেখে দিন',
 	'ntf.viewDocument': 'নথি দেখুন',
+	'ntf.openChat': 'চ্যাট খুলুন',
 	'ntf.text.document-uploaded.patient': 'আপনার নথি "{name}" আপলোড হয়েছে এবং ডাক্তারকে জানানো হয়েছে।',
 	'ntf.text.document-uploaded.doctor': '{patient} নতুন নথি আপলোড করেছেন: "{name}"',
 	'ntf.text.document-sent.patient': '{doctor} আপনাকে "{name}" পাঠিয়েছেন।',

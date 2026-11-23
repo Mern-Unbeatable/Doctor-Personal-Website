@@ -10,6 +10,7 @@
 	 */
 	const text = PORTAL_EN;
 	const CARE_PAGE = '/dashboard/patient-care';
+	const MESSAGES_PAGE = '/dashboard/messages';
 
 	let data = $state<PortalData>(loadPortal(localStorage));
 
@@ -28,5 +29,6 @@
 		onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 		onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'doctor') })}
 		onViewDocument={(id) => window.location.assign(`${CARE_PAGE}?doc=${encodeURIComponent(id)}`)}
+		onOpenChat={(patient) => window.location.assign(`${MESSAGES_PAGE}?patient=${encodeURIComponent(patient)}`)}
 	/>
 </div>

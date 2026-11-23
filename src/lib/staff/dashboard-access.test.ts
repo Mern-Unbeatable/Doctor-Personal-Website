@@ -27,11 +27,11 @@ describe('which dashboard pages a compounder may open', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/dashboard/fees')).toBe(true);
 		expect(mayOpenDashboardPath({ packages: ['view'] }, '/dashboard/fees')).toBe(true);
 	});
-	test('Settings, Finance and Compounders stay closed, even when everything else is given', () => {
+	test('Settings, Finance, Messages and Compounders stay closed, even when everything else is given', () => {
 		const everything: Permissions = Object.fromEntries(
 			['appointments', 'patients', 'blog', 'faq', 'website', 'packages', 'fees', 'chambers', 'reviews'].map((id) => [id, ['view', 'create', 'add', 'edit', 'update', 'delete']]),
 		);
-		for (const page of ['settings', 'finance', 'income', 'compounders', 'something-else']) expect(mayOpenDashboardPath(everything, `/dashboard/${page}`)).toBe(false);
+		for (const page of ['settings', 'finance', 'income', 'messages', 'compounders', 'something-else']) expect(mayOpenDashboardPath(everything, `/dashboard/${page}`)).toBe(false);
 	});
 	test('a path outside the dashboard is not opened by this check', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/admin/blog')).toBe(false);

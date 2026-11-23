@@ -1,0 +1,148 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { ArrowLeft, MessageCircle, Upload } from '@lucide/svelte';
+	import ChatPanel from '../portal/ChatPanel.svelte';
+	import { samePhone } from '../../lib/portal/patient';
+	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
+	import { PORTAL_EN } from '../../lib/portal/text';
+	import { hasUnreadMessage, readThread, threadMessages, threadsOf, withThread } from '../../lib/portal/threads';
+
+	/**
+	 * The doctor's chats, one per patient, like a messaging app: the patients who have written are on the left (the newest
+	 * first, with a number for what is new), the chat with the one that is open is on the right. A patient shows up when
+	 * they write and stays in the list. The messages are kept in this browser with the rest of the demonstration data (see
+	 * lib/portal/store.ts), so a new message from the patient dashboard appears here at once when it is open in the same browser.
+	 */
+	interface Props {
+		/** The patients the clinic knows, to show a name instead of a number. */
+		patients: readonly { name: string; phone: string }[];
+	}
+
+	let { patients }: Props = $props();
+
+	const text = PORTAL_EN;
+	const PHONE_WIDTH = '(min-width: 64rem)';
+	const BUTTON = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-card-border bg-transparent px-3 py-1.5 font-body text-xs font-medium text-brand transition hover:bg-mist/60';
+	const SHORT_DATE = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
+
+	let data = $state<PortalData>(loadPortal(localStorage));
+	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
+
+	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
+	const threads = $derived(threadsOf(data.messages, data.notifications, nameOf));
+	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
+	const isNewChat = $derived(selected !== null && !threads.some((thread) => samePhone(thread.patient, selected ?? '')));
+	const current = $derived(selected === null ? null : { patient: selected, name: nameOf(selected) ?? selected });
+	const messages = $derived(selected === null ? [] : threadMessages(data.messages, selected));
+
+	const update = (next: PortalData) => {
+		data = next;
+		savePortal(localStorage, next);
+	};
+
+	const initials = (name: string) =>
+		name
+			.split(/\s+/)
+			.filter((part) => /^\p{L}/u.test(part))
+			.slice(0, 2)
+			.map((part) => part[0])
+			.join('')
+			.toUpperCase() || '#';
+
+	onMount(() => {
+		// On a wide screen the newest chat is open at once; on a phone the list comes first.
+		if (selected === null && window.matchMedia(PHONE_WIDTH).matches && threads[0]) selected = threads[0].patient;
+		const reload = () => (data = loadPortal(localStorage));
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === PORTAL_STORAGE_KEY || event.key === null) reload();
+		};
+		window.addEventListener(PORTAL_CHANGED_EVENT, reload);
+		window.addEventListener('storage', onStorage);
+		return () => {
+			window.removeEventListener(PORTAL_CHANGED_EVENT, reload);
+			window.removeEventListener('storage', onStorage);
+		};
+	});
+
+	// A chat that is open has been read, also when a new message comes in while it is open.
+	$effect(() => {
+		if (selected !== null && hasUnreadMessage(data.notifications, selected)) update({ ...data, notifications: [...readThread(data.notifications, selected)] });
+	});
+
+	const write = (next: readonly import('../../lib/portal/call').ChatMessage[]) => {
+		if (selected === null) return;
+		update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));
+	};
+</script>
+
+<div data-doctor-messages class="flex min-w-0 flex-col gap-4">
+<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>
+<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
+	<aside data-thread-list aria-label="Chats" class={['min-w-0 flex-col gap-3 rounded-3xl border border-card-border/40 bg-surface/80 p-3 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-4', current ? 'hidden lg:flex' : 'flex']}>
+		<h2 class="m-0 px-1 font-display text-lg font-semibold text-ink">Chats</h2>
+		<ul class="m-0 flex max-h-[min(32rem,60dvh)] list-none flex-col gap-1.5 overflow-y-auto p-0">
+			{#if current && isNewChat}
+				<li>
+					<button type="button" data-thread data-new-chat data-patient={current.patient} aria-current="true" class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-0 bg-mist/70 p-2.5 text-left">
+						<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-body text-sm font-medium text-surface">{initials(current.name)}</span>
+						<span class="min-w-0 flex-1">
+							<span class="block truncate font-body text-sm font-medium text-ink">{current.name}</span>
+							<span class="block truncate font-body text-xs text-muted">No messages yet</span>
+						</span>
+					</button>
+				</li>
+			{/if}
+			{#each threads as thread (thread.patient)}
+				{@const open = current !== null && samePhone(current.patient, thread.patient)}
+				<li>
+					<button
+						type="button"
+						data-thread
+						data-patient={thread.patient}
+						data-unread={thread.unread > 0}
+						aria-current={open ? 'true' : undefined}
+						onclick={() => (selected = thread.patient)}
+						class={['flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-0 p-2.5 text-left transition', open ? 'bg-mist/70' : 'bg-transparent hover:bg-mist/40']}
+					>
+						<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-body text-sm font-medium text-surface">{initials(thread.name)}</span>
+						<span class="min-w-0 flex-1">
+							<span class="flex items-baseline justify-between gap-2">
+								<span class={['truncate font-body text-sm text-ink', thread.unread > 0 ? 'font-semibold' : 'font-medium']}>{thread.name}</span>
+								<time datetime={new Date(thread.last.at).toISOString()} class="shrink-0 font-body text-[0.7rem] text-muted">{SHORT_DATE.format(thread.last.at)}</time>
+							</span>
+							<span class="flex items-center justify-between gap-2">
+								<span class={['truncate font-body text-xs', thread.unread > 0 ? 'font-medium text-ink' : 'text-muted']}>{thread.last.from === 'doctor' ? 'You: ' : ''}{thread.last.text}</span>
+								{#if thread.unread > 0}
+									<span data-thread-unread class="grid min-w-5 shrink-0 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface">{thread.unread}</span>
+								{/if}
+							</span>
+						</span>
+					</button>
+				</li>
+			{:else}
+				{#if !current}
+					<li data-threads-empty class="rounded-2xl p-4 text-center font-body text-sm text-muted">No messages yet. A patient shows up here when they write to you, and stays in the list.</li>
+				{/if}
+			{/each}
+		</ul>
+	</aside>
+
+	<div class={['min-w-0 flex-col gap-3', current ? 'flex' : 'hidden lg:flex']}>
+		{#if current}
+			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start lg:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write}>
+				{#snippet actions()}
+					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} class={BUTTON}><Upload class="size-3.5" aria-hidden="true" />Send document</button>
+				{/snippet}
+			</ChatPanel>
+		{:else}
+			<div data-chat-placeholder class="grid min-h-64 place-items-center rounded-3xl border border-card-border/40 bg-surface/60 p-8 text-center">
+				<div class="flex flex-col items-center gap-2 font-body text-sm text-muted">
+					<MessageCircle class="size-8 text-brand" aria-hidden="true" />
+					<p class="m-0">Choose a chat on the left to read it and answer.</p>
+				</div>
+			</div>
+		{/if}
+	</div>
+</div>
+</div>

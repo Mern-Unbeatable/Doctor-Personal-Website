@@ -11,4 +11,7 @@ const digitsOf = (phone: string): string => phone.replace(/[^0-9]/g, '');
 const nationalPart = (phone: string): string => digitsOf(phone).slice(-10);
 
 /** Is this phone number the portal patient's? */
+/** Are these two phone numbers the same, however they are written? */
+export const samePhone = (a: string, b: string): boolean => (digitsOf(a).length >= 10 && digitsOf(b).length >= 10 ? nationalPart(a) === nationalPart(b) : a === b);
+
 export const isPortalPatient = (phone: string): boolean => digitsOf(phone).length >= 10 && nationalPart(phone) === nationalPart(PORTAL_PATIENT_PHONE);

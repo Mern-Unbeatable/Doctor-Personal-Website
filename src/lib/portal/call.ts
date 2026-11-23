@@ -27,6 +27,8 @@ export interface ChatMessage {
 	from: 'patient' | 'doctor';
 	text: string;
 	at: number;
+	/** The patient's phone number. A message without one is the connected patient's (see threads.ts). */
+	patient?: string;
 }
 
 const MAX_HISTORY = 10;

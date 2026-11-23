@@ -1,11 +1,10 @@
 <script lang="ts">
 	import CallPanel from '../portal/CallPanel.svelte';
-	import ChatPanel from '../portal/ChatPanel.svelte';
 	import DocumentsPanel from '../portal/DocumentsPanel.svelte';
 	import PatientList from './PatientList.svelte';
 	import type { CarePatient } from '../../lib/dashboard/care';
 	import { PORTAL_PATIENT_PHONE } from '../../lib/portal/patient';
-	import { loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
+	import { loadPortal, savePortal, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 
 	/**
@@ -27,7 +26,6 @@
 	const TABS = [
 		{ id: 'documents', label: 'Documents' },
 		{ id: 'communication', label: 'Communication' },
-		{ id: 'chat', label: 'Chat' },
 	] as const;
 	type Tab = (typeof TABS)[number]['id'];
 	const OPEN_DOCUMENT_PARAM = 'doc';
@@ -45,7 +43,7 @@
 		savePortal(localStorage, next);
 	};
 
-	// The doctor's chat and calls are with the one connected patient.
+	// The doctor's calls are with the one connected patient. The written chats have their own page, Messages.
 	const patient = PORTAL_PATIENT_PHONE;
 </script>
 
@@ -72,8 +70,6 @@
 
 		{#if tab === 'documents' || !canTalk}
 			<DocumentsPanel {text} documents={data.documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} />
-		{:else if tab === 'chat'}
-			<ChatPanel {text} role="doctor" partner={patient} messages={data.messages} onMessages={(next) => update(withMessages(data, next, 'doctor', patient, Date.now()))} />
 		{:else}
 			<CallPanel
 				{text}
