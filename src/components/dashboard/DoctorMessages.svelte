@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowLeft, FileUp, MessageCircle } from '@lucide/svelte';
+	import { ArrowLeft, MessageCircle, Paperclip } from '@lucide/svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
@@ -131,8 +131,8 @@
 			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start lg:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
 			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write}>
 				{#snippet attach()}
-					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} title="Send document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
-						<FileUp class="size-4" aria-hidden="true" /><span class="sr-only">Send document</span>
+					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
+						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
 					</button>
 				{/snippet}
 			</ChatPanel>

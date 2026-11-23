@@ -157,7 +157,8 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	[data-lock] [data-dashboard-main] > [data-dashboard-page-header] {
 		flex: none;
 	}
-	[data-lock] [data-dashboard-main] > [data-doctor-messages] {
+	/* not a direct child: the page is inside an island, which takes no room of its own (display: contents) */
+	[data-lock] [data-dashboard-main] [data-doctor-messages] {
 		flex: 1 1 0;
 	}
 
