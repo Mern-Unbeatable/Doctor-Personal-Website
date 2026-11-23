@@ -129,7 +129,7 @@
 	<div class={['min-h-0 min-w-0 flex-col gap-3', current ? 'flex' : 'hidden lg:flex']}>
 		{#if current}
 			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start lg:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write}>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>

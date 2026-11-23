@@ -172,6 +172,7 @@ export const PORTAL_EN = {
 	'call.mode.video': 'Video',
 	'call.mode.audio': 'Audio',
 	'chat.title': 'Messages',
+	'chat.document.sent': 'Document sent',
 	'chat.placeholder': 'Write a message',
 	'chat.send': 'Send',
 	'chat.empty': 'No messages yet.',

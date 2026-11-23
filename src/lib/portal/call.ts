@@ -29,6 +29,9 @@ export interface ChatMessage {
 	at: number;
 	/** The patient's phone number. A message without one is the connected patient's (see threads.ts). */
 	patient?: string;
+	/** A document the doctor sent in the chat: the message shows it as a card with a way to open it. */
+	documentId?: string;
+	documentName?: string;
 }
 
 const MAX_HISTORY = 10;

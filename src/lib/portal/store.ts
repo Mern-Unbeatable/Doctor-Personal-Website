@@ -2,6 +2,7 @@ import type { CallRecord, ChatMessage } from './call';
 import type { PatientDocument } from './documents';
 import { notifyMessage, notifySent, notifyUpload, type PortalNotification } from './notifications';
 import type { PortalText } from './text';
+import { threadMessages, withThread } from './threads';
 
 /**
  * The sample data the patient dashboard and the doctor's Patient Care page share. MOCK: kept in this browser, so what a
@@ -53,12 +54,19 @@ export const addUpload = (data: PortalData, doc: PatientDocument, now: number): 
 	notifications: [...notifyUpload(doc, now), ...data.notifications],
 });
 
-/** A document the doctor sends goes first in the documents, and the patient is told. */
-export const addDoctorUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => ({
-	...data,
-	documents: [doc, ...data.documents],
-	notifications: [notifySent(doc, now), ...data.notifications],
-});
+/**
+ * A document the doctor sends goes first in the documents, and the patient is told. The chat with that patient also gets a
+ * message about it, so both sides can see in the chat that it was sent and open it from there.
+ */
+export const addDoctorUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => {
+	const note: ChatMessage = { id: `msg-doc-${doc.id}`, from: 'doctor', text: `Sent a document: ${doc.name}`, at: now, patient: doc.patient, documentId: doc.id, documentName: doc.name };
+	return {
+		...data,
+		documents: [doc, ...data.documents],
+		notifications: [notifySent(doc, now), ...data.notifications],
+		messages: withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), note]),
+	};
+};
 
 /** The messages after one side wrote, with the other side told. */
 export const withMessages = (data: PortalData, next: readonly ChatMessage[], from: 'patient' | 'doctor', patient: string, now: number): PortalData => ({

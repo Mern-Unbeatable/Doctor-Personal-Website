@@ -34,6 +34,16 @@ describe('a document the doctor sends', () => {
 		expect(unreadCount(next.notifications, 'doctor')).toBe(unreadCount(SAMPLE_PORTAL.notifications, 'doctor'));
 	});
 
+	test('also leaves a message in the chat with that patient, so both sides see it was sent', () => {
+		const doc = sent('prescription');
+		const next = addDoctorUpload(SAMPLE_PORTAL, doc, NOW);
+		const last = next.messages[next.messages.length - 1]!;
+		expect(last).toMatchObject({ from: 'doctor', documentId: doc.id, documentName: 'Medicine list', patient: PORTAL_PATIENT_PHONE });
+		expect(next.messages).toHaveLength(SAMPLE_PORTAL.messages.length + 1);
+		// it is a chat message, not a "new message" notification: the patient has the document notification already
+		expect(next.notifications.filter((item) => item.kind === 'message')).toHaveLength(0);
+	});
+
 	test('a prescription says it is ready, any other kind says the doctor sent it', () => {
 		expect(notifySent(sent('prescription'), NOW).kind).toBe('prescription-ready');
 		expect(notifySent(sent('report'), NOW).kind).toBe('document-sent');

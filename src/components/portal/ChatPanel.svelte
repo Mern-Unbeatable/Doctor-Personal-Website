@@ -24,9 +24,11 @@
 		tall?: boolean;
 		/** A button that takes the place of the microphone beside the message box. */
 		attach?: Snippet;
+		/** When given, a message about a sent document has a button that opens that document. */
+		onOpenDocument?: (documentId: string) => void;
 	}
 
-	let { text, role, partner, messages, onMessages, heading, tall = false, attach }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
@@ -95,7 +97,17 @@
 			{@const mine = message.from === role}
 			<li data-chat-message data-from={message.from} class={['group flex max-w-[88%] items-end gap-1.5', mine ? 'flex-row-reverse self-end' : 'self-start']}>
 				<div class={['min-w-0 px-4 py-2.5 font-body text-sm shadow-sm', mine ? 'rounded-2xl rounded-br-md bg-brand text-surface' : 'rounded-2xl rounded-bl-md bg-surface text-ink']}>
-					<span class="wrap-break-word whitespace-pre-wrap">{message.text}</span>
+					{#if message.documentId}
+						<span data-chat-document class="flex flex-col items-start gap-1.5">
+							<span class="text-xs font-medium opacity-80">{text['chat.document.sent']}</span>
+							<span class="wrap-break-word font-medium">{message.documentName ?? message.text}</span>
+							{#if onOpenDocument}
+								<button type="button" data-chat-document-view onclick={() => onOpenDocument(message.documentId ?? '')} class="cursor-pointer rounded-full border border-current bg-transparent px-3 py-1 font-body text-xs font-medium text-inherit transition hover:opacity-80">{text['ntf.viewDocument']}</button>
+							{/if}
+						</span>
+					{:else}
+						<span class="wrap-break-word whitespace-pre-wrap">{message.text}</span>
+					{/if}
 					<span class={['mt-1 block text-[0.7rem]', mine ? 'text-surface/80' : 'text-muted']}>{mine ? text['chat.you'] : otherParty} &middot; {dateFormat.format(message.at)}</span>
 				</div>
 				<button type="button" data-chat-delete onclick={() => askFor({ kind: 'chat.delete', id: message.id })} class="{ICON_BUTTON} opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">

@@ -219,10 +219,21 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await page.locator('[data-send-name]').fill('Chat prescription');
 		await page.locator('[data-send-submit]').click();
 		await expect(page.locator('[data-send-dialog]')).toBeHidden();
+		// the chat shows that a document was sent, and opens it
+		const sentNote = page.locator('[data-chat-message] [data-chat-document]', { hasText: 'Chat prescription' });
+		await expect(sentNote).toBeVisible();
+		await expect(sentNote).toContainText('Document sent');
+		await sentNote.locator('[data-chat-document-view]').click();
+		await expect(page).toHaveURL(/\/dashboard\/patient-care\?doc=/);
+		await readyIslands(page);
+		await expect(page.locator('[data-doc-preview-title]')).toHaveText('Chat prescription');
 
 		await page.context().clearCookies();
 		await patientSignsIn(page);
-		await page.locator('[data-portal-nav="documents"]').click();
+		await page.locator('[data-portal-nav="consult"]').click();
+		const patientNote = page.locator('[data-chat-message][data-from="doctor"] [data-chat-document]', { hasText: 'Chat prescription' });
+		await expect(patientNote).toBeVisible();
+		await patientNote.locator('[data-chat-document-view]').click();
 		await expect(page.locator('[data-document-row]', { hasText: 'Chat prescription' })).toBeVisible();
 	});
 

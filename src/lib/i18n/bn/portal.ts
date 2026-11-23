@@ -168,6 +168,7 @@ export const PORTAL_BN: PortalText = {
 	'call.mode.video': 'ভিডিও',
 	'call.mode.audio': 'অডিও',
 	'chat.title': 'বার্তা',
+	'chat.document.sent': 'নথি পাঠানো হয়েছে',
 	'chat.placeholder': 'একটি বার্তা লিখুন',
 	'chat.send': 'পাঠান',
 	'chat.empty': 'এখনও কোনো বার্তা নেই।',

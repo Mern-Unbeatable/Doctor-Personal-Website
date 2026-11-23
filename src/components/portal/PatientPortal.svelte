@@ -209,7 +209,7 @@
 				showHistory={false}
 				showChat={false}
 			/>
-			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={mine} onMessages={setMessages} /></div>
+			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={mine} onMessages={setMessages} onOpenDocument={viewDocument} /></div>
 		</section>
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
