@@ -278,6 +278,8 @@
 			aria-describedby={errors.service ? `${idPrefix}-service-error` : undefined}
 			class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12 {booking ? 'pl-11' : ''}"
 		>
+			<!-- The closed box shows the chosen name on one line, cut with "..." when it is long (see global.css). -->
+			<button type="button"><selectedcontent></selectedcontent></button>
 			<option value="" disabled selected class="bg-feature text-ink">
 				{labels.servicePlaceholder}
 			</option>

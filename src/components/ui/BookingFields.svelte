@@ -126,7 +126,8 @@
 				aria-invalid={shownErrors.chamber ? 'true' : undefined}
 				class={SELECT_CLASS}
 			>
-				<option value="" class="bg-feature text-ink">{text.chamberPlaceholder}</option>
+				<button type="button"><selectedcontent></selectedcontent></button>
+					<option value="" class="bg-feature text-ink">{text.chamberPlaceholder}</option>
 				{#each chambers as item (item.id)}
 					<option value={item.id} class="bg-feature text-ink">{item.name}</option>
 				{/each}

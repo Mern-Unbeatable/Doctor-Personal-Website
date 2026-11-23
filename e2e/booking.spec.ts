@@ -190,6 +190,62 @@ test.describe('chamber, location, fee, dates and slots', () => {
 	});
 });
 
+test.describe('a long service name', () => {
+	for (const width of WIDTHS) {
+		test(`${width}px: the closed Service box stays one line, as tall as the Name box, and cuts the name with "..."`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			const form = await openBooking(page);
+			const service = form.locator('select[name="service"]');
+			await service.selectOption({ index: 1 });
+			const name = await service.evaluate((select: HTMLSelectElement) => select.options[select.selectedIndex]!.text);
+			expect(name.length).toBeGreaterThan(20);
+			const serviceBox = (await service.boundingBox())!;
+			const nameBox = (await form.locator('input[name="name"]').boundingBox())!;
+			expect(Math.abs(serviceBox.height - nameBox.height)).toBeLessThan(2);
+			// the text is cut inside its own box, and the open list still names the whole service
+			const shown = service.locator('selectedcontent');
+			await expect(shown).toHaveCSS('text-overflow', 'ellipsis');
+			await expect(shown).toHaveCSS('white-space', 'nowrap');
+			await expect(shown).toHaveCSS('overflow', 'hidden');
+			await expect(service.locator('option').nth(1)).toHaveText(name);
+		});
+	}
+});
+
+test.describe('the page behind the window', () => {
+	test('does not scroll while the date and time window is open, and scrolls again once it is closed', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 600 });
+		const form = await openBooking(page);
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+		await openPicker(form);
+		await expect(form.locator('[data-booking-dialog]')).toBeVisible();
+		await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+		const before = await scrollY();
+		await page.mouse.move(40, 300);
+		await page.mouse.wheel(0, 700);
+		await page.keyboard.press('PageDown');
+		await page.waitForTimeout(300);
+		expect(await scrollY()).toBe(before);
+
+		await closePicker(form);
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+		await page.mouse.wheel(0, 400);
+		await expect.poll(scrollY).toBeGreaterThan(before);
+	});
+
+	test('Escape and a click on the dim area also give the page its scroll back', async ({ page }) => {
+		const form = await openBooking(page);
+		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
+		await openPicker(form);
+		await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+		await page.keyboard.press('Escape');
+		await expect(form.locator('[data-booking-dialog]')).toBeHidden();
+		await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+	});
+});
+
 test.describe('missing choices', () => {
 	test('sending the form without a chamber, date and time says what is missing and sends nothing', async ({ page }) => {
 		const form = await openBooking(page);

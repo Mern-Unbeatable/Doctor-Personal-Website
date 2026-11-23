@@ -117,6 +117,25 @@ html[lang='bn'] * {
 		padding-inline-end: 2.75rem;
 	}
 
+	/*
+	 * A dropdown that draws its own closed box (a button with the chosen text inside) keeps that text on one line: a long
+	 * name is cut with "..." instead of making the box taller. The open list still shows the whole name.
+	 */
+	select > button {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		min-inline-size: 0;
+		overflow: hidden;
+	}
+	select selectedcontent {
+		display: block;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	select::picker-icon {
 		content: '';
 		position: absolute;
@@ -265,6 +284,12 @@ dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
 		opacity: 0;
 	}
 }
+/* While one of these windows is open the page behind it does not scroll (the scrollbar's room stays, so nothing jumps). */
+html:has(dialog:is([data-confirm-dialog], [data-booking-dialog])[open]) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	dialog:is([data-confirm-dialog], [data-booking-dialog]),
 	dialog:is([data-confirm-dialog], [data-booking-dialog])::backdrop {
