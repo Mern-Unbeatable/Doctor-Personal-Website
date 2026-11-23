@@ -9,9 +9,11 @@ interface Props {
 	title: string;
 	/** Overview only: fit the window exactly so the page never scrolls (large screens). */
 	fit?: boolean;
+	/** Messages: the page is exactly the window tall and never scrolls; the lists inside it do. */
+	lock?: boolean;
 }
 
-const { title, fit = false } = Astro.props;
+const { title, fit = false, lock = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const user = Astro.locals.user;
 const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
@@ -25,7 +27,7 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 		} catch (e) {}
 	</script>
 
-	<div data-dashboard-shell data-fit={fit ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_1fr]">
+	<div data-dashboard-shell data-fit={fit ? '' : undefined} data-lock={lock ? '' : undefined} class="min-h-dvh lg:grid lg:grid-cols-[var(--sidebar-w)_1fr]">
 		<aside
 			data-dashboard-sidebar
 			class="sticky top-0 hidden h-dvh overflow-y-auto bg-surface px-4 pb-5 pt-4 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:block lg:in-data-[sidebar=collapsed]:px-2.5"
@@ -124,6 +126,39 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	::view-transition-old(root),
 	::view-transition-new(root) {
 		animation-duration: 0.14s;
+	}
+
+	/*
+	 * A locked page (Messages) is exactly the window tall, on every screen. The heading stays, and the chats and the
+	 * messages scroll inside their own boxes. A window too short for that lets the page scroll instead of squashing it.
+	 */
+	[data-lock],
+	[data-lock] [data-dashboard-content] {
+		height: 100dvh;
+		overflow: hidden;
+	}
+	[data-lock] [data-dashboard-content] {
+		display: flex;
+		flex-direction: column;
+	}
+	[data-lock] [data-dashboard-main] {
+		flex: 1 1 0;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow-y: auto;
+		box-sizing: border-box;
+	}
+	@media (min-width: 64rem) {
+		[data-lock] [data-dashboard-main] {
+			padding-block: clamp(1.5rem, 5vh, 4rem);
+		}
+	}
+	[data-lock] [data-dashboard-main] > [data-dashboard-page-header] {
+		flex: none;
+	}
+	[data-lock] [data-dashboard-main] > [data-doctor-messages] {
+		flex: 1 1 0;
 	}
 
 	/* Filtered-out or off-page rows stay hidden, even where a breakpoint sets their display. */

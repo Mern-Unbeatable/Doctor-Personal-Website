@@ -320,3 +320,19 @@ html:has(dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dial
 		gap: 0;
 	}
 }
+
+/* A thin, faint scrollbar for lists and chats that scroll inside a fixed box: there, but easy to miss. */
+.slim-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(54 86 95 / 0.22) transparent;
+}
+.slim-scroll::-webkit-scrollbar {
+	width: 4px;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+	background: rgb(54 86 95 / 0.22);
+	border-radius: 999px;
+}
+.slim-scroll::-webkit-scrollbar-track {
+	background: transparent;
+}

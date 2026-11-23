@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowLeft, MessageCircle, Upload } from '@lucide/svelte';
+	import { ArrowLeft, FileUp, MessageCircle } from '@lucide/svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
@@ -75,12 +75,11 @@
 	};
 </script>
 
-<div data-doctor-messages class="flex min-w-0 flex-col gap-4">
-<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>
-<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
-	<aside data-thread-list aria-label="Chats" class={['min-w-0 flex-col gap-3 rounded-3xl border border-card-border/40 bg-surface/80 p-3 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-4', current ? 'hidden lg:flex' : 'flex']}>
+<div data-doctor-messages class="flex min-h-[22rem] min-w-0 flex-col">
+<div class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
+	<aside data-thread-list aria-label="Chats" class={['min-h-0 min-w-0 flex-col gap-3 rounded-3xl border border-card-border/40 bg-surface/80 p-3 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-4', current ? 'hidden lg:flex' : 'flex']}>
 		<h2 class="m-0 px-1 font-display text-lg font-semibold text-ink">Chats</h2>
-		<ul class="m-0 flex max-h-[min(32rem,60dvh)] list-none flex-col gap-1.5 overflow-y-auto p-0">
+		<ul class="slim-scroll m-0 flex min-h-0 flex-1 list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1">
 			{#if current && isNewChat}
 				<li>
 					<button type="button" data-thread data-new-chat data-patient={current.patient} aria-current="true" class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-0 bg-mist/70 p-2.5 text-left">
@@ -127,12 +126,14 @@
 		</ul>
 	</aside>
 
-	<div class={['min-w-0 flex-col gap-3', current ? 'flex' : 'hidden lg:flex']}>
+	<div class={['min-h-0 min-w-0 flex-col gap-3', current ? 'flex' : 'hidden lg:flex']}>
 		{#if current}
 			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start lg:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
 			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write}>
-				{#snippet actions()}
-					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} class={BUTTON}><Upload class="size-3.5" aria-hidden="true" />Send document</button>
+				{#snippet attach()}
+					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} title="Send document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
+						<FileUp class="size-4" aria-hidden="true" /><span class="sr-only">Send document</span>
+					</button>
 				{/snippet}
 			</ChatPanel>
 		{:else}

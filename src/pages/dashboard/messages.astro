@@ -13,7 +13,7 @@ export const prerender = false;
 const patients = ((await listRecords('patients')) as unknown as Patient[]).map((patient) => ({ name: patient.name, phone: patient.phone }));
 ---
 
-<DashboardLayout title={`Messages | ${SITE_BRAND}`}>
+<DashboardLayout title={`Messages | ${SITE_BRAND}`} lock>
 	<PageHeader title="Messages" description="Chat with your patients. A patient shows up here when they write to you, and stays in the list." />
 	<DoctorMessages client:only="svelte" {patients} />
 	<SendDocument client:only="svelte" />

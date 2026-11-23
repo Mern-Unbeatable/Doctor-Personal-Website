@@ -28,6 +28,8 @@ async function doctorSignsIn(page: Page) {
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
+const thread = (page: Page) => page.locator('[data-thread]');
+
 async function readyIslands(page: Page) {
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 }
@@ -137,8 +139,6 @@ test.describe('the doctor sends a document to the patient', () => {
 });
 
 test.describe('chat between the doctor and the patient (the Messages page)', () => {
-	const thread = (page: Page) => page.locator('[data-thread]');
-
 	test('the doctor writes, the patient is told, reads it and replies, and the doctor sees the reply', async ({ page }) => {
 		await doctorSignsIn(page);
 		await page.goto('/dashboard/messages');
@@ -254,4 +254,64 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await expect(thread(page).first()).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 	});
+});
+
+test.describe('the Messages page stays in the window', () => {
+	/** Many patients, each with a message, the newest from "Patient 30"; and a long chat for the connected patient. */
+	async function seed(page: Page) {
+		await page.evaluate(() => {
+			const base = Date.UTC(2026, 10, 20, 9, 0);
+			const messages: { id: string; from: string; text: string; at: number; patient?: string }[] = [];
+			for (let n = 1; n <= 30; n++) messages.push({ id: `bulk-${n}`, from: 'patient', text: `Hello from patient ${n}`, at: base + n * 60_000, patient: `+1 415 555 01${String(n).padStart(2, '0')}` });
+			for (let n = 1; n <= 40; n++) messages.push({ id: `long-${n}`, from: n % 2 ? 'patient' : 'doctor', text: `Long chat message ${n}`, at: base - 86_400_000 + n * 60_000 });
+			localStorage.setItem('mock-portal-data', JSON.stringify({ documents: [], notifications: [], messages, calls: [] }));
+		});
+	}
+
+	test('with many patients and many messages the page does not scroll, the lists do, newest patient first', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 800 });
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await seed(page);
+		await page.reload();
+		await readyIslands(page);
+		await expect(thread(page)).toHaveCount(31);
+		await expect(thread(page).first()).toContainText('Hello from patient 30');
+		const fits = await page.evaluate(() => ({ page: document.documentElement.scrollHeight <= window.innerHeight, shell: (document.querySelector('[data-dashboard-main]') as HTMLElement).scrollHeight <= (document.querySelector('[data-dashboard-main]') as HTMLElement).clientHeight + 1 }));
+		expect(fits).toEqual({ page: true, shell: true });
+		const list = page.locator('[data-thread-list] ul');
+		expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+		await thread(page).last().click();
+		const messages = page.locator('[data-chat-panel] ul').first();
+		await expect(page.locator('[data-chat-message]')).toHaveCount(40);
+		expect(await messages.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+		// the newest message is in view
+		expect(await messages.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop) < 4)).toBe(true);
+	});
+
+	test('no demonstration note, no microphone, and the document button sits in the message box', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await expect(page.locator('[data-doctor-messages]')).not.toContainText('Demonstration only');
+		await expect(page.locator('[data-dashboard-main]')).not.toContainText('Demonstration only');
+		await expect(page.locator('[data-chat-voice]')).toHaveCount(0);
+		await expect(page.locator('[data-send-document]')).toHaveCount(1);
+		await expect(page.locator('form [data-send-document]')).toHaveCount(1);
+	});
+
+	for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [425, 800], [375, 700], [320, 640]] as const) {
+		test(`${width}px: the page never scrolls sideways or up and down`, async ({ page }) => {
+			await page.setViewportSize({ width, height });
+			await doctorSignsIn(page);
+			await page.goto('/dashboard/messages');
+			await seed(page);
+			await page.reload();
+			await readyIslands(page);
+			if (width < 1024) await thread(page).first().click();
+			const sizes = await page.evaluate(() => ({ w: document.documentElement.scrollWidth - document.documentElement.clientWidth, h: document.documentElement.scrollHeight - window.innerHeight }));
+			expect(sizes.w).toBeLessThanOrEqual(0);
+			expect(sizes.h).toBeLessThanOrEqual(0);
+		});
+	}
 });
