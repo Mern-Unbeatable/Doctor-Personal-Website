@@ -1,24 +1,49 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
 import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte';
-import PageHeader from '../../components/dashboard/PageHeader.astro';
-import { parseAmount, type IncomeSource } from '../../lib/finance/finance';
+import { ONLINE_SOURCE_NAME, sourcesFor } from '../../lib/finance/finance';
 import { SITE_BRAND } from '../../lib/site/nav';
-import { getChambers, getOnlineConsultation } from '../../lib/store/collections';
+import { getChambers } from '../../lib/store/collections';
+import { editingEnabled, readIncome } from '../../lib/store/server';
 
 export const prerender = false;
 
-const ONLINE_SOURCE_ID = 'online';
-const online = getOnlineConsultation();
-const sources: IncomeSource[] = [
-	...getChambers().map((chamber) => ({ id: chamber.id, name: chamber.name, fee: parseAmount(chamber.offlineFee), schedule: chamber.schedule })),
-	{ id: ONLINE_SOURCE_ID, name: 'Online video', fee: parseAmount(online.fee), schedule: online.schedule },
-];
-/** The sign in front of the fees, so the amounts follow the currency the clinic already uses. */
+const entries = await readIncome();
+const sources = sourcesFor(getChambers(), ONLINE_SOURCE_NAME, entries);
+const records = entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income }));
+/** The sign in front of the amounts, so they follow the currency the clinic already uses for its fees. */
 const currency = getChambers()[0]?.offlineFee.replace(/[\d\s.,]+$/, '') ?? '$';
+const canAdd = editingEnabled();
 ---
 
 <DashboardLayout title={`Finance | ${SITE_BRAND}`}>
-	<PageHeader title="Finance" description="Income by day, week and month, for every chamber and for online visits." />
-	<FinanceDashboard client:only="svelte" sources={sources} currency={currency} />
+	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+		<div class="flex max-w-3xl flex-col gap-2">
+			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Finance</h1>
+			<p class="m-0 text-[0.95rem] text-muted">Income by day, week and month, for every chamber and for online visits. It is added up from the entries you make.</p>
+		</div>
+		<span class="flex flex-wrap items-center gap-3">
+			<a
+				href="/dashboard/income"
+				data-finance-entries
+				class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline transition hover:bg-mist/60"
+			>
+				All income entries ({entries.length})
+			</a>
+			{
+				canAdd ? (
+					<a
+						href="/dashboard/income/new"
+						data-finance-add
+						class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature"
+					>
+						<DashboardIcon name="plus" class="size-4" />
+						Add income
+					</a>
+				) : null
+			}
+		</span>
+	</header>
+	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} />
 </DashboardLayout>

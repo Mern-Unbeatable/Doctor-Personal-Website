@@ -9,6 +9,8 @@ import { getAdminConfig } from '../../../lib/dashboard/admin-config';
 import { listRecords } from '../../../lib/store/admin-api';
 import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
+import SendDocument from '../../../components/dashboard/SendDocument.svelte';
+import { isPortalPatient } from '../../../lib/portal/patient';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
 export const prerender = false;
@@ -27,6 +29,8 @@ const canChange = serverEditing && allow('PUT', true);
 const canDelete = serverEditing && allow('DELETE', true);
 // Only the patient records can be taken out as a PDF, by anyone who may look at them.
 const canExport = config?.name === 'patients';
+// The doctor can send a document (a prescription, a report) to the connected patient, from that patient's row.
+const canSendDocument = config?.name === 'patients' && user?.role !== 'compounder';
 const columns = config?.columns ?? [];
 const strongColumn = columns.find((column) => column.kind === 'strong') ?? columns[0];
 const thumbColumn = columns.find((column) => column.kind === 'thumb');
@@ -186,6 +190,12 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 													)}
 													{canChange || canDelete ? (
 														<span class="inline-flex items-center gap-2">
+														{canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? '')) ? (
+															<button type="button" data-send-document data-id={item.id} data-name={name} title="Send document" aria-label={`Send a document to ${name}`} class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand transition hover:bg-mist/60 laptop:size-8 laptop:cursor-pointer laptop:justify-center laptop:border-transparent laptop:p-0">
+																<DashboardIcon name="upload" class="size-4" />
+																<span class="laptop:sr-only">Send document</span>
+															</button>
+														) : null}
 															{config.reorder && canChange ? (
 																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
 																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
@@ -244,6 +254,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 					)}
 				</Panel>
 				<FilterScript />
+				{canSendDocument ? <SendDocument client:only="svelte" /> : null}
 			</>
 		)
 	}

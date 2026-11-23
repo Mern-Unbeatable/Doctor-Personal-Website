@@ -31,7 +31,7 @@ describe('which dashboard pages a compounder may open', () => {
 		const everything: Permissions = Object.fromEntries(
 			['appointments', 'patients', 'blog', 'faq', 'website', 'packages', 'fees', 'chambers', 'reviews'].map((id) => [id, ['view', 'create', 'add', 'edit', 'update', 'delete']]),
 		);
-		for (const page of ['settings', 'finance', 'compounders', 'something-else']) expect(mayOpenDashboardPath(everything, `/dashboard/${page}`)).toBe(false);
+		for (const page of ['settings', 'finance', 'income', 'compounders', 'something-else']) expect(mayOpenDashboardPath(everything, `/dashboard/${page}`)).toBe(false);
 	});
 	test('a path outside the dashboard is not opened by this check', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/admin/blog')).toBe(false);

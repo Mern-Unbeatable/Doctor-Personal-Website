@@ -35,6 +35,8 @@ export interface PatientDocument {
 	patient: string;
 	/** The file itself as a data address, when it is small enough to keep. */
 	dataUrl?: string;
+	/** Set when the doctor sent the document to the patient (a prescription, a report). Missing: the patient uploaded it. */
+	from?: 'doctor';
 }
 
 export type FileCheck = { ok: true } | { ok: false; reason: 'type' | 'size' | 'empty' | 'damaged' };
@@ -66,7 +68,7 @@ export const inferType = (file: FileFacts): DocumentType => (file.type.startsWit
 
 const withoutExtension = (fileName: string): string => fileName.replace(/\.[^.]+$/, '');
 
-export function newDocument(input: { name: string; type: DocumentType; file: FileFacts; patient: string; dataUrl?: string }, now: number): PatientDocument {
+export function newDocument(input: { name: string; type: DocumentType; file: FileFacts; patient: string; dataUrl?: string; from?: 'doctor' }, now: number): PatientDocument {
 	return {
 		id: `doc-${now.toString(RADIX)}-${Math.random().toString(RADIX).slice(2, 2 + ID_RANDOM_LENGTH)}`,
 		name: input.name.trim() || withoutExtension(input.file.name),
@@ -77,6 +79,7 @@ export function newDocument(input: { name: string; type: DocumentType; file: Fil
 		uploadedAt: now,
 		patient: input.patient,
 		...(input.dataUrl ? { dataUrl: input.dataUrl } : {}),
+		...(input.from ? { from: input.from } : {}),
 	};
 }
 

@@ -1,7 +1,7 @@
 import type { PatientDocument } from './documents';
 
 export type Audience = 'patient' | 'doctor';
-export type NotificationKind = 'document-uploaded' | 'prescription-ready' | 'message';
+export type NotificationKind = 'document-uploaded' | 'document-sent' | 'prescription-ready' | 'message';
 
 export interface PortalNotification {
 	id: string;
@@ -23,6 +23,20 @@ export function notifyUpload(doc: PatientDocument, now: number): PortalNotificat
 		{ id: `ntf-${doc.id}-doctor`, for: 'doctor', ...base },
 		{ id: `ntf-${doc.id}-patient`, for: 'patient', ...base },
 	];
+}
+
+/** A document the doctor sends tells the patient: a prescription says it is ready, anything else says the doctor sent it. */
+export function notifySent(doc: PatientDocument, now: number): PortalNotification {
+	return { id: `ntf-${doc.id}-patient`, for: 'patient', kind: doc.type === 'prescription' ? 'prescription-ready' : 'document-sent', at: now, read: false, documentId: doc.id, documentName: doc.name, patient: doc.patient };
+}
+
+/**
+ * A new chat message tells the other side. One unread "new message" is enough: more messages before it is read do not
+ * pile up more notifications.
+ */
+export function notifyMessage(list: readonly PortalNotification[], audience: Audience, patient: string, now: number): PortalNotification[] {
+	if (list.some((item) => item.for === audience && item.kind === 'message' && !item.read)) return [...list];
+	return [{ id: `ntf-msg-${now}-${audience}`, for: audience, kind: 'message', at: now, read: false, patient }, ...list];
 }
 
 export const markRead = (list: readonly PortalNotification[], id: string): PortalNotification[] => list.map((item) => (item.id === id ? { ...item, read: true } : item));

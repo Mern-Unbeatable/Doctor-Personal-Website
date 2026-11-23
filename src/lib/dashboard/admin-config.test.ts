@@ -55,7 +55,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -237,4 +237,46 @@ describe('clinic settings form', () => {
 		expect(errors).toEqual({});
 		expect(clinicFromForm(value)).toEqual(clinic);
 	});
+});
+
+describe('income entries', () => {
+	const config = getAdminConfig('income')!;
+	const sources = [
+		{ id: 'popular-clinic', name: 'Popular Clinic' },
+		{ id: 'online', name: 'Online video' },
+	];
+	const context = { services: [], sources };
+	const form = { date: '2026-11-10', source: 'popular-clinic', consultations: '4', income: '280', note: '' };
+
+	test('the chamber list holds every chamber and the online clinic', () => {
+		const field = config.fields(context).find((f) => f.key === 'source') as unknown as { options: { value: string }[] };
+		expect(field.options.map((o) => o.value)).toEqual(['popular-clinic', 'online']);
+	});
+
+	test('a good entry is saved with the place name, whole patients and two-digit money', () => {
+		const { value, errors } = cleanValue(config.fields(context), { ...form, income: '280.5' });
+		expect(errors).toEqual({});
+		expect(config.validate?.(value)).toEqual({});
+		const entry = config.fromForm(value, undefined, [], { services: [], sources }) as unknown as { sourceName: string; consultations: number; income: number; id: string };
+		expect(entry).toMatchObject({ sourceName: 'Popular Clinic', consultations: 4, income: 280.5 });
+		expect(entry.id).toMatch(/^inc-/);
+	});
+
+	test('missing figures and an unknown chamber are rejected', () => {
+		const { errors } = cleanValue(config.fields(context), { date: '', source: 'nowhere', consultations: '0', income: '' });
+		expect(Object.keys(errors).sort()).toEqual(['consultations', 'date', 'income', 'source']);
+	});
+
+	test('zero money, three decimals and a far future day are rejected by the extra checks', () => {
+		expect(config.validate?.({ ...form, income: 0 })).toHaveProperty('income');
+		expect(config.validate?.({ ...form, income: '10.123' })).toHaveProperty('income');
+		expect(config.validate?.({ ...form, date: '2999-01-01' })).toHaveProperty('date');
+	});
+
+	test('editing keeps the saved place name when the chamber list is not at hand', () => {
+		const existing = { id: 'inc-1', date: '2026-11-10', source: 'old', sourceName: 'Old Chamber', consultations: 1, income: 10, note: '' };
+		const { value } = cleanValue([{ key: 'source', label: 'c', type: 'select', options: [{ value: 'old', label: 'Old' }] }], { source: 'old' });
+		expect(config.fromForm({ ...form, ...value, source: 'old' }, existing, [])).toMatchObject({ sourceName: 'Old Chamber' });
+	});
+
 });

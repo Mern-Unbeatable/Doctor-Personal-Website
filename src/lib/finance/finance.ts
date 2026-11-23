@@ -1,30 +1,22 @@
-import type { WeeklySchedule } from '../chambers/content';
-
 /**
- * Income figures for the finance dashboard. SAMPLE DATA: the records are generated, one per day a source is open, so
- * the dashboard can be shown before there is a real record of payments. A real source only has to return the same
- * IncomeRecord list; nothing else here changes.
+ * Income figures for the finance dashboard. The doctor writes the income book (one entry for the patients a chamber, or
+ * the online clinic, saw on one day) and every figure on the Finance page is added up from those entries.
  */
 
-/** How many days back the sample data goes: enough for six months of charts. */
-export const GENERATION_DAYS = 180;
 const DAILY_DAYS = 14;
 const WEEKLY_WEEKS = 8;
 const MONTHLY_MONTHS = 6;
 const DAYS_PER_WEEK = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-/** Sample visits per open day: at least MIN, at most MIN plus the spread minus one. */
-const MIN_DAILY_CONSULTATIONS = 2;
-const DAILY_CONSULTATION_SPREAD = 7;
-const HASH_SEED = 5381;
-const HASH_MULTIPLIER = 33;
 
+/** The id of the online video clinic among the places income is kept for. */
+export const ONLINE_SOURCE_ID = 'online';
+export const ONLINE_SOURCE_NAME = 'Online video';
+
+/** A place income is kept for: a chamber or the online clinic. */
 export interface IncomeSource {
 	id: string;
 	name: string;
-	/** Fee for one consultation, as a number. */
-	fee: number;
-	schedule: WeeklySchedule;
 }
 
 export interface IncomeRecord {
@@ -63,27 +55,23 @@ export function parseAmount(price: string): number {
 
 const utcOf = (day: Date): number => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
 const isoOf = (utcMs: number): string => new Date(utcMs).toISOString().slice(0, 10);
-const weekdayOf = (iso: string): number => new Date(`${iso}T00:00:00Z`).getUTCDay();
 const daysAgo = (day: Date, count: number): string => isoOf(utcOf(day) - count * MS_PER_DAY);
 
-/** A small stable number from text, so the same day always gives the same sample figures. */
-function hashOf(text: string): number {
-	let hash = HASH_SEED;
-	for (const character of text) hash = (hash * HASH_MULTIPLIER + character.charCodeAt(0)) >>> 0;
-	return hash;
-}
-
-export function buildSampleIncome(today: Date, sources: readonly IncomeSource[], days = GENERATION_DAYS): IncomeRecord[] {
-	const records: IncomeRecord[] = [];
-	for (let back = days - 1; back >= 0; back -= 1) {
-		const date = daysAgo(today, back);
-		for (const source of sources) {
-			if (!source.schedule.days.includes(weekdayOf(date))) continue;
-			const consultations = MIN_DAILY_CONSULTATIONS + (hashOf(`${date}:${source.id}`) % DAILY_CONSULTATION_SPREAD);
-			records.push({ date, source: source.id, consultations, income: consultations * source.fee });
-		}
+/**
+ * Every place to show: the chambers and the online clinic as they are now, then any place that has income entries but
+ * is no longer a chamber (it was removed), named as it was when the entry was saved, so its money is never left out.
+ */
+export function sourcesFor(
+	chambers: readonly IncomeSource[],
+	onlineName: string,
+	entries: readonly { source: string; sourceName?: string }[],
+): IncomeSource[] {
+	const sources: IncomeSource[] = [...chambers.map(({ id, name }) => ({ id, name })), { id: ONLINE_SOURCE_ID, name: onlineName }];
+	for (const entry of entries) {
+		if (sources.some((source) => source.id === entry.source)) continue;
+		sources.push({ id: entry.source, name: entry.sourceName || entry.source });
 	}
-	return records;
+	return sources;
 }
 
 export const filterRecords = (records: readonly IncomeRecord[], source: SourceFilter): IncomeRecord[] =>

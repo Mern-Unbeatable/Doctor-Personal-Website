@@ -461,9 +461,10 @@ test.describe('talking to the doctor', () => {
 	});
 
 
-	test('the patient has no call history and no message box on this screen', async ({ page }) => {
+	test('the patient has no call history; the chat with the doctor is under the call screen', async ({ page }) => {
 		await expect(page.locator('[data-call-history]')).toHaveCount(0);
-		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
+		await expect(page.locator('[data-chat-panel]')).toBeVisible();
+		await expect(page.locator('[data-chat-input]')).toHaveCount(1);
 		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 	});
 });

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Finance and Compounder management in the doctor dashboard.
- * The finance figures are generated sample data. The compounder list is saved on the server, so the tests that change it
+ * The finance figures come from the income book. The compounder list is saved on the server, so the tests that change it
  * are in dashboard-crud-compounders.spec.ts, which runs alone.
  */
 const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
@@ -57,14 +57,14 @@ test.describe('finance', () => {
 		await open(page, '/dashboard/finance');
 	});
 
-	test('says clearly that the figures are sample data and shows today, week and month', async ({ page }) => {
-		await expect(page.locator('[data-finance-sample-note]')).toBeVisible();
+	// The income book is empty here (the tests that fill it are in dashboard-crud-income.spec.ts, which runs alone).
+	test('with nothing entered it shows zeros and tells the doctor how to add income', async ({ page }) => {
+		await expect(page.locator('[data-finance-empty-note]')).toBeVisible();
+		await expect(page.locator('[data-finance-add]')).toHaveAttribute('href', '/dashboard/income/new');
+		await expect(page.locator('[data-finance-entries]')).toHaveAttribute('href', '/dashboard/income');
 		for (const card of ['today', 'week', 'month']) {
-			await expect(page.locator(`[data-finance-card="${card}"] [data-finance-amount]`)).toContainText('$');
+			expect(money(await page.locator(`[data-finance-card="${card}"] [data-finance-amount]`).textContent())).toBe(0);
 		}
-		const [today, week, month] = await Promise.all(['today', 'week', 'month'].map(async (card) => money(await page.locator(`[data-finance-card="${card}"] [data-finance-amount]`).textContent())));
-		expect(week).toBeGreaterThanOrEqual(today!);
-		expect(month).toBeGreaterThanOrEqual(today!);
 	});
 
 	test('four charts: daily, weekly, monthly and the chambers compared', async ({ page }) => {
@@ -78,51 +78,10 @@ test.describe('finance', () => {
 		}
 	});
 
-	test('the table lists every chamber and a total that adds up and matches the month card', async ({ page }) => {
+	test('the table lists every chamber and the online clinic, with a total row', async ({ page }) => {
 		await expect(page.locator('[data-finance-row]')).toHaveCount(3);
-		const incomes = await page.locator('[data-finance-row] [data-finance-income]').allTextContents();
-		const counts = await page.locator('[data-finance-row] [data-finance-consultations]').allTextContents();
-		const totalIncome = money(await page.locator('[data-finance-total] [data-finance-income]').textContent());
-		const totalCount = Number((await page.locator('[data-finance-total] [data-finance-consultations]').textContent())!.replace(/\D/g, ''));
-		expect(incomes.map(money).reduce((a, b) => a + b, 0)).toBe(totalIncome);
-		expect(counts.map((c) => Number(c.replace(/\D/g, ''))).reduce((a, b) => a + b, 0)).toBe(totalCount);
-		// the table shows the month so far first, the same as the month card
-		expect(totalIncome).toBe(money(await page.locator('[data-finance-card="month"] [data-finance-amount]').textContent()));
+		expect(money(await page.locator('[data-finance-total] [data-finance-income]').textContent())).toBe(0);
 		await expect(page.locator('[data-finance-row]').first().locator('[data-finance-period]')).not.toHaveText('');
-	});
-
-	test('choosing one chamber updates the cards, the charts and the table; All brings everything back', async ({ page }) => {
-		const all = {
-			month: money(await page.locator('[data-finance-card="month"] [data-finance-amount]').textContent()),
-			daily: await page.locator('[data-chart="daily"] [data-bar]').evaluateAll((bars) => bars.reduce((sum, bar) => sum + Number((bar as HTMLElement).dataset.value), 0)),
-		};
-		await page.locator('[data-finance-chamber]').selectOption('popular-clinic');
-		await expect(page.locator('[data-finance-row]')).toHaveCount(1);
-		await expect(page.locator('[data-finance-row]')).toContainText('Popular Clinic');
-		const month = money(await page.locator('[data-finance-card="month"] [data-finance-amount]').textContent());
-		expect(month).toBeLessThan(all.month);
-		expect(month).toBe(money(await page.locator('[data-finance-total] [data-finance-income]').textContent()));
-		const daily = await page.locator('[data-chart="daily"] [data-bar]').evaluateAll((bars) => bars.reduce((sum, bar) => sum + Number((bar as HTMLElement).dataset.value), 0));
-		expect(daily).toBeLessThan(all.daily);
-		await expect(page.locator('[data-chart="chambers"] [data-bar]')).toHaveCount(1);
-
-		await page.locator('[data-finance-chamber]').selectOption('all');
-		await expect(page.locator('[data-finance-row]')).toHaveCount(3);
-		expect(money(await page.locator('[data-finance-card="month"] [data-finance-amount]').textContent())).toBe(all.month);
-	});
-
-	test('the reporting period of the table can be today, the last 7 days or the month so far', async ({ page }) => {
-		const total = async () => money(await page.locator('[data-finance-total] [data-finance-income]').textContent());
-		const month = await total();
-		await page.locator('[data-finance-period-tab="week"]').click();
-		await expect(page.locator('[data-finance-period-tab="week"]')).toHaveAttribute('aria-pressed', 'true');
-		const week = await total();
-		await page.locator('[data-finance-period-tab="today"]').click();
-		const today = await total();
-		expect(today).toBeLessThanOrEqual(week);
-		expect(week).toBeLessThanOrEqual(month);
-		expect(week).toBe(money(await page.locator('[data-finance-card="week"] [data-finance-amount]').textContent()));
-		expect(today).toBe(money(await page.locator('[data-finance-card="today"] [data-finance-amount]').textContent()));
 	});
 });
 

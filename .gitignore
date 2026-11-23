@@ -38,6 +38,7 @@ scripts/webp-rename-map.json
 # Private clinic records: never committed (patients and appointments)
 data/appointments.json
 data/patients.json
+data/income.json
 data/*.tmp
 
 # live content saved from the dashboard (kept on the server, never committed)

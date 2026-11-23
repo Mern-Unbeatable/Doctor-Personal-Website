@@ -57,6 +57,7 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('about', 'About page', 'public'),
 	info('appointments', 'Appointments', 'private'),
 	info('patients', 'Patients', 'private'),
+	info('income', 'Income', 'private'),
 ];
 
 // ---------------------------------------------------------------------------
@@ -245,6 +246,22 @@ export type VisitType = 'offline' | 'online';
 
 /** Older records have no type; they were all seen in a chamber. */
 export const visitTypeOf = (patient: { visitType?: unknown }): VisitType => (patient.visitType === 'online' ? 'online' : 'offline');
+
+/** One line of the income book: what a chamber (or the online clinic) earned from the patients seen on one day. */
+export interface IncomeEntry {
+	id: string;
+	/** YYYY-MM-DD, clinic time zone. */
+	date: string;
+	/** A chamber id, or "online". */
+	source: string;
+	/** The place's name when the entry was saved, so it can still be named after the chamber is removed. */
+	sourceName: string;
+	/** Patients seen that day. */
+	consultations: number;
+	/** Money received that day. */
+	income: number;
+	note: string;
+}
 
 export interface Patient {
 	id: string;

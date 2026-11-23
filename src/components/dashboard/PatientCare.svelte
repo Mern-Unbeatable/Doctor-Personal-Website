@@ -1,9 +1,11 @@
 <script lang="ts">
 	import CallPanel from '../portal/CallPanel.svelte';
+	import ChatPanel from '../portal/ChatPanel.svelte';
 	import DocumentsPanel from '../portal/DocumentsPanel.svelte';
 	import PatientList from './PatientList.svelte';
 	import type { CarePatient } from '../../lib/dashboard/care';
-	import { loadPortal, savePortal, type PortalData } from '../../lib/portal/store';
+	import { PORTAL_PATIENT_PHONE } from '../../lib/portal/patient';
+	import { loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 
 	/**
@@ -25,9 +27,9 @@
 	const TABS = [
 		{ id: 'documents', label: 'Documents' },
 		{ id: 'communication', label: 'Communication' },
+		{ id: 'chat', label: 'Chat' },
 	] as const;
 	type Tab = (typeof TABS)[number]['id'];
-	const FALLBACK_PATIENT = '+8801712345678';
 	const OPEN_DOCUMENT_PARAM = 'doc';
 
 	const text = PORTAL_EN;
@@ -43,7 +45,8 @@
 		savePortal(localStorage, next);
 	};
 
-	const patient = $derived(data.documents[0]?.patient ?? FALLBACK_PATIENT);
+	// The doctor's chat and calls are with the one connected patient.
+	const patient = PORTAL_PATIENT_PHONE;
 </script>
 
 <div data-patient-care class="flex min-w-0 flex-col gap-6">
@@ -69,6 +72,8 @@
 
 		{#if tab === 'documents' || !canTalk}
 			<DocumentsPanel {text} documents={data.documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} />
+		{:else if tab === 'chat'}
+			<ChatPanel {text} role="doctor" partner={patient} messages={data.messages} onMessages={(next) => update(withMessages(data, next, 'doctor', patient, Date.now()))} />
 		{:else}
 			<CallPanel
 				{text}

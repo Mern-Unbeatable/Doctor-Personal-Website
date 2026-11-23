@@ -44,7 +44,7 @@ interface SamplePatient {
 }
 
 export const SAMPLE_PATIENTS: readonly SamplePatient[] = [
-	{ id: 'p1', name: 'Stacy Mitchell', initials: 'SM', age: 34, gender: 'Female', phone: '+1 415 555 0142', condition: 'Type 2 diabetes', visitType: 'offline', visits: 12, lastVisitDaysAgo: 7 },
+	{ id: 'p1', name: 'Stacy Mitchell', initials: 'SM', age: 34, gender: 'Female', phone: '+880 1680 092067', condition: 'Type 2 diabetes', visitType: 'offline', visits: 12, lastVisitDaysAgo: 7 },
 	{ id: 'p2', name: 'Amy Dunham', initials: 'AD', age: 41, gender: 'Female', phone: '+1 415 555 0177', condition: 'Preventive care', visitType: 'offline', visits: 4, lastVisitDaysAgo: 30 },
 	{ id: 'p3', name: 'Robert Hayes', initials: 'RH', age: 58, gender: 'Male', phone: '+1 628 555 0119', condition: 'Hypertension', visitType: 'offline', visits: 19, lastVisitDaysAgo: 14 },
 	{ id: 'p4', name: 'Susan Myers', initials: 'SM', age: 47, gender: 'Female', phone: '+1 415 555 0190', condition: 'Asthma', visitType: 'online', visits: 8, lastVisitDaysAgo: 2 },

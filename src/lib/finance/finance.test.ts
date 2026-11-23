@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { CHAMBERS, ONLINE_SCHEDULE } from '../chambers/content';
 import {
-	GENERATION_DAYS,
 	bySource,
-	buildSampleIncome,
 	dailySeries,
 	filterRecords,
 	monthlySeries,
+	ONLINE_SOURCE_ID,
+	ONLINE_SOURCE_NAME,
 	parseAmount,
 	periodRange,
+	sourcesFor,
 	summarize,
 	totalOf,
 	weeklySeries,
@@ -17,12 +17,11 @@ import {
 } from './finance';
 
 const SOURCES: IncomeSource[] = [
-	{ id: 'popular-clinic', name: 'Popular Clinic', fee: 70, schedule: CHAMBERS[0]!.schedule },
-	{ id: 'online', name: 'Online video', fee: 50, schedule: ONLINE_SCHEDULE },
+	{ id: 'popular-clinic', name: 'Popular Clinic' },
+	{ id: 'online', name: 'Online video' },
 ];
 // Thursday 12 November 2026
 const TODAY = new Date(2026, 10, 12);
-const weekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
 
 const record = (date: string, source: string, consultations: number, income: number): IncomeRecord => ({ date, source, consultations, income });
 
@@ -36,34 +35,22 @@ describe('amounts', () => {
 	});
 });
 
-describe('sample income (demonstration data)', () => {
-	const records = buildSampleIncome(TODAY, SOURCES);
+describe('the places income is kept for', () => {
+	const chambers = [{ id: 'popular-clinic', name: 'Popular Clinic' }];
 
-	test('covers the last days up to and including today, and nothing after', () => {
-		const dates = records.map((r) => r.date).sort();
-		expect(dates.at(-1)! <= '2026-11-12').toBe(true);
-		expect(dates[0]! >= '2026-05-17').toBe(true);
-		expect(GENERATION_DAYS).toBeGreaterThanOrEqual(120);
+	test('every chamber, then the online clinic', () => {
+		expect(sourcesFor(chambers, ONLINE_SOURCE_NAME, [])).toEqual([{ id: 'popular-clinic', name: 'Popular Clinic' }, { id: ONLINE_SOURCE_ID, name: 'Online video' }]);
 	});
 
-	test('a source has income only on the days it is open', () => {
-		for (const r of records.filter((x) => x.source === 'popular-clinic')) expect(CHAMBERS[0]!.schedule.days, r.date).toContain(weekday(r.date));
-		expect(records.some((r) => r.source === 'online')).toBe(true);
+	test('a place that was removed keeps its entries, named as it was saved', () => {
+		const entries = [{ source: 'old-chamber', sourceName: 'Old Chamber' }, { source: 'old-chamber', sourceName: 'Old Chamber' }, { source: 'popular-clinic', sourceName: 'Popular Clinic' }];
+		const sources = sourcesFor(chambers, ONLINE_SOURCE_NAME, entries);
+		expect(sources.map((source) => source.id)).toEqual(['popular-clinic', 'online', 'old-chamber']);
+		expect(sources.at(-1)!.name).toBe('Old Chamber');
 	});
 
-	test('income is the number of consultations times the fee', () => {
-		for (const r of records) {
-			const fee = SOURCES.find((s) => s.id === r.source)!.fee;
-			expect(r.consultations).toBeGreaterThanOrEqual(1);
-			expect(r.consultations).toBeLessThanOrEqual(12);
-			expect(r.income).toBe(r.consultations * fee);
-		}
-	});
-
-	test('the same day always gives the same numbers, and different days differ', () => {
-		expect(buildSampleIncome(TODAY, SOURCES)).toEqual(records);
-		const counts = new Set(records.filter((r) => r.source === 'online').map((r) => r.consultations));
-		expect(counts.size).toBeGreaterThan(2);
+	test('an entry with no saved name falls back to its id', () => {
+		expect(sourcesFor([], ONLINE_SOURCE_NAME, [{ source: 'gone' }]).at(-1)!.name).toBe('gone');
 	});
 });
 
@@ -100,8 +87,15 @@ describe('filter and totals', () => {
 	});
 });
 
+/** An entry for each of the last 60 days at both places, with figures that differ from day to day. */
+const buildEntries = (): IncomeRecord[] =>
+	Array.from({ length: 60 }, (_, back) => {
+		const date = new Date(Date.UTC(2026, 10, 12 - back)).toISOString().slice(0, 10);
+		return SOURCES.map((source, index) => record(date, source.id, 2 + ((back + index) % 5), (2 + ((back + index) % 5)) * (index === 0 ? 70 : 50)));
+	}).flat();
+
 describe('chart series', () => {
-	const records = buildSampleIncome(TODAY, SOURCES);
+	const records = buildEntries();
 
 	test('daily: 14 days ending today, one value per day', () => {
 		const series = dailySeries(records, TODAY);

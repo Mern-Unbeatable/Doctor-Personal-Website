@@ -2,7 +2,6 @@
 	import BarChart from './BarChart.svelte';
 	import {
 		bySource,
-		buildSampleIncome,
 		dailySeries,
 		filterRecords,
 		monthlySeries,
@@ -10,6 +9,7 @@
 		summarize,
 		totalOf,
 		weeklySeries,
+		type IncomeRecord,
 		type IncomeSource,
 		type Period,
 		type SourceFilter,
@@ -17,11 +17,13 @@
 
 	interface Props {
 		sources: readonly IncomeSource[];
+		/** Every income entry the doctor has made. */
+		records: readonly IncomeRecord[];
 		/** The currency sign shown before every amount, for example "$". */
 		currency: string;
 	}
 
-	let { sources, currency }: Props = $props();
+	let { sources, records, currency }: Props = $props();
 
 	const PERIODS: readonly { id: Period; label: string }[] = [
 		{ id: 'today', label: 'Today' },
@@ -32,7 +34,6 @@
 		'rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
 
 	const today = new Date();
-	const records = buildSampleIncome(today, sources);
 
 	let chamber = $state<SourceFilter>('all');
 	let period = $state<Period>('month');
@@ -69,9 +70,11 @@
 				{/each}
 			</select>
 		</label>
-		<p data-finance-sample-note class="m-0 rounded-full bg-mist px-4 py-1.5 font-body text-sm text-brand">
-			Sample data for demonstration. Real income will appear here once payments are recorded.
-		</p>
+		{#if records.length === 0}
+			<p data-finance-empty-note class="m-0 rounded-full bg-mist px-4 py-1.5 font-body text-sm text-brand">
+				No income entered yet. Use Add income above and these figures fill in.
+			</p>
+		{/if}
 	</div>
 
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

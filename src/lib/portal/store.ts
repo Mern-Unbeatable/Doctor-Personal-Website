@@ -1,6 +1,6 @@
 import type { CallRecord, ChatMessage } from './call';
 import type { PatientDocument } from './documents';
-import { notifyUpload, type PortalNotification } from './notifications';
+import { notifyMessage, notifySent, notifyUpload, type PortalNotification } from './notifications';
 import type { PortalText } from './text';
 
 /**
@@ -51,6 +51,20 @@ export const addUpload = (data: PortalData, doc: PatientDocument, now: number): 
 	...data,
 	documents: [doc, ...data.documents],
 	notifications: [...notifyUpload(doc, now), ...data.notifications],
+});
+
+/** A document the doctor sends goes first in the documents, and the patient is told. */
+export const addDoctorUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => ({
+	...data,
+	documents: [doc, ...data.documents],
+	notifications: [notifySent(doc, now), ...data.notifications],
+});
+
+/** The messages after one side wrote, with the other side told. */
+export const withMessages = (data: PortalData, next: readonly ChatMessage[], from: 'patient' | 'doctor', patient: string, now: number): PortalData => ({
+	...data,
+	messages: [...next],
+	notifications: next.length > data.messages.length ? notifyMessage(data.notifications, from === 'patient' ? 'doctor' : 'patient', patient, now) : data.notifications,
 });
 
 /** A deleted document goes, and so do the notifications about it (they would open nothing). */

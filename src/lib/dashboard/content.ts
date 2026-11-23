@@ -27,6 +27,7 @@ export const DASHBOARD_DOCTOR = {
 
 export type NavIcon =
 	| 'download'
+	| 'upload'
 	| 'grid'
 	| 'calendar'
 	| 'users'

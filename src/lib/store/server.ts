@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { COLLECTIONS, SEEDS, loadCollection, type Appointment, type Patient } from './collections';
+import { COLLECTIONS, SEEDS, loadCollection, type Appointment, type IncomeEntry, type Patient } from './collections';
 import { dataDir } from './paths';
 import { seedAppointments, seedPatients } from './private-seeds';
 
@@ -20,6 +20,8 @@ function seedFor(name: string): unknown {
 	// Demo records only make sense where the doctor can edit or delete them (their own computer).
 	if (name === 'appointments') return editingEnabled() ? seedAppointments(new Date()) : [];
 	if (name === 'patients') return editingEnabled() ? seedPatients(new Date()) : [];
+	// The income book starts empty: made-up money would be mistaken for the clinic's real income.
+	if (name === 'income') return [];
 	// Website content: when no file is on disk (a read-only host), use what was built into the site.
 	if (name in SEEDS) return loadCollection(name, SEEDS[name]);
 	throw new Error(`Unknown collection: ${name}`);
@@ -64,3 +66,4 @@ export function withCollection<R>(name: string, task: () => Promise<R>): Promise
 
 export const readAppointments = () => readFresh<Appointment[]>('appointments');
 export const readPatients = () => readFresh<Patient[]>('patients');
+export const readIncome = () => readFresh<IncomeEntry[]>('income');

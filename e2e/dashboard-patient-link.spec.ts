@@ -68,3 +68,117 @@ test('a call the doctor makes shows in the patient dashboard activity, named aft
 	await expect(activity).toContainText('Audio call with Dr. Thomas');
 	await expect(activity).not.toContainText('+880');
 });
+
+const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
+
+test.describe('the doctor sends a document to the patient', () => {
+	test('only the connected patient has a Send document button on the Patients list', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patients');
+		await readyIslands(page);
+		await expect(page.locator('[data-send-document]')).toHaveCount(1);
+		await expect(page.locator('[data-record-row]', { has: page.locator('[data-send-document]') })).toContainText('+880 1680 092067');
+	});
+
+	test('a prescription sent from the Patients list shows in the patient dashboard, with a notification, and the patient cannot delete it', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patients');
+		await readyIslands(page);
+		await page.locator('[data-send-document]').click();
+		await expect(page.locator('[data-send-dialog]')).toBeVisible();
+		await page.locator('[data-send-submit]').click();
+		await expect(page.locator('[data-send-error]')).toContainText('Choose a file');
+		await page.locator('[data-send-file]').setInputFiles({ name: 'medicine.pdf', mimeType: 'application/pdf', buffer: PDF });
+		await page.locator('[data-send-name]').fill('Medicine list from doctor');
+		await expect(page.locator('[data-send-type]')).toHaveValue('prescription');
+		await page.locator('[data-send-submit]').click();
+		await expect(page.locator('[data-send-dialog]')).toBeHidden();
+
+		// Patient Care shows it as sent to the patient
+		await page.goto('/dashboard/patient-care');
+		await readyIslands(page);
+		await expect(page.locator('[data-document-row]', { hasText: 'Medicine list from doctor' }).locator('[data-doc-owner]')).toContainText('Sent to +8801680092067');
+
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await expect(page.locator('[data-patient-card="unread"] [data-card-value]')).not.toHaveText('0');
+		await page.locator('[data-portal-nav="notifications"]').click();
+		await expect(page.locator('[data-notification]', { hasText: 'Medicine list from doctor' })).toContainText('is ready');
+		await page.locator('[data-portal-nav="documents"]').click();
+		const row = page.locator('[data-document-row]', { hasText: 'Medicine list from doctor' });
+		await expect(row).toBeVisible();
+		await expect(row.locator('[data-doc-owner]')).toContainText('Sent by Dr. Thomas');
+		await expect(row.locator('[data-doc-download]')).toBeVisible();
+		await expect(row.locator('[data-doc-delete]')).toHaveCount(0);
+		await expect(row.locator('[data-doc-update]')).toHaveCount(0);
+		await row.locator('[data-doc-view]').click();
+		await expect(page.locator('[data-doc-preview-title]')).toHaveText('Medicine list from doctor');
+	});
+
+	test('a file that is not a real PDF or picture is refused', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patients');
+		await readyIslands(page);
+		await page.locator('[data-send-document]').click();
+		await page.locator('[data-send-file]').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf at all') });
+		await expect(page.locator('[data-send-error]')).toBeVisible();
+		await expect(page.locator('[data-send-chosen]')).toHaveCount(0);
+	});
+
+	test('the page behind the Send document window does not scroll', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patients');
+		await readyIslands(page);
+		await page.locator('[data-send-document]').click();
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+		await page.locator('[data-send-cancel]').click();
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+	});
+});
+
+test.describe('chat between the doctor and the patient', () => {
+	test('the doctor writes, the patient is told, reads it and replies, and the doctor sees the reply', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patient-care');
+		await readyIslands(page);
+		await page.locator('[data-care-tab="chat"]').click();
+		await expect(page.locator('[data-chat-panel]')).toBeVisible();
+		await page.locator('[data-chat-input]').fill('Please take the medicine after food.');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message][data-from="doctor"]').last()).toContainText('after food');
+
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="notifications"]').click();
+		await expect(page.locator('[data-notification]', { hasText: 'new message from the doctor' }).first()).toBeVisible();
+		await page.locator('[data-portal-nav="consult"]').click();
+		await expect(page.locator('[data-chat-message][data-from="doctor"]').last()).toContainText('after food');
+		await page.locator('[data-chat-input]').fill('Thank you doctor, I will.');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('I will');
+
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/notifications');
+		await readyIslands(page);
+		await expect(page.locator('[data-notification]', { hasText: 'New message from' }).first()).toBeVisible();
+		await page.goto('/dashboard/patient-care');
+		await readyIslands(page);
+		await page.locator('[data-care-tab="chat"]').click();
+		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('I will');
+	});
+
+	test('a message can be deleted after "are you sure?"', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/patient-care');
+		await readyIslands(page);
+		await page.locator('[data-care-tab="chat"]').click();
+		await page.locator('[data-chat-input]').fill('Delete me please');
+		await page.locator('[data-chat-send]').click();
+		const message = page.locator('[data-chat-message]', { hasText: 'Delete me please' });
+		await expect(message).toBeVisible();
+		await message.hover();
+		await message.locator('[data-chat-delete]').click();
+		await page.locator('[data-confirm-name="chat"] [data-confirm-yes]').click();
+		await expect(message).toHaveCount(0);
+	});
+});

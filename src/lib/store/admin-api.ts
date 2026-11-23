@@ -3,6 +3,8 @@ import type { AboutPage } from '../about/page';
 import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
 import { cleanValue } from '../dashboard/schema';
 import { isLocale, type Locale } from '../i18n/locale';
+import type { Chamber } from '../chambers/content';
+import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import type { Appointment, ClinicSettings, FeaturedService } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
@@ -20,6 +22,7 @@ const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or C
 
 /** Other collections a record is connected to (a home service card opens the service page with its title). */
 async function relatedFor(name: string) {
+	if (name === 'income') return { services: [], sources: (await contextFor()).sources };
 	return name === 'featured-services' ? { services: await readFresh<{ title: string; href: string }[]>('services') } : undefined;
 }
 
@@ -31,7 +34,12 @@ function checkedForm(config: AdminConfig, ctx: Awaited<ReturnType<typeof context
 
 async function contextFor() {
 	const featured = await readFresh<FeaturedService[]>('featured-services');
-	return { services: featured.map((service) => service.title) };
+	const chambers = await readFresh<Chamber[]>('chambers');
+	return {
+		services: featured.map((service) => service.title),
+		// Income is kept for every chamber and for the online clinic.
+		sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
+	};
 }
 
 type Item = { id: string };

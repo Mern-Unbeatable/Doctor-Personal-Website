@@ -9,7 +9,8 @@ import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
-import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type Patient } from '../store/collections';
+import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type IncomeEntry, type Patient } from '../store/collections';
+import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 
 /** Everything the dashboard needs to list, edit, create and delete one kind of record. */
@@ -25,6 +26,8 @@ export interface Column<T> {
 /** Other website content that a record is connected to automatically. */
 export interface AdminRelated {
 	services: readonly { title: string; href: string }[];
+	/** The places income is kept for (the chambers and the online clinic). */
+	sources?: readonly { id: string; name: string }[];
 }
 
 const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -41,6 +44,8 @@ export function homeServiceHref(title: string, existing: { title: string; href: 
 export interface AdminContext {
 	/** Service names for the appointment dropdown. */
 	services: readonly string[];
+	/** The chambers and the online clinic, for the income form. */
+	sources?: readonly { id: string; name: string }[];
 }
 
 export interface AdminConfig<T extends { id: string } = { id: string }> {
@@ -915,6 +920,58 @@ const patients: AdminConfig<Patient> = {
 	searchText: (p) => `${p.name} ${p.phone} ${p.email} ${p.condition}`,
 };
 
+const INCOME_NUMBER = /^\d{1,12}(\.\d{1,2})?$/;
+const MS_PER_DAY = 86_400_000;
+
+/** Today in the clinic's time zone as YYYY-MM-DD. */
+const clinicToday = (now: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: CLINIC_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+/** The doctor's income book: one entry for the patients one chamber (or the online clinic) saw on one day. */
+const income: AdminConfig<IncomeEntry> = {
+	name: 'income',
+	label: 'Income',
+	singular: 'income entry',
+	description: 'The money you received, one entry for each chamber and day. The Finance page adds these up.',
+	group: 'clinic',
+	icon: 'grid',
+	newestFirst: true,
+	randomIdPrefix: 'inc',
+	fields: (ctx) => [
+		{ key: 'date', label: 'Date', type: 'date', required: true, hint: 'The day the patients were seen.' },
+		{ key: 'source', label: 'Chamber', type: 'select', required: true, options: (ctx.sources ?? []).map((source) => ({ value: source.id, label: source.name })) },
+		{ key: 'consultations', label: 'Patients seen', type: 'number', required: true, min: 1, max: 999, hint: 'How many patients you saw there that day.' },
+		{ key: 'income', label: 'Money received', type: 'number', required: true, min: 0, max: 99_999_999, step: 0.01, hint: 'The total for that day, as a number only. Example: 4500' },
+		area('note', 'Note', { rows: 2, hint: 'Optional. Anything you want to remember about this entry.' }),
+	],
+	toForm: (entry) => ({ date: entry.date, source: entry.source, consultations: entry.consultations, income: entry.income, note: entry.note }),
+	fromForm: (v, existing, _all, related) => {
+		const source = asString(v.source);
+		return {
+			id: existing?.id ?? newId('inc'),
+			date: asString(v.date),
+			source,
+			sourceName: related?.sources?.find((place) => place.id === source)?.name ?? (existing?.source === source ? existing.sourceName : source),
+			consultations: Math.round(Number(v.consultations)) || 0,
+			income: Math.round(Number(v.income) * 100) / 100 || 0,
+			note: asString(v.note),
+		};
+	},
+	validate: (v): Record<string, string> => {
+		const problems: Record<string, string> = {};
+		if (asString(v.date) > clinicToday(new Date(Date.now() + MS_PER_DAY))) problems.date = 'Choose today or an earlier day.';
+		if (!Number(v.income)) problems.income = 'Enter the money you received.';
+		else if (!INCOME_NUMBER.test(String(v.income))) problems.income = 'Use at most two digits after the point.';
+		return problems;
+	},
+	columns: [
+		{ label: 'Date', kind: 'strong', value: (entry) => formatDate(entry.date) },
+		{ label: 'Chamber', value: (entry) => entry.sourceName || entry.source },
+		{ label: 'Patients', value: (entry) => String(entry.consultations) },
+		{ label: 'Income', value: (entry) => entry.income.toLocaleString('en-US') },
+	],
+	searchText: (entry) => `${entry.date} ${entry.sourceName} ${entry.note}`,
+};
+
 // ---------------------------------------------------------------------------
 // Clinic settings (one record, not a list)
 // ---------------------------------------------------------------------------
@@ -1076,6 +1133,7 @@ const withBangla = (config: AdminConfig): AdminConfig => (BANGLA_FORMS[config.na
 export const ADMIN_CONFIGS = [
 	appointments,
 	patients,
+	income,
 	blog,
 	caseStudies,
 	services,
@@ -1099,5 +1157,6 @@ export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	if (config.name === 'chambers') return { ...blank, schedule: scheduleToForm({ days: [1, 2, 3, 4, 5], from: '10:00', to: '17:00', slotMinutes: 30 }) };
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
+	if (config.name === 'income') return { ...blank, consultations: 1, income: 0, source: ctx.sources?.[0]?.id ?? '' };
 	return blank;
 }

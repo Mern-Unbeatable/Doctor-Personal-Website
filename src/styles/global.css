@@ -252,7 +252,7 @@ html[lang='bn'] * {
 }
 
 /* The shared confirmation popup (ConfirmModal) and the date and time window of the booking form fade and rises in, and fades out, instead of snapping. */
-dialog:is([data-confirm-dialog], [data-booking-dialog]) {
+dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog]) {
 	opacity: 0;
 	transform: translateY(0.75rem) scale(0.96);
 	transition:
@@ -261,38 +261,38 @@ dialog:is([data-confirm-dialog], [data-booking-dialog]) {
 		overlay 0.22s allow-discrete,
 		display 0.22s allow-discrete;
 }
-dialog:is([data-confirm-dialog], [data-booking-dialog])[open] {
+dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])[open] {
 	opacity: 1;
 	transform: none;
 }
-dialog:is([data-confirm-dialog], [data-booking-dialog])::backdrop {
+dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])::backdrop {
 	opacity: 0;
 	transition:
 		opacity 0.22s ease,
 		overlay 0.22s allow-discrete,
 		display 0.22s allow-discrete;
 }
-dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
+dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])[open]::backdrop {
 	opacity: 1;
 }
 @starting-style {
-	dialog:is([data-confirm-dialog], [data-booking-dialog])[open] {
+	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])[open] {
 		opacity: 0;
 		transform: translateY(0.75rem) scale(0.96);
 	}
-	dialog:is([data-confirm-dialog], [data-booking-dialog])[open]::backdrop {
+	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])[open]::backdrop {
 		opacity: 0;
 	}
 }
 /* While one of these windows is open the page behind it does not scroll (the scrollbar's room stays, so nothing jumps). */
-html:has(dialog:is([data-confirm-dialog], [data-booking-dialog])[open]) {
+html:has(dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])[open]) {
 	overflow: hidden;
 	scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	dialog:is([data-confirm-dialog], [data-booking-dialog]),
-	dialog:is([data-confirm-dialog], [data-booking-dialog])::backdrop {
+	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog]),
+	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog])::backdrop {
 		transition-duration: 0.01ms;
 	}
 }

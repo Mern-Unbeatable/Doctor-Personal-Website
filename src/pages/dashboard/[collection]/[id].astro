@@ -10,6 +10,8 @@ import { localePath } from '../../../lib/i18n/locale';
 import { listRecords } from '../../../lib/store/admin-api';
 import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
+import type { Chamber } from '../../../lib/chambers/content';
+import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../../../lib/finance/finance';
 import type { FeaturedService } from '../../../lib/store/collections';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
@@ -33,7 +35,11 @@ const allow = (method: string, withId: boolean) =>
 const canEdit = serverEditing && allow(isNew ? 'POST' : 'PUT', !isNew);
 const canDelete = serverEditing && allow('DELETE', true);
 const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
-const ctx = { services };
+const chambers = await readFresh<Chamber[]>('chambers');
+const ctx = {
+	services,
+	sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
+};
 
 // A record with a Bangla version is edited in two tabs: English (the record) and Bangla (its translation).
 const hasBangla = Boolean(config?.bn) && !isNew;

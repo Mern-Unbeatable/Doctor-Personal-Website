@@ -1,0 +1,134 @@
+<script lang="ts">
+	import { Mic, SendHorizontal, Trash2 } from '@lucide/svelte';
+	import { removeMessage, sendMessage, type ChatMessage } from '../../lib/portal/call';
+	import type { PortalText } from '../../lib/portal/text';
+	import ConfirmModal from '../ui/ConfirmModal.svelte';
+
+	/**
+	 * The written chat between the doctor and the patient. MOCK: the messages are kept in this browser with the rest of the
+	 * sample data (see lib/portal/store.ts), so each side sees the other's messages in the same browser. A server replaces
+	 * that later. Messages can be deleted one by one or all at once, after an "are you sure?".
+	 */
+	interface Props {
+		text: PortalText;
+		/** Who is writing. */
+		role: 'patient' | 'doctor';
+		/** The name of the person on the other side. */
+		partner: string;
+		messages: readonly ChatMessage[];
+		onMessages: (next: readonly ChatMessage[]) => void;
+	}
+
+	let { text, role, partner, messages, onMessages }: Props = $props();
+
+	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
+	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
+	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
+
+	let draft = $state('');
+	let listening = $state(false);
+	let chatList = $state<HTMLUListElement>();
+	/** What the "are you sure?" popup asks about; kept after it closes so its words do not vanish while it fades out. */
+	let ask = $state<{ kind: 'chat.delete' | 'chat.clear'; id?: string } | null>(null);
+	let askOpen = $state(false);
+
+	const otherParty = $derived(role === 'patient' ? text['call.doctor'] : partner);
+	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+
+	// The newest message is always in view.
+	$effect(() => {
+		void messages.length;
+		if (chatList) chatList.scrollTop = chatList.scrollHeight;
+	});
+
+	function send(event: SubmitEvent) {
+		event.preventDefault();
+		onMessages(sendMessage(messages, draft, role, Date.now()));
+		draft = '';
+	}
+
+	/** Enter sends, Shift+Enter makes a new line. */
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+		event.preventDefault();
+		(event.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+	}
+
+	/** The voice button: a mock. Stopping puts a sample sentence in the box (no speech is recognised). */
+	function toggleVoice() {
+		if (listening) draft = [draft.trim(), text['chat.voice.sample']].filter(Boolean).join(' ');
+		listening = !listening;
+	}
+
+	function confirmAsk() {
+		if (!ask) return;
+		if (ask.kind === 'chat.delete' && ask.id) onMessages(removeMessage(messages, ask.id));
+		else if (ask.kind === 'chat.clear') onMessages([]);
+	}
+
+	const askFor = (next: NonNullable<typeof ask>) => {
+		ask = next;
+		askOpen = true;
+	};
+</script>
+
+<section data-chat-panel class={CARD} aria-label={text['chat.title']}>
+	<header class="flex flex-wrap items-center justify-between gap-3">
+		<h2 class="m-0 font-display text-lg font-semibold text-ink">
+			{text['chat.title']}
+			{#if messages.length > 0}<span data-chat-count class="ml-1.5 rounded-full bg-mist px-2 py-0.5 font-body text-xs font-medium text-brand">{messages.length}</span>{/if}
+		</h2>
+		{#if messages.length > 0}
+			<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
+		{/if}
+	</header>
+
+	<ul bind:this={chatList} class="m-0 flex max-h-96 min-h-56 list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4" aria-live="polite">
+		{#each messages as message (message.id)}
+			{@const mine = message.from === role}
+			<li data-chat-message data-from={message.from} class={['group flex max-w-[88%] items-end gap-1.5', mine ? 'flex-row-reverse self-end' : 'self-start']}>
+				<div class={['min-w-0 px-4 py-2.5 font-body text-sm shadow-sm', mine ? 'rounded-2xl rounded-br-md bg-brand text-surface' : 'rounded-2xl rounded-bl-md bg-surface text-ink']}>
+					<span class="wrap-break-word whitespace-pre-wrap">{message.text}</span>
+					<span class={['mt-1 block text-[0.7rem]', mine ? 'text-surface/80' : 'text-muted']}>{mine ? text['chat.you'] : otherParty} &middot; {dateFormat.format(message.at)}</span>
+				</div>
+				<button type="button" data-chat-delete onclick={() => askFor({ kind: 'chat.delete', id: message.id })} class="{ICON_BUTTON} opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+					<Trash2 class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.delete']}</span>
+				</button>
+			</li>
+		{:else}
+			<li class="m-auto font-body text-sm text-muted">{text['chat.empty']}</li>
+		{/each}
+	</ul>
+
+	<form onsubmit={send} class="flex flex-col gap-2">
+		<label class="sr-only" for="chat-input-{role}">{text['chat.placeholder']}</label>
+		<div class="flex items-end gap-2 rounded-2xl border border-card-border/60 bg-surface p-2 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+			<textarea
+				id="chat-input-{role}"
+				data-chat-input
+				bind:value={draft}
+				onkeydown={onKeydown}
+				rows="2"
+				placeholder={text['chat.placeholder']}
+				class="min-w-0 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 font-body text-sm text-ink outline-none placeholder:text-muted"
+			></textarea>
+			<button type="button" data-chat-voice aria-pressed={listening} onclick={toggleVoice} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60 aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-surface">
+				<Mic class="size-4" aria-hidden="true" /><span class="sr-only">{listening ? text['chat.voice.stop'] : text['chat.voice.start']}</span>
+			</button>
+			<button type="submit" data-chat-send class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface transition hover:bg-feature">
+				<SendHorizontal class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.send']}</span>
+			</button>
+		</div>
+		{#if listening}<p role="status" class="m-0 font-body text-xs font-medium text-brand">{text['chat.voice.listening']}</p>{/if}
+	</form>
+</section>
+
+<ConfirmModal
+	name="chat"
+	bind:open={askOpen}
+	title={ask ? text[`${ask.kind}.title`] : ''}
+	message={ask ? text[`${ask.kind}.message`] : ''}
+	confirmLabel={text['confirm.yes']}
+	cancelLabel={text['confirm.no']}
+	onconfirm={confirmAsk}
+/>

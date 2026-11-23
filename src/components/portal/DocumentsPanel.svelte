@@ -307,17 +307,17 @@
 							<span data-doc-type>{text[`doc.type.${doc.type}`]}</span>
 							&middot; {formatSize(doc.size)} &middot; {fillTemplate(text['doc.uploadedOn'], { date: dateFormat.format(doc.uploadedAt) })}
 						</span>
-						{#if mode === 'doctor'}<span class="wrap-break-word font-body text-sm text-muted">{fillTemplate(text['doc.by'], { patient: doc.patient })}</span>{/if}
+						{#if mode === 'doctor'}<span data-doc-owner class="wrap-break-word font-body text-sm text-muted">{fillTemplate(doc.from === 'doctor' ? text['doc.sentTo'] : text['doc.by'], { patient: doc.patient })}</span>{:else if doc.from === 'doctor'}<span data-doc-owner class="wrap-break-word font-body text-sm text-muted">{fillTemplate(text['doc.fromDoctor'], { doctor: text['call.doctor'] })}</span>{/if}
 					</div>
 					<div class="flex flex-wrap gap-2">
-						{#if mode === 'patient' && onUpdate}
+						{#if mode === 'patient' && onUpdate && doc.from !== 'doctor'}
 							<button type="button" data-doc-update aria-expanded={editingId === doc.id} onclick={() => (editingId === doc.id ? (editingId = null) : startEdit(doc))} class={BUTTON}>{text['doc.update']}</button>
 						{/if}
 						<button type="button" data-doc-view onclick={() => onPreview?.(previewId === doc.id ? null : doc.id)} aria-expanded={previewId === doc.id} class={BUTTON}>{text['doc.view']}</button>
 						{#if doc.dataUrl}
 							<a data-doc-download href={doc.dataUrl} download={doc.fileName} class={BUTTON}>{text['doc.download']}</a>
 						{/if}
-						{#if mode === 'patient' && onDelete}
+						{#if mode === 'patient' && onDelete && doc.from !== 'doctor'}
 							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false), (askOpen = true))} class={DANGER}>{text['doc.delete']}</button>
 						{/if}
 					</div>

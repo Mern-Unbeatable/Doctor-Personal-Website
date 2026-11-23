@@ -1,5 +1,6 @@
 <script lang="ts">
 	import CallPanel from './CallPanel.svelte';
+	import ChatPanel from './ChatPanel.svelte';
 	import DocumentsPanel from './DocumentsPanel.svelte';
 	import NotificationsPanel from './NotificationsPanel.svelte';
 	import PortalFrame from './PortalFrame.svelte';
@@ -13,7 +14,7 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
-	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type PortalData } from '../../lib/portal/store';
+	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -85,7 +86,7 @@
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
-		update({ ...data, messages: next.map((message) => stored.get(message.id) ?? message) });
+		update(withMessages(data, next.map((message) => stored.get(message.id) ?? message), 'patient', phone, Date.now()));
 	};
 	const saveDetails = (next: PatientProfile) => {
 		profile = next;
@@ -205,6 +206,7 @@
 				showHistory={false}
 				showChat={false}
 			/>
+			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={shown.messages} onMessages={setMessages} /></div>
 		</section>
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
