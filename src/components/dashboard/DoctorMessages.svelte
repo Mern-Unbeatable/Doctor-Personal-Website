@@ -3,9 +3,9 @@
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
-	import { appendCall, type CallMode } from '../../lib/portal/call';
+	import type { CallMode } from '../../lib/portal/call';
 	import { samePhone } from '../../lib/portal/patient';
-	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
+	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 	import { hasUnreadMessage, readThread, threadMessages, threadsOf, withThread } from '../../lib/portal/threads';
 
@@ -162,4 +162,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} name={current?.name ?? ''} onEnd={(record) => record && update({ ...data, calls: appendCall(data.calls, record) })} onClose={() => (callMode = null)} />
+<CallOverlay {text} mode={callMode} name={current?.name ?? ''} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => (callMode = null)} />

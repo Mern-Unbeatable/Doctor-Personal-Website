@@ -32,6 +32,8 @@ export interface ChatMessage {
 	/** A document the doctor sent in the chat: the message shows it as a card with a way to open it. */
 	documentId?: string;
 	documentName?: string;
+	/** A call that took place: the chat shows it as a card, so both sides can see it (and call again). */
+	call?: { mode: CallMode; durationSec: number };
 }
 
 const MAX_HISTORY = 10;

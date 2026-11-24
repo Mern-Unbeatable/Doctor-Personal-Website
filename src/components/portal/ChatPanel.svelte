@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import { removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
+	import { formatDuration, removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
@@ -158,6 +158,16 @@
 							{#if onOpenDocument}
 								<button type="button" data-chat-document-view onclick={() => onOpenDocument(message.documentId ?? '')} class="cursor-pointer rounded-full border border-current bg-transparent px-3 py-1 font-body text-xs font-medium text-inherit transition hover:opacity-80">{text['ntf.viewDocument']}</button>
 							{/if}
+						</span>
+					{:else if message.call}
+						<span data-chat-call data-mode={message.call.mode} class="flex items-center gap-3">
+							<span class={['grid size-10 shrink-0 place-items-center rounded-full', mine ? 'bg-surface/20' : 'bg-mist text-brand']}>
+								{#if message.call.mode === 'video'}<Video class="size-5" aria-hidden="true" />{:else}<Phone class="size-5" aria-hidden="true" />{/if}
+							</span>
+							<span class="flex min-w-0 flex-col">
+								<span class="font-semibold">{text[`chat.call.${message.call.mode}`] ?? message.text}</span>
+								<span data-chat-call-duration class="text-xs opacity-80">{formatDuration(message.call.durationSec)}</span>
+							</span>
 						</span>
 					{:else}
 						<span class="wrap-break-word whitespace-pre-wrap">{message.text}</span>

@@ -1,4 +1,4 @@
-import type { CallRecord, ChatMessage } from './call';
+import { appendCall, type CallRecord, type ChatMessage } from './call';
 import type { PatientDocument } from './documents';
 import { notifyMessage, notifySent, notifyUpload, type PortalNotification } from './notifications';
 import type { PortalText } from './text';
@@ -78,6 +78,22 @@ export const withMessages = (data: PortalData, next: readonly ChatMessage[], fro
 	messages: [...next],
 	notifications: next.length > data.messages.length ? notifyMessage(data.notifications, from === 'patient' ? 'doctor' : 'patient', patient, now) : data.notifications,
 });
+
+/**
+ * A call that really took place: it goes in the call history and in the chat with that patient as a card (like a messaging
+ * app), so the doctor and the patient can both see who called, for how long, and call again. No notification: the person
+ * was on the call.
+ */
+export const withCall = (data: PortalData, record: CallRecord, from: 'patient' | 'doctor', patient: string): PortalData => {
+	const card: ChatMessage = {
+		id: `msg-${record.id}`,
+		from,
+		text: `${record.mode === 'video' ? 'Video' : 'Audio'} call`,
+		at: record.startedAt + record.durationSec * 1000,
+		call: { mode: record.mode, durationSec: record.durationSec },
+	};
+	return { ...data, calls: appendCall(data.calls, record), messages: withThread(data.messages, patient, [...threadMessages(data.messages, patient), card]) };
+};
 
 /** A deleted document goes, and so do the notifications and the chat cards about it (they would open nothing). */
 export const removeDocument = (data: PortalData, id: string): PortalData => ({

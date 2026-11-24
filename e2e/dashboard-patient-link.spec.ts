@@ -412,6 +412,30 @@ test.describe('calls start from the top of the chat', () => {
 		await expect(page.locator('[data-call-dialog]')).toBeHidden();
 	});
 
+	test('a call that took place shows in the chat of both sides as a card with its length, and can be called again', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await page.locator('[data-call-start="video"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
+		const card = page.locator('[data-chat-call][data-mode="video"]').last();
+		await expect(card).toContainText('Video call');
+		await expect(card.locator('[data-chat-call-duration]')).toHaveText(/^\d+:\d{2}$/);
+		await expect(card.locator('button')).toHaveCount(0);
+
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(page.locator('[data-chat-call][data-mode="video"]').first()).toContainText('Video call');
+		await page.locator('[data-call-start="audio"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
+		await expect(page.locator('[data-chat-call][data-mode="audio"]').last()).toContainText('Audio call');
+	});
+
 	test('the patient Messages has the same icons, and there is no separate Talk to the doctor page', async ({ page }) => {
 		await patientSignsIn(page);
 		await expect(page.locator('[data-portal-nav="consult"]')).toHaveCount(0);

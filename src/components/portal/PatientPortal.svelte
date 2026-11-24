@@ -12,11 +12,11 @@
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
 	import type { Chamber } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
-	import { appendCall, formatDuration, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
+	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
-	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withMessages, type PortalData } from '../../lib/portal/store';
+	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { threadMessages, withThread } from '../../lib/portal/threads';
 	import type { PortalText } from '../../lib/portal/text';
@@ -192,7 +192,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={upload} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} name={text['call.doctor']} onEnd={(record) => record && update({ ...data, calls: appendCall(data.calls, record) })} onClose={() => (callMode = null)} />
+		<CallOverlay {text} mode={callMode} name={text['call.doctor']} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => (callMode = null)} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
