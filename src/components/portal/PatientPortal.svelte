@@ -2,7 +2,7 @@
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
 	import ChatPanel from './ChatPanel.svelte';
-	import { Paperclip } from '@lucide/svelte';
+	import { Bell, CalendarDays, CalendarPlus, ChevronRight, FileText, Files, MapPin, Paperclip, Pill } from '@lucide/svelte';
 	import DocumentsPanel from './DocumentsPanel.svelte';
 	import NotificationsPanel from './NotificationsPanel.svelte';
 	import PortalFrame from './PortalFrame.svelte';
@@ -102,50 +102,84 @@
 		window.location.assign(signInHref);
 	}
 
-	const card = 'flex flex-col gap-1 rounded-2xl bg-feature p-5 text-surface';
+	const card = 'flex min-w-0 items-center gap-4 rounded-2xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_6px_24px_rgb(20_20_20/0.05)] xs:p-5';
+	const TILE = 'grid size-12 shrink-0 place-items-center rounded-xl bg-feature text-surface';
+	const LABEL = 'font-body text-sm text-muted';
 	const panel = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5';
 </script>
+
+{#snippet docRow(doc: PatientDocument)}
+	<li>
+		<button type="button" onclick={() => viewDocument(doc.id)} class="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-2 text-left transition hover:bg-mist/60">
+			<span class="grid size-9 shrink-0 place-items-center rounded-lg bg-mist text-brand"><FileText class="size-4" aria-hidden="true" /></span>
+			<span class="flex min-w-0 flex-1 flex-col">
+				<span class="truncate font-body text-sm font-medium text-ink">{doc.name}</span>
+				<span class="font-body text-xs text-muted">{dateFormat.format(doc.uploadedAt)}</span>
+			</span>
+			<ChevronRight class="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+		</button>
+	</li>
+{/snippet}
 
 {#if session}
 	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
-			<div class="grid grid-cols-1 gap-4 xs:grid-cols-2 min-[1200px]:grid-cols-4">
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
 				<div data-patient-card="next" class={card}>
-					<span class="font-body text-sm text-surface/85">{text['patient.card.next']}</span>
-					<span data-card-value class="font-display text-lg font-semibold leading-snug">{nextAppointment ? nextAppointment.when : text['patient.card.none']}</span>
+					<span class={TILE}><CalendarDays class="size-6" aria-hidden="true" /></span>
+					<div class="flex min-w-0 flex-col gap-0.5">
+						<span class={LABEL}>{text['patient.card.next']}</span>
+						<span data-card-value class="font-display text-lg font-semibold leading-snug text-ink">{nextAppointment ? nextAppointment.when : text['patient.card.none']}</span>
+					</div>
 				</div>
 				<div data-patient-card="prescriptions" class={card}>
-					<span class="font-body text-sm text-surface/85">{text['patient.card.prescriptions']}</span>
-					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(prescriptions.length, locale)}</span>
+					<span class={TILE}><Pill class="size-6" aria-hidden="true" /></span>
+					<div class="flex min-w-0 flex-col gap-0.5">
+						<span class={LABEL}>{text['patient.card.prescriptions']}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(prescriptions.length, locale)}</span>
+					</div>
 				</div>
 				<div data-patient-card="documents" class={card}>
-					<span class="font-body text-sm text-surface/85">{text['patient.card.documents']}</span>
-					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(documents.length, locale)}</span>
+					<span class={TILE}><Files class="size-6" aria-hidden="true" /></span>
+					<div class="flex min-w-0 flex-col gap-0.5">
+						<span class={LABEL}>{text['patient.card.documents']}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(documents.length, locale)}</span>
+					</div>
 				</div>
 				<div data-patient-card="unread" class={card}>
-					<span class="font-body text-sm text-surface/85">{text['patient.card.unread']}</span>
-					<span data-card-value class="font-display text-3xl font-semibold leading-tight">{formatNumber(unread, locale)}</span>
+					<span class={TILE}><Bell class="size-6" aria-hidden="true" /></span>
+					<div class="flex min-w-0 flex-col gap-0.5">
+						<span class={LABEL}>{text['patient.card.unread']}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(unread, locale)}</span>
+					</div>
 				</div>
 			</div>
 
-			<div data-appointment-card class={panel}>
-				<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.appointment.title']}</h2>
+			<div data-appointment-card class="{panel} gap-4">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.appointment.title']}</h2>
+					{#if nextAppointment}<span class="rounded-full bg-mist px-3 py-1 font-body text-xs font-medium text-brand">{text['patient.appointment.sample']}</span>{/if}
+				</div>
 				{#if nextAppointment}
-					<p class="m-0 font-body text-base font-medium text-ink">{nextAppointment.when}</p>
-					<p class="m-0 font-body text-sm text-ink">{nextAppointment.chamber.name}, {nextAppointment.chamber.address}</p>
-					<p class="m-0 font-body text-xs text-muted">{text['patient.appointment.sample']}</p>
+					<div class="flex min-w-0 items-start gap-4">
+						<span class={TILE}><CalendarDays class="size-6" aria-hidden="true" /></span>
+						<div class="flex min-w-0 flex-col gap-1">
+							<p class="m-0 font-display text-xl font-semibold leading-snug text-ink">{nextAppointment.when}</p>
+							<p class="m-0 flex items-start gap-1.5 font-body text-sm text-muted"><MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span class="min-w-0">{nextAppointment.chamber.name}, {nextAppointment.chamber.address}</span></p>
+						</div>
+					</div>
 				{/if}
-				<div><a href={bookHref} class="inline-block rounded-lg border border-card-border px-3.5 py-2 font-body text-sm font-medium text-brand no-underline transition hover:bg-mist/60">{text['patient.appointment.book']}</a></div>
+				<div><a href={bookHref} class="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-body text-sm font-medium text-surface no-underline transition hover:opacity-90"><CalendarPlus class="size-4" aria-hidden="true" />{text['patient.appointment.book']}</a></div>
 			</div>
 
-			<div class="grid min-w-0 gap-5 min-[1200px]:grid-cols-2">
+			<div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-5">
 				<div data-recent="prescriptions" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.prescriptions']}</h2>
-					<ul class="m-0 flex list-none flex-col gap-2 p-0">
+					<ul class="m-0 flex list-none flex-col gap-1 p-0">
 						{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
-							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2 transition-colors hover:text-feature">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+							{@render docRow(doc)}
 						{:else}
 							<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
 						{/each}
@@ -153,9 +187,9 @@
 				</div>
 				<div data-recent="documents" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.documents']}</h2>
-					<ul class="m-0 flex list-none flex-col gap-2 p-0">
+					<ul class="m-0 flex list-none flex-col gap-1 p-0">
 						{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
-							<li class="font-body text-sm text-ink"><button type="button" onclick={() => viewDocument(doc.id)} class="cursor-pointer border-0 bg-transparent p-0 text-left font-body text-sm text-brand underline underline-offset-2 transition-colors hover:text-feature">{doc.name}</button> <span class="text-muted">&middot; {dateFormat.format(doc.uploadedAt)}</span></li>
+							{@render docRow(doc)}
 						{:else}
 							<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
 						{/each}
