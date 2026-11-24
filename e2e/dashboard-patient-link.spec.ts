@@ -54,22 +54,6 @@ test('a document the patient uploads reaches the doctor: notification, Patient C
 	await expect(page.locator('[data-document-row]', { hasText: 'Linked flow scan' })).toBeVisible();
 });
 
-test('a call the doctor makes shows in the patient dashboard activity, named after the doctor', async ({ page }) => {
-	await doctorSignsIn(page);
-	await page.goto('/dashboard/messages');
-	await readyIslands(page);
-	await page.locator('[data-call-start="audio"]').click();
-	await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
-	await page.locator('[data-call-end]').click();
-	await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
-
-	await page.context().clearCookies();
-	await patientSignsIn(page);
-	const activity = page.locator('[data-recent="activity"]');
-	await expect(activity).toContainText('Audio call with Dr. Thomas');
-	await expect(activity).not.toContainText('+880');
-});
-
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
 
 test.describe('the doctor sends a document to the patient', () => {

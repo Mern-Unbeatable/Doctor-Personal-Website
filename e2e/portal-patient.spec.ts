@@ -34,7 +34,7 @@ test.describe('overview', () => {
 		await expect(page.locator('[data-patient-card="documents"] [data-card-value]')).toHaveText('2');
 		await expect(page.locator('[data-patient-card="unread"] [data-card-value]')).toHaveText('1');
 		await expect(page.locator('[data-appointment-card]')).toContainText('Popular Clinic');
-		for (const list of ['prescriptions', 'documents', 'activity']) await expect(page.locator(`[data-recent="${list}"]`)).toBeVisible();
+		for (const list of ['prescriptions', 'documents']) await expect(page.locator(`[data-recent="${list}"]`)).toBeVisible();
 		await expect(page.locator('[data-recent="prescriptions"] li')).toHaveCount(1);
 	});
 

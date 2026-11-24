@@ -64,7 +64,7 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 		id="mobile-drawer"
 		data-mobile-drawer
 		aria-label="Dashboard menu"
-		class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,20rem)] max-w-none -translate-x-full overflow-hidden border-0 bg-surface p-0 text-ink shadow-[12px_0_40px_rgb(20_20_20/0.25)] transition-transform duration-200 ease-out backdrop:bg-ink/50 backdrop:backdrop-blur-[2px] open:translate-x-0 starting:open:-translate-x-full lg:hidden"
+		class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,20rem)] max-w-none overflow-hidden border-0 bg-surface p-0 text-ink shadow-[12px_0_40px_rgb(20_20_20/0.25)] lg:hidden"
 	>
 		<div class="relative h-full px-4 pb-5 pt-4">
 			<button
@@ -97,6 +97,49 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 <style is:global>
 	:root {
 		--sidebar-w: 18rem;
+		--drawer-time: 280ms;
+		--drawer-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
+	/*
+	 * The phone menu slides in and slides out, and the dimmed page fades both ways. A closing dialog is
+	 * normally removed at once; allow-discrete keeps it on screen until the slide has finished.
+	 */
+	[data-mobile-drawer] {
+		transform: translateX(-100%);
+		transition:
+			transform var(--drawer-time) var(--drawer-ease),
+			overlay var(--drawer-time) allow-discrete,
+			display var(--drawer-time) allow-discrete;
+	}
+	[data-mobile-drawer][open] {
+		transform: translateX(0);
+	}
+	[data-mobile-drawer]::backdrop {
+		background-color: rgb(20 20 20 / 0);
+		backdrop-filter: blur(0);
+		transition:
+			background-color var(--drawer-time) ease,
+			backdrop-filter var(--drawer-time) ease,
+			overlay var(--drawer-time) allow-discrete,
+			display var(--drawer-time) allow-discrete;
+	}
+	[data-mobile-drawer][open]::backdrop {
+		background-color: rgb(20 20 20 / 0.5);
+		backdrop-filter: blur(2px);
+	}
+	@starting-style {
+		[data-mobile-drawer][open] {
+			transform: translateX(-100%);
+		}
+		[data-mobile-drawer][open]::backdrop {
+			background-color: rgb(20 20 20 / 0);
+			backdrop-filter: blur(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:root {
+			--drawer-time: 1ms;
+		}
 	}
 	html[data-sidebar='collapsed'] {
 		--sidebar-w: 4.75rem;

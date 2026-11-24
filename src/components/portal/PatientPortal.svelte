@@ -76,16 +76,6 @@
 		return date && time ? { chamber, when: fillTemplate(text['patient.appointment.when'], { date: formatDateLabel(date, locale), time: formatTimeLabel(time, locale) }) } : null;
 	});
 
-	const activity = $derived(
-		[
-			...documents.filter((doc) => doc.patient === phone).map((doc) => ({ at: doc.uploadedAt, text: fillTemplate(text['activity.uploaded'], { name: doc.name }) })),
-			...data.calls.map((call) => ({ at: call.startedAt, text: fillTemplate(text['activity.call'], { mode: text[`call.mode.${call.mode}`], with: call.with, duration: formatDuration(call.durationSec) }) })),
-			...threadMessages(data.messages, phone).filter((message) => message.from === 'patient').map((message) => ({ at: message.at, text: text['activity.message'] })),
-		]
-			.sort((a, b) => b.at - a.at)
-			.slice(0, RECENT_COUNT),
-	);
-
 	const items = $derived(
 		SECTIONS.map((id) => ({ id, label: text[`patient.nav.${id}`], icon: SECTION_ICONS[id], badge: id === 'notifications' ? unread : undefined })),
 	);
@@ -171,17 +161,6 @@
 						{/each}
 					</ul>
 				</div>
-			</div>
-
-			<div data-recent="activity" class={panel}>
-				<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.activity']}</h2>
-				<ul class="m-0 flex list-none flex-col gap-2 p-0">
-					{#each activity as entry (entry.at + entry.text)}
-						<li class="font-body text-sm text-ink">{entry.text} <span class="text-muted">&middot; {dateFormat.format(entry.at)}</span></li>
-					{:else}
-						<li class="font-body text-sm text-muted">{text['patient.empty.activity']}</li>
-					{/each}
-				</ul>
 			</div>
 		</section>
 
