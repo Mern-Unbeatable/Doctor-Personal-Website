@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { HeartPulse, Phone, UserRound } from '@lucide/svelte';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import type { Locale } from '../../lib/i18n/locale';
 	import { loadPhoto } from '../../lib/portal/photo';
@@ -20,10 +21,12 @@
 	let { text, locale, phone, profile, visible, onSave }: Props = $props();
 
 	const FIELD =
-		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
+		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted hover:border-brand/50 focus:border-brand focus:ring-2 focus:ring-brand/20';
 	const LABEL = 'flex min-w-0 flex-col gap-1.5';
 	const LABEL_TEXT = 'font-body text-sm font-medium text-ink';
-	const CARD = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5';
+	const CARD = 'flex min-w-0 flex-col gap-5 rounded-2xl border border-card-border/40 bg-surface/80 p-5 xs:p-6';
+	const HEAD = 'flex items-center gap-3 border-b border-card-border/40 pb-4';
+	const HEAD_ICON = 'grid size-9 shrink-0 place-items-center rounded-lg bg-mist text-brand';
 	const PERCENT = 100;
 
 	function trimmed(value: PatientProfile): PatientProfile {
@@ -75,33 +78,39 @@
 </script>
 
 <div data-profile class="flex min-w-0 flex-col gap-5">
-	<div class="flex flex-col gap-5 rounded-2xl bg-feature p-5 text-surface sm:flex-row sm:items-center xs:p-6">
-		<span data-profile-avatar class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface/15 ring-4 ring-surface/25">
+	<div class="flex min-w-0 flex-col gap-5 rounded-2xl border border-card-border/40 bg-surface/80 p-5 sm:flex-row sm:items-center xs:p-6">
+		<span data-profile-avatar class="grid size-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-full bg-mist text-brand">
 			{#if photo}
 				<img src={photo} alt="" class="size-full object-cover" />
 			{:else if initial}
 				<span class="font-display text-3xl font-semibold">{initial}</span>
 			{:else}
-				<svg viewBox="0 0 24 24" class="size-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+				<svg viewBox="0 0 24 24" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
 			{/if}
 		</span>
-		<div class="flex min-w-0 flex-1 flex-col gap-2">
-			<h2 data-profile-name class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight">{profile.fullName || phone}</h2>
-			<p class="m-0 font-body text-sm text-surface/85">{text['profile.intro']}</p>
-			<div class="flex flex-col gap-1.5">
-				<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent} aria-label={completeText} class="h-2 overflow-hidden rounded-full bg-surface/20">
-					<div data-profile-bar class="h-full rounded-full bg-surface transition-[width] duration-300" style={`width: ${percent}%`}></div>
-				</div>
-				<p data-profile-complete class="m-0 font-body text-xs text-surface/85">{completeText}</p>
+		<div class="flex min-w-0 flex-1 flex-col gap-3">
+			<div class="flex min-w-0 flex-col gap-0.5">
+				<h2 data-profile-name class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight text-ink">{profile.fullName || phone}</h2>
+				{#if profile.fullName}<p class="m-0 font-body text-sm text-muted">{phone}</p>{/if}
+				<p class="m-0 font-body text-sm text-muted">{text['profile.intro']}</p>
 			</div>
-			<p class="m-0 font-body text-xs text-surface/75">{text['profile.photo.hint']}</p>
+			<div class="flex flex-col gap-1.5">
+				<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent} aria-label={completeText} class="h-1.5 overflow-hidden rounded-full bg-mist">
+					<div data-profile-bar class="h-full rounded-full bg-brand transition-[width] duration-300" style={`width: ${percent}%`}></div>
+				</div>
+				<div class="flex items-center justify-between gap-3 font-body text-xs text-muted">
+					<p data-profile-complete class="m-0">{completeText}</p>
+					<span class="font-medium text-ink">{formatNumber(percent, locale)}%</span>
+				</div>
+			</div>
+			<p class="m-0 font-body text-xs text-muted">{text['profile.photo.hint']}</p>
 		</div>
 	</div>
 
 	<form data-profile-form onsubmit={save} novalidate class="flex min-w-0 flex-col gap-5">
 		<section class={CARD}>
-			<h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.personal']}</h3>
-			<div class="grid gap-4 md:grid-cols-2">
+			<div class={HEAD}><span class={HEAD_ICON}><UserRound class="size-[1.1rem]" aria-hidden="true" /></span><h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.personal']}</h3></div>
+			<div class="grid gap-5 md:grid-cols-2">
 				<label class={LABEL}>
 					<span class={LABEL_TEXT}>{text['profile.name']}</span>
 					<input data-profile-field="fullName" bind:value={draft.fullName} autocomplete="name" maxlength="80" class={FIELD} />
@@ -132,8 +141,8 @@
 		</section>
 
 		<section class={CARD}>
-			<h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.contact']}</h3>
-			<div class="grid gap-4 md:grid-cols-2">
+			<div class={HEAD}><span class={HEAD_ICON}><Phone class="size-[1.1rem]" aria-hidden="true" /></span><h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.contact']}</h3></div>
+			<div class="grid gap-5 md:grid-cols-2">
 				<label class={LABEL}>
 					<span class={LABEL_TEXT}>{text['profile.phone']}</span>
 					<input data-profile-phone value={phone} readonly aria-describedby="profile-phone-note" class="{FIELD} cursor-not-allowed bg-mist/40 text-muted" />
@@ -151,8 +160,8 @@
 		</section>
 
 		<section class={CARD}>
-			<h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.emergency']}</h3>
-			<div class="grid gap-4 md:grid-cols-2">
+			<div class={HEAD}><span class={HEAD_ICON}><HeartPulse class="size-[1.1rem]" aria-hidden="true" /></span><h3 class="m-0 font-display text-lg font-semibold text-ink">{text['profile.section.emergency']}</h3></div>
+			<div class="grid gap-5 md:grid-cols-2">
 				<label class={LABEL}>
 					<span class={LABEL_TEXT}>{text['profile.emergency.name']}</span>
 					<input data-profile-field="emergencyName" bind:value={draft.emergencyName} maxlength="80" class={FIELD} />
