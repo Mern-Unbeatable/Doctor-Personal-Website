@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# smaller copies of the photos, made by scripts/make-responsive-images.mjs before dev and build
+public/assets/_r/
+
 # generated types
 .astro/
 
