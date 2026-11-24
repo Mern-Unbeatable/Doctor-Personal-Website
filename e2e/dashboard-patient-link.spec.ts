@@ -241,6 +241,22 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await expect(message).toHaveCount(0);
 	});
 
+	test('a message of the other person has no delete icon, in the doctor chat and in the patient chat', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		const fromPatient = page.locator('[data-chat-message][data-from="patient"]').first();
+		await expect(fromPatient).toBeVisible();
+		await expect(fromPatient.locator('[data-chat-delete]')).toHaveCount(0);
+		await expect(page.locator('[data-chat-message][data-from="doctor"]').first().locator('[data-chat-delete]')).toHaveCount(1);
+
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(page.locator('[data-chat-message][data-from="doctor"]').first().locator('[data-chat-delete]')).toHaveCount(0);
+		await expect(page.locator('[data-chat-message][data-from="patient"]').first().locator('[data-chat-delete]')).toHaveCount(1);
+	});
+
 	test('on a phone the list comes first, then the chat, with a way back', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await doctorSignsIn(page);
