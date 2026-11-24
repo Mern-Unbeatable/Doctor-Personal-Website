@@ -32,10 +32,12 @@
 		locale: 'en' | 'bn';
 		onSelect?: (id: string) => void;
 		onSignOut: () => void;
+		/** The page is exactly the window tall (large screens) and does not scroll; what is inside scrolls instead. */
+		lockMain?: boolean;
 		children: Snippet;
 	}
 
-	let { text, title, phone, displayName, dashboard, navName = 'data-portal-nav', items = [], activeId = '', homeHref, langLinks, locale, onSelect, onSignOut, children }: Props = $props();
+	let { text, title, phone, displayName, dashboard, navName = 'data-portal-nav', items = [], activeId = '', homeHref, langLinks, locale, onSelect, onSignOut, lockMain = false, children }: Props = $props();
 
 	const LANGUAGES = [
 		{ code: 'en', short: 'EN' },
@@ -217,8 +219,8 @@
 		</div>
 	</aside>
 
-	<main data-portal-main class="min-w-0 p-4 xs:p-5 lg:p-10">
-		<div class="flex min-w-0 flex-col gap-5">
+	<main data-portal-main class={['min-w-0 p-4 xs:p-5 lg:p-10', lockMain && 'lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden']}>
+		<div class={['flex min-w-0 flex-col gap-5', lockMain && 'lg:min-h-0 lg:flex-1']}>
 			<header class="flex flex-col gap-1">
 				<h1 data-portal-title class="m-0 wrap-break-word font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{title}</h1>
 				<p class="m-0 wrap-break-word font-body text-sm text-muted">{fillTemplate(text['portal.signedInAs'], { phone })}</p>

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { newDocument } from './documents';
 import { notifyMessage, notifySent, unreadCount } from './notifications';
 import { PORTAL_PATIENT_PHONE, isPortalPatient } from './patient';
-import { SAMPLE_PORTAL, addDoctorUpload, withMessages } from './store';
+import { SAMPLE_PORTAL, addDoctorUpload, addUpload, removeDocument, updateDocument, withMessages } from './store';
 import { sendMessage } from './call';
 
 const NOW = Date.UTC(2026, 10, 20, 9, 0);
@@ -42,6 +42,15 @@ describe('a document the doctor sends', () => {
 		expect(next.messages).toHaveLength(SAMPLE_PORTAL.messages.length + 1);
 		// it is a chat message, not a "new message" notification: the patient has the document notification already
 		expect(next.notifications.filter((item) => item.kind === 'message')).toHaveLength(0);
+	});
+
+	test('a patient’s upload also leaves a card in the chat; deleting or renaming the document follows', () => {
+		const doc = newDocument({ name: 'Sugar chart', type: 'report', file: FILE, patient: PORTAL_PATIENT_PHONE }, NOW);
+		const added = addUpload(SAMPLE_PORTAL, doc, NOW);
+		expect(added.messages[added.messages.length - 1]).toMatchObject({ from: 'patient', documentId: doc.id, documentName: 'Sugar chart' });
+		const renamed = updateDocument(added, doc.id, { name: 'Sugar log' });
+		expect(renamed.messages[renamed.messages.length - 1]).toMatchObject({ documentName: 'Sugar log', text: 'Sent a document: Sugar log' });
+		expect(removeDocument(renamed, doc.id).messages.map((message) => message.id)).toEqual(SAMPLE_PORTAL.messages.map((message) => message.id));
 	});
 
 	test('a prescription says it is ready, any other kind says the doctor sent it', () => {

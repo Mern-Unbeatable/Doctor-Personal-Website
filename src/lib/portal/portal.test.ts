@@ -283,7 +283,7 @@ describe('the sample data in another language', () => {
 		for (const sample of SAMPLE_PORTAL.documents) expect(names).not.toContain(sample.name);
 		for (const item of bangla.notifications.filter((n) => n.documentId?.startsWith('doc-sample'))) expect(item.documentName).toMatch(/[ঀ-৿]/);
 		expect(bangla.notifications.find((n) => n.documentId === doc.id)?.documentName).toBe('My scan');
-		for (const message of bangla.messages) expect(message.text).toMatch(/[ঀ-৿]/);
+		for (const message of bangla.messages.filter((item) => item.id.startsWith('msg-sample'))) expect(message.text).toMatch(/[ঀ-৿]/);
 		expect(bangla.calls).toEqual(SAMPLE_PORTAL.calls);
 	});
 });

@@ -461,11 +461,13 @@ test.describe('talking to the doctor', () => {
 	});
 
 
-	test('the patient has no call history; the chat with the doctor is under the call screen', async ({ page }) => {
+	test('the patient has no call history; the chat with the doctor is on its own Messages page, not under the call screen', async ({ page }) => {
 		await expect(page.locator('[data-call-history]')).toHaveCount(0);
+		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
+		await expect(page.locator('[data-chat-panel]')).toBeHidden();
+		await tab(page, 'messages').click();
 		await expect(page.locator('[data-chat-panel]')).toBeVisible();
 		await expect(page.locator('[data-chat-input]')).toHaveCount(1);
-		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 	});
 });
 
@@ -475,7 +477,7 @@ test.describe('Bangla', () => {
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
-		for (const id of ['overview', 'documents', 'notifications', 'consult', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
+		for (const id of ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
 		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৿]/);
 		await tab(page, 'documents').click();
 		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৿]/);
@@ -556,7 +558,7 @@ test.describe('fits every screen', () => {
 		test(`${width}px: every section fits without scrolling sideways`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 800 });
 			await signInAsPatient(page);
-			for (const id of ['overview', 'documents', 'notifications', 'consult', 'profile']) {
+			for (const id of ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile']) {
 				await tab(page, id).click();
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);

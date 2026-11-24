@@ -50,6 +50,21 @@
 		if (chatList) chatList.scrollTop = chatList.scrollHeight;
 	});
 
+	// A chat that was hidden (another section of the dashboard was open) has no size, so it could not scroll then:
+	// when it shows up, the newest message comes into view.
+	$effect(() => {
+		if (!chatList || typeof ResizeObserver === 'undefined') return;
+		const list = chatList;
+		let shown = list.clientHeight > 0;
+		const watcher = new ResizeObserver(() => {
+			const nowShown = list.clientHeight > 0;
+			if (nowShown && !shown) list.scrollTop = list.scrollHeight;
+			shown = nowShown;
+		});
+		watcher.observe(list);
+		return () => watcher.disconnect();
+	});
+
 	function send(event: SubmitEvent) {
 		event.preventDefault();
 		onMessages(sendMessage(messages, draft, role, Date.now()));
@@ -92,7 +107,7 @@
 		{/if}
 	</header>
 
-	<ul bind:this={chatList} class={['slim-scroll m-0 flex list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4', tall ? 'min-h-0 flex-1' : 'max-h-96 min-h-56']} aria-live="polite">
+	<ul bind:this={chatList} class={['slim-scroll relative m-0 flex list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4', tall ? 'min-h-0 flex-1' : 'max-h-96 min-h-56']} aria-live="polite">
 		{#each messages as message (message.id)}
 			{@const mine = message.from === role}
 			<li data-chat-message data-from={message.from} class={['group flex max-w-[88%] items-end gap-1.5', mine ? 'flex-row-reverse self-end' : 'self-start']}>

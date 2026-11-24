@@ -47,12 +47,16 @@ export const SAMPLE_PORTAL: PortalData = {
 	calls: [{ id: 'call-sample-1', mode: 'video', startedAt: SAMPLE_AT - 72 * HOUR_MS, durationSec: SAMPLE_CALL_SECONDS, with: 'Dr. Thomas' }],
 };
 
-/** A new upload goes first in the documents, with its two notifications. */
-export const addUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => ({
-	...data,
-	documents: [doc, ...data.documents],
-	notifications: [...notifyUpload(doc, now), ...data.notifications],
-});
+/** A new upload goes first in the documents, with its two notifications, and a card in the chat so the doctor sees it there too. */
+export const addUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => {
+	const note: ChatMessage = { id: `msg-doc-${doc.id}`, from: 'patient', text: `Sent a document: ${doc.name}`, at: now, patient: doc.patient, documentId: doc.id, documentName: doc.name };
+	return {
+		...data,
+		documents: [doc, ...data.documents],
+		notifications: [...notifyUpload(doc, now), ...data.notifications],
+		messages: withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), note]),
+	};
+};
 
 /**
  * A document the doctor sends goes first in the documents, and the patient is told. The chat with that patient also gets a
@@ -75,11 +79,12 @@ export const withMessages = (data: PortalData, next: readonly ChatMessage[], fro
 	notifications: next.length > data.messages.length ? notifyMessage(data.notifications, from === 'patient' ? 'doctor' : 'patient', patient, now) : data.notifications,
 });
 
-/** A deleted document goes, and so do the notifications about it (they would open nothing). */
+/** A deleted document goes, and so do the notifications and the chat cards about it (they would open nothing). */
 export const removeDocument = (data: PortalData, id: string): PortalData => ({
 	...data,
 	documents: data.documents.filter((doc) => doc.id !== id),
 	notifications: data.notifications.filter((item) => item.documentId !== id),
+	messages: data.messages.filter((message) => message.documentId !== id),
 });
 
 /** What can be changed on a document after it is uploaded. A new file brings its own name, kind, size and (when small) data. */
@@ -96,6 +101,7 @@ export function updateDocument(data: PortalData, id: string, changes: DocumentCh
 			return next;
 		}),
 		notifications: changes.name === undefined ? data.notifications : data.notifications.map((item) => (item.documentId === id ? { ...item, documentName: changes.name } : item)),
+		messages: changes.name === undefined ? data.messages : data.messages.map((message) => (message.documentId === id ? { ...message, documentName: changes.name, text: `Sent a document: ${changes.name}` } : message)),
 	};
 }
 

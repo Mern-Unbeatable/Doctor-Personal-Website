@@ -1,6 +1,8 @@
 <script lang="ts">
 	import CallPanel from './CallPanel.svelte';
+	import ChatAttach from './ChatAttach.svelte';
 	import ChatPanel from './ChatPanel.svelte';
+	import { Paperclip } from '@lucide/svelte';
 	import DocumentsPanel from './DocumentsPanel.svelte';
 	import NotificationsPanel from './NotificationsPanel.svelte';
 	import PortalFrame from './PortalFrame.svelte';
@@ -32,9 +34,9 @@
 
 	let { text, locale, chambers, bookHref, signInHref, homeHref, langLinks }: Props = $props();
 
-	type Section = 'overview' | 'documents' | 'notifications' | 'consult' | 'profile';
-	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'consult', 'profile'];
-	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', consult: 'users', profile: 'user' };
+	type Section = 'overview' | 'documents' | 'notifications' | 'messages' | 'consult' | 'profile';
+	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile'];
+	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', messages: 'chat', consult: 'users', profile: 'user' };
 	const SAMPLE_SLOT_INDEX = 2;
 	const RECENT_COUNT = 5;
 
@@ -47,6 +49,7 @@
 	let profile = $state<PatientProfile>(loadProfile(localStorage, phone));
 	let active = $state<Section>('overview');
 	let previewId = $state<string | null>(null);
+	let attachOpen = $state(false);
 
 	const update = (next: PortalData) => {
 		data = next;
@@ -112,7 +115,7 @@
 </script>
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
@@ -192,8 +195,20 @@
 				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
 				onViewDocument={viewDocument}
+				onOpenChat={() => (active = 'messages')}
 					onDelete={(id) => update({ ...data, notifications: removeNotification(data.notifications, id) })}
 			/>
+		</section>
+
+		<section data-portal-section="messages" hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1">
+			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+				{#snippet attach()}
+					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
+						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>
+					</button>
+				{/snippet}
+			</ChatPanel>
+			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={upload} />
 		</section>
 
 		<section data-portal-section="consult" hidden={active !== 'consult'}>
@@ -209,7 +224,6 @@
 				showHistory={false}
 				showChat={false}
 			/>
-			<div class="mt-6"><ChatPanel {text} role="patient" partner={phone} messages={mine} onMessages={setMessages} onOpenDocument={viewDocument} /></div>
 		</section>
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>

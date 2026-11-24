@@ -155,7 +155,7 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await patientSignsIn(page);
 		await page.locator('[data-portal-nav="notifications"]').click();
 		await expect(page.locator('[data-notification]', { hasText: 'new message from the doctor' }).first()).toBeVisible();
-		await page.locator('[data-portal-nav="consult"]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
 		await expect(page.locator('[data-chat-message][data-from="doctor"]').last()).toContainText('after food');
 		await page.locator('[data-chat-input]').fill('Thank you doctor, I will.');
 		await page.locator('[data-chat-send]').click();
@@ -175,7 +175,7 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 
 	test('a new message shows as unread in the list and the menu, and opening it reads it but keeps the patient in the list', async ({ page }) => {
 		await patientSignsIn(page);
-		await page.locator('[data-portal-nav="consult"]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
 		await page.locator('[data-chat-input]').fill('Is it fine to walk every day?');
 		await page.locator('[data-chat-send]').click();
 		await expect(page.locator('[data-chat-message][data-from="patient"]').last()).toContainText('walk every day');
@@ -237,7 +237,7 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 
 		await page.context().clearCookies();
 		await patientSignsIn(page);
-		await page.locator('[data-portal-nav="consult"]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
 		const patientNote = page.locator('[data-chat-message][data-from="doctor"] [data-chat-document]', { hasText: 'Chat prescription' });
 		await expect(patientNote).toBeVisible();
 		await patientNote.locator('[data-chat-document-view]').click();
@@ -332,4 +332,81 @@ test.describe('the Messages page stays in the window', () => {
 			expect(sizes.h).toBeLessThanOrEqual(0);
 		});
 	}
+});
+
+test.describe('the patient attaches a document in the chat', () => {
+	test('the paperclip sends it to the doctor: a card in both chats, the document in both lists', async ({ page }) => {
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(page.locator('[data-chat-voice]')).toHaveCount(0);
+		await page.locator('[data-chat-attach]').click();
+		await page.locator('[data-attach-file]').setInputFiles({ name: 'sugar.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-attach-name]').fill('Sugar chart');
+		await page.locator('[data-attach-submit]').click();
+		await expect(page.locator('[data-attach-dialog]')).toBeHidden();
+		const card = page.locator('[data-chat-message][data-from="patient"] [data-chat-document]', { hasText: 'Sugar chart' });
+		await expect(card).toBeVisible();
+		await card.locator('[data-chat-document-view]').click();
+		await expect(page.locator('[data-doc-preview-title]')).toHaveText('Sugar chart');
+		await page.locator('[data-doc-preview-close]').click();
+		await expect(page.locator('[data-document-row]', { hasText: 'Sugar chart' })).toBeVisible();
+
+		await page.context().clearCookies();
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		const doctorCard = page.locator('[data-chat-message][data-from="patient"] [data-chat-document]', { hasText: 'Sugar chart' });
+		await expect(doctorCard).toBeVisible();
+		await doctorCard.locator('[data-chat-document-view]').click();
+		await expect(page).toHaveURL(/\/dashboard\/patient-care\?doc=/);
+		await readyIslands(page);
+		await expect(page.locator('[data-doc-preview-title]')).toHaveText('Sugar chart');
+	});
+
+	test('a file that is not a real picture or PDF is refused and nothing is sent', async ({ page }) => {
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="messages"]').click();
+		await page.locator('[data-chat-attach]').click();
+		await page.locator('[data-attach-file]').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf at all') });
+		await expect(page.locator('[data-attach-error]')).toBeVisible();
+		await page.locator('[data-attach-submit]').click();
+		await expect(page.locator('[data-attach-dialog]')).toBeVisible();
+		await page.locator('[data-attach-cancel]').click();
+		await expect(page.locator('[data-chat-document]')).toHaveCount(0);
+	});
+});
+
+test.describe('the patient’s Messages page', () => {
+	test('is its own menu item, fills the window without the page scrolling, and the chat scrolls inside', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 800 });
+		await patientSignsIn(page);
+		await page.evaluate(() => {
+			const base = Date.now() - 86_400_000;
+			const messages = Array.from({ length: 40 }, (_, i) => ({ id: `p${i}`, from: i % 2 ? 'doctor' : 'patient', text: `Message number ${i + 1}`, at: base + i * 60_000 }));
+			localStorage.setItem('mock-portal-data', JSON.stringify({ documents: [], notifications: [], messages, calls: [] }));
+		});
+		await page.reload();
+		await page.locator('[data-portal-nav="messages"]').click();
+		const sizes = await page.evaluate(() => ({ h: document.documentElement.scrollHeight - window.innerHeight, w: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+		expect(sizes.h).toBeLessThanOrEqual(0);
+		expect(sizes.w).toBeLessThanOrEqual(0);
+		const list = page.locator('[data-chat-panel] ul').first();
+		expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+		expect(await list.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop) < 4)).toBe(true);
+		await expect(page.locator('[data-chat-panel] h2')).toContainText('Dr. Thomas');
+	});
+
+	test('a new message notification opens the chat from the Notifications page', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await page.locator('[data-chat-input]').fill('Please come on Friday.');
+		await page.locator('[data-chat-send]').click();
+		await expect(page.locator('[data-chat-message]', { hasText: 'Please come on Friday.' })).toBeVisible();
+		await page.context().clearCookies();
+		await patientSignsIn(page);
+		await page.locator('[data-portal-nav="notifications"]').click();
+		await page.locator('[data-notification-open-chat]').first().click();
+		await expect(page.locator('[data-chat-message]', { hasText: 'Please come on Friday.' })).toBeVisible();
+	});
 });
