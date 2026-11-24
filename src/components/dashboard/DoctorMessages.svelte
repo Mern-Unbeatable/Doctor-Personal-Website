@@ -82,7 +82,7 @@
 	};
 </script>
 
-<div data-doctor-messages class="flex min-h-[22rem] min-w-0 flex-col">
+<div data-doctor-messages class="flex min-h-88 min-w-0 flex-col">
 <div class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
 	<aside data-thread-list aria-label="Chats" class={['min-h-0 min-w-0 flex-col gap-3 rounded-3xl border border-card-border/40 bg-surface/80 p-3 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-4', current ? 'hidden lg:flex' : 'flex']}>
 		<h2 class="m-0 px-1 font-display text-lg font-semibold text-ink">Chats</h2>
