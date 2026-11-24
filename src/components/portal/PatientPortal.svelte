@@ -115,7 +115,7 @@
 </script>
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages' || active === 'consult'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
@@ -211,7 +211,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={upload} />
 		</section>
 
-		<section data-portal-section="consult" hidden={active !== 'consult'}>
+		<section data-portal-section="consult" hidden={active !== 'consult'} class="flex min-h-0 min-w-0 flex-col lg:flex-1">
 			<CallPanel
 				{text}
 				{locale}
@@ -223,6 +223,7 @@
 				onMessages={setMessages}
 				showHistory={false}
 				showChat={false}
+				fill
 			/>
 		</section>
 

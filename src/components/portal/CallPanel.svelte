@@ -26,9 +26,11 @@
 		showHistory?: boolean;
 		/** Show the message box beside the call screen. */
 		showChat?: boolean;
+		/** Fill the room it is given (large screens), so the page is as tall as the window. */
+		fill?: boolean;
 	}
 
-	let { text, locale, role, partner, calls, messages, onCalls, onMessages, showHistory = true, showChat = true }: Props = $props();
+	let { text, locale, role, partner, calls, messages, onCalls, onMessages, showHistory = true, showChat = true, fill = false }: Props = $props();
 
 	const CONNECT_DELAY_MS = 1200;
 	const TICK_MS = 1000;
@@ -136,9 +138,9 @@
 	const dotClass = $derived(call.status === 'in-call' ? 'bg-emerald-500 motion-safe:animate-pulse' : call.status === 'connecting' ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-muted/50');
 </script>
 
-<div data-call-panel class={['grid min-w-0 gap-6', showChat ? 'min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]']}>
+<div data-call-panel class={['grid min-w-0 gap-6', fill && 'lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]', showChat ? 'min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]']}>
 	<!-- Talk: who, the call screen, the two start buttons and the history -->
-	<section class={CARD} aria-label={text['call.title']}>
+	<section class={[CARD, fill && 'lg:min-h-0']} aria-label={text['call.title']}>
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-3">
 				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><User class="size-5" strokeWidth={1.75} /></span>
@@ -153,7 +155,7 @@
 			</p>
 		</header>
 
-		<div class={['relative grid min-w-0 place-items-center overflow-hidden rounded-2xl bg-linear-to-br from-feature to-brand text-surface', showChat ? 'aspect-video min-h-72' : 'min-h-80 flex-1 lg:min-h-96']}>
+		<div class={['relative grid min-w-0 place-items-center overflow-hidden rounded-2xl bg-linear-to-br from-feature to-brand text-surface', showChat ? 'aspect-video min-h-72' : fill ? 'min-h-80 flex-1 lg:min-h-0' : 'min-h-80 flex-1 lg:min-h-96']}>
 			<!-- soft light, so the screen is not a flat box -->
 			<span class="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 			<span class="pointer-events-none absolute -bottom-20 -right-12 size-64 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
@@ -246,7 +248,7 @@
 
 	{#if !showChat}
 		<!-- Choose how to talk, and what to do before starting -->
-		<aside class={CARD} aria-label={text['call.choose']}>
+		<aside class={[CARD, fill && 'lg:min-h-0']} aria-label={text['call.choose']}>
 			<h2 class={HEADING}>{text['call.choose']}</h2>
 			<div class="flex flex-col gap-3">
 				<button type="button" data-call-start="video" disabled={busy} onclick={() => begin('video')} class={OPTION}>

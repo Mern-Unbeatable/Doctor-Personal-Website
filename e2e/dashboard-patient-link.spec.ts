@@ -410,3 +410,22 @@ test.describe('the patient’s Messages page', () => {
 		await expect(page.locator('[data-chat-message]', { hasText: 'Please come on Friday.' })).toBeVisible();
 	});
 });
+
+test.describe('Talk to the doctor fills the window', () => {
+	for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]] as const) {
+		test(`${width}x${height}: the page is as tall as the window, with no scrolling`, async ({ page }) => {
+			await page.setViewportSize({ width, height });
+			await patientSignsIn(page);
+			await page.locator('[data-portal-nav="consult"]').click();
+			await expect(page.locator('[data-call-start="video"]')).toBeVisible();
+			const sizes = await page.evaluate(() => {
+				const cards = Array.from(document.querySelectorAll('[data-call-panel] > section, [data-call-panel] > aside')).map((el) => Math.round(el.getBoundingClientRect().bottom));
+				return { page: document.documentElement.scrollHeight - window.innerHeight, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, cards, inner: window.innerHeight };
+			});
+			expect(sizes.page).toBeLessThanOrEqual(0);
+			expect(sizes.side).toBeLessThanOrEqual(0);
+			// both cards reach the bottom of the window (less the page's own padding)
+			for (const bottom of sizes.cards) expect(bottom).toBeGreaterThan(sizes.inner - 80);
+		});
+	}
+});
