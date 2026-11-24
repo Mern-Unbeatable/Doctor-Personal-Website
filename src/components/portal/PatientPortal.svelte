@@ -1,5 +1,5 @@
 <script lang="ts">
-	import CallPanel from './CallPanel.svelte';
+	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
 	import ChatPanel from './ChatPanel.svelte';
 	import { Paperclip } from '@lucide/svelte';
@@ -12,7 +12,7 @@
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
 	import type { Chamber } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
-	import { formatDuration, type CallRecord, type ChatMessage } from '../../lib/portal/call';
+	import { appendCall, formatDuration, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
@@ -34,9 +34,9 @@
 
 	let { text, locale, chambers, bookHref, signInHref, homeHref, langLinks }: Props = $props();
 
-	type Section = 'overview' | 'documents' | 'notifications' | 'messages' | 'consult' | 'profile';
-	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile'];
-	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', messages: 'chat', consult: 'users', profile: 'user' };
+	type Section = 'overview' | 'documents' | 'notifications' | 'messages' | 'profile';
+	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'messages', 'profile'];
+	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', messages: 'chat', profile: 'user' };
 	const SAMPLE_SLOT_INDEX = 2;
 	const RECENT_COUNT = 5;
 
@@ -50,6 +50,8 @@
 	let active = $state<Section>('overview');
 	let previewId = $state<string | null>(null);
 	let attachOpen = $state(false);
+	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
+	let callMode = $state<CallMode | null>(null);
 
 	const update = (next: PortalData) => {
 		data = next;
@@ -115,7 +117,7 @@
 </script>
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages' || active === 'consult'}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
@@ -201,7 +203,7 @@
 		</section>
 
 		<section data-portal-section="messages" hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1">
-			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} subtitle={text['call.available']} onCall={(mode) => (callMode = mode)} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
 				{#snippet attach()}
 					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>
@@ -211,21 +213,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={upload} />
 		</section>
 
-		<section data-portal-section="consult" hidden={active !== 'consult'} class="flex min-h-0 min-w-0 flex-col lg:flex-1">
-			<CallPanel
-				{text}
-				{locale}
-				role="patient"
-				partner={phone}
-				calls={data.calls}
-				messages={mine}
-				onCalls={(next: CallRecord[]) => update({ ...data, calls: next })}
-				onMessages={setMessages}
-				showHistory={false}
-				showChat={false}
-				fill
-			/>
-		</section>
+		<CallOverlay {text} mode={callMode} name={text['call.doctor']} onEnd={(record) => record && update({ ...data, calls: appendCall(data.calls, record) })} onClose={() => (callMode = null)} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />

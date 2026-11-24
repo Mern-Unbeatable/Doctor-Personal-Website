@@ -132,24 +132,19 @@ test.describe('Patient Care for the compounder', () => {
 });
 
 test.describe('the doctor keeps the call and chat', () => {
-	test('the doctor sees Documents and Communication tabs, no Notifications tab, and the same lists', async ({ page }) => {
+	test('the doctor sees the patient lists and the documents, with no tabs; calls and chats are on Messages', async ({ page }) => {
 		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', DOCTOR_EMAIL);
 		await page.fill('input[name=password]', DOCTOR_PASSWORD);
 		await page.click('[data-login-submit]');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await openPage(page, 'Patient Care', /\/dashboard\/patient-care$/);
-		await expect(page.locator('[data-care-tab="documents"]')).toBeVisible();
-		await expect(page.locator('[data-care-tab="communication"]')).toBeVisible();
-		await expect(page.locator('[data-care-tab="notifications"]')).toHaveCount(0);
+		await expect(page.locator('[data-care-tab]')).toHaveCount(0);
 		await expect(page.locator('[data-care-patients]')).toBeVisible();
-		await page.locator('[data-care-tab="communication"]').click();
-		await expect(page.locator('[data-call-panel]')).toBeVisible();
-		// Same screen as the patient dashboard: the call and the two ways to start it, no message box or call history.
+		await expect(page.locator('[data-call-panel]')).toHaveCount(0);
+		await openPage(page, 'Messages', /\/dashboard\/messages$/);
 		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 		await expect(page.locator('[data-call-start="audio"]')).toBeVisible();
-		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
-		await expect(page.locator('[data-call-history]')).toHaveCount(0);
 	});
 });
 

@@ -56,9 +56,8 @@ test('a document the patient uploads reaches the doctor: notification, Patient C
 
 test('a call the doctor makes shows in the patient dashboard activity, named after the doctor', async ({ page }) => {
 	await doctorSignsIn(page);
-	await page.goto('/dashboard/patient-care');
+	await page.goto('/dashboard/messages');
 	await readyIslands(page);
-	await page.locator('[data-care-tab="communication"]').click();
 	await page.locator('[data-call-start="audio"]').click();
 	await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
 	await page.locator('[data-call-end]').click();
@@ -411,21 +410,65 @@ test.describe('the patient’s Messages page', () => {
 	});
 });
 
-test.describe('Talk to the doctor fills the window', () => {
-	for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]] as const) {
-		test(`${width}x${height}: the page is as tall as the window, with no scrolling`, async ({ page }) => {
-			await page.setViewportSize({ width, height });
-			await patientSignsIn(page);
-			await page.locator('[data-portal-nav="consult"]').click();
-			await expect(page.locator('[data-call-start="video"]')).toBeVisible();
-			const sizes = await page.evaluate(() => {
-				const cards = Array.from(document.querySelectorAll('[data-call-panel] > section, [data-call-panel] > aside')).map((el) => Math.round(el.getBoundingClientRect().bottom));
-				return { page: document.documentElement.scrollHeight - window.innerHeight, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, cards, inner: window.innerHeight };
-			});
-			expect(sizes.page).toBeLessThanOrEqual(0);
-			expect(sizes.side).toBeLessThanOrEqual(0);
-			// both cards reach the bottom of the window (less the page's own padding)
-			for (const bottom of sizes.cards) expect(bottom).toBeGreaterThan(sizes.inner - 80);
+test.describe('calls start from the top of the chat', () => {
+	test('the doctor chat has a phone and a video icon; a call opens over the chat, can be muted and ends', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await expect(page.locator('[data-chat-panel] [data-call-start="audio"]')).toBeVisible();
+		await expect(page.locator('[data-chat-panel] [data-call-start="video"]')).toBeVisible();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
+		await page.locator('[data-call-start="video"]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeVisible();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await expect(page.locator('[data-call-camera]')).toBeVisible();
+		await page.locator('[data-call-mic]').click();
+		await expect(page.locator('[data-call-mic]')).toHaveAttribute('aria-pressed', 'false');
+		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
+	});
+
+	test('the patient Messages has the same icons, and there is no separate Talk to the doctor page', async ({ page }) => {
+		await patientSignsIn(page);
+		await expect(page.locator('[data-portal-nav="consult"]')).toHaveCount(0);
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(page.locator('[data-chat-panel] [data-call-start="audio"]')).toBeVisible();
+		await expect(page.locator('[data-chat-panel] [data-call-start="video"]')).toBeVisible();
+		await page.locator('[data-call-start="audio"]').click();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
+		await expect(page.locator('[data-call-camera]')).toHaveCount(0);
+		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
+		await expect(page.locator('[data-chat-panel]')).toBeVisible();
+	});
+});
+
+test.describe('searching the chats', () => {
+	test('the search box narrows the list of chats by name or number', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await page.evaluate(() => {
+			const base = Date.now() - 3_600_000;
+			const messages = [
+				{ id: 's1', from: 'patient', text: 'Hello', at: base, patient: '+1 415 555 0177' },
+				{ id: 's2', from: 'patient', text: 'Hi doctor', at: base + 60_000, patient: '+1 628 555 0119' },
+				{ id: 's3', from: 'patient', text: 'Good day', at: base + 120_000 },
+			];
+			localStorage.setItem('mock-portal-data', JSON.stringify({ documents: [], notifications: [], messages, calls: [] }));
 		});
-	}
+		await page.reload();
+		await readyIslands(page);
+		await expect(thread(page)).toHaveCount(3);
+		await page.locator('[data-thread-search]').fill('Amy');
+		await expect(thread(page)).toHaveCount(1);
+		await expect(thread(page).first()).toContainText('Amy Dunham');
+		await page.locator('[data-thread-search]').fill('0119');
+		await expect(thread(page)).toHaveCount(1);
+		await expect(thread(page).first()).toContainText('Robert Hayes');
+		await page.locator('[data-thread-search]').fill('zzz');
+		await expect(thread(page)).toHaveCount(0);
+		await expect(page.locator('[data-threads-no-match]')).toBeVisible();
+		await page.locator('[data-thread-search]').fill('');
+		await expect(thread(page)).toHaveCount(3);
+	});
 });

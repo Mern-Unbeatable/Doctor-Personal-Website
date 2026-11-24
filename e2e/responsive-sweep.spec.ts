@@ -118,7 +118,7 @@ test.describe('responsive sweep', () => {
 			for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 			await page.locator('[data-otp-verify]').click();
 			await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
-			for (const id of ['overview', 'documents', 'notifications', 'consult']) {
+			for (const id of ['overview', 'documents', 'notifications', 'messages']) {
 				for (const width of WIDTHS) {
 					await page.setViewportSize({ width, height: HEIGHT });
 					const nav = page.locator(`[data-portal-nav="${id}"]`).first();

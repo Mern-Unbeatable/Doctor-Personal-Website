@@ -91,7 +91,7 @@ test.describe('Bangla website', () => {
 		await page.locator('[data-otp-verify]').click();
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 		await expect(page).toHaveURL(/\/bn\/patient$/);
-		for (const id of ['overview', 'documents', 'notifications', 'consult']) {
+		for (const id of ['overview', 'documents', 'notifications', 'messages']) {
 			await page.locator(`[data-portal-nav="${id}"]`).click();
 			expect(await english(page), id).toEqual([]);
 		}

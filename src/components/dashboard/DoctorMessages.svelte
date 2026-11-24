@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowLeft, MessageCircle, Paperclip } from '@lucide/svelte';
+	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
+	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
+	import { appendCall, type CallMode } from '../../lib/portal/call';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
@@ -26,11 +28,16 @@
 	const SHORT_DATE = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
 
 	let data = $state<PortalData>(loadPortal(localStorage));
+	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
+	let callMode = $state<CallMode | null>(null);
 	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
 
 	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
 	const threads = $derived(threadsOf(data.messages, data.notifications, nameOf));
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
+	let query = $state('');
+	/** The chats that match what was typed in the search box (a name or a part of the number). */
+	const shownThreads = $derived(threads.filter((thread) => [thread.name, thread.patient].some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))));
 	const isNewChat = $derived(selected !== null && !threads.some((thread) => samePhone(thread.patient, selected ?? '')));
 	const current = $derived(selected === null ? null : { patient: selected, name: nameOf(selected) ?? selected });
 	const messages = $derived(selected === null ? [] : threadMessages(data.messages, selected));
@@ -79,6 +86,11 @@
 <div class="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)]">
 	<aside data-thread-list aria-label="Chats" class={['min-h-0 min-w-0 flex-col gap-3 rounded-3xl border border-card-border/40 bg-surface/80 p-3 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-4', current ? 'hidden lg:flex' : 'flex']}>
 		<h2 class="m-0 px-1 font-display text-lg font-semibold text-ink">Chats</h2>
+		<label class="relative block">
+			<span class="sr-only">Search chats</span>
+			<Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+			<input data-thread-search type="search" bind:value={query} placeholder="Search by name or number" autocomplete="off" class="w-full rounded-full border border-card-border/60 bg-surface py-2 pl-9 pr-3 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20" />
+		</label>
 		<ul class="slim-scroll m-0 flex min-h-0 flex-1 list-none flex-col gap-1.5 overflow-y-auto p-0 pr-1">
 			{#if current && isNewChat}
 				<li>
@@ -91,7 +103,7 @@
 					</button>
 				</li>
 			{/if}
-			{#each threads as thread (thread.patient)}
+			{#each shownThreads as thread (thread.patient)}
 				{@const open = current !== null && samePhone(current.patient, thread.patient)}
 				<li>
 					<button
@@ -119,7 +131,9 @@
 					</button>
 				</li>
 			{:else}
-				{#if !current}
+				{#if query.trim() && threads.length > 0}
+					<li data-threads-no-match class="rounded-2xl p-4 text-center font-body text-sm text-muted">No chat matches this search.</li>
+				{:else if !current}
 					<li data-threads-empty class="rounded-2xl p-4 text-center font-body text-sm text-muted">No messages yet. A patient shows up here when they write to you, and stays in the list.</li>
 				{/if}
 			{/each}
@@ -129,7 +143,7 @@
 	<div class={['min-h-0 min-w-0 flex-col gap-3', current ? 'flex' : 'hidden lg:flex']}>
 		{#if current}
 			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start lg:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => (callMode = mode)} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
@@ -147,3 +161,5 @@
 	</div>
 </div>
 </div>
+
+<CallOverlay {text} mode={callMode} name={current?.name ?? ''} onEnd={(record) => record && update({ ...data, calls: appendCall(data.calls, record) })} onClose={() => (callMode = null)} />

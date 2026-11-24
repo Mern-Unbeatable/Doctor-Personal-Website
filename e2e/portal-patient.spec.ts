@@ -427,11 +427,10 @@ test.describe('deleting a notification', () => {
 test.describe('talking to the doctor', () => {
 	test.beforeEach(async ({ page }) => {
 		await signInAsPatient(page);
-		await tab(page, 'consult').click();
+		await tab(page, 'messages').click();
 	});
 
 	test('a video call connects, has a microphone and a camera switch, and ends', async ({ page }) => {
-		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'idle');
 		await page.locator('[data-call-start="video"]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'connecting');
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
@@ -454,18 +453,18 @@ test.describe('talking to the doctor', () => {
 		await page.locator('[data-call-end]').click();
 	});
 
-	test('while a call is going on, a second one cannot be started', async ({ page }) => {
+	test('a call opens over the chat and the screen goes when it ends', async ({ page }) => {
 		await page.locator('[data-call-start="video"]').click();
-		await expect(page.locator('[data-call-start="audio"]')).toBeDisabled();
+		await expect(page.locator('[data-call-dialog]')).toBeVisible();
+		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
 		await page.locator('[data-call-end]').click();
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
 	});
 
 
-	test('the patient has no call history; the chat with the doctor is on its own Messages page, not under the call screen', async ({ page }) => {
+	test('the patient has no call history; the call icons are at the top of the chat', async ({ page }) => {
 		await expect(page.locator('[data-call-history]')).toHaveCount(0);
 		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
-		await expect(page.locator('[data-chat-panel]')).toBeHidden();
-		await tab(page, 'messages').click();
 		await expect(page.locator('[data-chat-panel]')).toBeVisible();
 		await expect(page.locator('[data-chat-input]')).toHaveCount(1);
 	});
@@ -477,13 +476,13 @@ test.describe('Bangla', () => {
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
-		for (const id of ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
+		for (const id of ['overview', 'documents', 'notifications', 'messages', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
 		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৿]/);
 		await tab(page, 'documents').click();
 		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৿]/);
 		await page.locator('[data-upload-submit]').click();
 		await expect(page.locator('[data-upload-error]')).toHaveText(/[ঀ-৿]/);
-		await tab(page, 'consult').click();
+		await tab(page, 'messages').click();
 		await expect(page.locator('[data-call-start="video"]')).toHaveText(/[ঀ-৿]/);
 	});
 });
@@ -558,7 +557,7 @@ test.describe('fits every screen', () => {
 		test(`${width}px: every section fits without scrolling sideways`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 800 });
 			await signInAsPatient(page);
-			for (const id of ['overview', 'documents', 'notifications', 'messages', 'consult', 'profile']) {
+			for (const id of ['overview', 'documents', 'notifications', 'messages', 'profile']) {
 				await tab(page, id).click();
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);
@@ -571,7 +570,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
 	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
-	async function doctorOpens(page: Page, tab: string) {
+	async function doctorOpens(page: Page) {
 		await page.goto('/login?method=email');
 		await page.fill('input[name=email]', EMAIL);
 		await page.fill('input[name=password]', PASSWORD);
@@ -581,7 +580,6 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page).toHaveURL(/\/dashboard\/patient-care$/);
 		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('Patient Care');
 		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator(`[data-care-tab="${tab}"]`).click();
 	}
 
 	test('a document the patient uploads shows for the doctor, with who sent it, a preview, a download and an unread mark', async ({ page }) => {
@@ -592,7 +590,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.locator('[data-upload-submit]').click();
 		await expect(page.locator('[data-upload-success]')).toBeVisible();
 
-		await doctorOpens(page, 'documents');
+		await doctorOpens(page);
 		const row = page.locator('[data-document-row]', { hasText: 'ECG picture' });
 		await expect(row).toBeVisible();
 		await expect(row).toContainText('+8801680092067');
@@ -652,7 +650,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.locator('[data-upload-submit]').click();
 		await expect(page.locator('[data-upload-success]')).toBeVisible();
 
-		await doctorOpens(page, 'documents');
+		await doctorOpens(page);
 		const row = page.locator('[data-document-row]', { hasText: 'Doctor can read this' });
 		await expect(row.locator('[data-doc-download]')).toHaveAttribute('href', /^blob:/);
 		await row.locator('[data-doc-view]').click();
@@ -660,16 +658,17 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-doc-preview]')).not.toContainText('No preview');
 	});
 
-	test('the doctor has the same call screen as the patient: two ways to start, no message box or history', async ({ page }) => {
-		await doctorOpens(page, 'communication');
-		await expect(page.locator('[data-call-panel]')).toBeVisible();
-		await expect(page.locator('[data-chat-input]')).toHaveCount(0);
-		await expect(page.locator('[data-call-history]')).toHaveCount(0);
+	test('the doctor calls start from the top of the chat on the Messages page, not on Patient Care', async ({ page }) => {
+		await doctorOpens(page);
+		await expect(page.locator('[data-call-panel]')).toHaveCount(0);
+		await expect(page.locator('[data-care-tab]')).toHaveCount(0);
+		await page.goto('/dashboard/messages');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 		await expect(page.locator('[data-call-start="video"]')).toBeVisible();
 		await page.locator('[data-call-start="audio"]').click();
 		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'in-call');
 		await page.locator('[data-call-end]').click();
-		await expect(page.locator('[data-call-status]')).toHaveAttribute('data-status', 'ended');
+		await expect(page.locator('[data-call-dialog]')).toBeHidden();
 	});
 });
 

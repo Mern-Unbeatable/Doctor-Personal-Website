@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Mic, SendHorizontal, Trash2 } from '@lucide/svelte';
+	import { Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import { removeMessage, sendMessage, type ChatMessage } from '../../lib/portal/call';
+	import { removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
@@ -26,11 +26,16 @@
 		attach?: Snippet;
 		/** When given, a message about a sent document has a button that opens that document. */
 		onOpenDocument?: (documentId: string) => void;
+		/** When given, the top of the chat looks like a messaging app: the person, and a phone and a video icon that start a call. */
+		onCall?: (mode: CallMode) => void;
+		/** A line under the name at the top (who is there, or the number). */
+		subtitle?: string;
 	}
 
-	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, subtitle }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
+	const CALL_BUTTON = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
 	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
@@ -97,14 +102,28 @@
 </script>
 
 <section data-chat-panel class={[CARD, tall && 'min-h-0 flex-1']} aria-label={text['chat.title']}>
-	<header class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="m-0 font-display text-lg font-semibold text-ink">
-			{heading ?? text['chat.title']}
-			{#if messages.length > 0}<span data-chat-count class="ml-1.5 rounded-full bg-mist px-2 py-0.5 font-body text-xs font-medium text-brand">{messages.length}</span>{/if}
-		</h2>
-		{#if messages.length > 0}
-			<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
-		{/if}
+	<header class="flex items-center justify-between gap-3">
+		<div class="flex min-w-0 items-center gap-3">
+			{#if onCall}
+				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><User class="size-5" strokeWidth={1.75} /></span>
+			{/if}
+			<div class="flex min-w-0 flex-col">
+				<h2 class="m-0 truncate font-display text-lg font-semibold text-ink">
+					{heading ?? text['chat.title']}
+					{#if messages.length > 0 && !onCall}<span data-chat-count class="ml-1.5 rounded-full bg-mist px-2 py-0.5 font-body text-xs font-medium text-brand">{messages.length}</span>{/if}
+				</h2>
+				{#if subtitle}<span data-chat-subtitle class="truncate font-body text-xs text-muted">{subtitle}</span>{/if}
+			</div>
+		</div>
+		<div class="flex shrink-0 items-center gap-2">
+			{#if onCall}
+				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => onCall('audio')} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
+				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => onCall('video')} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
+			{/if}
+			{#if messages.length > 0}
+				<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
+			{/if}
+		</div>
 	</header>
 
 	<ul bind:this={chatList} class={['slim-scroll relative m-0 flex list-none flex-col gap-3 overflow-y-auto rounded-2xl bg-mist/40 p-3 xs:p-4', tall ? 'min-h-0 flex-1' : 'max-h-96 min-h-56']} aria-live="polite">

@@ -12,8 +12,6 @@ export const prerender = false;
 
 const user = Astro.locals.user;
 const isCompounder = user?.role === 'compounder';
-// A compounder talks to patients through the clinic, not by call or chat: that stays with the doctor.
-const canTalk = !isCompounder;
 // A patient's name opens their record only for someone who may change it.
 const canOpen = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/patients/record'));
 
@@ -31,5 +29,5 @@ const patients = ((await listRecords('patients')) as unknown as Patient[]).map((
 
 <DashboardLayout title={`Patient Care | ${SITE_BRAND}`}>
 	<PageHeader title="Patient Care" description="Your offline and online patients, and the documents they upload." />
-	<PatientCare client:only="svelte" {patients} {canTalk} {canOpen} />
+	<PatientCare client:only="svelte" {patients} {canOpen} />
 </DashboardLayout>
