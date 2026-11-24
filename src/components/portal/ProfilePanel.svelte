@@ -78,32 +78,34 @@
 </script>
 
 <div data-profile class="flex min-w-0 flex-col gap-5">
-	<div class="flex min-w-0 flex-col gap-5 rounded-2xl border border-card-border/40 bg-surface/80 p-5 sm:flex-row sm:items-center xs:p-6">
-		<span data-profile-avatar class="grid size-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-full bg-mist text-brand">
-			{#if photo}
-				<img src={photo} alt="" class="size-full object-cover" />
-			{:else if initial}
-				<span class="font-display text-3xl font-semibold">{initial}</span>
-			{:else}
-				<svg viewBox="0 0 24 24" class="size-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
-			{/if}
-		</span>
-		<div class="flex min-w-0 flex-1 flex-col gap-3">
+	<div class="grid min-w-0 overflow-hidden rounded-2xl border border-card-border/40 bg-surface/80 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+		<div class="flex min-w-0 items-center gap-4 border-b border-card-border/40 p-5 md:border-b-0 md:border-r xs:p-6">
+			<span data-profile-avatar class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-mist text-brand">
+				{#if photo}
+					<img src={photo} alt="" class="size-full object-cover" />
+				{:else if initial}
+					<span class="font-display text-2xl font-semibold">{initial}</span>
+				{:else}
+					<svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+				{/if}
+			</span>
 			<div class="flex min-w-0 flex-col gap-0.5">
-				<h2 data-profile-name class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight text-ink">{profile.fullName || phone}</h2>
+				<h2 data-profile-name class="m-0 wrap-break-word font-display text-lg font-semibold leading-tight text-ink">{profile.fullName || phone}</h2>
 				{#if profile.fullName}<p class="m-0 font-body text-sm text-muted">{phone}</p>{/if}
-				<p class="m-0 font-body text-sm text-muted">{text['profile.intro']}</p>
+				<p class="m-0 mt-1 font-body text-xs text-muted">{text['profile.photo.hint']}</p>
 			</div>
-			<div class="flex flex-col gap-1.5">
-				<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent} aria-label={completeText} class="h-1.5 overflow-hidden rounded-full bg-mist">
-					<div data-profile-bar class="h-full rounded-full bg-brand transition-[width] duration-300" style={`width: ${percent}%`}></div>
-				</div>
-				<div class="flex items-center justify-between gap-3 font-body text-xs text-muted">
-					<p data-profile-complete class="m-0">{completeText}</p>
-					<span class="font-medium text-ink">{formatNumber(percent, locale)}%</span>
-				</div>
+		</div>
+		<div class="flex min-w-0 flex-col justify-center gap-3 p-5 xs:p-6">
+			<div class="flex items-baseline justify-between gap-3">
+				<p data-profile-complete class="m-0 font-body text-sm font-medium text-ink">{completeText}</p>
+				<span class="font-display text-2xl font-semibold tabular-nums text-brand">{formatNumber(percent, locale)}%</span>
 			</div>
-			<p class="m-0 font-body text-xs text-muted">{text['profile.photo.hint']}</p>
+			<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent} aria-label={completeText} class="grid grid-cols-8 gap-1.5">
+				{#each Array.from({ length: PROFILE_FIELD_COUNT }, (_, index) => index) as step (step)}
+					<span data-profile-step data-done={step < done ? '' : undefined} class={['h-2 rounded-sm transition-colors duration-300', step < done ? 'bg-brand' : 'bg-mist']}></span>
+				{/each}
+			</div>
+			<p class="m-0 font-body text-sm text-muted">{text['profile.intro']}</p>
 		</div>
 	</div>
 
