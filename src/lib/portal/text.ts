@@ -174,6 +174,7 @@ export const PORTAL_EN = {
 	'call.mode.audio': 'Audio',
 	'chat.title': 'Messages',
 	'chat.document.sent': 'Document sent',
+	'chat.menu': 'More',
 	'chat.attach.button': 'Attach a document',
 	'chat.attach.title': 'Send a document to the doctor',
 	'chat.attach.hint': 'The doctor sees it in the chat and in your documents.',

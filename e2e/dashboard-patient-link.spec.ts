@@ -472,3 +472,25 @@ test.describe('searching the chats', () => {
 		await expect(thread(page)).toHaveCount(3);
 	});
 });
+
+test.describe('the chat menu', () => {
+	test('Clear chat is in a three-dot menu next to the call icons, asks first, and clears', async ({ page }) => {
+		await doctorSignsIn(page);
+		await page.goto('/dashboard/messages');
+		await readyIslands(page);
+		await expect(page.locator('[data-chat-clear]')).toHaveCount(0);
+		await page.locator('[data-chat-menu]').click();
+		await expect(page.locator('[data-chat-menu-list]')).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(page.locator('[data-chat-menu-list]')).toHaveCount(0);
+		await page.locator('[data-chat-menu]').click();
+		await page.locator('[data-chat-clear]').click();
+		await page.locator('[data-confirm-name="chat"] [data-confirm-no]').click();
+		await expect(page.locator('[data-chat-message]').first()).toBeVisible();
+		await page.locator('[data-chat-menu]').click();
+		await page.locator('[data-chat-clear]').click();
+		await page.locator('[data-confirm-name="chat"] [data-confirm-yes]').click();
+		await expect(page.locator('[data-chat-message]')).toHaveCount(0);
+		await expect(page.locator('[data-chat-menu]')).toHaveCount(0);
+	});
+});

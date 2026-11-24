@@ -170,6 +170,7 @@ export const PORTAL_BN: PortalText = {
 	'call.mode.audio': 'অডিও',
 	'chat.title': 'বার্তা',
 	'chat.document.sent': 'নথি পাঠানো হয়েছে',
+	'chat.menu': 'আরও',
 	'chat.attach.button': 'নথি যুক্ত করুন',
 	'chat.attach.title': 'ডাক্তারকে নথি পাঠান',
 	'chat.attach.hint': 'ডাক্তার এটি চ্যাটে এবং আপনার নথির তালিকায় দেখবেন।',

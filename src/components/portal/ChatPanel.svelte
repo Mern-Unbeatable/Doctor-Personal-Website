@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
+	import { EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
 	import type { PortalText } from '../../lib/portal/text';
@@ -40,6 +40,8 @@
 	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
 	let draft = $state('');
+	/** The "more" menu at the top (Clear chat), open or not. */
+	let menuOpen = $state(false);
 	let listening = $state(false);
 	let chatList = $state<HTMLUListElement>();
 	/** What the "are you sure?" popup asks about; kept after it closes so its words do not vanish while it fades out. */
@@ -101,6 +103,15 @@
 	};
 </script>
 
+<svelte:window
+	onclick={(event) => {
+		if (menuOpen && !(event.target as Element | null)?.closest('[data-chat-menu], [data-chat-menu-list]')) menuOpen = false;
+	}}
+	onkeydown={(event) => {
+		if (event.key === 'Escape') menuOpen = false;
+	}}
+/>
+
 <section data-chat-panel class={[CARD, tall && 'min-h-0 flex-1']} aria-label={text['chat.title']}>
 	<header class="flex items-center justify-between gap-3">
 		<div class="flex min-w-0 items-center gap-3">
@@ -120,7 +131,16 @@
 				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => onCall('audio')} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
 				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => onCall('video')} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
 			{/if}
-			{#if messages.length > 0}
+			{#if messages.length > 0 && onCall}
+				<div class="relative">
+					<button type="button" data-chat-menu aria-haspopup="menu" aria-expanded={menuOpen} title={text['chat.menu']} onclick={() => (menuOpen = !menuOpen)} class={CALL_BUTTON}><EllipsisVertical class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.menu']}</span></button>
+					{#if menuOpen}
+						<div role="menu" data-chat-menu-list class="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-2xl border border-card-border/50 bg-surface p-1.5 shadow-[0_16px_40px_rgb(20_20_20/0.18)]">
+							<button type="button" role="menuitem" data-chat-clear onclick={() => ((menuOpen = false), askFor({ kind: 'chat.clear' }))} class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-3 py-2.5 text-left font-body text-sm font-medium text-red-700 transition hover:bg-red-50"><Trash2 class="size-4" aria-hidden="true" />{text['chat.clear']}</button>
+						</div>
+					{/if}
+				</div>
+			{:else if messages.length > 0}
 				<button type="button" data-chat-clear onclick={() => askFor({ kind: 'chat.clear' })} class={DANGER_GHOST}><Trash2 class="size-3.5" aria-hidden="true" />{text['chat.clear']}</button>
 			{/if}
 		</div>
