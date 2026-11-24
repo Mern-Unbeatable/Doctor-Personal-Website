@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ALLOWED_MIME, DOCUMENT_TYPES, MAX_UPLOAD_BYTES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
+import { ALLOWED_MIME, DOCUMENT_TYPES, canPreview, formatSize, inferType, matchesKind, newDocument, sortNewest, validateFile, type PatientDocument } from './documents';
 import { markAllRead, markRead, notifyUpload, sortNotifications, unreadCount } from './notifications';
 import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markConnected, removeCall, removeMessage, sendMessage, startCall, toggleCamera, toggleMic } from './call';
 import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type StorageLike } from './store';
@@ -17,18 +17,17 @@ function memory(): StorageLike & { data: Map<string, string> } {
 }
 
 describe('uploading a document', () => {
-	test('four kinds of document, and PDF, JPG, PNG and WebP files up to 5 MB', () => {
+	test('four kinds of document, and PDF, JPG, PNG and WebP files of any size', () => {
 		expect([...DOCUMENT_TYPES]).toEqual(['prescription', 'report', 'document', 'image']);
 		expect([...ALLOWED_MIME]).toEqual(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
-		expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
 	});
 
-	test('a good file passes; the wrong kind, an empty file and a big file are named', () => {
+	test('a good file passes, whatever its size; the wrong kind and an empty file are named', () => {
 		expect(validateFile(file())).toEqual({ ok: true });
 		expect(validateFile(file({ type: 'application/zip', name: 'x.zip' }))).toEqual({ ok: false, reason: 'type' });
 		expect(validateFile(file({ size: 0 }))).toEqual({ ok: false, reason: 'empty' });
-		expect(validateFile(file({ size: MAX_UPLOAD_BYTES + 1 }))).toEqual({ ok: false, reason: 'size' });
-		expect(validateFile(file({ size: MAX_UPLOAD_BYTES }))).toEqual({ ok: true });
+		expect(validateFile(file({ size: 5 * 1024 * 1024 + 1 }))).toEqual({ ok: true });
+		expect(validateFile(file({ size: 500 * 1024 * 1024 }))).toEqual({ ok: true });
 	});
 
 	test('a picture is guessed to be an image, anything else a document', () => {

@@ -54,6 +54,27 @@ test.describe('overview', () => {
 	});
 });
 
+test.describe('page title and upload size', () => {
+	test('the big heading is the name of the tab that is open', async ({ page }) => {
+		await signInAsPatient(page);
+		const title = page.locator('[data-portal-title]');
+		for (const [id, name] of [['overview', 'Overview'], ['documents', 'Documents'], ['notifications', 'Notifications'], ['messages', 'Messages'], ['profile', 'Profile']] as const) {
+			if ((page.viewportSize()?.width ?? 1280) < 1024) await page.locator('[data-portal-menu-toggle]').click();
+			await tab(page, id).click();
+			await expect(title).toHaveText(name);
+		}
+	});
+
+	test('a big document is accepted, there is no size limit', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		await expect(page.locator('body')).not.toContainText('5 MB');
+		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(6 * 1024 * 1024, 32)]);
+		await page.locator('input[type=file]').first().setInputFiles({ name: 'big-scan.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await expect(page.locator('body')).not.toContainText('bigger than');
+	});
+});
+
 test.describe('documents', () => {
 	test.beforeEach(async ({ page }) => {
 		await signInAsPatient(page);

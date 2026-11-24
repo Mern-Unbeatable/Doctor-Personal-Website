@@ -293,7 +293,7 @@
 	<main data-portal-main class={['min-w-0 p-4 xs:p-5 lg:p-10', lockMain && 'lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto']}>
 		<div class={['flex min-w-0 flex-col gap-5', lockMain && 'lg:min-h-0 lg:flex-1']}>
 			<header class="flex flex-col gap-1">
-				<h1 data-portal-title class="m-0 wrap-break-word font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{title}</h1>
+				<h1 data-portal-title class="m-0 wrap-break-word font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{items.find((item) => item.id === activeId)?.label ?? title}</h1>
 				<p class="m-0 wrap-break-word font-body text-sm text-muted">{fillTemplate(text['portal.signedInAs'], { phone })}</p>
 			</header>
 			{@render children()}

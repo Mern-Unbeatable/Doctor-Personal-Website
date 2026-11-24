@@ -10,7 +10,7 @@ export const ALLOWED_MIME = ['application/pdf', 'image/jpeg', 'image/png', 'imag
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = BYTES_PER_KB * BYTES_PER_KB;
-export const MAX_UPLOAD_BYTES = 5 * BYTES_PER_MB;
+/** There is no limit on the size of an uploaded document. Only files that are small are also kept in the sample data (below). */
 /** Files up to this size are also kept inside the sample data; bigger ones are kept as files (see file-store.ts). */
 export const MAX_PREVIEW_BYTES = BYTES_PER_MB;
 const ID_RANDOM_LENGTH = 6;
@@ -39,7 +39,7 @@ export interface PatientDocument {
 	from?: 'doctor';
 }
 
-export type FileCheck = { ok: true } | { ok: false; reason: 'type' | 'size' | 'empty' | 'damaged' };
+export type FileCheck = { ok: true } | { ok: false; reason: 'type' | 'empty' | 'damaged' };
 
 /** How many bytes from the start of a file say what kind it really is. A PDF may have a few bytes before its mark. */
 export const HEADER_BYTES = 1024;
@@ -60,7 +60,6 @@ export function matchesKind(bytes: Uint8Array, mime: string): boolean {
 export function validateFile(file: FileFacts): FileCheck {
 	if (!(ALLOWED_MIME as readonly string[]).includes(file.type)) return { ok: false, reason: 'type' };
 	if (file.size <= 0) return { ok: false, reason: 'empty' };
-	if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: 'size' };
 	return { ok: true };
 }
 
