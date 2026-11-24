@@ -61,16 +61,20 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await expect(page).toHaveURL(/\/patient$/);
 	});
 
-	test('on a phone the menu is a strip of tabs under the title and nothing sticks out', async ({ page }) => {
+	test('on a phone the menu is a drawer opened from a bar at the top, like the doctor dashboard, and nothing sticks out', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await signIn(page, 'patient', '01680092067');
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await expect(page.locator('[data-mobile-bar]')).toBeVisible();
 		const tabs = page.locator('[data-portal-nav]');
 		expect(await tabs.count()).toBeGreaterThan(2);
+		await expect(tabs.first()).toBeHidden();
+		await page.locator('[data-portal-menu-toggle]').click();
+		await expect(tabs.first()).toBeVisible();
+		// the items are one under the other
 		const first = (await tabs.first().boundingBox())!;
 		const last = (await tabs.last().boundingBox())!;
-		// the tabs sit in one row
-		expect(Math.abs(first.y - last.y)).toBeLessThan(2);
+		expect(last.y).toBeGreaterThan(first.y + 20);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 	});
 

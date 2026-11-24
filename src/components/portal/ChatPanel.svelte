@@ -35,7 +35,7 @@
 	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, subtitle }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
-	const CALL_BUTTON = 'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
+	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
 	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
@@ -114,19 +114,19 @@
 
 <section data-chat-panel class={[CARD, tall && 'min-h-0 flex-1']} aria-label={text['chat.title']}>
 	<header class="flex items-center justify-between gap-3">
-		<div class="flex min-w-0 items-center gap-3">
+		<div class="flex min-w-0 items-center gap-2.5 min-[425px]:gap-3">
 			{#if onCall}
-				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-surface" aria-hidden="true"><User class="size-5" strokeWidth={1.75} /></span>
+				<span class="hidden size-9 shrink-0 place-items-center min-[360px]:grid min-[425px]:size-11 rounded-full bg-brand text-surface" aria-hidden="true"><User class="size-5" strokeWidth={1.75} /></span>
 			{/if}
 			<div class="flex min-w-0 flex-col">
-				<h2 class="m-0 truncate font-display text-lg font-semibold text-ink">
+				<h2 class="m-0 truncate font-display text-base font-semibold text-ink min-[425px]:text-lg">
 					{heading ?? text['chat.title']}
 					{#if messages.length > 0 && !onCall}<span data-chat-count class="ml-1.5 rounded-full bg-mist px-2 py-0.5 font-body text-xs font-medium text-brand">{messages.length}</span>{/if}
 				</h2>
 				{#if subtitle}<span data-chat-subtitle class="truncate font-body text-xs text-muted">{subtitle}</span>{/if}
 			</div>
 		</div>
-		<div class="flex shrink-0 items-center gap-2">
+		<div class="flex shrink-0 items-center gap-1.5 min-[425px]:gap-2">
 			{#if onCall}
 				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => onCall('audio')} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
 				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => onCall('video')} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>

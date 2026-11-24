@@ -22,6 +22,7 @@ export const PORTAL_BN: PortalText = {
 	'patient.nav.overview': 'সারসংক্ষেপ',
 	'patient.nav.documents': 'নথি',
 	'patient.nav.notifications': 'বিজ্ঞপ্তি',
+	'portal.menu.close': 'মেনু বন্ধ করুন',
 	'patient.nav.messages': 'বার্তা',
 	'patient.nav.consult': 'ডাক্তারের সঙ্গে কথা',
 	'patient.nav.profile': 'প্রোফাইল',

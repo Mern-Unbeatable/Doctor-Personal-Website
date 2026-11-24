@@ -558,12 +558,52 @@ test.describe('fits every screen', () => {
 			await page.setViewportSize({ width, height: 800 });
 			await signInAsPatient(page);
 			for (const id of ['overview', 'documents', 'notifications', 'messages', 'profile']) {
+				// below the large breakpoint the menu is a drawer: open it first
+				if (width < 1024) await page.locator('[data-portal-menu-toggle]').click();
 				await tab(page, id).click();
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);
 			}
 		});
 	}
+
+	for (const width of [768, 425, 375, 320]) {
+		test(`${width}px: the menu is a drawer like the doctor dashboard, with a bar at the top`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await signInAsPatient(page);
+			await expect(page.locator('[data-mobile-bar]')).toBeVisible();
+			await expect(tab(page, 'documents')).toBeHidden();
+			await page.locator('[data-portal-menu-toggle]').click();
+			const drawer = page.locator('[data-portal-sidebar]');
+			await expect(tab(page, 'documents')).toBeVisible();
+			const box = (await drawer.boundingBox())!;
+			expect(box.x).toBeGreaterThanOrEqual(0);
+			expect(box.width).toBeLessThanOrEqual(Math.min(width * 0.86, 320) + 1);
+			expect(box.y + box.height).toBeLessThanOrEqual(800 + 1);
+			// everything in the drawer is reachable: language, back to site, sign out
+			await expect(page.locator('[data-mock-sign-out]')).toBeVisible();
+			await expect(page.locator('[data-portal-home]')).toBeVisible();
+			await page.locator('[data-portal-menu-close]').click();
+			await expect(tab(page, 'documents')).toBeHidden();
+			await page.locator('[data-portal-menu-toggle]').click();
+			await page.keyboard.press('Escape');
+			await expect(tab(page, 'documents')).toBeHidden();
+			await page.locator('[data-portal-menu-toggle]').click();
+			await page.locator('[data-portal-menu-backdrop]').click({ position: { x: width - 5, y: 400 } });
+			await expect(tab(page, 'documents')).toBeHidden();
+			await page.locator('[data-portal-menu-toggle]').click();
+			await tab(page, 'documents').click();
+			await expect(page.locator('[data-portal-section="documents"]')).toBeVisible();
+			await expect(tab(page, 'documents')).toBeHidden();
+		});
+	}
+
+	test('on a large screen there is no top bar and the sidebar is always there', async ({ page }) => {
+		await page.setViewportSize({ width: 1024, height: 800 });
+		await signInAsPatient(page);
+		await expect(page.locator('[data-mobile-bar]')).toBeHidden();
+		await expect(tab(page, 'documents')).toBeVisible();
+	});
 });
 
 test.describe('the doctor sees what the patient does (Patient Care page)', () => {

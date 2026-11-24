@@ -26,6 +26,7 @@ export const PORTAL_EN = {
 	'patient.nav.overview': 'Overview',
 	'patient.nav.documents': 'Documents',
 	'patient.nav.notifications': 'Notifications',
+	'portal.menu.close': 'Close menu',
 	'patient.nav.messages': 'Messages',
 	'patient.nav.consult': 'Talk to the doctor',
 	'patient.nav.profile': 'Profile',

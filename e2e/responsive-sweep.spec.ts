@@ -122,8 +122,9 @@ test.describe('responsive sweep', () => {
 				for (const width of WIDTHS) {
 					await page.setViewportSize({ width, height: HEIGHT });
 					const nav = page.locator(`[data-portal-nav="${id}"]`).first();
-					if (!(await nav.isVisible())) await page.locator('[data-portal-menu-toggle], button[aria-label]').first().click().catch(() => {});
-					await nav.click({ trial: false }).catch(() => {});
+					// below the large breakpoint the menu is a drawer, opened with the Menu button in the bar at the top
+					if (width < 1024) await page.locator('[data-portal-menu-toggle]').click();
+					await nav.click();
 					await settle(page);
 					const result = await measure(page);
 					if (result.sideways || result.outside.length) problems.push(`patient${lang} ${id} @${width}: sideways=${result.sideways} ${result.outside.join(' | ')}`);
