@@ -89,8 +89,8 @@ test.describe('laptop and desktop: a normal table, as before', () => {
 			await signIn(page);
 			for (const name of LISTS) {
 				await openList(page, name);
-				// The patients table has the most columns, so it stays cards until 1280px (it does not fit before that).
-				if (name === 'patients' && width < 1280) {
+				// These tables have the most columns, so they stay cards until 1280px (they do not fit before that).
+				if (['patients', 'fees', 'videos'].includes(name) && width < 1280) {
 					expect(await display(page, '[data-record-row]'), name + ' cards').not.toBe('table-row');
 					expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), name + ' sideways').toBe(false);
 					continue;

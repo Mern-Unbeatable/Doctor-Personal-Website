@@ -28,6 +28,8 @@ const canCreate = serverEditing && allow('POST', false);
 const canChange = serverEditing && allow('PUT', true);
 const canDelete = serverEditing && allow('DELETE', true);
 // Only the patient records can be taken out as a PDF, by anyone who may look at them.
+// These lists have the most columns: they stay cards until 1280px, because their table does not fit before that.
+const CARDS_UNTIL_WIDE = ['patients', 'fees', 'videos'];
 const canExport = config?.name === 'patients';
 // The doctor can send a document (a prescription, a report) to the connected patient, from that patient's row.
 const canSendDocument = config?.name === 'patients' && user?.role !== 'compounder';
@@ -111,7 +113,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 							) : null}
 						</div>
 					) : (
-					<div data-filter data-cards-early={config.name === 'patients' ? '' : undefined} class="flex flex-col gap-5">
+					<div data-filter data-cards-early={CARDS_UNTIL_WIDE.includes(config.name) ? '' : undefined} class="flex flex-col gap-5">
 						<FilterBar tabs={tabs} searchLabel={`Search ${config.label.toLowerCase()}`} placeholder={`Search ${config.label.toLowerCase()}`} dropdown={config.name === 'appointments'} />
 						<!--
 							One table, two looks. On a tablet or phone (under 1020px) every row becomes a card and the
