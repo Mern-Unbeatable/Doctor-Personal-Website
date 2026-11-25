@@ -228,13 +228,13 @@
 
 		{#if items.length > 0}
 			<nav aria-label={text['portal.menu']} class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
-				<ul class="m-0 flex list-none flex-col gap-0.5 p-0">
+				<ul class="m-0 flex list-none flex-col gap-0.5 p-0 lg:h-full">
 					{#each items as item, index (item.id)}
 						{#if item.group && item.group !== items[index - 1]?.group}
 							<li data-portal-group class={['shrink-0 px-3 pb-0.5 text-[0.68rem] font-medium uppercase tracking-wider text-muted', index > 0 ? 'lg:mt-2' : '', hideWhenCollapsed]}>{item.group}</li>
 							{#if collapsed && index > 0}<li aria-hidden="true" class="mx-3 my-1 hidden border-t border-line lg:block"></li>{/if}
 						{/if}
-						<li class="shrink-0">
+						<li class="shrink-0 lg:max-h-13 lg:flex-1">
 							<button
 								type="button"
 								{...{ [navName]: item.id }}
@@ -246,7 +246,7 @@
 									onSelect?.(item.id);
 								}}
 								class={[
-									'relative flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-1.25 text-left font-body text-[0.92rem] transition lg:py-[clamp(2px,calc((100dvh-372px)/40-11px),14px)]',
+									'relative flex w-full lg:h-full cursor-pointer items-center gap-3 rounded-xl border-0 px-3 py-1.25 text-left font-body text-[0.92rem] transition lg:py-0.5',
 									collapsed && 'lg:justify-center lg:px-0',
 									activeId === item.id ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60',
 								]}
