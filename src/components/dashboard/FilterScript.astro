@@ -22,6 +22,7 @@
 	for (const root of document.querySelectorAll<HTMLElement>('[data-filter]')) {
 		const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
 		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-tab]')];
+		const select = root.querySelector<HTMLSelectElement>('[data-filter-select]');
 		let rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];
 		const summary = root.querySelector<HTMLElement>('[data-filter-count]');
 		const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
@@ -98,9 +99,16 @@
 				active = tab.dataset.filterTab ?? 'all';
 				page = 1;
 				for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
+				if (select) select.value = active;
 				render();
 			});
 		}
+		select?.addEventListener('change', () => {
+			active = select.value;
+			page = 1;
+			for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filterTab === active));
+			render();
+		});
 		// The rows were put in a new order (see the arrows): read them again and redraw.
 		root.addEventListener('filter:refresh', () => {
 			rows = [...root.querySelectorAll<HTMLElement>('[data-filter-row]')];

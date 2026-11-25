@@ -3,15 +3,41 @@ interface Props {
 	tabs: readonly { value: string; label: string; count?: number }[];
 	searchLabel: string;
 	placeholder: string;
+	/** Below a wide desktop the filters become one dropdown (the buttons wrap into rows there). */
+	dropdown?: boolean;
 }
 
-const { tabs, searchLabel, placeholder } = Astro.props;
+const { tabs, searchLabel, placeholder, dropdown = false } = Astro.props;
+const all = [{ value: 'all', label: 'All' }, ...tabs];
 ---
 
 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-	<div role="group" aria-label="Filter" hidden={tabs.length === 0} class="flex flex-wrap gap-2">
+	{
+		dropdown && tabs.length > 0 ? (
+			<label class="block min-[1280px]:hidden md:w-56">
+				<span class="sr-only">Filter</span>
+				<span class="relative block">
+					<select
+						data-filter-select
+						class="w-full cursor-pointer appearance-none rounded-[0.625rem] border border-card-border/60 bg-transparent py-2.5 pl-4 pr-10 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+					>
+						{all.map((tab) => (
+							<option value={tab.value}>
+								{tab.label}
+								{'count' in tab && tab.count !== undefined ? ` (${tab.count})` : ''}
+							</option>
+						))}
+					</select>
+					<svg viewBox="0 0 24 24" aria-hidden="true" class="select-chevron pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m6 9 6 6 6-6" />
+					</svg>
+				</span>
+			</label>
+		) : null
+	}
+	<div role="group" aria-label="Filter" hidden={tabs.length === 0} class:list={['flex flex-wrap gap-2', dropdown && 'max-[1279.9px]:hidden']}>
 		{
-			[{ value: 'all', label: 'All' }, ...tabs].map((tab, index) => (
+			all.map((tab, index) => (
 				<button
 					type="button"
 					data-filter-tab={tab.value}

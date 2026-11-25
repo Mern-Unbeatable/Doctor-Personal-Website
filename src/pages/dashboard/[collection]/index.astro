@@ -112,7 +112,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 						</div>
 					) : (
 					<div data-filter class="flex flex-col gap-5">
-						<FilterBar tabs={tabs} searchLabel={`Search ${config.label.toLowerCase()}`} placeholder={`Search ${config.label.toLowerCase()}`} />
+						<FilterBar tabs={tabs} searchLabel={`Search ${config.label.toLowerCase()}`} placeholder={`Search ${config.label.toLowerCase()}`} dropdown={config.name === 'appointments'} />
 						<!--
 							One table, two looks. On a tablet or phone (under 1020px) every row becomes a card and the
 							headings are read by screen readers only; from 1020px up it is an ordinary table.

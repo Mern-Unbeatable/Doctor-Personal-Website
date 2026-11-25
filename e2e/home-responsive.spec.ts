@@ -268,16 +268,16 @@ test.describe('carousels', () => {
 });
 
 test.describe('fees', () => {
-	test('tablet: the highlighted plan uses its width, with details on the right instead of an empty half', async ({ page }) => {
+	test('tablet: two plans on top, the third one centered below', async ({ page }) => {
 		for (const width of [768, 900]) {
 			await openHome(page, width);
-			const featured = page.locator('#fees [data-package-panel="offline"] [data-fee-card].bg-feature');
-			await featured.scrollIntoViewIfNeeded();
-			const box = (await featured.boundingBox())!;
-			const list = (await featured.locator('ul').boundingBox())!;
-			expect(list.x, `${width}px list starts in the right half`).toBeGreaterThan(box.x + box.width * 0.4);
-			const title = (await featured.locator('h3').boundingBox())!;
-			expect(title.x + title.width, `${width}px title stays in the left half`).toBeLessThan(box.x + box.width * 0.6);
+			const cards = page.locator('#fees [data-package-panel="offline"] [data-fee-card]');
+			await cards.first().scrollIntoViewIfNeeded();
+			const [first, second, third] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
+			expect(Math.abs(first.y - second.y), `${width}px first two share a row`).toBeLessThan(2);
+			expect(third.y, `${width}px third is below`).toBeGreaterThan(first.y + first.height - 1);
+			const list = (await cards.first().locator('xpath=..').boundingBox())!;
+			expect(Math.abs(third.x + third.width / 2 - (list.x + list.width / 2)), `${width}px third is centered`).toBeLessThan(2);
 		}
 	});
 
