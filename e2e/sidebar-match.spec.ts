@@ -45,6 +45,12 @@ for (const height of HEIGHTS) {
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.goto('/dashboard/appointments');
 		const admin = await measure(page, '[data-dashboard-sidebar]', '[data-dashboard-nav-item]', '[data-dashboard-sidebar] [data-logout]');
+		// No empty band between the last menu item and Log out: the menu fills the sidebar.
+		const bottomGap = await page.evaluate(() => {
+			const last = [...document.querySelectorAll('[data-dashboard-sidebar] [data-dashboard-nav-item]')].pop()!;
+			return document.querySelector('[data-dashboard-sidebar] [data-logout]')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
+		});
+		expect(bottomGap).toBeLessThan(20);
 
 		await page.context().clearCookies();
 		await page.goto('/login');
@@ -64,8 +70,7 @@ for (const height of HEIGHTS) {
 		expect(patient.gap).toBe(admin.gap);
 		expect(patient.itemWidth).toBe(admin.itemWidth);
 		expect(patient.sidePadding).toBe(admin.sidePadding);
-		expect(patient.itemHeight).toBeCloseTo(admin.itemHeight, 0);
-		expect(patient.itemStep).toBeCloseTo(admin.itemStep, 0);
+		// The doctor menu is long and stretches to fill the sidebar (see below), so row height is no longer shared.
 		expect(patient.logoutHeight).toBe(admin.logoutHeight);
 		expect(patient.logoutFont).toBe(admin.logoutFont);
 		expect(patient.logoutRadius).toBe(admin.logoutRadius);

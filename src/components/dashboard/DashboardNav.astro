@@ -75,7 +75,7 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 	<nav aria-label="Dashboard" data-dashboard-nav class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain">
 		{
 			navGroups.map((group) => (
-				<div class="flex flex-col gap-0.5">
+				<div class="flex flex-col gap-0.5 lg:grow-(--group-items)" style={`--group-items:${navItems.filter((item) => item.group === group).length}`}>
 					<p class:list={['m-0 px-3 pb-0.5 text-[0.68rem] font-medium uppercase tracking-wider text-muted', HIDE_WHEN_COLLAPSED]}>{group}</p>
 					<div
 						aria-hidden="true"
@@ -90,7 +90,7 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 								data-dashboard-nav-item
 								aria-current={active ? 'page' : undefined}
 								class:list={[
-									'relative flex items-center gap-3 rounded-xl px-3 py-[5px] lg:py-[clamp(2px,calc((100dvh-372px)/40-11px),14px)] text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
+									'relative flex items-center gap-3 rounded-xl px-3 py-[5px] lg:flex-1 lg:max-h-13 lg:py-0.5 text-[0.92rem] no-underline transition lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0',
 									active ? 'bg-brand font-medium text-surface' : 'text-ink hover:bg-mist/60',
 								]}
 							>
