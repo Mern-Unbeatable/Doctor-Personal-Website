@@ -165,7 +165,7 @@
 		class={[
 			'flex min-w-0 flex-col gap-2 bg-surface px-4 pb-4 pt-4',
 			'max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:h-dvh max-lg:w-[min(86vw,20rem)] max-lg:overflow-y-auto max-lg:shadow-[12px_0_40px_rgb(20_20_20/0.25)]',
-			sliding && 'max-lg:transition-[transform,visibility] max-lg:duration-280 max-lg:ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:max-lg:duration-1',
+			sliding && 'max-lg:transition-[translate,transform,visibility] max-lg:duration-280 max-lg:ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:max-lg:duration-1',
 			menuOpen ? 'max-lg:visible max-lg:translate-x-0' : 'max-lg:invisible max-lg:-translate-x-full',
 			'lg:sticky lg:top-0 lg:h-dvh lg:overflow-hidden lg:pb-5 lg:shadow-[8px_0_30px_rgb(20_20_20/0.05)]',
 			collapsed && 'lg:px-2.5',

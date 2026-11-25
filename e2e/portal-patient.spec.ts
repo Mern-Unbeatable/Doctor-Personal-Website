@@ -597,6 +597,8 @@ test.describe('fits every screen', () => {
 			await page.locator('[data-portal-menu-toggle]').click();
 			const drawer = page.locator('[data-portal-sidebar]');
 			await expect(tab(page, 'documents')).toBeVisible();
+			// The drawer slides in, so wait until it has stopped before measuring it.
+			await expect.poll(async () => (await drawer.boundingBox())!.x).toBeGreaterThanOrEqual(0);
 			const box = (await drawer.boundingBox())!;
 			expect(box.x).toBeGreaterThanOrEqual(0);
 			expect(box.width).toBeLessThanOrEqual(Math.min(width * 0.86, 320) + 1);
