@@ -57,7 +57,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 					aria-labelledby={`package-tab-${category}`}
 					data-package-panel={category}
 					hidden={category !== 'offline'}
-					class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 laptop:grid-cols-3 laptop:gap-6.5"
+					class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:col-span-2 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:w-[calc((100%-1.5rem)/2)] md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:justify-self-center laptop:grid-cols-3 laptop:gap-6.5"
 				>
 			{
 				plansByCategory(ALL_PLANS, category).map((plan) => {
@@ -68,11 +68,11 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 							class:list={[
 								'flex flex-col rounded-[1.75rem] p-6 xs:rounded-4xl xs:p-7 laptop:rounded-[2.375rem] laptop:p-7.5',
 								plan.featured
-									? 'bg-feature text-surface shadow-[0_18px_40px_rgb(20_20_20/0.18)] md:max-[1019px]:order-first md:max-[1019px]:col-span-2 md:max-[1019px]:grid md:max-[1019px]:grid-cols-2 md:max-[1019px]:gap-x-14 md:max-[1019px]:p-8'
+									? 'bg-feature text-surface shadow-[0_18px_40px_rgb(20_20_20/0.18)]'
 									: 'border border-brand-soft bg-surface text-ink',
 							]}
 						>
-							<div class:list={[plan.featured && 'md:max-[1019px]:col-start-1 md:max-[1019px]:row-start-1']}>
+							<div>
 								<h3
 									class:list={[
 										'm-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]',
@@ -85,7 +85,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 								{plan.duration ? <p data-fee-duration class:list={['mt-2 mb-0 font-body text-sm', plan.featured ? 'text-surface/80' : 'text-muted']}>{plan.duration}</p> : null}
 							</div>
 
-							<p class:list={['mt-5 mb-0 flex items-baseline gap-1', plan.featured && 'md:max-[1019px]:col-start-1 md:max-[1019px]:row-start-2']}>
+							<p class="mt-5 mb-0 flex items-baseline gap-1">
 								<span
 									data-fee-currency
 									class:list={[
@@ -118,13 +118,13 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 							<p
 								class:list={[
 									'mt-8 mb-5 font-body text-[clamp(1.25rem,1.6vw,1.5rem)] font-normal leading-snug',
-									plan.featured ? 'text-surface md:max-[1019px]:col-start-2 md:max-[1019px]:row-start-1 md:max-[1019px]:mt-0' : 'text-ink',
+									plan.featured ? 'text-surface' : 'text-ink',
 								]}
 							>
 								{plan.includesLabel}
 							</p>
 
-							<ul class:list={['m-0 flex flex-1 list-none flex-col gap-3.5 p-0', plan.featured && 'md:max-[1019px]:col-start-2 md:max-[1019px]:row-start-2 md:max-[1019px]:row-span-2']}>
+							<ul class="m-0 flex flex-1 list-none flex-col gap-3.5 p-0">
 								{plan.features.map((feature) => (
 									<li class="flex items-center gap-4">
 										<svg
@@ -162,7 +162,6 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 								href={plan.cta.href}
 								class:list={[
 									'group mt-8 inline-flex w-full items-center justify-between gap-3 rounded-xl border p-1.5 pl-5 no-underline transition xs:pl-6',
-									plan.featured && 'md:max-[1019px]:col-start-1 md:max-[1019px]:row-start-3 md:max-[1019px]:self-end',
 									plan.featured
 										? 'border-white/80 bg-transparent text-surface hover:bg-white/10'
 										: 'border-brand-soft bg-transparent text-ink hover:bg-white/50',

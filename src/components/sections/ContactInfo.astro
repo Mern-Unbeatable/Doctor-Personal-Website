@@ -48,9 +48,9 @@ const ui = getUi(Astro);
 
 				<div
 					data-contact-details
-					class="rounded-3xl bg-feature px-6 py-7 text-white xs:rounded-[1.75rem] laptop:px-12 laptop:py-8"
+					class="rounded-3xl bg-feature px-6 py-7 text-white xs:rounded-[1.75rem] laptop:px-12 laptop:py-8 laptop:max-[1279px]:px-6!"
 				>
-					<div class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 laptop:gap-5">
+					<div class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-3 min-[480px]:gap-4 laptop:gap-5 laptop:max-[1279px]:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1.2fr)]! laptop:max-[1279px]:gap-3!">
 						<div>
 							<h3 data-contact-info-heading class={infoHeadingClass}>
 								{CONTACT_HOURS.title}
