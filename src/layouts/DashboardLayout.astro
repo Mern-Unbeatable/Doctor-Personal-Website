@@ -16,10 +16,14 @@ interface Props {
 const { title, fit = false, lock = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const user = Astro.locals.user;
+const isCompounder = user?.role === 'compounder';
 const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 ---
 
 <PrivateLayout title={title}>
+	{!isCompounder && <link slot="head" rel="preload" as="image" href={DASHBOARD_DOCTOR.avatar} fetchpriority="high" />}
+	<!-- Wait to paint until the whole page up to its end is here, so the menu and the list never show half drawn (and then jump). -->
+	<link slot="head" rel="expect" href="#page-end" blocking="render" />
 	<!-- Apply the remembered sidebar state before first paint so it never flashes open. -->
 	<script is:inline slot="head">
 		try {
@@ -58,6 +62,8 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 			</main>
 		</div>
 	</div>
+
+	<span id="page-end" hidden></span>
 
 	<!-- Phone menu: slides in from the left over the page, with the page dimmed behind it. -->
 	<dialog

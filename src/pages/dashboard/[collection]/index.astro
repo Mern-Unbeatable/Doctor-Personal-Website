@@ -11,6 +11,7 @@ import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import SendDocument from '../../../components/dashboard/SendDocument.svelte';
 import { isPortalPatient } from '../../../lib/portal/patient';
+import { PAGE_SIZE } from '../../../lib/dashboard/pagination';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
 export const prerender = false;
@@ -30,6 +31,7 @@ const canDelete = serverEditing && allow('DELETE', true);
 // Only the patient records can be taken out as a PDF, by anyone who may look at them.
 // These lists have the most columns: they stay cards until 1280px, because their table does not fit before that.
 const CARDS_UNTIL_WIDE = ['patients', 'fees', 'videos'];
+// Only the first page is drawn on the server, so the list never grows or shrinks when the script starts.
 const canExport = config?.name === 'patients';
 // The doctor can send a document (a prescription, a report) to the connected patient, from that patient's row.
 const canSendDocument = config?.name === 'patients' && user?.role !== 'compounder';
@@ -135,7 +137,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 									</tr>
 								</thead>
 								<tbody role="rowgroup" data-record-list class="grid scroll-mt-24 gap-4 sm:grid-cols-2 tbl:table-row-group">
-									{items.map((item) => {
+									{items.map((item, index) => {
 										const name = strongColumn?.value(item) ?? item.id;
 										const publicPath = config.publicPath?.(item);
 							const hasChat = canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? ''));
@@ -143,6 +145,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 											<tr
 												role="row"
 												data-filter-row
+	hidden={index >= PAGE_SIZE}
 												data-record-row
 												data-record-id={item.id}
 												data-status={config.filter?.of(item) ?? 'all'}
@@ -253,8 +256,8 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 							</table>
 						</div>
 						<p data-filter-empty class="m-0 hidden py-6 text-center text-sm text-muted">Nothing matches your search.</p>
-						<div class="flex flex-wrap items-center justify-between gap-3">
-							<p data-filter-count class="m-0 text-sm text-muted" />
+						<div class:list={['flex flex-wrap items-center justify-between gap-3', items.length > PAGE_SIZE && 'min-h-9']}>
+							<p data-filter-count class="m-0 text-sm text-muted">{items.length > PAGE_SIZE ? `Showing 1 - ${PAGE_SIZE} of ${items.length}` : ''}</p>
 							<nav data-pager hidden aria-label="Pagination">
 								<div data-pager-buttons class="flex flex-wrap items-center gap-1.5" />
 							</nav>

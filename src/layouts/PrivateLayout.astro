@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
 
 interface Props {
 	title: string;
@@ -17,6 +18,8 @@ const { title, lang = 'en' } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<!-- The main font is asked for with the page itself, so the text never shows in another font first and then jumps. -->
+		<link rel="preload" as="font" type="font/woff2" href={figtreeLatin} crossorigin />
 		<title>{title}</title>
 		<slot name="head" />
 	</head>
