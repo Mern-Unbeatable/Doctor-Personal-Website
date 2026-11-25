@@ -118,31 +118,31 @@
 		</div>
 
 		<div class="min-w-0 overflow-x-auto">
-			<table data-finance-table class="w-full min-w-120 border-collapse text-left font-body text-sm text-ink">
+			<table data-finance-table class="w-full border-collapse sm:min-w-120 text-left font-body text-sm text-ink">
 				<thead>
-					<tr class="text-xs uppercase tracking-wider text-muted">
-						<th scope="col" class="px-3 py-2 font-medium">Chamber</th>
-						<th scope="col" class="px-3 py-2 text-right font-medium">Consultations</th>
-						<th scope="col" class="px-3 py-2 text-right font-medium">Income</th>
-						<th scope="col" class="px-3 py-2 font-medium">Reporting period</th>
+					<tr class="text-[0.68rem] uppercase tracking-normal text-muted sm:text-xs sm:tracking-wider">
+						<th scope="col" class="px-2 py-2 font-medium sm:px-3">Chamber</th>
+						<th scope="col" class="px-2 py-2 text-right font-medium sm:px-3">Consultations</th>
+						<th scope="col" class="px-2 py-2 text-right font-medium sm:px-3">Income</th>
+						<th scope="col" class="hidden px-3 py-2 font-medium sm:table-cell">Reporting period</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each rows as row (row.id)}
 						<tr data-finance-row data-source={row.id} class="border-t border-line/60">
-							<th scope="row" class="px-3 py-3 font-medium">{row.name}</th>
-							<td data-finance-consultations class="px-3 py-3 text-right">{numbers.format(row.consultations)}</td>
-							<td data-finance-income class="px-3 py-3 text-right">{money(row.income)}</td>
-							<td data-finance-period class="px-3 py-3 text-muted">{periodText}</td>
+							<th scope="row" class="px-2 py-3 font-medium sm:px-3">{row.name}</th>
+							<td data-finance-consultations class="px-2 py-3 text-right sm:px-3">{numbers.format(row.consultations)}</td>
+							<td data-finance-income class="px-2 py-3 text-right sm:px-3">{money(row.income)}</td>
+							<td data-finance-period class="hidden px-3 py-3 text-muted sm:table-cell">{periodText}</td>
 						</tr>
 					{/each}
 				</tbody>
 				<tfoot>
 					<tr data-finance-total class="border-t-2 border-line font-semibold">
-						<th scope="row" class="px-3 py-3">{chamber === 'all' ? 'All chambers' : 'Total'}</th>
-						<td data-finance-consultations class="px-3 py-3 text-right">{numbers.format(total.consultations)}</td>
-						<td data-finance-income class="px-3 py-3 text-right">{money(total.income)}</td>
-						<td class="px-3 py-3 text-muted">{periodText}</td>
+						<th scope="row" class="px-2 py-3 sm:px-3">{chamber === 'all' ? 'All chambers' : 'Total'}</th>
+						<td data-finance-consultations class="px-2 py-3 text-right sm:px-3">{numbers.format(total.consultations)}</td>
+						<td data-finance-income class="px-2 py-3 text-right sm:px-3">{money(total.income)}</td>
+						<td class="hidden px-3 py-3 text-muted sm:table-cell">{periodText}</td>
 					</tr>
 				</tfoot>
 			</table>
