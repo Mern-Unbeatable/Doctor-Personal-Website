@@ -106,6 +106,29 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 			))
 		}
 	</nav>
+	<!-- Each page is a new document: put the sidebar menu back where it was scrolled to before the first paint, so it never jumps. -->
+	<script is:inline>
+		(function () {
+			var nav = document.currentScript && document.currentScript.previousElementSibling;
+			if (!nav || !nav.closest('[data-dashboard-sidebar]')) return;
+			var KEY = 'dr-nav-scroll';
+			var saved = null;
+			try {
+				saved = sessionStorage.getItem(KEY);
+			} catch (e) {}
+			if (saved !== null) {
+				nav.scrollTop = Number(saved) || 0;
+			} else {
+				var current = nav.querySelector('[aria-current="page"]');
+				if (current) current.scrollIntoView({ block: 'nearest' });
+			}
+			nav.addEventListener('scroll', function () {
+				try {
+					sessionStorage.setItem(KEY, String(nav.scrollTop));
+				} catch (e) {}
+			}, { passive: true });
+		})();
+	</script>
 
 	<form method="post" action="/logout">
 		<button

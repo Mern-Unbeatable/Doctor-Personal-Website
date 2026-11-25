@@ -571,13 +571,7 @@ const NAV_SCROLL_KEY = 'dr-nav-scroll';
 function initNavScroll(): void {
 	const nav = document.querySelector<HTMLElement>('[data-dashboard-sidebar] [data-dashboard-nav]');
 	if (!nav) return;
-	try {
-		const saved = Number(sessionStorage.getItem(NAV_SCROLL_KEY));
-		if (saved > 0) nav.scrollTop = saved;
-	} catch {
-		/* ignore */
-	}
-	nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+	// The menu already put itself back where it was before the first paint (see DashboardNav); only remember it here.
 	nav.addEventListener('scroll', () => {
 		try {
 			sessionStorage.setItem(NAV_SCROLL_KEY, String(nav.scrollTop));

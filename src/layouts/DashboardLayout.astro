@@ -151,25 +151,9 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	}
 
 	/*
-	 * Page changes: the sidebar stays put (it is its own transition layer and never animates), only the
-	 * content area fades. Browsers without cross-page view transitions simply load the next page.
+	 * No cross-page view transition on purpose: it held the old page on screen and swallowed the first click
+	 * after every page change. A plain page load is faster, and the menu scroll is restored before first paint.
 	 */
-	@view-transition {
-		navigation: auto;
-	}
-	[data-dashboard-sidebar] {
-		view-transition-name: dashboard-sidebar;
-	}
-	::view-transition-group(dashboard-sidebar),
-	::view-transition-old(dashboard-sidebar),
-	::view-transition-new(dashboard-sidebar) {
-		animation: none;
-		mix-blend-mode: normal;
-	}
-	::view-transition-old(root),
-	::view-transition-new(root) {
-		animation-duration: 0.14s;
-	}
 
 	/*
 	 * A locked page (Messages) is exactly the window tall, on every screen. The heading stays, and the chats and the
