@@ -236,6 +236,49 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	}
 
 	/*
+	 * The phone menu has no scrollbar either. Instead the list fades out at the edge where there is more to
+	 * scroll to: the bottom at the start, both edges in the middle, the top at the end. A menu that fits shows no fade.
+	 */
+	@property --nav-fade-top {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+	@property --nav-fade-bottom {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+	@keyframes nav-edge-fade {
+		0% {
+			--nav-fade-top: 0px;
+			--nav-fade-bottom: 2rem;
+		}
+		10%,
+		90% {
+			--nav-fade-top: 2rem;
+			--nav-fade-bottom: 2rem;
+		}
+		100% {
+			--nav-fade-top: 2rem;
+			--nav-fade-bottom: 0px;
+		}
+	}
+	[data-mobile-drawer] [data-dashboard-nav] {
+		scrollbar-width: none;
+	}
+	[data-mobile-drawer] [data-dashboard-nav]::-webkit-scrollbar {
+		display: none;
+	}
+	@supports (animation-timeline: scroll()) {
+		[data-mobile-drawer] [data-dashboard-nav] {
+			mask-image: linear-gradient(to bottom, transparent 0, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent 100%);
+			animation: nav-edge-fade linear both;
+			animation-timeline: scroll(self block);
+		}
+	}
+
+	/*
 	 * Big enough screens: the overview fits the window exactly, so the page never scrolls.
 	 * Long lists scroll inside their own card instead. Smaller windows scroll normally.
 	 */
