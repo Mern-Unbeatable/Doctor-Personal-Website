@@ -111,16 +111,16 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 							) : null}
 						</div>
 					) : (
-					<div data-filter class="flex flex-col gap-5">
+					<div data-filter data-cards-early={config.name === 'patients' ? '' : undefined} class="flex flex-col gap-5">
 						<FilterBar tabs={tabs} searchLabel={`Search ${config.label.toLowerCase()}`} placeholder={`Search ${config.label.toLowerCase()}`} dropdown={config.name === 'appointments'} />
 						<!--
 							One table, two looks. On a tablet or phone (under 1020px) every row becomes a card and the
 							headings are read by screen readers only; from 1020px up it is an ordinary table.
 							The roles keep it a table for assistive technology while it is laid out as cards.
 						-->
-						<div class="relative laptop:overflow-x-auto">
-							<table role="table" class="block w-full laptop:table laptop:min-w-160top:border-collapse laptop:text-left laptop:text-sm">
-								<thead role="rowgroup" class="sr-only laptop:not-sr-only laptop:table-header-group">
+						<div class="relative tbl:overflow-x-auto">
+							<table role="table" class="block w-full tbl:table tbl:min-w-160top:border-collapse tbl:text-left tbl:text-sm">
+								<thead role="rowgroup" class="sr-only tbl:not-sr-only tbl:table-header-group">
 									<tr role="row">
 										{columns.map((column) => (
 											<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">
@@ -132,10 +132,11 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 										</th>
 									</tr>
 								</thead>
-								<tbody role="rowgroup" data-record-list class="grid scroll-mt-24 gap-4 sm:grid-cols-2 laptop:table-row-group">
+								<tbody role="rowgroup" data-record-list class="grid scroll-mt-24 gap-4 sm:grid-cols-2 tbl:table-row-group">
 									{items.map((item) => {
 										const name = strongColumn?.value(item) ?? item.id;
 										const publicPath = config.publicPath?.(item);
+							const hasChat = canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? ''));
 										return (
 											<tr
 												role="row"
@@ -145,16 +146,16 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 												data-status={config.filter?.of(item) ?? 'all'}
 												data-group={config.reorder ? groupOf(item) : undefined}
 												data-text={config.searchText(item).toLowerCase()}
-												class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-5 laptop:table-row laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:p-0"
+												class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-5 tbl:table-row tbl:rounded-none tbl:border-0 tbl:bg-transparent tbl:p-0"
 											>
 												{columns.map((column) =>
 													column.kind === 'thumb' ? (
-														<td role="cell" class="col-start-1 row-start-1 laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
-															<img src={column.value(item)} alt="" width="56" height="56" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover laptop:size-10 laptop:rounded-lg" />
+														<td role="cell" class="col-start-1 row-start-1 tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle">
+															<img src={column.value(item)} alt="" width="56" height="56" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover tbl:size-10 tbl:rounded-lg" />
 														</td>
 													) : column === strongColumn ? (
-														<td role="cell" class:list={[thumbColumn ? 'col-start-2 row-start-1 self-center' : 'col-span-2', 'min-w-0 laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle']}>
-															<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink laptop:font-body laptop:text-sm laptop:leading-normal">{name}</span>
+														<td role="cell" class:list={[thumbColumn ? 'col-start-2 row-start-1 self-center' : 'col-span-2', 'min-w-0 tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle']}>
+															<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink tbl:font-body tbl:text-sm tbl:leading-normal">{name}</span>
 															{hasBangla(item) ? (
 																<span data-bangla-badge lang="bn" title="This record has a Bangla version" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-brand">
 																	বাংলা
@@ -162,52 +163,52 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 															) : null}
 														</td>
 													) : column.kind === 'badge' ? (
-														<td role="cell" data-label={column.label} class="order-1 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 before:text-sm before:text-muted before:content-[attr(data-label)] laptop:before:content-none laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
+														<td role="cell" data-label={column.label} class="order-1 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 before:text-sm before:text-muted before:content-[attr(data-label)] tbl:before:content-none tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle">
 															<span class="justify-self-start">
 																<StatusBadge tone={column.tone?.(item) ?? 'published'} label={column.value(item)} />
 															</span>
 														</td>
 													) : (
-														<td role="cell" data-label={column.label} class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] laptop:before:content-none laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
+														<td role="cell" data-label={column.label} class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:before:content-none tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle">
 															<span class="line-clamp-3 min-w-0 wrap-break-word text-ink">{column.value(item)}</span>
 														</td>
 													),
 												)}
-												<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 laptop:mt-0 laptop:whitespace-nowrap laptop:border-t-0 laptop:text-right laptop:table-cell laptop:border-b laptop:border-line/60 laptop:px-3 laptop:py-3 laptop:align-middle">
+												<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 tbl:mt-0 tbl:whitespace-nowrap tbl:border-t-0 tbl:text-right tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle">
 													{publicPath ? (
 														<a
 															href={publicPath}
 															target="_blank"
 															rel="noopener"
 															aria-label={`View ${name} on the website`}
-															class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 laptop:mr-1 laptop:size-8 laptop:justify-center laptop:p-0"
+															class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 tbl:mr-1 tbl:size-8 tbl:justify-center tbl:p-0"
 														>
 															<DashboardIcon name="external" class="size-4" />
-															<span class="laptop:sr-only">View</span>
+															<span class="tbl:sr-only">View</span>
 														</a>
 													) : (
 														<span />
 													)}
 													{canChange || canDelete ? (
-														<span class="inline-flex items-center gap-2">
+														<span class:list={[hasChat ? 'grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 tbl:inline-flex tbl:w-auto tbl:items-center' : 'inline-flex items-center gap-2']}>
 														{canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? '')) ? (
-							<a href={`/dashboard/messages?patient=${encodeURIComponent(String((item as { phone?: string }).phone ?? ''))}`} data-open-chat title="Chat" aria-label={`Chat with ${name}`} class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 laptop:size-8 laptop:justify-center laptop:border-transparent laptop:p-0">
+							<a href={`/dashboard/messages?patient=${encodeURIComponent(String((item as { phone?: string }).phone ?? ''))}`} data-open-chat title="Chat" aria-label={`Chat with ${name}`} class="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 tbl:col-auto tbl:row-auto tbl:size-8 tbl:border-transparent tbl:p-0">
 								<DashboardIcon name="chat" class="size-4" />
-								<span class="laptop:sr-only">Chat</span>
+								<span class="tbl:sr-only">Chat</span>
 							</a>
 						) : null}
 						{canSendDocument && isPortalPatient(String((item as { phone?: string }).phone ?? '')) ? (
-															<button type="button" data-send-document data-id={item.id} data-name={name} title="Send document" aria-label={`Send a document to ${name}`} class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand transition hover:bg-mist/60 laptop:size-8 laptop:cursor-pointer laptop:justify-center laptop:border-transparent laptop:p-0">
+															<button type="button" data-send-document data-id={item.id} data-name={name} title="Send document" aria-label={`Send a document to ${name}`} class="col-span-3 row-start-2 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand transition hover:bg-mist/60 tbl:col-auto tbl:row-auto tbl:size-8 tbl:cursor-pointer tbl:border-transparent tbl:p-0">
 																<DashboardIcon name="upload" class="size-4" />
-																<span class="laptop:sr-only">Send document</span>
+																<span class="tbl:sr-only">Send document</span>
 															</button>
 														) : null}
 															{config.reorder && canChange ? (
 																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
-																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
+																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
 																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
 																	</button>
-																	<button type="button" data-reorder="down" data-collection={config.name} data-id={item.id} title="Move down" aria-label={`Move ${name} down`} disabled={lastOfGroup.get(groupOf(item)) === item.id} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent laptop:size-8 laptop:border-transparent">
+																	<button type="button" data-reorder="down" data-collection={config.name} data-id={item.id} title="Move down" aria-label={`Move ${name} down`} disabled={lastOfGroup.get(groupOf(item)) === item.id} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
 																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 																	</button>
 																</span>
@@ -218,10 +219,10 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 																data-edit
 																title="Edit"
 																aria-label={`Edit ${name}`}
-																class="inline-flex items-center gap-1.5 rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 laptop:size-8 laptop:justify-center laptop:border-transparent laptop:p-0"
+																class:list={['inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-card-border bg-transparent px-3 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 tbl:size-8 tbl:justify-center tbl:border-transparent tbl:p-0', hasChat && 'col-start-2 row-start-1 justify-center tbl:col-auto tbl:row-auto']}
 															>
 																<DashboardIcon name="edit" class="size-4" />
-																<span class="laptop:sr-only">Edit</span>
+																<span class="tbl:sr-only">Edit</span>
 															</a>
 															) : null}
 															{canDelete ? (
@@ -235,7 +236,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON
 																data-public={config.group === 'website' ? 'true' : 'false'}
 																title="Delete"
 																aria-label={`Delete ${name}`}
-																class="grid size-9 cursor-pointer place-items-center rounded-lg border border-red-200 bg-transparent text-red-600 transition hover:bg-red-50 laptop:size-8 laptop:border-transparent"
+																class:list={['grid size-9 cursor-pointer place-items-center rounded-lg border border-red-200 bg-transparent text-red-600 transition hover:bg-red-50 tbl:size-8 tbl:border-transparent', hasChat && 'col-start-3 row-start-1 tbl:col-auto tbl:row-auto']}
 															>
 																<DashboardIcon name="trash" class="size-4" />
 															</button>

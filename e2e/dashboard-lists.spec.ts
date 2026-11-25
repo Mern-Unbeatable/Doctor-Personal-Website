@@ -89,6 +89,12 @@ test.describe('laptop and desktop: a normal table, as before', () => {
 			await signIn(page);
 			for (const name of LISTS) {
 				await openList(page, name);
+				// The patients table has the most columns, so it stays cards until 1280px (it does not fit before that).
+				if (name === 'patients' && width < 1280) {
+					expect(await display(page, '[data-record-row]'), name + ' cards').not.toBe('table-row');
+					expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), name + ' sideways').toBe(false);
+					continue;
+				}
 				expect(await display(page, '#main table'), name + ' table').toBe('table');
 				expect(await display(page, '[data-record-row]'), name + ' row').toBe('table-row');
 				await expect(page.locator('#main thead th').first(), name + ' heading').toBeVisible();

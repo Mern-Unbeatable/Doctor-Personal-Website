@@ -63,6 +63,23 @@
 	--color-line: rgb(20 20 20 / 0.12);
 }
 
+/*
+ * tbl: = "the list is a table". Lists are cards under 1020px and a table from there, but a list with many columns
+ * (the patients) marked data-cards-early on a parent keeps its cards until 1280px, because its table needs the room.
+ */
+@custom-variant tbl {
+	&:where(:not([data-cards-early] *)) {
+		@media (min-width: 63.75rem) {
+			@slot;
+		}
+	}
+	&:where([data-cards-early] *) {
+		@media (min-width: 80rem) {
+			@slot;
+		}
+	}
+}
+
 /* Hero backdrop layers (stacked, decorative). */
 @utility bg-hero-glow {
 	background-image: radial-gradient(ellipse 78% 70% at 50% 42%,rgb(255 255 255/0.42) 0%,rgb(192 212 214/0.55) 45%,#C0D4D6 78%,#B5C9CC 100%);
