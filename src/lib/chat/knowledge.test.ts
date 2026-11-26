@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { buildSystemPrompt, cleanConversation, compact, MAX_MESSAGE_CHARS, MAX_TURNS, PUBLIC_COLLECTIONS } from './knowledge';
-import { CHAT_BN, CHAT_EN, whatsappLink } from './text';
+import { ADMIN_CHAT, WHATSAPP_BN, WHATSAPP_EN, whatsappLink } from './text';
 
 describe('what the assistant may read', () => {
 	test('only public website collections, never patients, appointments or income', () => {
@@ -12,10 +12,11 @@ describe('what the assistant may read', () => {
 		expect(out).toEqual({ name: 'Clinic', body: `${'a'.repeat(600)}…`, schedule: { days: ['Sunday', 'Monday'] } });
 	});
 
-	test('the prompt carries the safety rules and the site content', () => {
-		const prompt = buildSystemPrompt({ doctorName: 'Dr. Thomas', whatsapp: '+8801680092066', content: { fees: [{ name: 'Basic', price: '$70' }] } });
-		expect(prompt).toContain('Never diagnose');
-		expect(prompt).toContain('emergency');
+	test('the prompt speaks to the doctor, keeps the ground rules and carries the site content', () => {
+		const prompt = buildSystemPrompt({ doctorName: 'Dr. Thomas', content: { fees: [{ name: 'Basic', price: '$70' }] } });
+		expect(prompt).toContain('not with a patient');
+		expect(prompt).toContain('Never invent prices');
+		expect(prompt).toContain('cannot see patients');
 		expect(prompt).toContain('<fees>');
 		expect(prompt).toContain('$70');
 		expect(prompt).not.toContain('<patients>');
@@ -53,14 +54,16 @@ describe('the chat the browser sends', () => {
 });
 
 describe('words and links', () => {
-	test('both languages have the same keys', () => {
-		expect(Object.keys(CHAT_BN).sort()).toEqual(Object.keys(CHAT_EN).sort());
-		expect(Object.keys(CHAT_BN.errors).sort()).toEqual(Object.keys(CHAT_EN.errors).sort());
-		expect(Object.keys(CHAT_BN.pages).sort()).toEqual(Object.keys(CHAT_EN.pages).sort());
+	test('the WhatsApp words exist in both languages', () => {
+		expect(Object.keys(WHATSAPP_BN).sort()).toEqual(Object.keys(WHATSAPP_EN).sort());
+	});
+
+	test('the suggestions are tasks for the doctor, not patient questions', () => {
+		for (const suggestion of ADMIN_CHAT.suggestions) expect(suggestion).not.toMatch(/how do I book|what are the consultation fees/i);
 	});
 
 	test('no dashes in the visitor-facing text', () => {
-		for (const text of [CHAT_EN, CHAT_BN]) expect(JSON.stringify(text)).not.toMatch(/[–—]/);
+		for (const text of [ADMIN_CHAT, WHATSAPP_EN, WHATSAPP_BN]) expect(JSON.stringify(text)).not.toMatch(/[–—]/);
 	});
 
 	test('the WhatsApp link opens a chat with the doctor and a ready message', () => {

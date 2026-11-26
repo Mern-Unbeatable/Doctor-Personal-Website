@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
 import { createRateLimiter } from '../../../lib/auth/session';
-import { FIXED_NUMBERS } from '../../../lib/auth/fixed-numbers';
 import { buildSystemPrompt, cleanConversation, PUBLIC_COLLECTIONS, type PublicCollection } from '../../../lib/chat/knowledge';
 import { readFresh } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
@@ -35,7 +34,7 @@ async function systemPrompt(): Promise<string> {
 			/* a collection that cannot be read is simply left out */
 		}
 	}
-	const prompt = buildSystemPrompt({ doctorName: SITE_BRAND, whatsapp: FIXED_NUMBERS.doctor, content });
+	const prompt = buildSystemPrompt({ doctorName: SITE_BRAND, content });
 	cached = { at: Date.now(), prompt };
 	return prompt;
 }
@@ -69,11 +68,11 @@ export const POST: APIRoute = async ({ request, clientAddress, locals }) => {
 		client ??= new Anthropic({ apiKey, timeout: 30_000, maxRetries: 1 });
 		const response = await client.beta.messages.create({
 			model: MODEL,
-			max_tokens: 2048,
+			max_tokens: 4096,
 			betas: ['server-side-fallback-2026-07-01'],
 			// If the model declines, the API retries the same request on a fallback model by itself.
 			fallbacks: 'default',
-			// A chat answer about clinic details does not need deep thinking: low effort keeps it quick and cheap.
+			// Site questions and short drafts do not need deep thinking: low effort keeps replies quick and cheap.
 			output_config: { effort: 'low' },
 			system: [{ type: 'text', text: await systemPrompt(), cache_control: { type: 'ephemeral' } }],
 			messages,

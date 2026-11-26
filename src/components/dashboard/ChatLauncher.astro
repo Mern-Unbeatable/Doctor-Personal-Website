@@ -4,10 +4,10 @@
  * Shown to the doctor only (DashboardLayout decides); the API checks it again.
  */
 import ChatPanel from './ChatPanel.svelte';
-import { CHAT_EN, whatsappLink } from '../../lib/chat/text';
+import { ADMIN_CHAT } from '../../lib/chat/text';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
 
-const text = CHAT_EN;
+const text = ADMIN_CHAT;
 ---
 
 <button
@@ -26,7 +26,7 @@ const text = CHAT_EN;
 	</svg>
 </button>
 
-<ChatPanel client:idle text={text} pathPrefix="" whatsappHref={whatsappLink(text.whatsappMessage)} avatar={DASHBOARD_DOCTOR.avatar} />
+<ChatPanel client:idle text={text} pathPrefix="" avatar={DASHBOARD_DOCTOR.avatar} />
 
 <style is:global>
 	/* The button shows a chat bubble, and a cross while the chat is open. */
@@ -55,6 +55,30 @@ const text = CHAT_EN;
 	@media (max-width: 79.99rem) {
 		html:has([data-lock]):not([data-chat-open]) [data-chat-launcher] {
 			display: none;
+		}
+	}
+	/*
+	 * Room under each page, so the last thing on it (a Save button, the end of a list) can always be scrolled clear of
+	 * the chat button. The overview and Messages fit the window and are left alone.
+	 */
+	html:has([data-chat-launcher]) [data-dashboard-main]:not([data-fit] *):not([data-lock] *) {
+		padding-bottom: 6.5rem;
+	}
+	/*
+	 * A form's floating Cancel / Save bar rides just above the chat button instead of under it
+	 * (the button's bottom gap + its 3.5rem size + 0.75rem space).
+	 */
+	html:has([data-chat-launcher]) [data-form-actions] {
+		bottom: 5.25rem;
+	}
+	@media (min-width: 23.4375rem) {
+		html:has([data-chat-launcher]) [data-form-actions] {
+			bottom: 5.5rem;
+		}
+	}
+	@media (min-width: 63.75rem) {
+		html:has([data-chat-launcher]) [data-form-actions] {
+			bottom: 6rem;
 		}
 	}
 	/* Messages tucked in the corner move up so the chat button never covers them. */

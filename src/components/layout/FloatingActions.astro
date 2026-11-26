@@ -5,25 +5,25 @@
  */
 import BackToTop from './BackToTop.astro';
 import { getLocale } from '../../lib/i18n/locale';
-import { chatText, whatsappLink } from '../../lib/chat/text';
+import { whatsappLink, whatsappText } from '../../lib/chat/text';
 
 interface Props {
 	withBackToTop?: boolean;
 }
 
 const { withBackToTop = true } = Astro.props;
-const text = chatText(getLocale(Astro));
+const text = whatsappText(getLocale(Astro));
 ---
 
 {withBackToTop ? <BackToTop /> : null}
 
 <a
-	href={whatsappLink(text.whatsappMessage)}
+	href={whatsappLink(text.message)}
 	target="_blank"
 	rel="noopener noreferrer"
 	data-fab-whatsapp
-	aria-label={text.whatsappLabel}
-	title={text.whatsappLabel}
+	aria-label={text.label}
+	title={text.label}
 	class="group fixed right-4 bottom-4 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-surface no-underline shadow-[0_10px_28px_rgb(20_120_60/0.3)] transition duration-300 hover:scale-105 hover:shadow-[0_14px_34px_rgb(20_120_60/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-[#25D366] motion-reduce:hover:scale-100 xs:right-5 xs:bottom-5 laptop:right-7 laptop:bottom-7"
 >
 	<svg viewBox="0 0 24 24" class="size-7" fill="none" aria-hidden="true">
@@ -39,6 +39,6 @@ const text = chatText(getLocale(Astro));
 		aria-hidden="true"
 		class="pointer-events-none absolute right-[calc(100%+0.75rem)] top-1/2 -translate-y-1/2 translate-x-1 rounded-full bg-surface px-3.5 py-1.5 font-body text-sm font-medium whitespace-nowrap text-ink opacity-0 shadow-[0_6px_20px_rgb(20_40_45/0.14)] transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
 	>
-		{text.whatsappLabel}
+		{text.label}
 	</span>
 </a>

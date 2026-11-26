@@ -7,13 +7,12 @@
 		text: ChatText;
 		/** '' on English pages, '/bn' on Bangla pages, so links in answers stay in the same language. */
 		pathPrefix: string;
-		whatsappHref: string;
 		avatar: string;
 		/** Where the questions go. */
 		endpoint?: string;
 	}
 
-	let { text, pathPrefix, whatsappHref, avatar, endpoint = '/api/admin/chat' }: Props = $props();
+	let { text, pathPrefix, avatar, endpoint = '/api/admin/chat' }: Props = $props();
 
 	type Turn = { role: 'user' | 'assistant'; content: string };
 	type ErrorKey = keyof ChatText['errors'];
@@ -183,7 +182,7 @@
 	<div bind:this={list} data-chat-log aria-live="polite" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-mist/30 px-4 py-4">
 		<p class="m-0 max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-3.5 py-2.5 text-[0.92rem] leading-relaxed shadow-[0_1px_2px_rgb(20_40_45/0.06)]">{text.welcome}</p>
 
-		{#if turns.length === 0}
+		{#if open && turns.length === 0}
 			<div class="flex flex-col items-start gap-2 pt-1">
 				{#each text.suggestions as suggestion (suggestion)}
 					<button type="button" data-chat-suggestion onclick={() => send(suggestion)} class="cursor-pointer rounded-full border border-brand/30 bg-surface px-3.5 py-1.5 text-left font-body text-sm text-brand transition hover:border-brand hover:bg-brand hover:text-surface">
@@ -212,7 +211,6 @@
 		{#if error}
 			<p data-chat-error role="alert" class="m-0 self-stretch rounded-xl border border-[#e8b4b4] bg-[#fdf1f1] px-3.5 py-2.5 text-sm text-[#8a2c2c]">
 				{text.errors[error]}
-				<a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="ml-1 font-medium text-[#8a2c2c] underline underline-offset-2">{text.whatsapp}</a>
 			</p>
 		{/if}
 	</div>

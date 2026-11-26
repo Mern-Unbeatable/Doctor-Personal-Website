@@ -83,15 +83,46 @@ test.describe('doctor dashboard', () => {
 		await expect(page.locator('[data-chat-user]')).toHaveText('Fees?');
 	});
 
-	test('without the API key the chat says so and offers WhatsApp', async ({ page }) => {
+	test('without the API key the chat says how to switch it on', async ({ page }) => {
 		test.skip(!!process.env.ANTHROPIC_API_KEY, 'the key is set here, so the real assistant answers');
 		await doctorSignsIn(page);
 		await chatReady(page);
 		await page.locator('[data-chat-launcher]').click();
 		await page.locator('[data-chat-suggestion]').first().click();
-		const error = page.locator('[data-chat-error]');
-		await expect(error).toContainText('not switched on yet');
-		await expect(error.locator('a')).toHaveAttribute('href', /wa\.me/);
+		await expect(page.locator('[data-chat-error]')).toContainText('ANTHROPIC_API_KEY');
+	});
+
+	test('the welcome and the suggestions speak to the doctor', async ({ page }) => {
+		await doctorSignsIn(page);
+		await chatReady(page);
+		await page.locator('[data-chat-launcher]').click();
+		await expect(page.locator('[data-chat-panel]')).toContainText('Hello Dr. Thomas');
+		await expect(page.locator('[data-chat-suggestion]').first()).toHaveText(/Draft a new FAQ answer/);
+	});
+
+	test("a form's floating Cancel / Save bar rides above the chat button", async ({ page }) => {
+		await doctorSignsIn(page);
+		for (const width of WIDTHS) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto('/dashboard/appointments/new');
+			await expect(page.locator('[data-form-actions]')).toHaveAttribute('data-stuck', '');
+			const bar = (await page.locator('[data-form-actions-inner]').boundingBox())!;
+			const chat = (await page.locator('[data-chat-launcher]').boundingBox())!;
+			expect(bar.y + bar.height, `${width}px`).toBeLessThanOrEqual(chat.y - 8);
+		}
+	});
+
+	test('the last thing on a long page can be scrolled clear of the chat button', async ({ page }) => {
+		await doctorSignsIn(page);
+		for (const width of [1440, 1024, 768, 375]) {
+			await page.setViewportSize({ width, height: 760 });
+			await page.goto('/dashboard/about');
+			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+			await page.waitForTimeout(200);
+			const save = (await page.locator('[data-dashboard-main] button[type=submit]').last().boundingBox())!;
+			const chat = (await page.locator('[data-chat-launcher]').boundingBox())!;
+			expect(save.y + save.height, `${width}px`).toBeLessThan(chat.y);
+		}
 	});
 
 	test('a compounder has no chat button and cannot use the chat API', async ({ page }) => {
