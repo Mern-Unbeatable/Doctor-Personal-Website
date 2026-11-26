@@ -201,6 +201,12 @@ test.describe('compounders: permissions', () => {
 		await savePermissions(page);
 		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
 		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
+		// A toast says so, with what the compounder can use now.
+		const toast = page.locator('[data-toast="success"]');
+		await expect(toast).toContainText('Permissions saved');
+		await expect(toast).toContainText('can now use 13 of 14 areas');
+		await toast.getByRole('button', { name: 'Dismiss' }).click();
+		await expect(toast).toHaveCount(0);
 		await openProfile(page);
 		await expect(area(page, 'faq')).not.toBeChecked();
 		await expect(area(page, 'blog')).toBeChecked();

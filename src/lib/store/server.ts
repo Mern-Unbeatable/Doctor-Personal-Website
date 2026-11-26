@@ -1,8 +1,9 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { COLLECTIONS, SEEDS, loadCollection, type Appointment, type IncomeEntry, type Patient } from './collections';
 import { dataDir } from './paths';
 import { seedAppointments, seedPatients } from './private-seeds';
+import { replaceFile } from './replace-file';
 
 /** Server-only file access for the dashboard. Never import this from client code. */
 
@@ -48,7 +49,7 @@ export async function writeCollection(name: string, data: unknown): Promise<void
 	await mkdir(path.dirname(file), { recursive: true });
 	const temp = `${file}.${process.pid}.${Date.now()}.tmp`;
 	await writeFile(temp, `${JSON.stringify(data, null, '\t')}\n`, 'utf8');
-	await rename(temp, file);
+	await replaceFile(temp, file);
 }
 
 // One write at a time per collection, so two quick saves can never overwrite each other.

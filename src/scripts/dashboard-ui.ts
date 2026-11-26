@@ -11,20 +11,89 @@ type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> 
 
 const FLASH_KEY = 'dr-flash';
 
-function toast(message: string, kind: 'success' | 'error' = 'success'): void {
+/** How long a message stays: long enough to read, longer for a problem. Hovering it keeps it open. */
+const TOAST_MS = { success: 4500, error: 7000 } as const;
+const MOST_TOASTS = 3;
+const SVG = 'http://www.w3.org/2000/svg';
+
+function icon(kind: 'success' | 'error'): SVGSVGElement {
+	const svg = document.createElementNS(SVG, 'svg');
+	svg.setAttribute('viewBox', '0 0 24 24');
+	svg.setAttribute('fill', 'none');
+	svg.setAttribute('stroke', 'currentColor');
+	svg.setAttribute('stroke-width', '2.4');
+	svg.setAttribute('stroke-linecap', 'round');
+	svg.setAttribute('stroke-linejoin', 'round');
+	svg.setAttribute('aria-hidden', 'true');
+	svg.setAttribute('class', 'size-4');
+	const path = document.createElementNS(SVG, 'path');
+	path.setAttribute('d', kind === 'error' ? 'M12 7v6M12 17h.01' : 'M5 12.5l4.5 4.5L19 7.5');
+	svg.append(path);
+	return svg;
+}
+
+/**
+ * A small card in the corner: an icon, the message, an optional line under it, a close button and a bar that runs out
+ * when the card goes away. It slides in, pauses while the pointer is on it, and slides out.
+ */
+function toast(message: string, kind: 'success' | 'error' = 'success', detail = ''): void {
 	const region = document.querySelector<HTMLElement>('[data-toast-region]');
 	if (!region) return;
 	const item = document.createElement('div');
 	item.setAttribute('role', kind === 'error' ? 'alert' : 'status');
 	item.dataset.toast = kind;
-	item.className = [
-		'pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-[0_12px_30px_rgb(20_20_20/0.18)]',
-		kind === 'error' ? 'bg-ink text-surface' : 'bg-brand text-surface',
-	].join(' ');
-	item.textContent = message;
+	item.className = 'dash-toast pointer-events-auto relative flex w-[min(23rem,calc(100vw-2rem))] items-start gap-3 overflow-hidden rounded-2xl border border-card-border/40 bg-surface py-3.5 pr-11 pl-3.5 text-left text-ink shadow-[0_18px_45px_rgb(20_40_45/0.2)]';
+
+	const badge = document.createElement('span');
+	badge.className = `grid size-8 shrink-0 place-items-center rounded-full text-surface ${kind === 'error' ? 'bg-[#b42318]' : 'bg-brand'}`;
+	badge.append(icon(kind));
+
+	const words = document.createElement('div');
+	words.className = 'min-w-0 flex-1 pt-0.5';
+	const title = document.createElement('p');
+	title.className = 'm-0 font-body text-sm font-semibold leading-snug text-ink';
+	title.textContent = message;
+	words.append(title);
+	if (detail) {
+		const line = document.createElement('p');
+		line.className = 'm-0 mt-0.5 font-body text-[0.8rem] leading-snug text-muted';
+		line.textContent = detail;
+		words.append(line);
+	}
+
+	const close = document.createElement('button');
+	close.type = 'button';
+	close.setAttribute('aria-label', 'Dismiss');
+	close.className = 'absolute top-2.5 right-2.5 grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-mist/60 hover:text-ink';
+	close.innerHTML = '<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+	const bar = document.createElement('span');
+	bar.setAttribute('aria-hidden', 'true');
+	bar.className = `dash-toast-bar absolute bottom-0 left-0 h-0.75 w-full origin-left ${kind === 'error' ? 'bg-[#b42318]/70' : 'bg-brand/60'}`;
+	bar.style.animationDuration = `${TOAST_MS[kind]}ms`;
+
+	const leave = () => {
+		if (item.dataset.leaving) return;
+		item.dataset.leaving = '';
+		item.addEventListener('animationend', () => item.remove(), { once: true });
+		// No animation (reduced motion): remove at once.
+		window.setTimeout(() => item.remove(), 400);
+	};
+	bar.addEventListener('animationend', leave);
+	close.addEventListener('click', leave);
+
+	item.append(badge, words, close, bar);
 	region.append(item);
-	window.setTimeout(() => item.remove(), kind === 'error' ? 7000 : 4000);
+	// Only the newest few stay on screen.
+	const shown = [...region.querySelectorAll<HTMLElement>('[data-toast]:not([data-leaving])')];
+	for (const old of shown.slice(0, Math.max(0, shown.length - MOST_TOASTS))) old.querySelector('button')?.click();
 }
+
+// Svelte parts of the dashboard show their messages the same way.
+window.addEventListener('dashboard:toast', (event) => {
+	const { message, kind, detail } = (event as CustomEvent<{ message: string; kind?: 'success' | 'error'; detail?: string }>).detail ?? {};
+	if (message) toast(message, kind ?? 'success', detail ?? '');
+});
 
 function flash(message: string): void {
 	try {

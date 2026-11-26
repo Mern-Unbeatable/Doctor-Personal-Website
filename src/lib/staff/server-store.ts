@@ -1,7 +1,8 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { FIXED_NUMBERS, orFixed } from '../auth/fixed-numbers';
 import { dataDir } from '../store/paths';
+import { replaceFile } from '../store/replace-file';
 import { cleanPermissions } from './permissions';
 import { DEFAULT_PERMISSIONS, parseCompounders, type Compounder } from './store';
 
@@ -46,5 +47,5 @@ export async function writeCompounders(list: readonly Compounder[]): Promise<voi
 	await mkdir(path.dirname(file()), { recursive: true });
 	const temp = `${file()}.${process.pid}.${Date.now()}.tmp`;
 	await writeFile(temp, `${JSON.stringify(list, null, '\t')}\n`, 'utf8');
-	await rename(temp, file());
+	await replaceFile(temp, file());
 }

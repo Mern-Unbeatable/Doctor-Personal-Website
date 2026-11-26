@@ -88,7 +88,7 @@ describe('what a compounder starts with', () => {
 		const { addCompounder } = await import('./store');
 		const { DASHBOARD_NAV } = await import('../dashboard/content');
 		const [seed] = seedCompounders({});
-		const added = addCompounder([], { name: 'New One', phone: '01811223344', email: '' }, 1);
+		const added = addCompounder([], { name: 'New One', countryCode: '+880', phone: '1811223344', email: '' }, 1);
 		if (!added.ok) throw new Error('not added');
 		for (const permissions of [seed!.permissions, added.value.permissions]) {
 			const closed = DASHBOARD_NAV.map((item) => item.href).filter((href) => !mayOpenDashboardPath(permissions, href));

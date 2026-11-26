@@ -107,6 +107,11 @@
 		if (!draft) return;
 		const next = draft;
 		await commit(setCompounderPermissions(list, item.id, next));
+		const count = accessibleModules(next).length;
+		const detail = saveFailed
+			? 'Nothing was changed. Check your connection and try again.'
+			: `${item.name} can now use ${count} of ${PERMISSION_MODULES.length} areas.`;
+		window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: saveFailed ? 'Permissions not saved' : 'Permissions saved', kind: saveFailed ? 'error' : 'success', detail } }));
 		if (!saveFailed) draft = null;
 	}
 
