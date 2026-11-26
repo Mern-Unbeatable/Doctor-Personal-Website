@@ -20,10 +20,10 @@ export interface CompounderSeedEnv {
 	COMPOUNDER_EMAIL?: string;
 }
 
-/** The first list: the one compounder from the server settings, or the fixed compounder when none is set. */
+/** The first list: the one compounder from the server settings, or the fixed compounder when none is set. Every area starts closed. */
 export function seedCompounders(env: CompounderSeedEnv): Compounder[] {
 	const phone = orFixed(env.COMPOUNDER_PHONE, FIXED_NUMBERS.compounder);
-	return [{ id: SEED_ID, name: SEED_NAME, phone, email: orFixed(env.COMPOUNDER_EMAIL, FIXED_NUMBERS.compounderEmail), active: true, permissions: cleanPermissions(FULL_ACCESS_PERMISSIONS), createdAt: 0 }];
+	return [{ id: SEED_ID, name: SEED_NAME, phone, email: orFixed(env.COMPOUNDER_EMAIL, FIXED_NUMBERS.compounderEmail), active: true, permissions: {}, createdAt: 0 }];
 }
 
 const file = (): string => path.join(dataDir(), FILE_NAME);

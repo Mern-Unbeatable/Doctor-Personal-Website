@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * The compounder's day at the clinic: sign in, see the new-document count, read it on the Notifications page, open the
  * document from there, download it, and find a patient in the Offline or Online list. The compounder has no calls or
- * chat, and no Settings, Finance or Compounders page. The tests only read the saved data, so they can run in parallel.
+ * chat, and never the Compounders page. The test compounder has every area the doctor can give (see global-setup).
+ * The tests only read the saved data, so they can run in parallel.
  */
 const DEMO_OTP = '123456';
 const COMPOUNDER_NUMBER = '01771771916';
@@ -34,10 +35,10 @@ test.describe('the compounder menu', () => {
 		await compounderSignsIn(page);
 	});
 
-	test('Notifications sits right under Patient Care, and Settings, Finance and Compounders are not there', async ({ page }) => {
+	test("the menu keeps the doctor's order (Patient Care, Messages, Notifications), and Compounders is never there", async ({ page }) => {
 		const names = await sidebarNames(page);
-		expect(names.indexOf('Notifications')).toBe(names.indexOf('Patient Care') + 1);
-		for (const closed of ['Finance', 'Compounders', 'Settings']) expect(names).not.toContain(closed);
+		expect(names.slice(names.indexOf('Patient Care'), names.indexOf('Patient Care') + 3)).toEqual(['Patient Care', 'Messages', 'Notifications']);
+		expect(names).not.toContain('Compounders');
 	});
 
 	test('Notifications opens its own page and is highlighted in the menu', async ({ page }) => {

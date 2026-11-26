@@ -82,10 +82,28 @@ describe('what a compounder may save through the dashboard API', () => {
 	});
 });
 
-describe('Finance is off until the doctor ticks it', () => {
-	test('the compounder from the settings starts without Finance', async () => {
+describe('every area is off until the doctor ticks it', () => {
+	test('the compounder from the settings starts with nothing but the overview', async () => {
+		const { seedCompounders } = await import('./server-store');
+		const { DASHBOARD_NAV } = await import('../dashboard/content');
+		const [seed] = seedCompounders({});
+		expect(seed!.permissions).toEqual({});
+		const open = DASHBOARD_NAV.map((item) => item.href).filter((href) => mayOpenDashboardPath(seed!.permissions, href));
+		expect(open).toEqual(['/dashboard']);
+	});
+
+	test("every page in the menu can be given, except Compounders, which stays the doctor's", async () => {
 		const { FULL_ACCESS_PERMISSIONS } = await import('./store');
-		expect(FULL_ACCESS_PERMISSIONS.finance).toBeUndefined();
-		expect(mayOpenDashboardPath(FULL_ACCESS_PERMISSIONS, '/dashboard/finance')).toBe(false);
+		const { DASHBOARD_NAV } = await import('../dashboard/content');
+		const closed = DASHBOARD_NAV.map((item) => item.href).filter((href) => !mayOpenDashboardPath(FULL_ACCESS_PERMISSIONS, href));
+		expect(closed).toEqual(['/dashboard/compounders']);
+	});
+
+	test('Messages and Settings open with their tick, and saving the settings needs Edit', () => {
+		expect(mayOpenDashboardPath({ messages: ['view', 'manage'] }, '/dashboard/messages')).toBe(true);
+		expect(mayOpenDashboardPath({ settings: ['view'] }, '/dashboard/settings')).toBe(true);
+		expect(mayUseAdminApi({ settings: ['view'] }, 'PUT', '/api/admin/clinic')).toBe(false);
+		expect(mayUseAdminApi({ settings: ['view', 'edit'] }, 'PUT', '/api/admin/clinic')).toBe(true);
+		expect(mayUseAdminApi({ settings: ['view', 'edit'] }, 'PUT', '/api/admin/compounders')).toBe(false);
 	});
 });

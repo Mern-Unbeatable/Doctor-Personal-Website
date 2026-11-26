@@ -112,15 +112,15 @@ test.describe('what the compounder can never open', () => {
 		await openDashboard(page, COMPOUNDER_NUMBER);
 	});
 
-	test('Finance, Compounders and Settings are not in the menu', async ({ page }) => {
+	test('Compounders is not in the menu, even with every other area given', async ({ page }) => {
 		const menu = page.locator('[data-dashboard-sidebar] [data-dashboard-nav-item]');
-		const names = (await menu.allTextContents()).map((name) => name.trim());
-		for (const closed of ['Finance', 'Compounders', 'Settings']) expect(names).not.toContain(closed);
-		for (const open of ['Dashboard', 'Appointments', 'Patients', 'Blog', 'FAQ', 'Fees', 'Chambers', 'Reviews']) expect(names).toContain(open);
+		const names = (await menu.allTextContents()).map((name) => name.trim().replace(/\d+$/, '').trim());
+		expect(names).not.toContain('Compounders');
+		for (const open of ['Dashboard', 'Appointments', 'Patients', 'Messages', 'Finance', 'Blog', 'FAQ', 'Fees', 'Chambers', 'Reviews', 'Settings']) expect(names).toContain(open);
 	});
 
 	test('their addresses show the no-access screen, whatever access was given', async ({ page }) => {
-		for (const path of ['/dashboard/finance', '/dashboard/compounders', '/dashboard/settings']) {
+		for (const path of ['/dashboard/compounders']) {
 			const response = await page.goto(path);
 			expect(response?.status(), path).toBe(403);
 			await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('You do not have access to this area');
@@ -129,8 +129,7 @@ test.describe('what the compounder can never open', () => {
 		await expect(page).toHaveURL(/\/dashboard$/);
 	});
 
-	test('the clinic settings and the compounder list cannot be read or saved through the API', async ({ page }) => {
-		expect((await page.request.put('/api/admin/clinic', { data: {}, headers: HEADER })).status()).toBe(403);
+	test('the compounder list cannot be read or saved through the API', async ({ page }) => {
 		expect((await page.request.get('/api/admin/compounders')).status()).toBe(403);
 		expect((await page.request.put('/api/admin/compounders', { data: { compounders: [] }, headers: HEADER })).status()).toBe(403);
 	});
@@ -145,7 +144,7 @@ test.describe('fits every screen', () => {
 			await page.evaluate(() => document.fonts.ready);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `login at ${width}px`).toBeLessThanOrEqual(0);
 			await openDashboard(page, COMPOUNDER_NUMBER);
-			await page.goto('/dashboard/finance');
+			await page.goto('/dashboard/compounders');
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `no access at ${width}px`).toBeLessThanOrEqual(0);
 		});
 	}

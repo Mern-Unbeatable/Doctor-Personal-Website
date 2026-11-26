@@ -253,6 +253,8 @@ export const PORTAL_BN: PortalText = {
 	'module.chambers': 'চেম্বার ও সময়সূচি',
 	'module.reviews': 'রোগীদের মতামত',
 	'module.finance': 'হিসাব ও আয়',
+	'module.messages': 'রোগীদের সঙ্গে বার্তা',
+	'module.settings': 'ক্লিনিকের সেটিংস',
 
 	'action.view': 'দেখা',
 	'action.create': 'তৈরি করা',

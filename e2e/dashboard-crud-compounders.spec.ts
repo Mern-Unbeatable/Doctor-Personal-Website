@@ -1,6 +1,7 @@
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { FULL_ACCESS_PERMISSIONS } from '../src/lib/staff/store';
 
 /**
  * The doctor manages the compounder, and the compounder works in the real dashboard with exactly what was given.
@@ -20,6 +21,15 @@ const filesBefore = new Set(existsSync(dataDir) ? readdirSync(dataDir) : []);
 test.describe.configure({ mode: 'serial' });
 
 test.beforeEach(() => rmSync(compounderFile, { force: true }));
+
+/** As if the doctor had saved these ticks for the compounder from the settings (it starts with every area closed). */
+function saveAccess(permissions: Record<string, readonly string[]>) {
+	mkdirSync(dataDir, { recursive: true });
+	const compounder = { id: 'cmp-main', name: 'Compounder', phone: '+8801771771916', email: 'compounder@gmail.com', active: true, permissions, createdAt: 0 };
+	writeFileSync(compounderFile, `${JSON.stringify([compounder], null, 2)}\n`, 'utf8');
+}
+
+const withoutFinance = () => Object.fromEntries(Object.entries(FULL_ACCESS_PERMISSIONS).filter(([id]) => id !== 'finance'));
 test.afterAll(() => {
 	// The list goes back to the one from the server settings, so the tests that run after this one start from it.
 	rmSync(compounderFile, { force: true });
@@ -140,27 +150,34 @@ test.describe('compounders: list, add, edit', () => {
 
 test.describe('compounders: permissions', () => {
 	test.beforeEach(async ({ page }) => {
+		saveAccess(FULL_ACCESS_PERMISSIONS);
 		await doctorSignIn(page);
 		await openProfile(page);
 	});
 
 	test('every area the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
-		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'finance']) {
+		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews', 'finance', 'messages', 'settings']) {
 			await expect(area(page, module), module).toBeVisible();
 		}
-		for (const closed of ['settings', 'compounders', 'account']) {
+		for (const closed of ['compounders', 'account']) {
 			await expect(area(page, closed), closed).toHaveCount(0);
 		}
 	});
 
 	test('each area is one tick, with no line of actions under it', async ({ page }) => {
 		await expect(page.locator('[data-compounder-profile] [data-permission]')).toHaveCount(0);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(12);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(14);
 	});
 
-	test('the compounder from the settings starts with every area open in full, except Finance, which is off', async ({ page }) => {
-		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews']) await expect(area(page, module), module).toBeChecked();
-		await expect(area(page, 'finance')).not.toBeChecked();
+	test('the compounder from the settings starts with every area closed, until the doctor ticks it', async ({ page }) => {
+		rmSync(compounderFile, { force: true });
+		await openProfile(page);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(0);
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('0');
+	});
+
+	test('ticking everything gives every area in full', async ({ page }) => {
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(14);
 		await expect(page.locator('[data-permission-limited]')).toHaveCount(0);
 	});
 
@@ -212,6 +229,15 @@ test.describe('compounders: permissions', () => {
 });
 
 test.describe('what the doctor gives is what the compounder gets', () => {
+	test.beforeEach(() => saveAccess(withoutFinance()));
+
+	test('with nothing ticked the compounder sees only the overview', async ({ browser }) => {
+		rmSync(compounderFile, { force: true });
+		const staff = await compounderWindow(browser);
+		expect(await menuOf(staff)).toEqual(['Dashboard']);
+		for (const path of ['/dashboard/blog', '/dashboard/messages', '/dashboard/settings', '/dashboard/finance', '/dashboard/compounders']) expect((await staff.goto(path))?.status(), path).toBe(403);
+	});
+
 	test('with everything open the menu has every content area and the compounder can reach them', async ({ browser }) => {
 		const staff = await compounderWindow(browser);
 		const names = await menuOf(staff);
@@ -258,9 +284,9 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		expect((await staff.goto('/dashboard/income'))?.status()).toBe(200);
 		// Saving income now gets past the access check (no 403): an empty entry is only refused as incomplete (422).
 		expect((await staff.request.post('/api/admin/income', { data: {}, headers: HEADER })).status()).toBe(422);
-		// Settings and Compounders stay the doctor's alone.
-		expect((await staff.goto('/dashboard/settings'))?.status()).toBe(403);
+		// Compounders stays the doctor's alone.
 		expect((await staff.goto('/dashboard/compounders'))?.status()).toBe(403);
+		expect((await staff.request.get('/api/admin/compounders')).status()).toBe(403);
 
 		await openProfile(page);
 		await area(page, 'finance').uncheck();
@@ -269,6 +295,24 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		await staff.goto('/dashboard');
 		expect(await menuOf(staff)).not.toContain('Finance');
 		expect((await staff.goto('/dashboard/finance'))?.status()).toBe(403);
+	});
+
+	test("Messages and Settings open with their tick; the doctor's account card is not shown and Settings without Edit cannot save", async ({ page, browser }) => {
+		const staff = await compounderWindow(browser);
+		const names = await menuOf(staff);
+		for (const open of ['Messages', 'Settings']) expect(names).toContain(open);
+		expect(names).not.toContain('Compounders');
+		expect((await staff.goto('/dashboard/messages'))?.status()).toBe(200);
+		expect((await staff.goto('/dashboard/settings'))?.status()).toBe(200);
+		await expect(staff.locator('[data-account-card]')).toHaveCount(0);
+		await expect(staff.locator('[data-save]')).toBeVisible();
+
+		await doctorSignIn(page);
+		await setActions(page, { settings: ['view'] });
+		await staff.goto('/dashboard/settings');
+		await expect(staff.locator('[data-readonly-note]')).toContainText('Only the doctor can give you permission');
+		expect((await staff.request.put('/api/admin/clinic', { data: {}, headers: HEADER })).status()).toBe(403);
+		expect((await staff.goto('/dashboard/messages'))?.status()).toBe(403);
 	});
 
 	test('with Finance view only the compounder sees the figures but cannot add income', async ({ page, browser }) => {

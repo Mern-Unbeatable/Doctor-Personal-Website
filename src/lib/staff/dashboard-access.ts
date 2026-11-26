@@ -3,7 +3,7 @@ import { can, PERMISSION_MODULES, type ActionId, type ModuleId, type Permissions
 /**
  * What a compounder may open in the doctor dashboard and may save through its API. The doctor's account is never
  * checked here: it may do everything. A compounder gets exactly what the doctor ticked on the Compounders page, and
- * never Settings, the Compounders page or the clinic settings. Finance opens only when the doctor ticks it.
+ * never the Compounders page or the doctor's login. Every area starts closed until the doctor ticks it.
  */
 
 const DASHBOARD_PREFIX = '/dashboard';
@@ -30,6 +30,10 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	// The Finance page and the income book behind it.
 	finance: ['finance'],
 	income: ['finance'],
+	messages: ['messages'],
+	// The Settings page saves the clinic settings.
+	settings: ['settings'],
+	clinic: ['settings'],
 };
 
 /** Pages every signed-in compounder may open. */

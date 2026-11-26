@@ -25,4 +25,6 @@ export const MODULE_ICONS: Record<string, IconName> = {
 	chambers: 'home',
 	reviews: 'star',
 	finance: 'tag',
+	messages: 'chat',
+	settings: 'home',
 };

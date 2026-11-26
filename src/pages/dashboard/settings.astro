@@ -12,13 +12,17 @@ import { shapeTranslation } from '../../lib/dashboard/schema';
 import { SITE_BRAND } from '../../lib/site/nav';
 import type { ClinicSettings } from '../../lib/store/collections';
 import { editingEnabled, readFresh } from '../../lib/store/server';
+import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
 const email = Astro.locals.doctor?.email ?? '';
 const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
 const clinic = await readFresh<ClinicSettings>('clinic');
-const canEdit = editingEnabled();
+const user = Astro.locals.user;
+const isCompounder = user?.role === 'compounder';
+// A compounder may save only when the doctor gave editing in Clinic Settings; the doctor's own account card stays the doctor's.
+const canEdit = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/clinic'));
 const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
 
 /** The settings, grouped the way the doctor thinks of them: who to contact, when, what it costs, where to follow. */
@@ -46,12 +50,13 @@ const section = requested === 'all' || pickerSections.some((item) => item.key ==
 	{
 		!canEdit ? (
 			<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
-				This site is running on a read-only host, so editing is turned off here.
+				{editingEnabled() ? 'You can look at the clinic settings. Only the doctor can give you permission to change them.' : 'This site is running on a read-only host, so editing is turned off here.'}
 			</p>
 		) : null
 	}
 
-	<!-- Who is signed in -->
+	<!-- Who is signed in (the doctor only) -->
+	{!isCompounder && (
 	<section
 		data-account-card
 		data-dashboard-panel
@@ -84,6 +89,7 @@ const section = requested === 'all' || pickerSections.some((item) => item.key ==
 			</button>
 		</form>
 	</section>
+	)}
 
 	<div class="flex w-full flex-col gap-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">
