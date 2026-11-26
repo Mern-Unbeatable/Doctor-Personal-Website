@@ -19,9 +19,11 @@ describe('the compounder set in the server settings', () => {
 		}
 	});
 
-	test('full access has every action of every area the doctor can give', () => {
-		for (const module of PERMISSION_MODULES) for (const action of module.actions) expect(can(FULL_ACCESS_PERMISSIONS, module.id, action)).toBe(true);
-		expect(Object.keys(FULL_ACCESS_PERMISSIONS)).toHaveLength(PERMISSION_MODULES.length);
+	test('full access has every action of every area the doctor can give, except Finance, which waits for the doctor', () => {
+		const given = PERMISSION_MODULES.filter((module) => module.id !== 'finance');
+		for (const module of given) for (const action of module.actions) expect(can(FULL_ACCESS_PERMISSIONS, module.id, action)).toBe(true);
+		expect(Object.keys(FULL_ACCESS_PERMISSIONS)).toHaveLength(given.length);
+		expect(can(FULL_ACCESS_PERMISSIONS, 'finance', 'view')).toBe(false);
 	});
 });
 

@@ -33,6 +33,20 @@ describe('which dashboard pages a compounder may open', () => {
 		);
 		for (const page of ['settings', 'finance', 'income', 'messages', 'compounders', 'something-else']) expect(mayOpenDashboardPath(everything, `/dashboard/${page}`)).toBe(false);
 	});
+	test('Finance opens only when the doctor gives it, and saving needs the matching action', () => {
+		const viewer: Permissions = { finance: ['view'] };
+		expect(mayOpenDashboardPath(viewer, '/dashboard/finance')).toBe(true);
+		expect(mayOpenDashboardPath(viewer, '/dashboard/income')).toBe(true);
+		expect(mayUseAdminApi(viewer, 'GET', '/api/admin/income')).toBe(true);
+		expect(mayUseAdminApi(viewer, 'POST', '/api/admin/income')).toBe(false);
+		const keeper: Permissions = { finance: ['view', 'add', 'edit', 'delete'] };
+		expect(mayUseAdminApi(keeper, 'POST', '/api/admin/income')).toBe(true);
+		expect(mayUseAdminApi(keeper, 'PUT', '/api/admin/income/x')).toBe(true);
+		expect(mayUseAdminApi(keeper, 'DELETE', '/api/admin/income/x')).toBe(true);
+		// Settings and Compounders stay the doctor's alone.
+		expect(mayOpenDashboardPath(keeper, '/dashboard/settings')).toBe(false);
+		expect(mayOpenDashboardPath(keeper, '/dashboard/compounders')).toBe(false);
+	});
 	test('a path outside the dashboard is not opened by this check', () => {
 		expect(mayOpenDashboardPath(BLOGGER, '/admin/blog')).toBe(false);
 		expect(mayOpenDashboardPath(BLOGGER, '/dashboardx/blog')).toBe(false);
@@ -65,5 +79,13 @@ describe('what a compounder may save through the dashboard API', () => {
 	test('an upload needs a right to create or change something', () => {
 		expect(mayUseAdminApi(BLOGGER, 'POST', '/api/admin/upload')).toBe(true);
 		expect(mayUseAdminApi({ blog: ['view'] }, 'POST', '/api/admin/upload')).toBe(false);
+	});
+});
+
+describe('Finance is off until the doctor ticks it', () => {
+	test('the compounder from the settings starts without Finance', async () => {
+		const { FULL_ACCESS_PERMISSIONS } = await import('./store');
+		expect(FULL_ACCESS_PERMISSIONS.finance).toBeUndefined();
+		expect(mayOpenDashboardPath(FULL_ACCESS_PERMISSIONS, '/dashboard/finance')).toBe(false);
 	});
 });

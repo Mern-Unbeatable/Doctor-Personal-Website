@@ -256,6 +256,7 @@ export const PORTAL_EN = {
 	'module.documents': 'Document Management',
 	'module.chambers': 'Chambers and Hours',
 	'module.reviews': 'Patient Reviews',
+	'module.finance': 'Finance and Income',
 
 	'action.view': 'View',
 	'action.create': 'Create',

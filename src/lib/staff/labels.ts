@@ -13,4 +13,5 @@ export const MODULE_LABELS: Record<ModuleId, string> = {
 	documents: 'Document Management',
 	chambers: 'Chambers and Hours',
 	reviews: 'Patient Reviews',
+	finance: 'Finance and Income',
 };

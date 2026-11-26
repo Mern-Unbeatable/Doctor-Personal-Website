@@ -48,11 +48,13 @@ describe('permission catalogue', () => {
 	});
 
 	test('account, security and clinic-wide settings are never handed out', () => {
-		for (const area of ['settings', 'finance', 'compounders', 'account']) {
+		for (const area of ['settings', 'compounders', 'account']) {
 			expect(ADMIN_ONLY_AREAS).toContain(area);
 			expect(isAdminOnly(area)).toBe(true);
 		}
 		expect(isAdminOnly('blog')).toBe(false);
+		// Finance can be given, but only by the doctor ticking it.
+		expect(isAdminOnly('finance')).toBe(false);
 		expect(PERMISSION_MODULES.map((module) => module.id as string).filter(isAdminOnly)).toEqual([]);
 	});
 });

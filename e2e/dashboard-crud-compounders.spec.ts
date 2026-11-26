@@ -145,21 +145,22 @@ test.describe('compounders: permissions', () => {
 	});
 
 	test('every area the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
-		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents']) {
+		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'finance']) {
 			await expect(area(page, module), module).toBeVisible();
 		}
-		for (const closed of ['settings', 'finance', 'compounders', 'account']) {
+		for (const closed of ['settings', 'compounders', 'account']) {
 			await expect(area(page, closed), closed).toHaveCount(0);
 		}
 	});
 
 	test('each area is one tick, with no line of actions under it', async ({ page }) => {
 		await expect(page.locator('[data-compounder-profile] [data-permission]')).toHaveCount(0);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(11);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(12);
 	});
 
-	test('the compounder from the settings starts with every area open in full', async ({ page }) => {
+	test('the compounder from the settings starts with every area open in full, except Finance, which is off', async ({ page }) => {
 		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews']) await expect(area(page, module), module).toBeChecked();
+		await expect(area(page, 'finance')).not.toBeChecked();
 		await expect(page.locator('[data-permission-limited]')).toHaveCount(0);
 	});
 
@@ -235,6 +236,48 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		await expect(staff.locator('[data-dashboard-page-header] h1')).toHaveText('You do not have access to this area');
 		expect((await staff.request.get('/api/admin/blog')).status()).toBe(403);
 		expect((await staff.request.post('/api/admin/blog', { data: {}, headers: HEADER })).status()).toBe(403);
+	});
+
+	test('Finance is closed until the doctor ticks it; then the compounder can see and add income, and unticking closes it again', async ({ page, browser }) => {
+		const staff = await compounderWindow(browser);
+		expect(await menuOf(staff)).not.toContain('Finance');
+		expect((await staff.goto('/dashboard/finance'))?.status()).toBe(403);
+		expect((await staff.request.post('/api/admin/income', { data: {}, headers: HEADER })).status()).toBe(403);
+
+		await doctorSignIn(page);
+		await openProfile(page);
+		await area(page, 'finance').check();
+		await savePermissions(page);
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+
+		await staff.goto('/dashboard');
+		expect(await menuOf(staff)).toContain('Finance');
+		expect((await staff.goto('/dashboard/finance'))?.status()).toBe(200);
+		await expect(staff.locator('[data-dashboard-page-header] h1')).toHaveText('Finance');
+		await expect(staff.locator('[data-finance-add]')).toBeVisible();
+		expect((await staff.goto('/dashboard/income'))?.status()).toBe(200);
+		// Saving income now gets past the access check (no 403): an empty entry is only refused as incomplete (422).
+		expect((await staff.request.post('/api/admin/income', { data: {}, headers: HEADER })).status()).toBe(422);
+		// Settings and Compounders stay the doctor's alone.
+		expect((await staff.goto('/dashboard/settings'))?.status()).toBe(403);
+		expect((await staff.goto('/dashboard/compounders'))?.status()).toBe(403);
+
+		await openProfile(page);
+		await area(page, 'finance').uncheck();
+		await savePermissions(page);
+		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
+		await staff.goto('/dashboard');
+		expect(await menuOf(staff)).not.toContain('Finance');
+		expect((await staff.goto('/dashboard/finance'))?.status()).toBe(403);
+	});
+
+	test('with Finance view only the compounder sees the figures but cannot add income', async ({ page, browser }) => {
+		await doctorSignIn(page);
+		await setActions(page, { finance: ['view'] });
+		const staff = await compounderWindow(browser);
+		expect((await staff.goto('/dashboard/finance'))?.status()).toBe(200);
+		await expect(staff.locator('[data-finance-add]')).toHaveCount(0);
+		expect((await staff.request.post('/api/admin/income', { data: {}, headers: HEADER })).status()).toBe(403);
 	});
 
 	test('without Delete the compounder has no delete button and the server refuses a delete; Create and Edit still work', async ({ page, browser }) => {

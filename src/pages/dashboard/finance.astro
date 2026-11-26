@@ -6,6 +6,7 @@ import { ONLINE_SOURCE_NAME, sourcesFor } from '../../lib/finance/finance';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { getChambers } from '../../lib/store/collections';
 import { editingEnabled, readIncome } from '../../lib/store/server';
+import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
@@ -14,7 +15,9 @@ const sources = sourcesFor(getChambers(), ONLINE_SOURCE_NAME, entries);
 const records = entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income }));
 /** The sign in front of the amounts, so they follow the currency the clinic already uses for its fees. */
 const currency = getChambers()[0]?.offlineFee.replace(/[\d\s.,]+$/, '') ?? '$';
-const canAdd = editingEnabled();
+const user = Astro.locals.user;
+// A compounder sees Add income only when the doctor gave them adding in Finance.
+const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminApi(user.permissions, 'POST', '/api/admin/income'));
 ---
 
 <DashboardLayout title={`Finance | ${SITE_BRAND}`}>

@@ -89,8 +89,13 @@ export function addCompounder(list: readonly Compounder[], input: CompounderInpu
 	return { ok: true, list: [...list, value], value };
 }
 
-/** The access a compounder starts with: every area the doctor can give, with every action. The doctor takes away what is not wanted. */
-export const FULL_ACCESS_PERMISSIONS: Permissions = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, [...module.actions]]));
+/** Areas that stay off until the doctor ticks them, even for the compounder that comes with the settings. */
+export const OFF_BY_DEFAULT: readonly string[] = ['finance'];
+
+/** The access the settings compounder starts with: every area the doctor can give, with every action, except Finance. The doctor takes away what is not wanted. */
+export const FULL_ACCESS_PERMISSIONS: Permissions = Object.fromEntries(
+	PERMISSION_MODULES.filter((module) => !OFF_BY_DEFAULT.includes(module.id)).map((module) => [module.id, [...module.actions]]),
+);
 
 export function updateCompounder(list: readonly Compounder[], id: string, input: CompounderInput): CompounderResult {
 	const checked = validateCompounder(input, list, id);

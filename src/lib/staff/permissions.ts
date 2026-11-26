@@ -24,12 +24,14 @@ export const PERMISSION_MODULES = [
 	{ id: 'documents', actions: ['view', 'add', 'delete', 'manage'] },
 	{ id: 'chambers', actions: ['view', 'add', 'edit', 'delete', 'manage'] },
 	{ id: 'reviews', actions: ['view', 'add', 'edit', 'delete', 'publish'] },
+	// Finance (the income book and its figures). Like every module it starts closed; the doctor may open it.
+	{ id: 'finance', actions: ['view', 'add', 'edit', 'delete'] },
 ] as const satisfies readonly ModuleDef[];
 
 export type ModuleId = (typeof PERMISSION_MODULES)[number]['id'];
 
 /** The doctor's own areas: never part of the list above, so they can never be handed out. */
-export const ADMIN_ONLY_AREAS = ['settings', 'finance', 'compounders', 'account'] as const;
+export const ADMIN_ONLY_AREAS = ['settings', 'compounders', 'account'] as const;
 
 export const isAdminOnly = (area: string): boolean => (ADMIN_ONLY_AREAS as readonly string[]).includes(area);
 

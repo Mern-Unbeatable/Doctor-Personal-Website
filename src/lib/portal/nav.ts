@@ -24,4 +24,5 @@ export const MODULE_ICONS: Record<string, IconName> = {
 	documents: 'file',
 	chambers: 'home',
 	reviews: 'star',
+	finance: 'tag',
 };

@@ -252,6 +252,7 @@ export const PORTAL_BN: PortalText = {
 	'module.documents': 'নথি ব্যবস্থাপনা',
 	'module.chambers': 'চেম্বার ও সময়সূচি',
 	'module.reviews': 'রোগীদের মতামত',
+	'module.finance': 'হিসাব ও আয়',
 
 	'action.view': 'দেখা',
 	'action.create': 'তৈরি করা',
