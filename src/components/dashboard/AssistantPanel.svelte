@@ -17,7 +17,7 @@
 	type Turn = { role: 'user' | 'assistant'; content: string };
 	type ErrorKey = keyof ChatText['errors'];
 
-	const STORE_KEY = 'site-chat';
+	const STORE_KEY = 'dashboard-assistant';
 	let open = $state(false);
 	let turns = $state<Turn[]>([]);
 	let draft = $state('');
@@ -42,15 +42,15 @@
 		const onKey = (event: KeyboardEvent) => {
 			if (event.key === 'Escape' && open) setOpen(false);
 		};
-		window.addEventListener('site-chat:open', onOpen);
+		window.addEventListener('assistant:open', onOpen);
 		// The button was pressed before this window was ready: open now.
-		if ('chatPending' in document.documentElement.dataset) {
-			delete document.documentElement.dataset.chatPending;
+		if ('assistantPending' in document.documentElement.dataset) {
+			delete document.documentElement.dataset.assistantPending;
 			setOpen(true);
 		}
 		window.addEventListener('keydown', onKey);
 		return () => {
-			window.removeEventListener('site-chat:open', onOpen);
+			window.removeEventListener('assistant:open', onOpen);
 			window.removeEventListener('keydown', onKey);
 		};
 	});
@@ -66,8 +66,8 @@
 	async function setOpen(value: boolean) {
 		open = value;
 		// The floating buttons read this to step aside on a phone, where the chat fills the screen.
-		if (value) document.documentElement.dataset.chatOpen = '';
-		else delete document.documentElement.dataset.chatOpen;
+		if (value) document.documentElement.dataset.assistantOpen = '';
+		else delete document.documentElement.dataset.assistantOpen;
 		if (value) {
 			await tick();
 			scrollDown();
@@ -148,7 +148,7 @@
 </script>
 
 <section
-	data-chat-panel
+	data-assistant-panel
 	data-open={open ? '' : undefined}
 	aria-label={text.title}
 	aria-hidden={!open}
@@ -174,18 +174,18 @@
 				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
 			</button>
 		{/if}
-		<button type="button" data-chat-close onclick={() => setOpen(false)} title={text.closeChat} aria-label={text.closeChat} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-surface/85 transition hover:bg-surface/15 hover:text-surface">
+		<button type="button" data-assistant-close onclick={() => setOpen(false)} title={text.closeChat} aria-label={text.closeChat} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-surface/85 transition hover:bg-surface/15 hover:text-surface">
 			<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
 		</button>
 	</header>
 
-	<div bind:this={list} data-chat-log aria-live="polite" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-mist/30 px-4 py-4">
+	<div bind:this={list} data-assistant-log aria-live="polite" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-mist/30 px-4 py-4">
 		<p class="m-0 max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-3.5 py-2.5 text-[0.92rem] leading-relaxed shadow-[0_1px_2px_rgb(20_40_45/0.06)]">{text.welcome}</p>
 
 		{#if open && turns.length === 0}
 			<div class="flex flex-col items-start gap-2 pt-1">
 				{#each text.suggestions as suggestion (suggestion)}
-					<button type="button" data-chat-suggestion onclick={() => send(suggestion)} class="cursor-pointer rounded-full border border-brand/30 bg-surface px-3.5 py-1.5 text-left font-body text-sm text-brand transition hover:border-brand hover:bg-brand hover:text-surface">
+					<button type="button" data-assistant-suggestion onclick={() => send(suggestion)} class="cursor-pointer rounded-full border border-brand/30 bg-surface px-3.5 py-1.5 text-left font-body text-sm text-brand transition hover:border-brand hover:bg-brand hover:text-surface">
 						{suggestion}
 					</button>
 				{/each}
@@ -194,9 +194,9 @@
 
 		{#each turns as turn, index (index)}
 			{#if turn.role === 'user'}
-				<p data-chat-user class="m-0 max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-[0.92rem] leading-relaxed whitespace-pre-wrap text-surface">{turn.content}</p>
+				<p data-assistant-user class="m-0 max-w-[85%] self-end rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-[0.92rem] leading-relaxed whitespace-pre-wrap text-surface">{turn.content}</p>
 			{:else}
-				<p data-chat-assistant class="m-0 max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-3.5 py-2.5 text-[0.92rem] leading-relaxed whitespace-pre-wrap shadow-[0_1px_2px_rgb(20_40_45/0.06)]">{#each pieces(turn.content) as piece, pieceIndex (pieceIndex)}{#if piece.href}<a href={piece.href} target={piece.href.startsWith('http') ? '_blank' : undefined} rel={piece.href.startsWith('http') ? 'noopener noreferrer' : undefined} class="font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand">{piece.text}</a>{:else}{piece.text}{/if}{/each}</p>
+				<p data-assistant-assistant class="m-0 max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-3.5 py-2.5 text-[0.92rem] leading-relaxed whitespace-pre-wrap shadow-[0_1px_2px_rgb(20_40_45/0.06)]">{#each pieces(turn.content) as piece, pieceIndex (pieceIndex)}{#if piece.href}<a href={piece.href} target={piece.href.startsWith('http') ? '_blank' : undefined} rel={piece.href.startsWith('http') ? 'noopener noreferrer' : undefined} class="font-medium text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand">{piece.text}</a>{:else}{piece.text}{/if}{/each}</p>
 			{/if}
 		{/each}
 
@@ -209,7 +209,7 @@
 		{/if}
 
 		{#if error}
-			<p data-chat-error role="alert" class="m-0 self-stretch rounded-xl border border-[#e8b4b4] bg-[#fdf1f1] px-3.5 py-2.5 text-sm text-[#8a2c2c]">
+			<p data-assistant-error role="alert" class="m-0 self-stretch rounded-xl border border-[#e8b4b4] bg-[#fdf1f1] px-3.5 py-2.5 text-sm text-[#8a2c2c]">
 				{text.errors[error]}
 			</p>
 		{/if}
@@ -226,7 +226,7 @@
 			<textarea
 				bind:this={input}
 				bind:value={draft}
-				data-chat-input
+				data-assistant-input
 				rows="1"
 				maxlength={MAX_MESSAGE_CHARS}
 				placeholder={text.placeholder}
@@ -236,7 +236,7 @@
 			></textarea>
 			<button
 				type="submit"
-				data-chat-send
+				data-assistant-send
 				disabled={sending || !draft.trim()}
 				aria-label={text.send}
 				title={text.send}

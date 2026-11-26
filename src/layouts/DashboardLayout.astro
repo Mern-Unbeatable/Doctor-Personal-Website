@@ -2,7 +2,7 @@
 import PrivateLayout from './PrivateLayout.astro';
 import DashboardNav from '../components/dashboard/DashboardNav.astro';
 import ConfirmDialog from '../components/dashboard/ConfirmDialog.astro';
-import ChatLauncher from '../components/dashboard/ChatLauncher.astro';
+import AssistantLauncher from '../components/dashboard/AssistantLauncher.astro';
 import DashboardIcon from '../components/dashboard/DashboardIcon.astro';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 
@@ -99,7 +99,7 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 
 	<ConfirmDialog />
 	<!-- The assistant is for the doctor only, not for compounders. -->
-	{user?.role === 'admin' ? <ChatLauncher /> : null}
+	{user?.role === 'admin' ? <AssistantLauncher /> : null}
 	<div
 		data-toast-region
 		aria-live="polite"
