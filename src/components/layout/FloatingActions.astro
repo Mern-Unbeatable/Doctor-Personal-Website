@@ -1,0 +1,44 @@
+---
+/**
+ * Floating buttons in the bottom right corner of every public page: WhatsApp in the corner, and back to top just
+ * above it once the visitor scrolls down.
+ */
+import BackToTop from './BackToTop.astro';
+import { getLocale } from '../../lib/i18n/locale';
+import { chatText, whatsappLink } from '../../lib/chat/text';
+
+interface Props {
+	withBackToTop?: boolean;
+}
+
+const { withBackToTop = true } = Astro.props;
+const text = chatText(getLocale(Astro));
+---
+
+{withBackToTop ? <BackToTop /> : null}
+
+<a
+	href={whatsappLink(text.whatsappMessage)}
+	target="_blank"
+	rel="noopener noreferrer"
+	data-fab-whatsapp
+	aria-label={text.whatsappLabel}
+	title={text.whatsappLabel}
+	class="group fixed right-4 bottom-4 z-50 grid size-14 place-items-center rounded-full bg-[#25D366] text-surface no-underline shadow-[0_10px_28px_rgb(20_120_60/0.3)] transition duration-300 hover:scale-105 hover:shadow-[0_14px_34px_rgb(20_120_60/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-[#25D366] motion-reduce:hover:scale-100 xs:right-5 xs:bottom-5 laptop:right-7 laptop:bottom-7"
+>
+	<svg viewBox="0 0 24 24" class="size-7" fill="none" aria-hidden="true">
+		<path d="M12 2.75a9.25 9.25 0 0 0-7.97 13.94L2.75 21.25l4.68-1.23A9.25 9.25 0 1 0 12 2.75z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+		<g transform="translate(7.1 7.1) scale(0.41)">
+			<path
+				d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+				fill="currentColor"></path>
+		</g>
+	</svg>
+	<!-- A small label slides out on hover (devices with a mouse). -->
+	<span
+		aria-hidden="true"
+		class="pointer-events-none absolute right-[calc(100%+0.75rem)] top-1/2 -translate-y-1/2 translate-x-1 rounded-full bg-surface px-3.5 py-1.5 font-body text-sm font-medium whitespace-nowrap text-ink opacity-0 shadow-[0_6px_20px_rgb(20_40_45/0.14)] transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+	>
+		{text.whatsappLabel}
+	</span>
+</a>

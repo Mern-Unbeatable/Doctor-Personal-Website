@@ -2,6 +2,7 @@
 import PrivateLayout from './PrivateLayout.astro';
 import DashboardNav from '../components/dashboard/DashboardNav.astro';
 import ConfirmDialog from '../components/dashboard/ConfirmDialog.astro';
+import ChatLauncher from '../components/dashboard/ChatLauncher.astro';
 import DashboardIcon from '../components/dashboard/DashboardIcon.astro';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
 
@@ -22,8 +23,18 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 
 <PrivateLayout title={title}>
 	{!isCompounder && <link slot="head" rel="preload" as="image" href={DASHBOARD_DOCTOR.avatar} fetchpriority="high" />}
-	<!-- Wait to paint until the whole page up to its end is here, so the menu and the list never show half drawn (and then jump). -->
-	<link slot="head" rel="expect" href="#page-end" blocking="render" />
+	<!-- Wait to paint only until the sidebar is here, so the menu never shows half drawn; the page itself may stream in. -->
+	<link slot="head" rel="expect" href="#sidebar-end" blocking="render" />
+	<!--
+		Instant page changes: hovering a menu link fetches that page, and pressing it starts drawing it, so by the
+		time the click ends the page is ready. Browsers without speculation rules just load the page as usual.
+	-->
+	<script slot="head" type="speculationrules" is:inline>
+		{
+			"prefetch": [{ "where": { "href_matches": "/dashboard*" }, "eagerness": "moderate" }],
+			"prerender": [{ "where": { "href_matches": "/dashboard*" }, "eagerness": "conservative" }]
+		}
+	</script>
 	<!-- Apply the remembered sidebar state before first paint so it never flashes open. -->
 	<script is:inline slot="head">
 		try {
@@ -38,6 +49,7 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 		>
 			<DashboardNav currentPath={currentPath} collapsible />
 		</aside>
+		<span id="sidebar-end" hidden></span>
 
 		<div data-dashboard-content class="min-w-0">
 			<header
@@ -63,8 +75,6 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 		</div>
 	</div>
 
-	<span id="page-end" hidden></span>
-
 	<!-- Phone menu: slides in from the left over the page, with the page dimmed behind it. -->
 	<dialog
 		id="mobile-drawer"
@@ -88,6 +98,8 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	</dialog>
 
 	<ConfirmDialog />
+	<!-- The assistant is for the doctor only, not for compounders. -->
+	{user?.role === 'admin' ? <ChatLauncher /> : null}
 	<div
 		data-toast-region
 		aria-live="polite"

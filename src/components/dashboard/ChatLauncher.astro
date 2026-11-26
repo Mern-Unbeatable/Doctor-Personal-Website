@@ -1,0 +1,82 @@
+---
+/**
+ * The doctor's assistant: a round chat button in the bottom right corner of the dashboard that opens the chat window.
+ * Shown to the doctor only (DashboardLayout decides); the API checks it again.
+ */
+import ChatPanel from './ChatPanel.svelte';
+import { CHAT_EN, whatsappLink } from '../../lib/chat/text';
+import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
+
+const text = CHAT_EN;
+---
+
+<button
+	type="button"
+	data-chat-launcher
+	aria-label={text.chat}
+	title={text.chat}
+	class="fixed right-4 bottom-4 z-50 grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface shadow-[0_10px_28px_rgb(54_86_95/0.32)] transition duration-300 hover:bg-feature hover:shadow-[0_14px_34px_rgb(54_86_95/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-brand xs:right-5 xs:bottom-5 laptop:right-7 laptop:bottom-7"
+>
+	<svg data-chat-icon-open viewBox="0 0 24 24" class="col-start-1 row-start-1 size-6.5 transition duration-300" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"></path>
+		<path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"></path>
+	</svg>
+	<svg data-chat-icon-close viewBox="0 0 24 24" class="col-start-1 row-start-1 size-6 transition duration-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+		<path d="M6 6l12 12M18 6 6 18"></path>
+	</svg>
+</button>
+
+<ChatPanel client:idle text={text} pathPrefix="" whatsappHref={whatsappLink(text.whatsappMessage)} avatar={DASHBOARD_DOCTOR.avatar} />
+
+<style is:global>
+	/* The button shows a chat bubble, and a cross while the chat is open. */
+	[data-chat-icon-close] {
+		opacity: 0;
+		rotate: -90deg;
+	}
+	html[data-chat-open] [data-chat-icon-open] {
+		opacity: 0;
+		rotate: 90deg;
+	}
+	html[data-chat-open] [data-chat-icon-close] {
+		opacity: 1;
+		rotate: 0deg;
+	}
+	/* On a phone the chat fills the screen and has its own close button. */
+	@media (max-width: 39.99rem) {
+		html[data-chat-open] [data-chat-launcher] {
+			display: none;
+		}
+	}
+	/*
+	 * On the Messages page the patient chat's send button sits in the same corner below 1280px, so the assistant
+	 * button steps aside there (it shows again on every other page, and on wide screens where they do not meet).
+	 */
+	@media (max-width: 79.99rem) {
+		html:has([data-lock]):not([data-chat-open]) [data-chat-launcher] {
+			display: none;
+		}
+	}
+	/* Messages tucked in the corner move up so the chat button never covers them. */
+	html:has([data-chat-launcher]) [data-toast-region] {
+		bottom: 5.5rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		[data-chat-launcher] svg {
+			transition-duration: 1ms !important;
+		}
+	}
+</style>
+
+<script>
+	document.addEventListener('click', (event) => {
+		const launcher = (event.target as Element | null)?.closest('[data-chat-launcher]');
+		if (!launcher) return;
+		if ('chatOpen' in document.documentElement.dataset) document.querySelector<HTMLButtonElement>('[data-chat-close]')?.click();
+		else {
+			// Remembered in case the chat window is still loading; it opens itself when ready.
+			if (!document.querySelector('[data-chat-panel]') || document.querySelector('astro-island[ssr] [data-chat-panel]')) document.documentElement.dataset.chatPending = '';
+			window.dispatchEvent(new CustomEvent('site-chat:open', { detail: { opener: launcher } }));
+		}
+	});
+</script>

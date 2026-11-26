@@ -4,7 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/layout/Navbar.astro';
 import Footer from '../components/layout/Footer.astro';
 import GetInTouch from '../components/layout/GetInTouch.astro';
-import BackToTop from '../components/layout/BackToTop.astro';
+import FloatingActions from '../components/layout/FloatingActions.astro';
 import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../lib/i18n/locale';
 import { uiFor } from '../lib/i18n/ui';
 
@@ -94,7 +94,7 @@ const siteName = ui.siteName;
 			</main>
 			{withGetInTouch ? <GetInTouch variant={getInTouchVariant} /> : null}
 			{withFooter ? <Footer /> : null}
-			{withBackToTop ? <BackToTop /> : null}
+			<FloatingActions withBackToTop={withBackToTop} />
 		</div>
 	</body>
 </html>
