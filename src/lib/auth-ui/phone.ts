@@ -1,3 +1,5 @@
+import { DEMO_NATIONAL_NUMBERS } from '../auth/fixed-numbers';
+
 export interface CountryCode {
 	/** Two-letter country code, unique in the list. */
 	iso: string;
@@ -23,7 +25,8 @@ export const COUNTRY_CODES: readonly CountryCode[] = [
 export const DEFAULT_COUNTRY_CODE = COUNTRY_CODES[0]!.dial;
 
 const BANGLADESH_DIAL = '+880';
-/** A Bangladesh mobile number without its leading 0: 1, then 3 to 9, then eight more digits. */
+/** A Bangladesh mobile number without its leading 0: 1, then 3 to 9, then eight more digits. The demonstration numbers
+ * (1111111111, 2222222222, 3333333333) are let through as well. */
 const BANGLADESH_MOBILE = /^1[3-9]\d{8}$/;
 const MIN_DIGITS = 6;
 const MAX_DIGITS = 12;
@@ -36,7 +39,7 @@ export const sanitizePhoneInput = (raw: string): string => raw.replace(/\D/g, ''
 const withoutLeadingZero = (digits: string): string => digits.replace(/^0+/, '');
 
 function isPlausible(dial: string, national: string): boolean {
-	if (dial === BANGLADESH_DIAL) return BANGLADESH_MOBILE.test(national);
+	if (dial === BANGLADESH_DIAL) return BANGLADESH_MOBILE.test(national) || DEMO_NATIONAL_NUMBERS.includes(national);
 	return national.length >= MIN_DIGITS && national.length <= MAX_DIGITS;
 }
 

@@ -28,6 +28,34 @@ describe('phone sign-in that gives a real session', () => {
 	});
 });
 
+describe('the demonstration numbers (all 1s, all 2s, all 3s)', () => {
+	const ALL = { ...SETTINGS, patientPhone: '+8801680092067', compounderPhone: '+8801771771916' };
+	test('all 1s signs in as the doctor', () => {
+		expect(resolvePhoneLogin(ALL, '+8801111111111', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'admin', email: DOCTOR_EMAIL, phone: '+8801680092066' });
+	});
+	test('all 2s signs in as the first compounder, with that compounder\'s permissions', () => {
+		expect(resolvePhoneLogin(ALL, '+8802222222222', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'compounder', email: 'compounder@gmail.com', phone: '+8801771771916' });
+	});
+	test('all 3s signs in as the portal patient', () => {
+		expect(resolvePhoneLogin(ALL, '+8803333333333', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'patient', phone: '+8801680092067' });
+	});
+	test('a wrong code is still refused, and the old numbers keep working', () => {
+		expect(resolvePhoneLogin(ALL, '+8801111111111', '000000', DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'code' });
+		expect(resolvePhoneLogin(ALL, '+8801680092066', CODE, DOCTOR_EMAIL)).toMatchObject({ role: 'admin' });
+	});
+	test('all 2s is refused when the doctor has switched that compounder off', () => {
+		const off = { ...ALL, compounders: [{ ...COMPOUNDER, active: false }] };
+		expect(resolvePhoneLogin(off, '+8802222222222', CODE, DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'inactive' });
+	});
+	test('the numbers are accepted by the phone box without the country code', async () => {
+		const { validatePhone } = await import('../auth-ui/phone');
+		expect(validatePhone('+880', '1111111111')).toEqual({ ok: true, e164: '+8801111111111' });
+		expect(validatePhone('+880', '2222222222')).toEqual({ ok: true, e164: '+8802222222222' });
+		expect(validatePhone('+880', '3333333333')).toEqual({ ok: true, e164: '+8803333333333' });
+		expect(validatePhone('+880', '4444444444')).toEqual({ ok: false, reason: 'invalid' });
+	});
+});
+
 describe('the patient sign-in', () => {
 	const WITH_PATIENT = { ...SETTINGS, patientPhone: '+8801680092067' };
 	test('the patient number is let in as a patient', () => {

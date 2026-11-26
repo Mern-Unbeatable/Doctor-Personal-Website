@@ -1,4 +1,5 @@
 import { MOCK_OTP } from '../auth-ui/otp';
+import { demoRoleOf } from './fixed-numbers';
 import { resolveStaff } from '../staff/access';
 import type { Compounder } from '../staff/store';
 
@@ -14,6 +15,8 @@ export interface PhoneLoginSettings {
 	doctorPhone?: string;
 	/** The patient number. Empty: nobody signs in as a patient. */
 	patientPhone?: string;
+	/** The first compounder's number, which the compounder demonstration number signs in as. */
+	compounderPhone?: string;
 	compounders: readonly Compounder[];
 }
 
@@ -23,8 +26,18 @@ export type PhoneLoginResult = { ok: true; role: LoginRole; email: string; phone
 
 const digitsOf = (phone: string): string => phone.replace(/\D/g, '');
 
-export function resolvePhoneLogin(settings: PhoneLoginSettings, phone: string, code: string, doctorEmail: string): PhoneLoginResult {
+/** A demonstration number stands for the real account it belongs to (see DEMO_NUMBERS); any other number stays as it is. */
+function realNumberOf(settings: PhoneLoginSettings, phone: string): string {
+	const role = demoRoleOf(phone);
+	if (role === 'doctor') return settings.doctorPhone || phone;
+	if (role === 'compounder') return settings.compounderPhone || phone;
+	if (role === 'patient') return settings.patientPhone || phone;
+	return phone;
+}
+
+export function resolvePhoneLogin(settings: PhoneLoginSettings, typed: string, code: string, doctorEmail: string): PhoneLoginResult {
 	if (code !== MOCK_OTP) return { ok: false, reason: 'code' };
+	const phone = realNumberOf(settings, typed);
 	const doctor = digitsOf(settings.doctorPhone ?? '');
 	if (doctor !== '' && doctor === digitsOf(phone)) return { ok: true, role: 'admin', email: doctorEmail, phone };
 
