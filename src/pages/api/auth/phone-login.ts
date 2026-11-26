@@ -38,14 +38,14 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	}
 	if (limiter.isBlocked(client)) return jsonError(429, 'Too many attempts. Please wait a few minutes and try again.');
 
-	const result = resolvePhoneLogin({ doctorPhone: orFixed(process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, FIXED_NUMBERS.doctor), patientPhone: orFixed(process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, FIXED_NUMBERS.patient), compounders: await readCompounders() }, phone, code, config.email);
+	const result = resolvePhoneLogin({ doctorPhone: orFixed(process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, FIXED_NUMBERS.doctor), patientPhone: orFixed(process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, FIXED_NUMBERS.patient), compounderPhone: orFixed(process.env.COMPOUNDER_PHONE ?? import.meta.env.COMPOUNDER_PHONE, FIXED_NUMBERS.compounder), compounders: await readCompounders() }, phone, code, config.email);
 	if (!result.ok) {
 		limiter.fail(client);
 		return json({ status: result.reason === 'code' ? 400 : 403, body: { error: REFUSALS[result.reason], reason: result.reason } });
 	}
 	limiter.reset(client);
 	// The patient dashboard is still a demonstration kept in the browser: there is no server session to start.
-	if (result.role === 'patient') return json({ status: 200, body: { ok: true, role: 'patient' } });
+	if (result.role === 'patient') return json({ status: 200, body: { ok: true, role: 'patient', phone: result.phone } });
 	cookies.set(SESSION_COOKIE, signSession(result.email, config.secret, Date.now(), SESSION_MAX_AGE_SECONDS, { role: result.role, phone: result.phone }), {
 		httpOnly: true,
 		secure: isSecureRequest(request),

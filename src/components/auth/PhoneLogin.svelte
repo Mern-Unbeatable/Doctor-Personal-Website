@@ -120,7 +120,12 @@
 				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
 				body: JSON.stringify({ phone, code: digits.join('') }),
 			});
-			if (response.ok) return { ok: true, patient: ((await response.json()) as { role?: string }).role === 'patient' };
+			if (response.ok) {
+				const body = (await response.json()) as { role?: string; phone?: string };
+				// A demonstration number signs in as the real account, so the server says which number that is.
+				if (typeof body.phone === 'string' && body.phone !== '') phone = body.phone;
+				return { ok: true, patient: body.role === 'patient' };
+			}
 			const body = (await response.json().catch(() => ({}))) as { reason?: string };
 			serverError = refusalText(response.status, body.reason);
 			return { ok: false };
