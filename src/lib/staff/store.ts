@@ -85,12 +85,18 @@ const newId = (): string => `cmp-${Math.random().toString(RADIX).slice(2, 2 + ID
 export function addCompounder(list: readonly Compounder[], input: CompounderInput, now: number): CompounderResult {
 	const checked = validateCompounder(input, list);
 	if (!checked.ok) return checked;
-	const value: Compounder = { id: newId(), ...checked.value, active: true, permissions: {}, createdAt: now };
+	const value: Compounder = { id: newId(), ...checked.value, active: true, permissions: DEFAULT_PERMISSIONS, createdAt: now };
 	return { ok: true, list: [...list, value], value };
 }
 
-/** Every area the doctor can give, with every action (what ticking all the boxes gives). Nobody starts with it. */
+/** Every area the doctor can give, with every action (what ticking all the boxes gives). */
 export const FULL_ACCESS_PERMISSIONS: Permissions = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, [...module.actions]]));
+
+/** Areas that stay unticked until the doctor ticks them. */
+export const OFF_BY_DEFAULT: readonly string[] = ['finance', 'messages', 'settings'];
+
+/** What a compounder starts with: every area in full, except Finance, Messages and Clinic Settings. */
+export const DEFAULT_PERMISSIONS: Permissions = Object.fromEntries(Object.entries(FULL_ACCESS_PERMISSIONS).filter(([id]) => !OFF_BY_DEFAULT.includes(id)));
 
 export function updateCompounder(list: readonly Compounder[], id: string, input: CompounderInput): CompounderResult {
 	const checked = validateCompounder(input, list, id);

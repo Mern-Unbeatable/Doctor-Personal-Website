@@ -120,7 +120,7 @@
 <div class="flex min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="m-0 max-w-2xl font-body text-sm text-muted">
-			Add your assistants and choose what each one can see and do. Every area starts closed until you tick it. Only you add compounders and give permissions.
+			Add your assistants and choose what each one can see and do. Every area is open from the start, except Finance, Messages and Clinic Settings, which stay closed until you tick them. Only you add compounders and give permissions.
 		</p>
 		<button type="button" data-compounder-add onclick={startAdd} class={PRIMARY}>Add compounder</button>
 	</div>

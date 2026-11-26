@@ -26,13 +26,13 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	<!-- Wait to paint only until the sidebar is here, so the menu never shows half drawn; the page itself may stream in. -->
 	<link slot="head" rel="expect" href="#sidebar-end" blocking="render" />
 	<!--
-		Instant page changes: hovering a menu link fetches that page, and pressing it starts drawing it, so by the
-		time the click ends the page is ready. Browsers without speculation rules just load the page as usual.
+		Fast page changes: hovering a link fetches that page, so the click only has to draw it. Only fetching, not
+		prerendering: a prerendered page would run its scripts (messages, saved trips) before it is opened.
+		Browsers without speculation rules just load the page as usual.
 	-->
 	<script slot="head" type="speculationrules" is:inline>
 		{
-			"prefetch": [{ "where": { "href_matches": "/dashboard*" }, "eagerness": "moderate" }],
-			"prerender": [{ "where": { "href_matches": "/dashboard*" }, "eagerness": "conservative" }]
+			"prefetch": [{ "where": { "href_matches": "/dashboard*" }, "eagerness": "moderate" }]
 		}
 	</script>
 	<!-- Apply the remembered sidebar state before first paint so it never flashes open. -->

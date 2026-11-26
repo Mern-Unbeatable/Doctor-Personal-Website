@@ -3,7 +3,7 @@ import path from 'node:path';
 import { FIXED_NUMBERS, orFixed } from '../auth/fixed-numbers';
 import { dataDir } from '../store/paths';
 import { cleanPermissions } from './permissions';
-import { FULL_ACCESS_PERMISSIONS, parseCompounders, type Compounder } from './store';
+import { DEFAULT_PERMISSIONS, parseCompounders, type Compounder } from './store';
 
 /**
  * The compounders, kept on the server so what the doctor ticks on the Compounders page decides what a compounder may
@@ -20,10 +20,10 @@ export interface CompounderSeedEnv {
 	COMPOUNDER_EMAIL?: string;
 }
 
-/** The first list: the one compounder from the server settings, or the fixed compounder when none is set. Every area starts closed. */
+/** The first list: the one compounder from the server settings, or the fixed compounder when none is set. It starts with the default areas. */
 export function seedCompounders(env: CompounderSeedEnv): Compounder[] {
 	const phone = orFixed(env.COMPOUNDER_PHONE, FIXED_NUMBERS.compounder);
-	return [{ id: SEED_ID, name: SEED_NAME, phone, email: orFixed(env.COMPOUNDER_EMAIL, FIXED_NUMBERS.compounderEmail), active: true, permissions: {}, createdAt: 0 }];
+	return [{ id: SEED_ID, name: SEED_NAME, phone, email: orFixed(env.COMPOUNDER_EMAIL, FIXED_NUMBERS.compounderEmail), active: true, permissions: cleanPermissions(DEFAULT_PERMISSIONS), createdAt: 0 }];
 }
 
 const file = (): string => path.join(dataDir(), FILE_NAME);

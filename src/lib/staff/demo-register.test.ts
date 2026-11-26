@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { can, PERMISSION_MODULES } from './permissions';
 import { seedCompounders } from './server-store';
-import { FULL_ACCESS_PERMISSIONS, parseCompounders } from './store';
+import { DEFAULT_PERMISSIONS, FULL_ACCESS_PERMISSIONS, parseCompounders } from './store';
 
 describe('the compounder set in the server settings', () => {
-	test('is the first compounder, active, with every area closed until the doctor ticks it', () => {
+	test('is the first compounder, active, with the default areas (all but Finance, Messages and Clinic Settings)', () => {
 		const [first, ...others] = seedCompounders({ COMPOUNDER_PHONE: '+8801771771916', COMPOUNDER_EMAIL: 'compounder@gmail.com' });
 		expect(others).toHaveLength(0);
-		expect(first).toMatchObject({ phone: '+8801771771916', email: 'compounder@gmail.com', active: true, permissions: {} });
+		expect(first).toMatchObject({ phone: '+8801771771916', email: 'compounder@gmail.com', active: true });
+		expect(first!.permissions).toEqual(DEFAULT_PERMISSIONS);
+		for (const off of ['finance', 'messages', 'settings']) expect(first!.permissions).not.toHaveProperty(off);
 		expect(first!.name.trim()).not.toBe('');
 	});
 

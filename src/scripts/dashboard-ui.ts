@@ -35,12 +35,14 @@ function flash(message: string): void {
 }
 
 // In development the dev server reloads open pages when a data file changes, which can cancel a
-// redirect that was just started. Remember where we were going and finish the trip after any reload.
+// redirect that was just started. Remember where we were going, and from where, and finish the trip only when that
+// same page is shown again. Anywhere else (the visitor moved on) the trip is forgotten, so nobody is sent back.
 const NEXT_KEY = 'dr-next';
+const here = () => window.location.pathname + window.location.search;
 
 function goTo(url: string): void {
 	try {
-		sessionStorage.setItem(NEXT_KEY, url);
+		sessionStorage.setItem(NEXT_KEY, JSON.stringify({ to: url, from: here() }));
 	} catch {
 		/* ignore */
 	}
@@ -49,11 +51,12 @@ function goTo(url: string): void {
 
 function finishPendingRedirect(): boolean {
 	try {
-		const next = sessionStorage.getItem(NEXT_KEY);
-		if (!next) return false;
+		const saved = sessionStorage.getItem(NEXT_KEY);
+		if (!saved) return false;
 		sessionStorage.removeItem(NEXT_KEY);
-		if (window.location.pathname + window.location.search !== next) {
-			window.location.href = next;
+		const { to, from } = JSON.parse(saved) as { to?: string; from?: string };
+		if (to && here() === from && here() !== to) {
+			window.location.href = to;
 			return true;
 		}
 	} catch {
@@ -583,7 +586,16 @@ function initNavScroll(): void {
 
 // ---------------------------------------------------------------------------
 
-if (!finishPendingRedirect()) showFlash();
+// A page drawn ahead of time (hovering or pressing a menu link) runs this script before it is shown. The pending trip and
+// the saved message belong to the moment it is really opened, so they wait until then (and run again after Back).
+const arrive = () => {
+	if (!finishPendingRedirect()) showFlash();
+};
+if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', arrive, { once: true });
+else arrive();
+window.addEventListener('pageshow', (event) => {
+	if (event.persisted) arrive();
+});
 initDeleteButtons();
 initSidebarToggle();
 initNavScroll();

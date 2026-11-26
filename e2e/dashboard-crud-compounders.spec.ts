@@ -106,7 +106,7 @@ test.describe('compounders: list, add, edit', () => {
 		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
 	});
 
-	test('a valid compounder is added with no access, saved on the server and still there after a reload', async ({ page }) => {
+	test('a valid compounder is added with the default areas, saved on the server and still there after a reload', async ({ page }) => {
 		await page.locator('[data-compounder-add]').click();
 		await page.locator('[data-compounder-form] [name=name]').fill('Tania Akter');
 		await page.locator('[data-compounder-form] [name=phone]').fill('01811223344');
@@ -114,7 +114,7 @@ test.describe('compounders: list, add, edit', () => {
 		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
 		const row = page.locator('[data-compounder-row]', { hasText: 'Tania Akter' });
 		await expect(row).toContainText('+8801811223344');
-		await expect(row.locator('[data-compounder-access-count]')).toHaveText('0');
+		await expect(row.locator('[data-compounder-access-count]')).toHaveText('11');
 
 		await openCompounders(page);
 		await expect(page.locator('[data-compounder-row]', { hasText: 'Tania Akter' })).toHaveCount(1);
@@ -169,11 +169,12 @@ test.describe('compounders: permissions', () => {
 		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(14);
 	});
 
-	test('the compounder from the settings starts with every area closed, until the doctor ticks it', async ({ page }) => {
+	test('the compounder from the settings starts with every area ticked except Finance, Messages and Clinic Settings', async ({ page }) => {
 		rmSync(compounderFile, { force: true });
 		await openProfile(page);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(0);
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('0');
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(11);
+		for (const off of ['finance', 'messages', 'settings']) await expect(area(page, off), off).not.toBeChecked();
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('11');
 	});
 
 	test('ticking everything gives every area in full', async ({ page }) => {
@@ -232,7 +233,7 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 	test.beforeEach(() => saveAccess(withoutFinance()));
 
 	test('with nothing ticked the compounder sees only the overview', async ({ browser }) => {
-		rmSync(compounderFile, { force: true });
+		saveAccess({});
 		const staff = await compounderWindow(browser);
 		expect(await menuOf(staff)).toEqual(['Dashboard']);
 		for (const path of ['/dashboard/blog', '/dashboard/messages', '/dashboard/settings', '/dashboard/finance', '/dashboard/compounders']) expect((await staff.goto(path))?.status(), path).toBe(403);
