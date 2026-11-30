@@ -107,6 +107,12 @@ test.describe('About page in the dashboard', () => {
 		const why = section(page, 'Why choose me');
 		await input(why, 'heading').fill(`Why ${MARK}`);
 		await why.locator('[data-repeater] [data-field][data-key="title"] [data-input]').first().fill(`Card ${MARK}`);
+		// The icon is picked from a grid of Lucide icons, shown as they look on the card.
+		const picker = why.locator('[data-icon-picker]').first();
+		await picker.locator('summary').click();
+		await picker.getByRole('button', { name: 'Stethoscope', exact: true }).click();
+		await expect(picker.locator('[data-icon-name]')).toHaveText('Stethoscope');
+		await expect(picker.locator('select[data-input]')).toHaveValue('stethoscope');
 		await fillRich(section(page, 'Treatment approach').locator('[data-field][data-key="paragraphs"]').first(), [`Approach one ${MARK}.`, `Approach two ${MARK}.`].join('\n\n'));
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('About page saved');
@@ -120,6 +126,7 @@ test.describe('About page in the dashboard', () => {
 		await expect(page.locator('#about-expertise-heading')).toHaveText(`Expertise ${MARK}`);
 		await expect(page.locator('#why-choose-heading')).toHaveText(`Why ${MARK}`);
 		await expect(page.locator('#why-choose h3').first()).toHaveText(`Card ${MARK}`);
+		await expect(page.locator('#why-choose li').first().locator('svg.lucide-stethoscope')).toHaveCount(1);
 		await expect(page.getByText(`Approach two ${MARK}.`)).toBeVisible();
 
 		// The Bangla page keeps its own Bangla words.

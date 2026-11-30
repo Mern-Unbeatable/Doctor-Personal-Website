@@ -2,6 +2,8 @@
 import { emptyValue, type Field, type Values } from '../../lib/dashboard/schema';
 import { plainText } from '../../lib/rich-text/text';
 import FieldInput from './FieldInput.astro';
+import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
+import type { WhyChooseIconId } from '../../lib/why-choose/content';
 
 interface Props {
 	field: Field;
@@ -35,6 +37,8 @@ const referenceText = (() => {
 })();
 const translating = reference !== undefined;
 const image = field.type === 'image' ? asObject(value) : {};
+/** The icon shown on an icon picker: the saved one, else the first (as a new card starts). */
+const chosenIcon = field.type === 'select' && field.picker === 'icon' ? (field.options.find((option) => option.value === asText(value)) ?? field.options[0]) : undefined;
 
 /** A 'cards' list: two rows side by side when there is room, and a picker shares a line with the text box after it. */
 const cards = field.type === 'repeater' && field.layout === 'cards';
@@ -105,6 +109,46 @@ const itemClass = cards
 					class={INPUT_CLASS}
 				/>
 			</label>
+		) : field.type === 'select' && field.picker === 'icon' ? (
+			<div data-icon-picker class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<select data-input hidden disabled={disabled} aria-label={field.label}>
+					{field.options.map((option) => (
+						<option value={option.value} selected={option.value === chosenIcon?.value}>{option.label}</option>
+					))}
+				</select>
+				<details data-icon-menu class="group relative">
+					<summary
+						aria-label={`${field.label}: choose an icon`}
+						class="flex cursor-pointer list-none items-center gap-2.5 rounded-[0.625rem] border border-card-border/60 bg-surface py-1.5 pr-3 pl-1.5 text-sm text-ink transition hover:border-brand focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:outline-none group-open:border-brand [&::-webkit-details-marker]:hidden"
+					>
+						<span data-icon-current class="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-feature shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
+							{chosenIcon ? <WhyChooseIcon name={chosenIcon.value as WhyChooseIconId} class="size-5" /> : null}
+						</span>
+						<span data-icon-name class="min-w-0 flex-1 truncate">{chosenIcon?.label}</span>
+						<svg viewBox="0 0 24 24" class="size-4 shrink-0 text-muted transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+					</summary>
+					<div class="absolute top-full left-0 z-30 mt-1.5 w-[min(19.5rem,calc(100vw-4rem))] rounded-xl border border-card-border/60 bg-surface p-2 shadow-lg">
+						<p class="m-0 px-1 pb-2 text-xs text-muted">Choose an icon. It shows in the white box on the card.</p>
+						<div class="grid grid-cols-6 gap-1.5">
+							{field.options.map((option) => (
+								<button
+									type="button"
+									data-icon-option
+									data-value={option.value}
+									title={option.label}
+									aria-label={option.label}
+									aria-pressed={option.value === chosenIcon?.value ? 'true' : 'false'}
+									disabled={disabled}
+									class="grid aspect-square cursor-pointer place-items-center rounded-lg border border-transparent bg-white text-feature transition hover:border-brand aria-pressed:border-brand aria-pressed:ring-2 aria-pressed:ring-brand/25"
+								>
+									<WhyChooseIcon name={option.value as WhyChooseIconId} class="size-5" />
+								</button>
+							))}
+						</div>
+					</div>
+				</details>
+			</div>
 		) : field.type === 'select' ? (
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>

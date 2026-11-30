@@ -542,6 +542,45 @@ document.addEventListener('click', async (event) => {
 	row.closest('[data-filter]')?.dispatchEvent(new Event('filter:refresh'));
 });
 
+/** An icon chosen from a grid: the hidden list keeps the value, the grid and the button show the icons. */
+function initIconPicker(picker: HTMLElement): void {
+	if (picker.dataset.ready) return;
+	picker.dataset.ready = 'true';
+	const select = picker.querySelector<HTMLSelectElement>('select[data-input]');
+	const menu = picker.querySelector<HTMLDetailsElement>('[data-icon-menu]');
+	const current = picker.querySelector<HTMLElement>('[data-icon-current]');
+	const name = picker.querySelector<HTMLElement>('[data-icon-name]');
+	if (!select || !menu || !current || !name) return;
+	const options = [...picker.querySelectorAll<HTMLButtonElement>('[data-icon-option]')];
+	const show = (value: string) => {
+		const chosen = options.find((option) => option.dataset.value === value) ?? options[0];
+		if (!chosen) return;
+		options.forEach((option) => option.setAttribute('aria-pressed', String(option === chosen)));
+		current.innerHTML = chosen.querySelector('svg')?.outerHTML ?? '';
+		name.textContent = chosen.title;
+	};
+	show(select.value);
+	options.forEach((option) =>
+		option.addEventListener('click', () => {
+			select.value = option.dataset.value ?? '';
+			select.dispatchEvent(new Event('input', { bubbles: true }));
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+			show(select.value);
+			menu.open = false;
+			menu.querySelector('summary')?.focus();
+		}),
+	);
+	document.addEventListener('click', (event) => {
+		if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+	});
+	menu.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && menu.open) {
+			menu.open = false;
+			menu.querySelector('summary')?.focus();
+		}
+	});
+}
+
 /**
  * The rich text editors. Their code is loaded only on a form that has one, so the other dashboard pages stay light.
  * Until it arrives each field is a plain text box holding the same value.
@@ -554,6 +593,7 @@ function initRichText(root: ParentNode): void {
 }
 
 function initNested(root: ParentNode): void {
+	root.querySelectorAll<HTMLElement>('[data-icon-picker]').forEach(initIconPicker);
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="image"]').forEach(initImageField);
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));
 	initRichText(root);

@@ -61,7 +61,12 @@ export type TextField = Base & {
 export type Field =
 	| TextField
 	| (Base & { type: 'number'; min?: number; max?: number; step?: number })
-	| (Base & { type: 'select'; options: readonly { value: string; label: string }[] })
+	| (Base & {
+			type: 'select';
+			options: readonly { value: string; label: string }[];
+			/** 'icon': chosen from a grid of the icons themselves (the Why choose me cards) instead of a list of names. */
+			picker?: 'icon';
+	  })
 	| (Base & { type: 'boolean' })
 	/** An array of short strings, one per line. */
 	| (Base & { type: 'lines'; placeholder?: string })

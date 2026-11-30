@@ -1,6 +1,6 @@
 import { EDUCATION_CREDENTIALS_HEADING, EDUCATION_CREDENTIALS_IMAGE, EDUCATION_CREDENTIALS_INTRO, EDUCATION_CREDENTIALS_ITEMS } from '../education-credentials/content';
 import { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_PARAGRAPHS } from '../treatment-approach/content';
-import { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, type WhyChooseIconId } from '../why-choose/content';
+import { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING, WHY_CHOOSE_ICON_LIST, type WhyChooseIconId } from '../why-choose/content';
 import { ABOUT_EXPERTISE_HEADING, ABOUT_EXPERTISE_IMAGE, ABOUT_EXPERTISE_INTRO, ABOUT_EXPERTISE_ITEMS, ABOUT_PAGE_IMAGE, ABOUT_PAGE_INTRO, ABOUT_PAGE_INTRO_MORE, ABOUT_PAGE_TITLE } from './content';
 
 /**
@@ -28,12 +28,7 @@ export interface AboutPage {
 }
 
 /** The icons a "Why choose me" card can have. */
-export const WHY_CHOOSE_ICONS: readonly { value: WhyChooseIconId; label: string }[] = [
-	{ value: 'hand-heart', label: 'Hand and heart' },
-	{ value: 'shield-user', label: 'Shield' },
-	{ value: 'navigation-2', label: 'Arrow' },
-	{ value: 'handshake', label: 'Handshake' },
-];
+export const WHY_CHOOSE_ICONS: readonly { value: WhyChooseIconId; label: string }[] = WHY_CHOOSE_ICON_LIST;
 
 const copyImage = (image: AboutImage): AboutImage => ({ src: image.src, alt: image.alt, width: image.width, height: image.height });
 

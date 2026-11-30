@@ -1083,7 +1083,7 @@ export const ABOUT_FIELDS: Field[] = [
 				layout: 'cards',
 				min: 1,
 				fields: [
-					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS },
+					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS, picker: 'icon' },
 					text('title', 'Title', { required: true }),
 					mini('body', 'Text', { required: true, rows: 3 }),
 				],
