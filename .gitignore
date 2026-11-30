@@ -17,6 +17,9 @@ yarn-error.log*
 pnpm-debug.log*
 
 # environment variables
+.env
+.env.production
+.env.local
 
 # macOS-specific files
 .DS_Store
@@ -43,4 +46,3 @@ data/*.tmp
 
 # live content saved from the dashboard (kept on the server, never committed)
 /data/
-config.bat
