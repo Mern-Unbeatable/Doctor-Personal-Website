@@ -218,7 +218,15 @@ test.describe('dashboard pages', () => {
 		await items.nth(1).locator('[data-move="up"]').first().click();
 		await expect(items.nth(0).locator('[data-field][data-key="heading"] [data-input]').first()).toHaveValue('Second');
 		await expect(items.nth(0).locator('[data-item-title]').first()).toHaveText('Section 1');
+		// Removing asks first in a modal; Cancel keeps the section.
+		const dialog = page.locator('[data-confirm-dialog]');
 		await items.nth(0).locator('[data-remove]').first().click();
+		await expect(dialog).toBeVisible();
+		await expect(dialog.locator('[data-confirm-title]')).toHaveText('Remove Section 1?');
+		await dialog.locator('[data-confirm-no]').click();
+		await expect(items).toHaveCount(2);
+		await items.nth(0).locator('[data-remove]').first().click();
+		await dialog.locator('[data-confirm-yes]').click();
 		await expect(items).toHaveCount(1);
 	});
 

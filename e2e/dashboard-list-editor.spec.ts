@@ -46,14 +46,24 @@ test.describe('list editor', () => {
 		// an empty box is not saved
 		expect((await saved(page)).split('\n')).toEqual([...first, 'Free follow-up call']);
 
-		// remove the two new rows again
+		// remove the two new rows again: the empty one goes at once, the one with text asks first
+		const dialog = page.locator('[data-confirm-dialog]');
 		await rows(page).last().locator('[data-line-remove]').click();
+		await expect(dialog).toBeHidden();
 		await rows(page).last().locator('[data-line-remove]').click();
+		await dialog.locator('[data-confirm-yes]').click();
 		await expect(rows(page)).toHaveCount(start);
 		expect((await saved(page)).split('\n')).toEqual(first);
 
-		// remove the first item
+		// remove the first item: Cancel keeps it
 		await rows(page).first().locator('[data-line-remove]').click();
+		await expect(dialog).toBeVisible();
+		await expect(dialog.locator('[data-confirm-message]')).toContainText(first[0]);
+		await dialog.locator('[data-confirm-no]').click();
+		expect((await saved(page)).split('\n')).toEqual(first);
+		await rows(page).first().locator('[data-line-remove]').click();
+		await dialog.locator('[data-confirm-yes]').click();
+		await expect(rows(page)).toHaveCount(start - 1);
 		expect((await saved(page)).split('\n')).toEqual(first.slice(1));
 	});
 

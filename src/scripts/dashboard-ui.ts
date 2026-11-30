@@ -429,8 +429,19 @@ function initRepeater(wrapper: HTMLElement): void {
 		const item = target.closest<HTMLElement>('[data-item]');
 		if (!item || item.parentElement?.parentElement !== wrapper) return;
 		if (target.closest('[data-remove]')) {
-			item.remove();
-			renumber(wrapper);
+			// Removing asks first: a card holds text the doctor may have spent time on.
+			const heading = item.querySelector('[data-item-title]')?.textContent?.trim() || 'this item';
+			const named = item.querySelector<HTMLInputElement>('input[type="text"][data-input]')?.value.trim();
+			void confirmDialog({
+				title: `Remove ${heading}?`,
+				message: `${named ? `"${named}"` : heading} will be taken off this form. It leaves the website when you save, and nothing changes until then.`,
+				confirmLabel: 'Yes, remove',
+			}).then((confirmed) => {
+				if (!confirmed || !item.isConnected) return;
+				item.remove();
+				renumber(wrapper);
+				wrapper.dispatchEvent(new Event('input', { bubbles: true }));
+			});
 		} else if (target.closest('[data-move="up"]')) {
 			item.previousElementSibling?.before(item);
 			renumber(wrapper);
@@ -479,12 +490,24 @@ document.addEventListener('click', (event) => {
 		syncLines(editor);
 	} else if (target.closest('[data-line-remove]')) {
 		const row = target.closest('[data-line-row]')!;
-		const list = row.parentElement!;
-		// the last row is cleared instead of removed, so there is always one to type in
-		if (list.children.length === 1) row.querySelector<HTMLInputElement>('[data-line]')!.value = '';
-		else row.remove();
-		syncLines(editor);
-		editor.dispatchEvent(new Event('input', { bubbles: true }));
+		const text = row.querySelector<HTMLInputElement>('[data-line]')?.value.trim() ?? '';
+		const remove = () => {
+			const list = row.parentElement;
+			if (!list) return;
+			// the last row is cleared instead of removed, so there is always one to type in
+			if (list.children.length === 1) row.querySelector<HTMLInputElement>('[data-line]')!.value = '';
+			else row.remove();
+			syncLines(editor);
+			editor.dispatchEvent(new Event('input', { bubbles: true }));
+		};
+		// An empty row goes at once; a row with text asks first.
+		if (!text) remove();
+		else
+			void confirmDialog({
+				title: 'Remove this item?',
+				message: `"${text}" will be taken off this list. It leaves the website when you save, and nothing changes until then.`,
+				confirmLabel: 'Yes, remove',
+			}).then((confirmed) => confirmed && remove());
 	}
 });
 
@@ -595,6 +618,15 @@ function initIconPicker(picker: HTMLElement): void {
 	// On open, the chosen icon is in view and has the focus, so the arrow keys start from it.
 	menu.addEventListener('toggle', () => {
 		if (!menu.open) return;
+		// The panel opens upward when there is no room for it below (near the bottom of the screen) but there is above.
+		const panel = picker.querySelector<HTMLElement>('[data-icon-panel]');
+		if (panel) {
+			delete menu.dataset.up;
+			const room = 12;
+			const box = summary.getBoundingClientRect();
+			const height = panel.offsetHeight + 8;
+			if (box.bottom + height > window.innerHeight - room && box.top - height > room) menu.dataset.up = '';
+		}
 		const icon = chosen();
 		icon?.scrollIntoView({ block: 'nearest' });
 		if (document.activeElement === summary) icon?.focus({ preventScroll: true });

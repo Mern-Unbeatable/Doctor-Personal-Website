@@ -129,7 +129,7 @@ const itemClass = cards
 						<span data-icon-name class="min-w-0 flex-1 truncate @md:sr-only">{chosenIcon?.label}</span>
 						<svg viewBox="0 0 24 24" class="size-4 shrink-0 text-muted transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 					</summary>
-					<div class="absolute top-full left-0 z-30 mt-2 flex w-[18rem] max-w-[calc(100vw-5.5rem)] flex-col overflow-hidden rounded-xl border border-card-border/60 bg-surface shadow-[0_12px_32px_-8px_rgb(15_40_50/0.25)]">
+					<div data-icon-panel class="absolute top-full left-0 z-30 mt-2 flex w-[18rem] group-data-up:top-auto group-data-up:bottom-full group-data-up:mt-0 group-data-up:mb-2 max-w-[calc(100vw-5.5rem)] flex-col overflow-hidden rounded-xl border border-card-border/60 bg-surface shadow-[0_12px_32px_-8px_rgb(15_40_50/0.25)]">
 						<p class="m-0 border-b border-card-border/40 px-3 py-2.5 text-xs font-semibold tracking-wide text-muted uppercase">Choose an icon</p>
 						<div data-icon-grid role="group" aria-label="Icons" class="grid max-h-[13.5rem] grid-cols-6 gap-1.5 overflow-y-auto overscroll-contain p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 							{field.options.map((option) => (

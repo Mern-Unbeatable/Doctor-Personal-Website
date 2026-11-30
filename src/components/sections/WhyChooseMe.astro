@@ -6,7 +6,7 @@ import { getAbout } from '../../lib/store/collections';
 import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
 import { WHY_CHOOSE_LAYOUT } from '../../lib/why-choose/content';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING } = aboutContent(getAbout(getLocale(Astro)));
+const { WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING } = aboutContent(getAbout(getLocale(Astro)));
 ---
 
 <section
@@ -24,11 +24,6 @@ const { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING } = aboutCon
 			>
 				{WHY_CHOOSE_HEADING}
 			</h2>
-			<p
-				class="m-0 font-body text-[clamp(1rem,1.8vw,1.125rem)] font-normal leading-snug text-ink-deep md:ml-auto md:pt-2 md:text-left"
-			>
-				{WHY_CHOOSE_CAPTION.line1}<br />{WHY_CHOOSE_CAPTION.line2}
-			</p>
 		</header>
 
 		<ul
