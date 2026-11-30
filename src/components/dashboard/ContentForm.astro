@@ -2,7 +2,7 @@
 import DashboardIcon from './DashboardIcon.astro';
 import FieldInput from './FieldInput.astro';
 import type { NavIcon } from '../../lib/dashboard/content';
-import type { Field, Values } from '../../lib/dashboard/schema';
+import { mergeHeld, type Field, type Values } from '../../lib/dashboard/schema';
 
 /** A card of related fields with a title and a short explanation (used by the Settings page). */
 export interface FormSection {
@@ -40,7 +40,7 @@ interface Props {
 
 const {
 	fields,
-	values,
+	values: savedValues,
 	action,
 	method = 'POST',
 	afterSave,
@@ -48,11 +48,15 @@ const {
 	submitLabel = 'Save',
 	cancelHref,
 	disabled = false,
-	reference,
+	reference: savedReference,
 	language = 'en',
 	sections,
 	visiblePart,
 } = Astro.props;
+
+// A field that holds two saved fields (First + Second paragraph) shows both in its one editor.
+const values = mergeHeld(fields, savedValues);
+const reference = savedReference ? mergeHeld(fields, savedReference) : undefined;
 
 // A part that is one titled group is not drawn as a box inside the card: its title is a heading with a line under it.
 const PART_CLASS =
@@ -136,12 +140,12 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 		)
 	}
 
-	<!-- Just the two buttons. They float at the bottom of the window with a small backdrop while the
+	<!-- Just the two buttons, on the left in line with the form. They float at the bottom of the window with a small backdrop while the
 	     form is long, and sit plain, with no backdrop, once you reach the end of the page. -->
-	<div data-form-actions class="group pointer-events-none sticky bottom-4 z-10 flex justify-end">
+	<div data-form-actions class="group pointer-events-none sticky bottom-4 z-10 flex justify-start">
 		<div
 			data-form-actions-inner
-			class="pointer-events-auto flex items-center gap-3 rounded-2xl p-2 transition-[background-color,box-shadow] duration-200 group-data-stuck:bg-surface group-data-stuck:shadow-[0_8px_28px_rgb(20_20_20/0.16)]"
+			class="pointer-events-auto -ml-2 flex items-center gap-3 rounded-2xl p-2 transition-[background-color,box-shadow] duration-200 group-data-stuck:bg-surface group-data-stuck:shadow-[0_8px_28px_rgb(20_20_20/0.16)]"
 		>
 			{
 				cancelHref ? (

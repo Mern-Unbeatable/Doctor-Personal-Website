@@ -118,6 +118,12 @@ const area = (key: string, label: string, extra: TextExtra = {}): Field => ({
 const mini = (key: string, label: string, extra: TextExtra = {}): Field => area(key, label, { ...extra, rich: 'mini' });
 /** An article text written with the full editor (headings, quotes, alignment, pictures as well). */
 const full = (key: string, label: string, extra: TextExtra = {}): Field => area(key, label, { rows: 8, ...extra, rich: 'full' });
+/**
+ * One small editor for two saved fields shown one under the other on the page: the first paragraph is saved in `key`,
+ * the rest in `second`. The page stays exactly as it was; the doctor just writes in one box.
+ */
+const miniPair = (key: string, second: string, label: string, extra: TextExtra = {}): Field =>
+	mini(key, label, { rows: 6, hint: 'Press Enter for a new paragraph. The first paragraph is shown first, the others under it.', ...extra, alsoHolds: second });
 /** Paragraphs written with the small editor: each paragraph (or list) is saved as its own entry, as before. */
 const miniParagraphs = (key: string, label: string, extra: { required?: boolean; hint?: string } = {}): Field => ({ key, label, type: 'paragraphs', rich: 'mini', ...extra });
 
@@ -184,9 +190,9 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		fields: [
 			text('title', 'Title'),
 			altGroup(),
-			rows('sections', 'Sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text'), mini('more', 'More text')]),
+			rows('sections', 'Sections', 'Section', [text('heading', 'Heading'), miniPair('body', 'more', 'Text')]),
 			{ key: 'plan', label: 'Treatment plan', type: 'group', fields: [text('heading', 'Heading'), mini('lead', 'Lead-in sentence', { rows: 2 }), lines('items', 'Plan items', SAME_LINES), altGroup()] },
-			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text'), mini('more', 'More text')]),
+			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), miniPair('body', 'more', 'Text')]),
 		],
 	},
 	services: {
@@ -196,8 +202,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			miniParagraphs('paragraphs', 'Introduction paragraphs', { hint: 'Press Enter for a new paragraph. Keep the same order as the English.' }),
 			lines('includes', 'What this service includes', SAME_LINES),
 			{ key: 'audience', label: 'Who this service is for', type: 'group', fields: [lines('items', 'List items', SAME_LINES), altGroup()] },
-			mini('approach', 'Consultation approach'),
-			mini('approachMore', 'Consultation approach (second paragraph)'),
+			miniPair('approach', 'approachMore', 'Consultation approach'),
 			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
 		],
 	},
@@ -327,8 +332,7 @@ const blog: AdminConfig<BlogPost> = {
 
 const CASE_SECTION: Field[] = [
 	text('heading', 'Heading', { required: true }),
-	mini('body', 'Text', { required: true }),
-	mini('more', 'More text (shown under the first)', { rows: 3 }),
+	miniPair('body', 'more', 'Text', { required: true }),
 ];
 
 const caseStudies: AdminConfig<CaseStudy> = {
@@ -397,8 +401,7 @@ const services: AdminConfig<ServicesPageCard> = {
 			type: 'group',
 			fields: [lines('items', 'List items'), imageField()],
 		},
-		mini('approach', 'Consultation approach', { required: true }),
-		mini('approachMore', 'Consultation approach (second paragraph)', { rows: 3 }),
+		miniPair('approach', 'approachMore', 'Consultation approach', { required: true }),
 		{
 			key: 'whyChoose',
 			label: 'Why choose this service',
@@ -1044,7 +1047,7 @@ export const ABOUT_FIELDS: Field[] = [
 		key: 'hero',
 		label: 'Top of the page',
 		type: 'group',
-		fields: [text('title', 'Page title', { required: true }), mini('intro', 'First paragraph', { required: true }), mini('introMore', 'Second paragraph'), picture()],
+		fields: [text('title', 'Page title', { required: true }), miniPair('intro', 'introMore', 'Introduction', { required: true }), picture()],
 	},
 	{
 		key: 'education',
@@ -1102,7 +1105,7 @@ export const ABOUT_FIELDS: Field[] = [
 
 /** Bangla for every text on the About page. The pictures, icons and the number of items follow the English tab. */
 export const ABOUT_BN_FIELDS: Field[] = [
-	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), mini('intro', 'First paragraph'), mini('introMore', 'Second paragraph'), altGroup()] },
+	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), miniPair('intro', 'introMore', 'Introduction'), altGroup()] },
 	{ key: 'education', label: 'Education and credentials', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of qualifications', SAME_LINES), altGroup()] },
 	{ key: 'expertise', label: 'Areas of expertise', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of areas', SAME_LINES), altGroup()] },
 	{

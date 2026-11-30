@@ -63,7 +63,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 			<div
 				data-rich-editor
 				data-variant={rich}
-				data-paragraphs={field.type === 'paragraphs' ? 'true' : undefined}
+				data-paragraphs={field.type === 'paragraphs' || (field.type === 'textarea' && field.alsoHolds) ? 'true' : undefined}
 				data-placeholder={translating ? referenceText.split('\n')[0] : ('placeholder' in field ? field.placeholder ?? '' : '')}
 				data-label={field.label}
 				data-disabled={disabled ? 'true' : undefined}

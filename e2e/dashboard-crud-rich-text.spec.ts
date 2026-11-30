@@ -81,9 +81,10 @@ test.describe('which editor each form gets', () => {
 		await page.goto('/dashboard/case-studies/diabetes-management');
 		const mini = ['Bold', 'Italic', 'Bulleted list', 'Numbered list', 'Link'];
 		const sections = page.locator('[data-field][data-key="sections"] [data-item]').first();
-		for (const key of ['body', 'more']) {
-			expect(await labelsIn(sections.locator(`[data-field][data-key="${key}"]`))).toEqual(mini);
-		}
+		// Text and More text are one editor now: both paragraphs are in it, and there is no second box.
+		expect(await labelsIn(sections.locator('[data-field][data-key="body"]'))).toEqual(mini);
+		await expect(richBox(sections.locator('[data-field][data-key="body"]')).locator('p')).toHaveCount(2);
+		await expect(sections.locator('[data-field][data-key="more"]')).toHaveCount(0);
 		const plan = page.locator('[data-field][data-key="plan"]');
 		expect(await labelsIn(plan.locator('[data-field][data-key="lead"]'))).toEqual(mini);
 		await expect(sections.locator('[data-field][data-key="heading"] input[data-input]')).toBeVisible();
@@ -218,5 +219,25 @@ test.describe('old records', () => {
 		await expect(first).toBeVisible();
 		expect(await first.evaluate((el) => el.tagName)).toBe('P');
 		await expect(first).not.toHaveClass(/rich-text/);
+	});
+});
+
+test.describe('one editor for two paragraphs that the page shows apart', () => {
+	test('the first paragraph and the rest land in their usual places on the case study page', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/case-studies/diabetes-management');
+		const body = page.locator('[data-field][data-key="sections"] [data-item]').first().locator('[data-field][data-key="body"]');
+		await fillRich(body, `${MARK} first paragraph.\n\n${MARK} second paragraph.`);
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/case-studies$/);
+
+		await page.goto('/case-study/comprehensive-diabetes-management');
+		const section = page.locator('section', { has: page.getByRole('heading', { name: 'Patient Background' }) }).first();
+		// the same two paragraphs with the same classes as before: nothing on the page changed but the words
+		const paragraphs = section.locator(':scope > p');
+		await expect(paragraphs).toHaveText([`${MARK} first paragraph.`, `${MARK} second paragraph.`]);
+		const classes = await paragraphs.evaluateAll((all) => all.map((p) => p.className.replace(' rich-text', '')));
+		expect(classes[0]).toBe(classes[1]);
+		expect(classes[0]).toContain('mt-3');
 	});
 });

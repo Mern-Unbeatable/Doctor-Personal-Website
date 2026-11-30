@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { sanitizeRich } from './sanitize';
 import { isRichEmpty, isRichHtml, normalizeLink, plainText, textToHtml } from './text';
-import { cleanValue, type Field } from '../dashboard/schema';
+import { cleanValue, mergeHeld, type Field } from '../dashboard/schema';
 
 describe('telling editor HTML from old plain text', () => {
 	test('editor HTML starts with one of its block tags', () => {
@@ -86,5 +86,29 @@ describe('the form schema with editor fields', () => {
 	});
 	test('without a sanitizer a rich text form is never saved', () => {
 		expect(() => cleanValue(fields, { answer: '<p>x</p>', paragraphs: 'y' })).toThrow('needs a sanitizer');
+	});
+});
+
+describe('one editor for two saved fields (First + Second paragraph)', () => {
+	const fields: Field[] = [{ key: 'intro', label: 'Introduction', type: 'textarea', required: true, rich: 'mini', alsoHolds: 'introMore' }];
+	const save = (input: unknown) => cleanValue(fields, input, '', sanitizeRich);
+
+	test('the form shows both saved fields in the one editor, a blank line apart', () => {
+		expect(mergeHeld(fields, { intro: 'First.', introMore: 'Second.' })).toEqual({ intro: 'First.\n\nSecond.' });
+		expect(mergeHeld(fields, { intro: 'Only one.', introMore: '' })).toMatchObject({ intro: 'Only one.' });
+	});
+	test('saving puts the first paragraph in the first field and the rest in the second', () => {
+		expect(save({ intro: '<p><strong>Dr.</strong> One</p>\n\n<p>Two</p>' }).value).toEqual({ intro: '<p><strong>Dr.</strong> One</p>', introMore: '<p>Two</p>' });
+		expect(save({ intro: '<p>One</p>\n\n<p>Two</p>\n\n<ul><li><p>Three</p></li></ul>' }).value).toEqual({ intro: '<p>One</p>', introMore: '<p>Two</p><ul><li><p>Three</p></li></ul>' });
+		expect(save({ intro: '<p>Only one</p>' }).value).toEqual({ intro: '<p>Only one</p>', introMore: '' });
+	});
+	test('old plain text that was not touched is saved exactly as before', () => {
+		const merged = mergeHeld(fields, { intro: 'First plain.', introMore: 'Second plain.' });
+		expect(save(merged).value).toEqual({ intro: 'First plain.', introMore: 'Second plain.' });
+		// a record sent the old way, both fields apart, is read the same way
+		expect(save({ intro: 'First plain.', introMore: 'Second plain.' }).value).toEqual({ intro: 'First plain.', introMore: 'Second plain.' });
+	});
+	test('an empty editor is still "required"', () => {
+		expect(save({ intro: '<p></p>' }).errors).toEqual({ intro: 'Introduction is required.' });
 	});
 });

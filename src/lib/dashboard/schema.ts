@@ -1,4 +1,34 @@
-import { isRichEmpty, type RichVariant } from '../rich-text/text';
+import { isRichEmpty, isRichHtml, textToHtml, type RichVariant } from '../rich-text/text';
+
+/** The paragraphs of a value that holds several, a blank line apart (how the editor writes them). */
+const splitPieces = (value: unknown): string[] =>
+	typeof value === 'string' ? value.split(/\r?\n\s*\r?\n/).map((piece) => piece.trim()).filter(Boolean) : [];
+
+/** The paragraphs after the first, as one value: a lone piece stays as it is (plain text stays plain), several become HTML. */
+const joinRest = (pieces: readonly string[]): string =>
+	pieces.length <= 1 ? (pieces[0] ?? '') : pieces.map((piece) => (isRichHtml(piece) ? piece : textToHtml(piece))).join('');
+
+/**
+ * The values a form shows: a field that holds two saved fields (`alsoHolds`) shows both in its one editor, a blank line
+ * apart. Used for the record and for the English beside a translation.
+ */
+export function mergeHeld(fields: readonly Field[], input: unknown): Values {
+	const source = (typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {}) as Values;
+	const out: Values = { ...source };
+	for (const field of fields) {
+		const value = source[field.key];
+		if (field.type === 'textarea' && field.alsoHolds) {
+			out[field.key] = [value, source[field.alsoHolds]].filter((piece) => typeof piece === 'string' && piece.trim() !== '').join('\n\n');
+			// The second field now lives inside the first, so it is not sent (or counted) twice.
+			delete out[field.alsoHolds];
+		} else if (field.type === 'group') {
+			out[field.key] = mergeHeld(field.fields, value);
+		} else if (field.type === 'repeater' && Array.isArray(value)) {
+			out[field.key] = value.map((item) => mergeHeld(field.fields, item));
+		}
+	}
+	return out;
+}
 
 /**
  * One schema describes an editable record. The dashboard renders its form from it,
@@ -14,6 +44,11 @@ export type TextField = Base & {
 	rows?: number;
 	/** A long text written with the rich text editor ('full' for an article, 'mini' for a paragraph), saved as clean HTML. */
 	rich?: RichVariant;
+	/**
+	 * One editor for two saved fields (a rich text field only). The first paragraph is saved in this field, the rest in the
+	 * field named here, so the page that shows them two places apart stays exactly as it is.
+	 */
+	alsoHolds?: string;
 };
 
 export type Field =
@@ -142,7 +177,17 @@ export function cleanValue(
 			case 'date':
 			case 'time': {
 				const rich = field.type === 'textarea' ? field.rich : undefined;
-				const text = rich ? clean(asString(raw), rich) : asString(raw).trim();
+				const held = field.type === 'textarea' && rich ? field.alsoHolds : undefined;
+				let text: string;
+				if (rich && held) {
+					// One editor, two saved fields: the first paragraph here, the rest in `held`. A record sent the old way
+					// (both fields apart) is read the same way.
+					const pieces = [...splitPieces(raw), ...splitPieces(source[held])].map((piece) => clean(piece, rich)).filter((piece) => !isRichEmpty(piece));
+					text = pieces[0] ?? '';
+					value[held] = joinRest(pieces.slice(1));
+				} else {
+					text = rich ? clean(asString(raw), rich) : asString(raw).trim();
+				}
 				const max = field.maxLength ?? (rich ? RICH_MAX[rich] : field.type === 'textarea' ? LONG_MAX : DEFAULT_MAX);
 				if ((rich ? isRichEmpty(text) : !text) && field.required) required();
 				else if (text.length > max) errors[key] = `${field.label} must be at most ${max} characters.`;
@@ -260,6 +305,8 @@ export function shapeTranslation(fields: readonly Field[], saved: unknown, refer
 			}
 			default:
 				out[field.key] = typeof value === 'string' ? value : '';
+				// The second saved field of a combined editor comes along, so the form can show both.
+				if (field.type === 'textarea' && field.alsoHolds) out[field.alsoHolds] = typeof bn[field.alsoHolds] === 'string' ? bn[field.alsoHolds] : '';
 		}
 	}
 	return out;
