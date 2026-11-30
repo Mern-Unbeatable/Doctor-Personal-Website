@@ -548,35 +548,64 @@ function initIconPicker(picker: HTMLElement): void {
 	picker.dataset.ready = 'true';
 	const select = picker.querySelector<HTMLSelectElement>('select[data-input]');
 	const menu = picker.querySelector<HTMLDetailsElement>('[data-icon-menu]');
+	const summary = menu?.querySelector<HTMLElement>('summary');
 	const current = picker.querySelector<HTMLElement>('[data-icon-current]');
 	const name = picker.querySelector<HTMLElement>('[data-icon-name]');
-	if (!select || !menu || !current || !name) return;
+	const hint = picker.querySelector<HTMLElement>('[data-icon-hint]');
+	if (!select || !menu || !summary || !current || !name) return;
 	const options = [...picker.querySelectorAll<HTMLButtonElement>('[data-icon-option]')];
-	const show = (value: string) => {
-		const chosen = options.find((option) => option.dataset.value === value) ?? options[0];
-		if (!chosen) return;
-		options.forEach((option) => option.setAttribute('aria-pressed', String(option === chosen)));
-		current.innerHTML = chosen.querySelector('svg')?.outerHTML ?? '';
-		name.textContent = chosen.title;
+	const chosen = () => options.find((option) => option.dataset.value === select.value) ?? options[0];
+	const label = picker.querySelector('span')?.textContent?.replace(/\s*\*$/, '') ?? 'Icon';
+	const show = () => {
+		const icon = chosen();
+		if (!icon) return;
+		options.forEach((option) => option.setAttribute('aria-pressed', String(option === icon)));
+		current.innerHTML = icon.querySelector('svg')?.outerHTML ?? '';
+		name.textContent = icon.title;
+		summary.title = icon.title;
+		summary.setAttribute('aria-label', `${label}: ${icon.title}. Choose an icon`);
+		if (hint) hint.textContent = icon.title;
 	};
-	show(select.value);
-	options.forEach((option) =>
+	const close = () => {
+		menu.open = false;
+		summary.focus();
+	};
+	show();
+	options.forEach((option, index) => {
 		option.addEventListener('click', () => {
 			select.value = option.dataset.value ?? '';
 			select.dispatchEvent(new Event('input', { bubbles: true }));
 			select.dispatchEvent(new Event('change', { bubbles: true }));
-			show(select.value);
-			menu.open = false;
-			menu.querySelector('summary')?.focus();
-		}),
-	);
+			show();
+			close();
+		});
+		// The name of the icon under the pointer (or the keyboard) shows at the bottom of the panel.
+		const preview = () => hint && (hint.textContent = option.title);
+		option.addEventListener('mouseenter', preview);
+		option.addEventListener('focus', preview);
+		option.addEventListener('keydown', (event) => {
+			const columns = getComputedStyle(option.parentElement!).gridTemplateColumns.split(' ').length || 6;
+			const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
+			if (!step) return;
+			event.preventDefault();
+			options[Math.min(options.length - 1, Math.max(0, index + step))]?.focus();
+		});
+	});
+	picker.querySelector('[data-icon-grid]')?.addEventListener('mouseleave', () => hint && (hint.textContent = chosen()?.title ?? ''));
+	// On open, the chosen icon is in view and has the focus, so the arrow keys start from it.
+	menu.addEventListener('toggle', () => {
+		if (!menu.open) return;
+		const icon = chosen();
+		icon?.scrollIntoView({ block: 'nearest' });
+		if (document.activeElement === summary) icon?.focus({ preventScroll: true });
+	});
 	document.addEventListener('click', (event) => {
 		if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
 	});
 	menu.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && menu.open) {
-			menu.open = false;
-			menu.querySelector('summary')?.focus();
+			event.preventDefault();
+			close();
 		}
 	});
 }

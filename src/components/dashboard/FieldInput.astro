@@ -45,7 +45,7 @@ const cards = field.type === 'repeater' && field.layout === 'cards';
 const itemsClass = cards ? 'grid gap-3 @3xl:grid-cols-2' : 'flex flex-col gap-3';
 const ITEM_BOX = 'rounded-2xl border border-card-border/40 bg-mist-light/30 p-4';
 const itemClass = cards
-	? `${ITEM_BOX} grid content-start gap-4 @md:grid-cols-[11rem_minmax(0,1fr)] *:col-span-full @md:[&>[data-type=select]]:col-span-1 @md:[&>[data-type=select]+[data-type=text]]:col-span-1`
+	? `${ITEM_BOX} grid content-start gap-4 @md:grid-cols-[auto_minmax(0,1fr)] *:col-span-full @md:[&>[data-type=select]]:col-span-1 @md:[&>[data-type=select]+[data-type=text]]:col-span-1`
 	: `${ITEM_BOX} flex flex-col gap-4`;
 ---
 
@@ -117,20 +117,21 @@ const itemClass = cards
 						<option value={option.value} selected={option.value === chosenIcon?.value}>{option.label}</option>
 					))}
 				</select>
-				<details data-icon-menu class="group relative">
+				<details data-icon-menu class="group relative w-full @md:w-fit">
 					<summary
-						aria-label={`${field.label}: choose an icon`}
-						class="flex cursor-pointer list-none items-center gap-2.5 rounded-[0.625rem] border border-card-border/60 bg-surface py-1.5 pr-3 pl-1.5 text-sm text-ink transition hover:border-brand focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:outline-none group-open:border-brand [&::-webkit-details-marker]:hidden"
+						aria-label={`${field.label}: ${chosenIcon?.label ?? ''}. Choose an icon`}
+						title={chosenIcon?.label}
+						class="flex h-[2.625rem] cursor-pointer list-none items-center gap-2.5 rounded-[0.625rem] border border-card-border/60 bg-surface pr-3 pl-1 text-sm text-ink transition hover:border-brand focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:outline-none group-open:border-brand group-open:ring-2 group-open:ring-brand/20 [&::-webkit-details-marker]:hidden"
 					>
-						<span data-icon-current class="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-feature shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
-							{chosenIcon ? <WhyChooseIcon name={chosenIcon.value as WhyChooseIconId} class="size-5" /> : null}
+						<span data-icon-current class="grid size-8 shrink-0 place-items-center rounded-[0.45rem] bg-white text-feature ring-1 ring-card-border/40">
+							{chosenIcon ? <WhyChooseIcon name={chosenIcon.value as WhyChooseIconId} class="size-[1.15rem]" /> : null}
 						</span>
-						<span data-icon-name class="min-w-0 flex-1 truncate">{chosenIcon?.label}</span>
+						<span data-icon-name class="min-w-0 flex-1 truncate @md:sr-only">{chosenIcon?.label}</span>
 						<svg viewBox="0 0 24 24" class="size-4 shrink-0 text-muted transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 					</summary>
-					<div class="absolute top-full left-0 z-30 mt-1.5 w-[min(19.5rem,calc(100vw-4rem))] rounded-xl border border-card-border/60 bg-surface p-2 shadow-lg">
-						<p class="m-0 px-1 pb-2 text-xs text-muted">Choose an icon. It shows in the white box on the card.</p>
-						<div class="grid grid-cols-6 gap-1.5">
+					<div class="absolute top-full left-0 z-30 mt-2 flex w-[18rem] max-w-[calc(100vw-5.5rem)] flex-col overflow-hidden rounded-xl border border-card-border/60 bg-surface shadow-[0_12px_32px_-8px_rgb(15_40_50/0.25)]">
+						<p class="m-0 border-b border-card-border/40 px-3 py-2.5 text-xs font-semibold tracking-wide text-muted uppercase">Choose an icon</p>
+						<div data-icon-grid role="group" aria-label="Icons" class="grid max-h-[13.5rem] grid-cols-6 gap-1.5 overflow-y-auto overscroll-contain p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 							{field.options.map((option) => (
 								<button
 									type="button"
@@ -140,12 +141,16 @@ const itemClass = cards
 									aria-label={option.label}
 									aria-pressed={option.value === chosenIcon?.value ? 'true' : 'false'}
 									disabled={disabled}
-									class="grid aspect-square cursor-pointer place-items-center rounded-lg border border-transparent bg-white text-feature transition hover:border-brand aria-pressed:border-brand aria-pressed:ring-2 aria-pressed:ring-brand/25"
+									class="grid aspect-square cursor-pointer place-items-center rounded-lg bg-white text-feature ring-1 ring-card-border/40 transition hover:ring-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none aria-pressed:bg-feature aria-pressed:text-white aria-pressed:ring-feature"
 								>
-									<WhyChooseIcon name={option.value as WhyChooseIconId} class="size-5" />
+									<WhyChooseIcon name={option.value as WhyChooseIconId} class="size-[1.15rem]" />
 								</button>
 							))}
 						</div>
+						<p class="m-0 flex items-center justify-between gap-3 border-t border-card-border/40 px-3 py-2 text-xs text-muted">
+							<span data-icon-hint class="truncate font-medium text-ink">{chosenIcon?.label}</span>
+							<span class="shrink-0">{field.options.length} icons</span>
+						</p>
 					</div>
 				</details>
 			</div>
