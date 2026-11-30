@@ -112,3 +112,20 @@ describe('one editor for two saved fields (First + Second paragraph)', () => {
 		expect(save({ intro: '<p></p>' }).errors).toEqual({ intro: 'Introduction is required.' });
 	});
 });
+
+describe('one plain box for a headline or sentence in two lines', () => {
+	const fields: Field[] = [{ key: 'titleLead', label: 'Title', type: 'textarea', required: true, alsoHolds: 'titleRest' }];
+	const save = (input: unknown) => cleanValue(fields, input, '', sanitizeRich);
+
+	test('the form shows both parts, one per line', () => {
+		expect(mergeHeld(fields, { titleLead: 'Understanding Diabetes:', titleRest: 'Early Signs' })).toEqual({ titleLead: 'Understanding Diabetes:\nEarly Signs' });
+	});
+	test('line 1 is saved as the bold part, the rest as the light part', () => {
+		expect(save({ titleLead: 'Understanding Diabetes:\nEarly Signs' }).value).toEqual({ titleLead: 'Understanding Diabetes:', titleRest: 'Early Signs' });
+		expect(save({ titleLead: 'One phrase only' }).value).toEqual({ titleLead: 'One phrase only', titleRest: '' });
+		expect(save({ titleLead: 'Old way', titleRest: 'still works' }).value).toEqual({ titleLead: 'Old way', titleRest: 'still works' });
+	});
+	test('an empty box is still "required"', () => {
+		expect(save({ titleLead: '\n' }).errors).toEqual({ titleLead: 'Title is required.' });
+	});
+});

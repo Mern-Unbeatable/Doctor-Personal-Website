@@ -18,7 +18,7 @@ export function mergeHeld(fields: readonly Field[], input: unknown): Values {
 	for (const field of fields) {
 		const value = source[field.key];
 		if (field.type === 'textarea' && field.alsoHolds) {
-			out[field.key] = [value, source[field.alsoHolds]].filter((piece) => typeof piece === 'string' && piece.trim() !== '').join('\n\n');
+			out[field.key] = [value, source[field.alsoHolds]].filter((piece) => typeof piece === 'string' && piece.trim() !== '').join(field.rich ? '\n\n' : '\n');
 			// The second field now lives inside the first, so it is not sent (or counted) twice.
 			delete out[field.alsoHolds];
 		} else if (field.type === 'group') {
@@ -45,8 +45,8 @@ export type TextField = Base & {
 	/** A long text written with the rich text editor ('full' for an article, 'mini' for a paragraph), saved as clean HTML. */
 	rich?: RichVariant;
 	/**
-	 * One editor for two saved fields (a rich text field only). The first paragraph is saved in this field, the rest in the
-	 * field named here, so the page that shows them two places apart stays exactly as it is.
+	 * One box for two saved fields, so the page that shows them apart stays exactly as it is. In a rich text field the first
+	 * paragraph is saved in this field and the rest in the field named here; in a plain text box, the first line and the rest.
 	 */
 	alsoHolds?: string;
 };
@@ -177,9 +177,14 @@ export function cleanValue(
 			case 'date':
 			case 'time': {
 				const rich = field.type === 'textarea' ? field.rich : undefined;
-				const held = field.type === 'textarea' && rich ? field.alsoHolds : undefined;
+				const held = field.type === 'textarea' ? field.alsoHolds : undefined;
 				let text: string;
-				if (rich && held) {
+				if (held && !rich) {
+					// One box, two saved lines (a headline in two parts, a sentence over two lines): line 1 here, the rest in `held`.
+					const lines = [...asString(raw).split(/\r?\n/), asString(source[held])].map((line) => line.trim()).filter(Boolean);
+					text = lines[0] ?? '';
+					value[held] = lines.slice(1).join(' ');
+				} else if (rich && held) {
 					// One editor, two saved fields: the first paragraph here, the rest in `held`. A record sent the old way
 					// (both fields apart) is read the same way.
 					const pieces = [...splitPieces(raw), ...splitPieces(source[held])].map((piece) => clean(piece, rich)).filter((piece) => !isRichEmpty(piece));

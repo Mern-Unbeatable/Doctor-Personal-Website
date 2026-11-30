@@ -100,28 +100,39 @@ test.describe('doctor dashboard', () => {
 		await expect(page.locator('[data-assistant-suggestion]').first()).toHaveText(/Draft a new FAQ answer/);
 	});
 
-	test("a form's floating Cancel / Save bar rides above the chat button", async ({ page }) => {
+	test("a form's Cancel / Save buttons stay at the end of the form, on the left, and never float over it", async ({ page }) => {
 		await doctorSignsIn(page);
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 800 });
 			await page.goto('/dashboard/appointments/new');
-			await expect(page.locator('[data-form-actions]')).toHaveAttribute('data-stuck', '');
-			const bar = (await page.locator('[data-form-actions-inner]').boundingBox())!;
-			const chat = (await page.locator('[data-assistant-launcher]').boundingBox())!;
-			expect(bar.y + bar.height, `${width}px`).toBeLessThanOrEqual(chat.y - 8);
+			const save = page.locator('[data-save]');
+			// the form is longer than the window: the button is below it, not stuck to the bottom of the window
+			expect((await save.boundingBox())!.y, `${width}px`).toBeGreaterThan(800);
+			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+			const button = (await page.locator('[data-form-actions-inner] > *').first().boundingBox())!;
+			const card = (await page.locator('form[data-content-form] > div').first().boundingBox())!;
+			expect(Math.abs(button.x - card.x), `${width}px: in line with the form`).toBeLessThanOrEqual(1);
 		}
 	});
 
-	test('the last thing on a long page can be scrolled clear of the chat button', async ({ page }) => {
+	test('at the end of a form page the Save button and the chat button sit on one line, apart', async ({ page }) => {
 		await doctorSignsIn(page);
-		for (const width of [1440, 1024, 768, 375]) {
+		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 760 });
 			await page.goto('/dashboard/about');
-			await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+			// the text editors load a moment later and make the page a little longer: scroll once they are in
+			await expect(page.locator('.ProseMirror').first()).toBeVisible();
+			await page.evaluate(() => {
+				document.documentElement.style.scrollBehavior = 'auto';
+				window.scrollTo(0, document.documentElement.scrollHeight);
+			});
 			await page.waitForTimeout(200);
-			const save = (await page.locator('[data-dashboard-main] button[type=submit]').last().boundingBox())!;
+			const save = (await page.locator('[data-save]').boundingBox())!;
 			const chat = (await page.locator('[data-assistant-launcher]').boundingBox())!;
-			expect(save.y + save.height, `${width}px`).toBeLessThan(chat.y);
+			const card = (await page.locator('form[data-content-form] section, form[data-content-form] > div').last().boundingBox())!;
+			expect(Math.abs(save.y + save.height / 2 - (chat.y + chat.height / 2)), `${width}px: same line`).toBeLessThanOrEqual(2);
+			expect(save.x + save.width, `${width}px: apart`).toBeLessThan(chat.x);
+			expect(Math.abs(chat.x + chat.width - (card.x + card.width)), `${width}px: chat in line with the form's right edge`).toBeLessThanOrEqual(1);
 		}
 	});
 

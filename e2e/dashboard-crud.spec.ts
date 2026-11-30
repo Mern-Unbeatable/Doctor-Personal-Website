@@ -55,8 +55,8 @@ test.describe('blog: create, edit, delete', () => {
 	test('a new post is saved, listed, and appears on the public blog', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/blog/new');
-		await page.fill('[data-field][data-key="titleLead"] [data-input]', lead);
-		await page.fill('[data-field][data-key="titleRest"] [data-input]', 'Rest Well');
+		// One box for the headline: the bold part on line 1, the light part on line 2.
+		await page.fill('[data-field][data-key="titleLead"] [data-input]', `${lead}\nRest Well`);
 		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
 		const image = page.locator('[data-field][data-key="image"]');
 		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does

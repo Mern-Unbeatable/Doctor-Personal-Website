@@ -124,6 +124,14 @@ const full = (key: string, label: string, extra: TextExtra = {}): Field => area(
  */
 const miniPair = (key: string, second: string, label: string, extra: TextExtra = {}): Field =>
 	mini(key, label, { rows: 6, hint: 'Press Enter for a new paragraph. The first paragraph is shown first, the others under it.', ...extra, alsoHolds: second });
+/**
+ * One plain box for two saved fields that the page shows as two lines (a headline in a bold and a light part, a sentence
+ * over two lines): the first line is saved in `key`, the second in `second`.
+ */
+const twoLines = (key: string, second: string, label: string, hint: string, extra: TextExtra = {}): Field =>
+	area(key, label, { rows: 2, maxLength: 600, hint, ...extra, alsoHolds: second });
+const TITLE_HINT = 'First line: the bold part of the headline. Press Enter for the lighter second part (optional).';
+const CAPTION_HINT = 'Press Enter to start the second line.';
 /** Paragraphs written with the small editor: each paragraph (or list) is saved as its own entry, as before. */
 const miniParagraphs = (key: string, label: string, extra: { required?: boolean; hint?: string } = {}): Field => ({ key, label, type: 'paragraphs', rich: 'mini', ...extra });
 
@@ -175,8 +183,7 @@ const SAME_LINES = 'To add or remove an item, use the English tab.';
 const BANGLA_FORMS: Record<string, BanglaForm> = {
 	blog: {
 		fields: [
-			text('titleLead', 'Title (bold part)'),
-			text('titleRest', 'Title (light part)'),
+			twoLines('titleLead', 'titleRest', 'Title', TITLE_HINT),
 			text('meta', 'Date', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫' }),
 			full('intro', 'Introduction'),
 			altGroup(),
@@ -249,8 +256,7 @@ const blog: AdminConfig<BlogPost> = {
 	icon: 'file',
 	newestFirst: true,
 	fields: () => [
-		text('titleLead', 'Title (bold part)', { required: true, hint: 'The first, bold part of the headline.' }),
-		text('titleRest', 'Title (light part)', { hint: 'The lighter second part. Leave empty if the title is one phrase.' }),
+		twoLines('titleLead', 'titleRest', 'Title', TITLE_HINT, { required: true }),
 		text('date', 'Date', { required: true, placeholder: 'February 10, 2025' }),
 		imageField(),
 		full('intro', 'Introduction', { required: true, rows: 4 }),
@@ -1067,8 +1073,7 @@ export const ABOUT_FIELDS: Field[] = [
 		type: 'group',
 		fields: [
 			text('heading', 'Heading', { required: true }),
-			text('captionLine1', 'Sentence, first line', { required: true }),
-			text('captionLine2', 'Sentence, second line'),
+			twoLines('captionLine1', 'captionLine2', 'Sentence under the heading', CAPTION_HINT, { required: true }),
 			{
 				key: 'features',
 				label: 'Cards',
@@ -1112,7 +1117,7 @@ export const ABOUT_BN_FIELDS: Field[] = [
 		key: 'whyChoose',
 		label: 'Why choose me',
 		type: 'group',
-		fields: [text('heading', 'Heading'), text('captionLine1', 'Sentence, first line'), text('captionLine2', 'Sentence, second line'), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })])],
+		fields: [text('heading', 'Heading'), twoLines('captionLine1', 'captionLine2', 'Sentence under the heading', CAPTION_HINT), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })])],
 	},
 	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), miniParagraphs('paragraphs', 'Paragraphs', { hint: SAME_LINES })] },
 	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },

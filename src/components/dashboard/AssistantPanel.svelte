@@ -155,7 +155,7 @@
 	inert={!open}
 	class={[
 		'fixed z-60 flex flex-col overflow-hidden bg-surface text-ink transition duration-250 ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none',
-		'inset-0 sm:inset-auto sm:right-5 sm:bottom-24 sm:h-[min(37.5rem,calc(100dvh-8rem))] sm:w-96 sm:rounded-3xl sm:border sm:border-card-border/40 sm:shadow-[0_24px_60px_rgb(20_40_45/0.22)] laptop:right-7 laptop:bottom-27',
+		'inset-0 sm:inset-auto sm:right-5 sm:bottom-24 sm:h-[min(37.5rem,calc(100dvh-8rem))] sm:w-96 sm:rounded-3xl sm:border sm:border-card-border/40 sm:shadow-[0_24px_60px_rgb(20_40_45/0.22)] lg:right-16 lg:bottom-36 lg:h-[min(37.5rem,calc(100dvh-11rem))]',
 		'origin-bottom-right',
 		open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible translate-y-3 scale-[0.97] opacity-0',
 	]}

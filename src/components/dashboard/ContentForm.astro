@@ -140,13 +140,10 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 		)
 	}
 
-	<!-- Just the two buttons, on the left in line with the form. They float at the bottom of the window with a small backdrop while the
-	     form is long, and sit plain, with no backdrop, once you reach the end of the page. -->
-	<div data-form-actions class="group pointer-events-none sticky bottom-4 z-10 flex justify-start">
-		<div
-			data-form-actions-inner
-			class="pointer-events-auto -ml-2 flex items-center gap-3 rounded-2xl p-2 transition-[background-color,box-shadow] duration-200 group-data-stuck:bg-surface group-data-stuck:shadow-[0_8px_28px_rgb(20_20_20/0.16)]"
-		>
+	<!-- Just the two buttons, at the end of the form on the left, in line with it. They stay there (they do not float over the
+	     form); at the end of the page they sit on the same line as the chat button on the right. -->
+	<div data-form-actions class="flex justify-start">
+		<div data-form-actions-inner class="-ml-2 flex items-center gap-3 p-2">
 			{
 				cancelHref ? (
 					<a
@@ -167,7 +164,6 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 			</button>
 		</div>
 	</div>
-	<div data-form-actions-sentinel aria-hidden="true" class="-mt-5 h-px"></div>
 </form>
 
 <script>

@@ -15,7 +15,7 @@ const text = ADMIN_CHAT;
 	data-assistant-launcher
 	aria-label={text.chat}
 	title={text.chat}
-	class="fixed right-4 bottom-4 z-50 grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface shadow-[0_10px_28px_rgb(54_86_95/0.32)] transition duration-300 hover:bg-feature hover:shadow-[0_14px_34px_rgb(54_86_95/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-brand xs:right-5 xs:bottom-5 laptop:right-7 laptop:bottom-7"
+	class="fixed right-4 bottom-4 z-50 grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface shadow-[0_10px_28px_rgb(54_86_95/0.32)] transition duration-300 hover:bg-feature hover:shadow-[0_14px_34px_rgb(54_86_95/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-brand xs:right-5 xs:bottom-5 lg:right-16 lg:bottom-16"
 >
 	<svg data-assistant-icon-open viewBox="0 0 24 24" class="col-start-1 row-start-1 size-6.5 transition duration-300" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 		<path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"></path>
@@ -58,32 +58,42 @@ const text = ADMIN_CHAT;
 		}
 	}
 	/*
-	 * Room under each page, so the last thing on it (a Save button, the end of a list) can always be scrolled clear of
-	 * the chat button. The overview and Messages fit the window and are left alone.
+	 * Elsewhere the chat button keeps the page's own side and bottom space (in line with a form's Save button). The
+	 * Messages page has no Save button and its send button is near that spot, so there it stays in the far corner.
 	 */
-	html:has([data-assistant-launcher]) [data-dashboard-main]:not([data-fit] *):not([data-lock] *) {
-		padding-bottom: 6.5rem;
-	}
-	/*
-	 * A form's floating Cancel / Save bar rides just above the chat button instead of under it
-	 * (the button's bottom gap + its 3.5rem size + 0.75rem space).
-	 */
-	html:has([data-assistant-launcher]) [data-form-actions] {
-		bottom: 5.25rem;
-	}
-	@media (min-width: 23.4375rem) {
-		html:has([data-assistant-launcher]) [data-form-actions] {
-			bottom: 5.5rem;
+	@media (min-width: 64rem) {
+		html:has([data-lock]) [data-assistant-launcher] {
+			right: 1.75rem;
+			bottom: 1.75rem;
+		}
+		html:has([data-lock]) [data-assistant-panel] {
+			right: 1.75rem;
+			bottom: 6.75rem;
+			height: min(37.5rem, calc(100dvh - 8rem));
 		}
 	}
-	@media (min-width: 63.75rem) {
-		html:has([data-assistant-launcher]) [data-form-actions] {
-			bottom: 6rem;
+	/*
+	 * Room under each page, so the last thing on it (the end of a list) can always be scrolled clear of the chat button.
+	 * The overview and Messages fit the window and are left alone. A form page needs no extra room: its Save button sits
+	 * at the left of the last line and the chat button on the right of that same line (the chat button keeps the page's
+	 * own side and bottom space, so the two line up).
+	 */
+	html:has([data-assistant-launcher]) [data-dashboard-main]:not([data-fit] *):not([data-lock] *):not(:has(form[data-content-form])) {
+		padding-bottom: 6.5rem;
+	}
+	@media (min-width: 64rem) {
+		html:has([data-assistant-launcher]) [data-dashboard-main]:not([data-fit] *):not([data-lock] *):not(:has(form[data-content-form])) {
+			padding-bottom: 8.5rem;
 		}
 	}
 	/* Messages tucked in the corner move up so the chat button never covers them. */
 	html:has([data-assistant-launcher]) [data-toast-region] {
 		bottom: 5.5rem;
+	}
+	@media (min-width: 64rem) {
+		html:has([data-assistant-launcher]) [data-toast-region] {
+			bottom: 8.5rem;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		[data-assistant-launcher] svg {
