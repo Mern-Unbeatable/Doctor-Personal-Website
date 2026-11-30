@@ -335,7 +335,7 @@ test.describe('dashboard pages', () => {
 		await signIn(page);
 		await page.goto('/dashboard/blog/new'); // a long page
 		const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
-		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1500);
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1200);
 
 		await openMenu(page);
 		await expect(page.locator('[data-mobile-drawer]')).toBeVisible();

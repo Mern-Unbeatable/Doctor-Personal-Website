@@ -162,21 +162,36 @@ const image = field.type === 'image' ? asObject(value) : {};
 				>{asList(value).join('\n\n')}</textarea>
 			</label>
 		) : field.type === 'image' ? (
-			<div class="flex flex-col gap-2">
+			<div class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>
-				<div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-					<div class="grid size-32 shrink-0 place-items-center overflow-hidden rounded-xl border border-card-border/40 bg-mist/50 text-xs text-muted">
+				{/* One card: the picture, a line about it, and the button. A photo dropped on the card is uploaded too. */}
+				<div
+					data-image-card
+					class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-card-border/60 bg-surface p-3 transition data-dragging:border-brand data-dragging:bg-mist-light/40 aria-invalid:border-ink"
+				>
+					<div class="relative grid aspect-4/3 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-mist/40 sm:w-36">
 						<img data-image-preview alt="" hidden class="size-full object-cover" />
-						<span data-image-placeholder>No image</span>
-					</div>
-					<div class="grid min-w-0 flex-1 gap-2">
-						<span class="flex flex-wrap items-center gap-3">
-							<label class="inline-flex cursor-pointer items-center rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-surface transition hover:bg-feature has-disabled:cursor-not-allowed has-disabled:opacity-60">
-								Upload photo
-								<input type="file" accept="image/*" data-image-file disabled={disabled} class="sr-only" />
-							</label>
-							<span data-image-status class="text-xs text-muted" role="status" />
+						<span data-image-placeholder class="flex flex-col items-center gap-1.5 text-muted">
+							<svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" /></svg>
+							<span class="hidden text-xs sm:inline">No picture yet</span>
 						</span>
+					</div>
+					<div class="flex min-w-0 flex-1 basis-40 flex-col gap-1">
+						<p data-image-caption class="m-0 text-sm font-medium text-ink">{asText(image.src) ? 'Picture added' : 'Add a picture'}</p>
+						<p class="m-0 text-xs leading-relaxed text-muted">JPG, PNG or WebP. You can also drop a photo here. It is resized automatically.</p>
+						<span data-image-status class="text-xs font-medium text-brand empty:hidden" role="status"></span>
+					</div>
+					<div class="flex w-full shrink-0 items-center gap-3 sm:w-auto">
+						<label class:list={[
+							'inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition has-disabled:cursor-not-allowed has-disabled:opacity-60 sm:w-auto',
+							asText(image.src) ? 'border border-card-border bg-transparent text-brand hover:bg-mist/60' : 'border border-brand bg-brand text-surface hover:bg-feature',
+						]} data-image-button>
+							<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>
+							<span data-image-button-text>{asText(image.src) ? 'Change photo' : 'Upload photo'}</span>
+							<input type="file" accept="image/*" data-image-file disabled={disabled} class="sr-only" />
+						</label>
+					</div>
+					<div hidden>
 						<input
 							type="hidden"
 							data-image-src

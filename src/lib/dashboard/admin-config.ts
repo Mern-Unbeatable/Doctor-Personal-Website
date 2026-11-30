@@ -94,7 +94,6 @@ const imageField = (key = 'image', label = 'Image', required = true): Field => (
 	label,
 	type: 'image',
 	required,
-	hint: 'Click Upload photo to choose a picture. It is resized automatically.',
 });
 
 type TextExtra = Partial<Omit<TextField, 'type' | 'key' | 'label'>>;
@@ -523,7 +522,7 @@ const chambers: AdminConfig<Chamber> = {
 		text('address', 'Address', { required: true }),
 		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
 		{ key: 'schedule', label: 'Weekly hours', type: 'group', fields: SCHEDULE_FIELDS },
-		{ ...imageField('image', 'Photo of the chamber', false), hint: 'Optional. Shown on the chamber card on the About and booking pages. Click Upload photo to choose one; it is resized automatically.' },
+		{ ...imageField('image', 'Photo of the chamber', false), hint: 'Optional. Shown on the chamber card on the About and booking pages.' },
 	],
 	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, schedule: scheduleToForm(c.schedule), image: c.image ?? { src: '', alt: '', width: 0, height: 0 } }),
 	fromForm: (v, existing, all) => {
@@ -745,7 +744,7 @@ const videos: AdminConfig<VideoItem> = {
 	fields: () => [
 		text('title', 'Video title', { required: true, placeholder: 'Understanding Diabetes: A Simple Guide' }),
 		text('url', 'YouTube link', { required: true, placeholder: 'https://www.youtube.com/watch?v=...', hint: 'Paste the video address from YouTube. A normal link, a youtu.be link or a Shorts link all work.' }),
-		{ ...imageField('picture', 'Picture', false), hint: 'Optional. Without a picture, the one YouTube shows for the video is used. Click Upload photo to choose your own; it is resized automatically.' },
+		{ ...imageField('picture', 'Picture', false), hint: 'Optional. Without a picture, the one YouTube shows for the video is used.' },
 	],
 	toForm: (video) => ({
 		title: video.title,
@@ -1045,7 +1044,7 @@ export const CLINIC_BN_FIELDS: Field[] = [
 	rows('schedule', 'Appointment timing table', 'Row', [text('week', 'Days'), text('place', 'Place'), text('timing', 'Timing')]),
 ];
 
-const PICTURE_HINT = 'The picture beside the text. Click Upload photo to choose one; it is resized automatically.';
+const PICTURE_HINT = 'The picture shown beside the text.';
 
 const picture = (): Field => ({ ...imageField('image', 'Picture'), hint: PICTURE_HINT });
 

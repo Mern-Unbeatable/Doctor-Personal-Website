@@ -306,6 +306,7 @@ function showErrors(form: HTMLElement, errors: Record<string, string>): HTMLElem
 		box.textContent = message;
 		box.hidden = false;
 		wrapper.querySelector('[data-input], [data-image-src]')?.setAttribute('aria-invalid', 'true');
+		wrapper.querySelector('[data-image-card]')?.setAttribute('aria-invalid', 'true');
 		first ??= wrapper;
 	}
 	return first;
@@ -343,20 +344,28 @@ function initImageField(wrapper: HTMLElement): void {
 	const src = wrapper.querySelector<HTMLInputElement>('[data-image-src]')!;
 	const preview = wrapper.querySelector<HTMLImageElement>('[data-image-preview]')!;
 	const placeholder = wrapper.querySelector<HTMLElement>('[data-image-placeholder]');
+	const caption = wrapper.querySelector<HTMLElement>('[data-image-caption]');
+	const button = wrapper.querySelector<HTMLElement>('[data-image-button]');
+	const buttonText = wrapper.querySelector<HTMLElement>('[data-image-button-text]');
+	const PRIMARY = ['border-brand', 'bg-brand', 'text-surface', 'hover:bg-feature'];
+	const SECONDARY = ['border-card-border', 'bg-transparent', 'text-brand', 'hover:bg-mist/60'];
 	const sync = () => {
 		const has = src.value.trim() !== '';
 		preview.hidden = !has;
 		if (has) preview.src = src.value;
 		if (placeholder) placeholder.hidden = has;
+		if (caption) caption.textContent = has ? 'Picture added' : 'Add a picture';
+		if (buttonText) buttonText.textContent = has ? 'Change photo' : 'Upload photo';
+		// With a picture the button steps back (outlined); without one it is the main thing to do.
+		button?.classList.remove(...(has ? PRIMARY : SECONDARY));
+		button?.classList.add(...(has ? SECONDARY : PRIMARY));
 	};
 	src.addEventListener('input', sync);
 	sync();
 
 	const file = wrapper.querySelector<HTMLInputElement>('[data-image-file]')!;
-	file.addEventListener('change', async () => {
-		const chosen = file.files?.[0];
-		if (!chosen) return;
-		const status = wrapper.querySelector<HTMLElement>('[data-image-status]')!;
+	const status = wrapper.querySelector<HTMLElement>('[data-image-status]')!;
+	const upload = async (chosen: File) => {
 		status.textContent = 'Uploading...';
 		const result = await uploadImage(chosen);
 		file.value = '';
@@ -370,7 +379,31 @@ function initImageField(wrapper: HTMLElement): void {
 		wrapper.querySelector<HTMLInputElement>('[data-image-height]')!.value = String(result.height);
 		status.textContent = 'Uploaded.';
 		sync();
+		wrapper.dispatchEvent(new Event('input', { bubbles: true }));
+	};
+	file.addEventListener('change', () => {
+		const chosen = file.files?.[0];
+		if (chosen) void upload(chosen);
 	});
+
+	// A photo dragged onto the card is uploaded the same way.
+	const card = wrapper.querySelector<HTMLElement>('[data-image-card]');
+	if (card && !file.disabled) {
+		card.addEventListener('dragover', (event) => {
+			if (!event.dataTransfer?.types.includes('Files')) return;
+			event.preventDefault();
+			card.dataset.dragging = '';
+		});
+		card.addEventListener('dragleave', (event) => {
+			if (!card.contains(event.relatedTarget as Node | null)) delete card.dataset.dragging;
+		});
+		card.addEventListener('drop', (event) => {
+			event.preventDefault();
+			delete card.dataset.dragging;
+			const dropped = event.dataTransfer?.files?.[0];
+			if (dropped) void upload(dropped);
+		});
+	}
 }
 
 function initRepeater(wrapper: HTMLElement): void {
