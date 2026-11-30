@@ -1,5 +1,6 @@
 ---
 import { emptyValue, type Field, type Values } from '../../lib/dashboard/schema';
+import { plainText } from '../../lib/rich-text/text';
 import FieldInput from './FieldInput.astro';
 
 interface Props {
@@ -22,11 +23,15 @@ const asList = (input: unknown): unknown[] => (Array.isArray(input) ? input : []
 
 const label = field.label + (field.required ? ' *' : '');
 
-/** The English text shown beside a translation field (a list becomes its lines). */
+/** A long text written with the rich text editor: 'full' (an article) or 'mini' (a paragraph). */
+const rich = (field.type === 'textarea' || field.type === 'paragraphs') && field.rich ? field.rich : undefined;
+
+/** The English text shown beside a translation field (a list becomes its lines; editor HTML becomes its words). */
 const referenceText = (() => {
 	if (reference === undefined || reference === null) return '';
-	if (Array.isArray(reference)) return reference.filter((item) => typeof item === 'string').join(field.type === 'paragraphs' ? '\n\n' : '\n');
-	return typeof reference === 'string' ? reference : '';
+	const words = (item: string) => (rich ? plainText(item) : item);
+	if (Array.isArray(reference)) return reference.filter((item) => typeof item === 'string').map(words).join(field.type === 'paragraphs' ? '\n\n' : '\n');
+	return typeof reference === 'string' ? words(reference) : '';
 })();
 const translating = reference !== undefined;
 const image = field.type === 'image' ? asObject(value) : {};
@@ -52,6 +57,27 @@ const image = field.type === 'image' ? asObject(value) : {};
 					class={INPUT_CLASS}
 				/>
 			</label>
+		) : rich ? (
+			/* The rich text editor (see scripts/rich-editor.ts) is drawn here. The textarea keeps the value, so saving reads it
+			   as before; until the editor has loaded (or without scripts) it is a plain text box. */
+			<div
+				data-rich-editor
+				data-variant={rich}
+				data-paragraphs={field.type === 'paragraphs' ? 'true' : undefined}
+				data-placeholder={translating ? referenceText.split('\n')[0] : ('placeholder' in field ? field.placeholder ?? '' : '')}
+				data-label={field.label}
+				data-disabled={disabled ? 'true' : undefined}
+				class="flex flex-col gap-1.5"
+			>
+				<span class="text-sm font-medium text-ink">{label}</span>
+				<textarea
+					data-input
+					rows={field.type === 'paragraphs' ? 7 : field.type === 'textarea' ? field.rows ?? 4 : 4}
+					aria-label={field.label}
+					disabled={disabled}
+					class={`${INPUT_CLASS} resize-y leading-relaxed`}
+				>{field.type === 'paragraphs' ? asList(value).join('\n\n') : asText(value)}</textarea>
+			</div>
 		) : field.type === 'textarea' ? (
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>

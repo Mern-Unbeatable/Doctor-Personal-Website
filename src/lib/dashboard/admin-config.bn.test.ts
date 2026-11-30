@@ -2,7 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { localizeObject } from '../i18n/localize';
 import { SEEDS } from '../store/collections';
 import { ADMIN_CONFIGS, CLINIC_BN_FIELDS, getAdminConfig } from './admin-config';
-import { cleanValue, shapeTranslation, type Field } from './schema';
+import { cleanValue as cleanSchemaValue, shapeTranslation, type Field } from './schema';
+import { sanitizeRich } from '../rich-text/sanitize';
+
+/** Cleaned as the server cleans a form (rich text included). */
+const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 
 const TRANSLATED = ['blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos'] as const;
 

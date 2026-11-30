@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -64,13 +65,13 @@ test.describe('blog: create, edit, delete', () => {
 			el.dispatchEvent(new Event('input', { bubbles: true }));
 		});
 		await image.locator('[data-image-alt]').fill('A doctor talking about sleep');
-		await page.fill('[data-field][data-key="intro"] [data-input]', 'Good sleep protects your heart and your mood.');
+		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Good sleep protects your heart and your mood.');
 
 		// Add one text section with the "Add section" button.
 		await page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
 		const section = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
 		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
-		await section.locator('[data-field][data-key="body"] [data-input]').fill('Seven hours a night keeps blood pressure steady.');
+		await fillRich(section.locator('[data-field][data-key="body"]'), 'Seven hours a night keeps blood pressure steady.');
 
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/blog$/);
@@ -90,7 +91,7 @@ test.describe('blog: create, edit, delete', () => {
 		await page.goto('/dashboard/blog');
 		await page.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
 		await expect(page.locator('[data-dashboard-page-header] h1')).toContainText('Edit blog post');
-		await page.fill('[data-field][data-key="intro"] [data-input]', 'Updated introduction about better sleep.');
+		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Updated introduction about better sleep.');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/blog$/);
 		await expect(page.locator('[data-toast]')).toContainText('Saved your changes');
@@ -153,7 +154,7 @@ test.describe('other content shows up on the website', () => {
 
 		await page.goto('/dashboard/faq/new');
 		await page.fill('[data-field][data-key="question"] [data-input]', `${UNIQUE} parking question?`);
-		await page.fill('[data-field][data-key="answer"] [data-input]', 'Yes, there is free parking.');
+		await fillRich(page.locator('[data-field][data-key="answer"]'), 'Yes, there is free parking.');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		await page.goto('/faq');

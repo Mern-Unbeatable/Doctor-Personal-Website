@@ -22,7 +22,11 @@ import {
 	getAdminConfig,
 	type AdminConfig,
 } from './admin-config';
-import { cleanValue } from './schema';
+import { cleanValue as cleanSchemaValue, type Field } from './schema';
+import { sanitizeRich } from '../rich-text/sanitize';
+
+/** Cleaned as the server cleans a form (rich text included). */
+const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 import { getClinic } from '../store/collections';
 
 const ctx = { services: getServiceOptions() };

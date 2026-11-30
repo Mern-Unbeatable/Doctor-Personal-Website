@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 import { getLocale } from '../../lib/i18n/locale';
 import { aboutContent } from '../../lib/about/page';
 import { getAbout } from '../../lib/store/collections';
@@ -27,9 +28,7 @@ const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_PARAGRAPHS } = aboutConte
 			<div class="mt-7 flex flex-col gap-6 xs:mt-8 xs:gap-7 laptop:mt-9">
 				{
 					TREATMENT_APPROACH_PARAGRAPHS.map((paragraph) => (
-						<p class="m-0 font-body text-[clamp(1.1875rem,2vw,1.5rem)] font-normal leading-[1.65] tracking-[-0.01em] text-ink">
-							{paragraph}
-						</p>
+						<RichText value={paragraph} class="m-0 font-body text-[clamp(1.1875rem,2vw,1.5rem)] font-normal leading-[1.65] tracking-[-0.01em] text-ink" />
 					))
 				}
 			</div>

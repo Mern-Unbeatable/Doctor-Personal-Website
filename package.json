@@ -32,7 +32,13 @@
     "@fontsource/syne": "^5.3.0",
     "@lucide/svelte": "^1.66.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@tiptap/core": "3.33.1",
+    "@tiptap/extension-image": "3.33.1",
+    "@tiptap/extensions": "3.33.1",
+    "@tiptap/pm": "3.33.1",
+    "@tiptap/starter-kit": "3.33.1",
     "astro": "^7.3.3",
+    "sanitize-html": "2.18.1",
     "svelte": "^5.57.1",
     "tailwindcss": "^4.3.3"
   },
@@ -43,6 +49,7 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.2",
+    "@types/sanitize-html": "2.16.0",
     "typescript": "^6.0.3",
     "vitest": "^5.0.1"
   }

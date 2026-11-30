@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import sharp from 'sharp';
 import path from 'node:path';
@@ -96,7 +97,7 @@ test.describe('About page in the dashboard', () => {
 		await page.goto('/dashboard/about?section=all');
 		const hero = section(page, 'Top of the page');
 		await input(hero, 'title').fill(`About ${MARK}`);
-		await input(hero, 'intro').fill(`${MARK} first paragraph about the doctor.`);
+		await fillRich(hero.locator('[data-field][data-key="intro"]').first(), `${MARK} first paragraph about the doctor.`);
 		await input(section(page, 'Education and credentials'), 'heading').fill(`Education ${MARK}`);
 		const qualifications = section(page, 'Education and credentials').locator('[data-lines-editor]');
 		const before = await qualifications.locator('[data-line-row]').count();
@@ -106,7 +107,7 @@ test.describe('About page in the dashboard', () => {
 		const why = section(page, 'Why choose me');
 		await input(why, 'heading').fill(`Why ${MARK}`);
 		await why.locator('[data-repeater] [data-field][data-key="title"] [data-input]').first().fill(`Card ${MARK}`);
-		await input(section(page, 'Treatment approach'), 'paragraphs').fill([`Approach one ${MARK}.`, `Approach two ${MARK}.`].join('\n\n'));
+		await fillRich(section(page, 'Treatment approach').locator('[data-field][data-key="paragraphs"]').first(), [`Approach one ${MARK}.`, `Approach two ${MARK}.`].join('\n\n'));
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('About page saved');
 

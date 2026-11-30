@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import { content } from '../../lib/i18n/use';
@@ -120,8 +121,8 @@ const listItemClass =
 			study.sections.map((section) => (
 				<section class={sectionBlockClass}>
 					<h2 class={sectionHeadingClass}>{section.heading}</h2>
-					<p class={`${bodyClass} mt-3 xs:mt-4`}>{section.body}</p>
-					<p class={`${bodyClass} mt-3 xs:mt-4`}>{section.more}</p>
+					<RichText value={section.body} class={`${bodyClass} mt-3 xs:mt-4`} />
+					<RichText value={section.more} class={`${bodyClass} mt-3 xs:mt-4`} />
 				</section>
 			))
 		}
@@ -130,7 +131,7 @@ const listItemClass =
 			<div class={splitRowClass}>
 				<div class={splitCopyClass}>
 					<h2 class={sectionHeadingClass}>{study.plan.heading}</h2>
-					<p class={`${bodyClass} mt-3 xs:mt-4`}>{study.plan.lead}</p>
+					<RichText value={study.plan.lead} class={`${bodyClass} mt-3 xs:mt-4`} />
 					<ul class="m-0 mt-4 list-none p-0 xs:mt-5" role="list">
 						{
 							study.plan.items.map((line) => (
@@ -169,8 +170,8 @@ const listItemClass =
 			study.closing.map((section) => (
 				<section class={sectionBlockClass}>
 					<h2 class={sectionHeadingClass}>{section.heading}</h2>
-					<p class={`${bodyClass} mt-3 xs:mt-4`}>{section.body}</p>
-					<p class={`${bodyClass} mt-3 xs:mt-4`}>{section.more}</p>
+					<RichText value={section.body} class={`${bodyClass} mt-3 xs:mt-4`} />
+					<RichText value={section.more} class={`${bodyClass} mt-3 xs:mt-4`} />
 				</section>
 			))
 		}

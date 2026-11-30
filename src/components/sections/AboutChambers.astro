@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 /**
  * About page - where the doctor sees patients. It is laid out like "Timing for Appointments" on the booking page: a
  * slate panel with a heading and a row of light cards that scrolls sideways (a card for every chamber and one for the
@@ -24,7 +25,7 @@ const text = getUi(Astro).chambersSection;
 			<header class="mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-10">
 				<div class="flex max-w-3xl flex-col gap-3">
 					<h2 id="about-chambers-heading" class="m-0 font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-semibold leading-tight tracking-[-0.02em] text-surface">{ABOUT_CHAMBERS_HEADING}</h2>
-					{ABOUT_CHAMBERS_INTRO ? <p class="m-0 font-body text-[clamp(1rem,1.5vw,1.125rem)] leading-relaxed text-surface/85">{ABOUT_CHAMBERS_INTRO}</p> : null}
+					{ABOUT_CHAMBERS_INTRO ? <RichText value={ABOUT_CHAMBERS_INTRO} class="m-0 font-body text-[clamp(1rem,1.5vw,1.125rem)] leading-relaxed text-surface/85" /> : null}
 				</div>
 				<a
 					data-chambers-book

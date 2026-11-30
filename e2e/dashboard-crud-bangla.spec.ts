@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
@@ -29,6 +30,8 @@ async function signIn(page: Page) {
 }
 
 const field = (page: Page, key: string) => page.locator(`[data-field][data-key="${key}"] [data-input]`).first();
+/** A field written with the rich text editor. */
+const richField = (page: Page, key: string) => page.locator(`[data-field][data-key="${key}"]`).first();
 const MARK = `ব্যাঙ্গালা${Date.now().toString(36)}`.replace(/[0-9a-z]/g, '');
 
 test.describe('Bangla tab', () => {
@@ -60,7 +63,7 @@ test.describe('Bangla tab', () => {
 	test('saving Bangla changes the Bangla page only, and survives an English edit', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/faq/book-appointment?lang=bn');
-		await field(page, 'answer').fill(`${MARK} নতুন বাংলা উত্তর।`);
+		await fillRich(richField(page, 'answer'), `${MARK} নতুন বাংলা উত্তর।`);
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
 		await expect(page).toHaveURL(/\?lang=bn$/);
@@ -73,7 +76,7 @@ test.describe('Bangla tab', () => {
 
 		// An English edit leaves the Bangla alone.
 		await page.goto('/dashboard/faq/book-appointment');
-		await field(page, 'answer').fill('You can book by phone or on the website.');
+		await fillRich(richField(page, 'answer'), 'You can book by phone or on the website.');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		await page.goto('/faq');
@@ -87,7 +90,7 @@ test.describe('Bangla tab', () => {
 		await signIn(page);
 		await page.goto('/dashboard/faq/new');
 		await field(page, 'question').fill(question);
-		await field(page, 'answer').fill('Yes, there is free parking.');
+		await fillRich(richField(page, 'answer'), 'Yes, there is free parking.');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		// The list is paginated: search for the new question so its row is on screen.
@@ -104,7 +107,7 @@ test.describe('Bangla tab', () => {
 		await row.locator('[data-edit]').click();
 		await page.locator('[data-language-tab="bn"]').click();
 		await field(page, 'question').fill('গাড়ি রাখার জায়গা আছে কি?');
-		await field(page, 'answer').fill('হ্যাঁ, বিনামূল্যে গাড়ি রাখার ব্যবস্থা আছে।');
+		await fillRich(richField(page, 'answer'), 'হ্যাঁ, বিনামূল্যে গাড়ি রাখার ব্যবস্থা আছে।');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
 
@@ -133,7 +136,7 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-field][data-key="sections"] [data-move]')).toHaveCount(0);
 
 		await rows.first().locator('[data-field][data-key="heading"] [data-input]').first().fill('ডায়াবেটিস কী?');
-		await rows.first().locator('[data-field][data-key="body"] [data-input]').first().fill('ডায়াবেটিস এমন এক অবস্থা, যাতে শরীর ইনসুলিন ঠিকমতো তৈরি বা ব্যবহার করতে পারে না।');
+		await fillRich(rows.first().locator('[data-field][data-key="body"]'), 'ডায়াবেটিস এমন এক অবস্থা, যাতে শরীর ইনসুলিন ঠিকমতো তৈরি বা ব্যবহার করতে পারে না।');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
 

@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import { content } from '../../lib/i18n/use';
@@ -118,13 +119,13 @@ const listItemClass =
 		</figure>
 
 		<div class="mt-5 w-full xs:mt-6 laptop:mt-7">
-			<p class={bodyClass}>{item.intro}</p>
+			<RichText value={item.intro} class={bodyClass} />
 
 			{
 				item.sections.map((section) => (
 					<section class={sectionBlockClass}>
 						<h2 class={sectionHeadingClass}>{section.heading}</h2>
-						<p class={`${bodyClass} mt-3 xs:mt-4`}>{section.body}</p>
+						<RichText value={section.body} class={`${bodyClass} mt-3 xs:mt-4`} />
 					</section>
 				))
 			}
@@ -192,7 +193,7 @@ const listItemClass =
 				item.note && (
 					<section class={sectionBlockClass}>
 						<h2 class={sectionHeadingClass}>{item.note.heading}</h2>
-						<p class={`${bodyClass} mt-3 xs:mt-4`}>{item.note.body}</p>
+						<RichText value={item.note.body} class={`${bodyClass} mt-3 xs:mt-4`} />
 					</section>
 				)
 			}

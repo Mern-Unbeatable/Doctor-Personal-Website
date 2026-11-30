@@ -1,0 +1,39 @@
+---
+/**
+ * A long text from the dashboard, drawn inside the page's own styled box (so the font and spacing come from the site).
+ *
+ * - Plain text (every record saved before the editor existed) is drawn exactly as before: one element with the text.
+ * - Editor HTML that is a single paragraph keeps that same one element, with bold, italic and links inside.
+ * - Anything longer (several paragraphs, a list, a quote, a picture) becomes a block with the same classes.
+ *
+ * The HTML is cleaned again here, so even a record edited by hand on the server can never add a script or a style.
+ */
+import { sanitizeRich } from '../../lib/rich-text/sanitize';
+import { isRichHtml, type RichVariant } from '../../lib/rich-text/text';
+
+interface Props {
+	value: string | undefined | null;
+	class?: string;
+	/** The element for a single paragraph. A longer text is always a div (a list cannot sit inside a p). */
+	as?: 'p' | 'span' | 'div';
+	/** 'full' keeps headings, quotes, alignment and pictures (blog articles); 'mini' only bold, italic, lists and links. */
+	variant?: RichVariant;
+	[attribute: `data-${string}`]: string | boolean | undefined;
+}
+
+const { value, class: className, as: Tag = 'p', variant = 'mini', ...rest } = Astro.props;
+const text = typeof value === 'string' ? value : '';
+const html = isRichHtml(text) ? sanitizeRich(text, variant) : null;
+/** The inside of a lone, plain `<p>` (no alignment class): drawn in the usual element. */
+const single = html === null ? undefined : /^<p>((?:(?!<\/?p[\s>]).)*)<\/p>$/s.exec(html)?.[1];
+---
+
+{
+	html === null ? (
+		<Tag class={className} {...rest}>{text}</Tag>
+	) : single !== undefined ? (
+		<Tag class:list={[className, 'rich-text']} {...rest} set:html={single} />
+	) : (
+		<div class:list={[className, 'rich-text']} {...rest} set:html={html} />
+	)
+}

@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import { content } from '../../lib/i18n/use';
@@ -122,7 +123,7 @@ const splitImageClass =
 		<div class="mt-5 w-full xs:mt-6 laptop:mt-7">
 			{
 				service.paragraphs.map((paragraph, index) => (
-					<p class:list={[bodyClass, index > 0 && 'mt-4 xs:mt-5']}>{paragraph}</p>
+					<RichText value={paragraph} class={[bodyClass, index > 0 ? 'mt-4 xs:mt-5' : ''].join(' ').trim()} />
 				))
 			}
 
@@ -192,8 +193,8 @@ const splitImageClass =
 
 			<section class={sectionBlockClass}>
 				<h2 class={sectionHeadingClass}>{SERVICES_DETAIL_APPROACH_HEADING}</h2>
-				<p class={`${bodyClass} mt-4 xs:mt-5`}>{service.approach}</p>
-				<p class={`${bodyClass} mt-4 xs:mt-5`}>{service.approachMore}</p>
+				<RichText value={service.approach} class={`${bodyClass} mt-4 xs:mt-5`} />
+				<RichText value={service.approachMore} class={`${bodyClass} mt-4 xs:mt-5`} />
 			</section>
 
 			<!-- Why Choose: identical BlogDetail split -->

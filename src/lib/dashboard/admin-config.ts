@@ -12,6 +12,7 @@ import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/c
 import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type IncomeEntry, type Patient } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
+import { plainText } from '../rich-text/text';
 
 /** Everything the dashboard needs to list, edit, create and delete one kind of record. */
 
@@ -113,6 +114,13 @@ const area = (key: string, label: string, extra: TextExtra = {}): Field => ({
 	...extra,
 });
 
+/** A long text written with the small editor (bold, italic, lists, links). */
+const mini = (key: string, label: string, extra: TextExtra = {}): Field => area(key, label, { ...extra, rich: 'mini' });
+/** An article text written with the full editor (headings, quotes, alignment, pictures as well). */
+const full = (key: string, label: string, extra: TextExtra = {}): Field => area(key, label, { rows: 8, ...extra, rich: 'full' });
+/** Paragraphs written with the small editor: each paragraph (or list) is saved as its own entry, as before. */
+const miniParagraphs = (key: string, label: string, extra: { required?: boolean; hint?: string } = {}): Field => ({ key, label, type: 'paragraphs', rich: 'mini', ...extra });
+
 const lines = (key: string, label: string, hint = 'One item per line.'): Field => ({ key, label, type: 'lines', hint });
 
 const IMAGE_SIDE: Field = {
@@ -125,7 +133,8 @@ const IMAGE_SIDE: Field = {
 	],
 };
 
-const SECTION_FIELDS: Field[] = [text('heading', 'Heading', { required: true }), area('body', 'Text', { required: true })];
+const SECTION_FIELDS: Field[] = [text('heading', 'Heading', { required: true }), mini('body', 'Text', { required: true })];
+const BLOG_SECTION_FIELDS: Field[] = [text('heading', 'Heading', { required: true }), full('body', 'Text', { required: true })];
 
 const SPLIT_FIELDS: Field[] = [
 	text('heading', 'Heading', { required: true }),
@@ -163,9 +172,9 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			text('titleLead', 'Title (bold part)'),
 			text('titleRest', 'Title (light part)'),
 			text('meta', 'Date', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫' }),
-			area('intro', 'Introduction'),
+			full('intro', 'Introduction'),
 			altGroup(),
-			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), area('body', 'Text')]),
+			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), full('body', 'Text')]),
 			rows('splitSections', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
 			rows('listSections', 'List sections', 'List section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence')]),
 		],
@@ -175,20 +184,20 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		fields: [
 			text('title', 'Title'),
 			altGroup(),
-			rows('sections', 'Sections', 'Section', [text('heading', 'Heading'), area('body', 'Text'), area('more', 'More text')]),
-			{ key: 'plan', label: 'Treatment plan', type: 'group', fields: [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'Plan items', SAME_LINES), altGroup()] },
-			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), area('body', 'Text'), area('more', 'More text')]),
+			rows('sections', 'Sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text'), mini('more', 'More text')]),
+			{ key: 'plan', label: 'Treatment plan', type: 'group', fields: [text('heading', 'Heading'), mini('lead', 'Lead-in sentence', { rows: 2 }), lines('items', 'Plan items', SAME_LINES), altGroup()] },
+			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text'), mini('more', 'More text')]),
 		],
 	},
 	services: {
 		fields: [
 			text('title', 'Service name'),
 			altGroup(),
-			{ key: 'paragraphs', label: 'Introduction paragraphs', type: 'paragraphs', hint: 'Separate paragraphs with a blank line, in the same order as the English.' },
+			miniParagraphs('paragraphs', 'Introduction paragraphs', { hint: 'Press Enter for a new paragraph. Keep the same order as the English.' }),
 			lines('includes', 'What this service includes', SAME_LINES),
 			{ key: 'audience', label: 'Who this service is for', type: 'group', fields: [lines('items', 'List items', SAME_LINES), altGroup()] },
-			area('approach', 'Consultation approach'),
-			area('approachMore', 'Consultation approach (second paragraph)'),
+			mini('approach', 'Consultation approach'),
+			mini('approachMore', 'Consultation approach (second paragraph)'),
 			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
 		],
 	},
@@ -198,10 +207,10 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		fields: [
 			text('title', 'Title'),
 			altGroup(),
-			area('intro', 'Introduction'),
-			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), area('body', 'Text')]),
+			mini('intro', 'Introduction'),
+			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text')]),
 			rows('splits', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
-			{ key: 'note', label: 'Closing note', type: 'group', fields: [text('heading', 'Heading'), area('body', 'Text')] },
+			{ key: 'note', label: 'Closing note', type: 'group', fields: [text('heading', 'Heading'), mini('body', 'Text')] },
 		],
 	},
 	fees: {
@@ -214,7 +223,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		],
 	},
 	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
-	faq: { fields: [text('question', 'Question'), area('answer', 'Answer')] },
+	faq: { fields: [text('question', 'Question'), mini('answer', 'Answer')] },
 	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', fields: [text('alt', 'Description (read aloud by screen readers)')] }] },
 };
 
@@ -239,8 +248,8 @@ const blog: AdminConfig<BlogPost> = {
 		text('titleRest', 'Title (light part)', { hint: 'The lighter second part. Leave empty if the title is one phrase.' }),
 		text('date', 'Date', { required: true, placeholder: 'February 10, 2025' }),
 		imageField(),
-		area('intro', 'Introduction', { required: true, rows: 4 }),
-		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: SECTION_FIELDS },
+		full('intro', 'Introduction', { required: true, rows: 4 }),
+		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: BLOG_SECTION_FIELDS },
 		{
 			key: 'splitSections',
 			label: 'Image + list sections',
@@ -318,8 +327,8 @@ const blog: AdminConfig<BlogPost> = {
 
 const CASE_SECTION: Field[] = [
 	text('heading', 'Heading', { required: true }),
-	area('body', 'Text', { required: true }),
-	area('more', 'More text (shown under the first)', { rows: 3 }),
+	mini('body', 'Text', { required: true }),
+	mini('more', 'More text (shown under the first)', { rows: 3 }),
 ];
 
 const caseStudies: AdminConfig<CaseStudy> = {
@@ -338,7 +347,7 @@ const caseStudies: AdminConfig<CaseStudy> = {
 			key: 'plan',
 			label: 'Treatment plan',
 			type: 'group',
-			fields: [text('heading', 'Heading', { required: true }), text('lead', 'Lead-in sentence'), lines('items', 'Plan items'), imageField()],
+			fields: [text('heading', 'Heading', { required: true }), mini('lead', 'Lead-in sentence', { rows: 2 }), lines('items', 'Plan items'), imageField()],
 		},
 		{ key: 'closing', label: 'Closing sections', type: 'repeater', itemLabel: 'Section', fields: CASE_SECTION },
 	],
@@ -380,7 +389,7 @@ const services: AdminConfig<ServicesPageCard> = {
 	fields: () => [
 		text('title', 'Service name', { required: true }),
 		imageField(),
-		{ key: 'paragraphs', label: 'Introduction paragraphs', type: 'paragraphs', required: true, hint: 'Separate paragraphs with a blank line.' },
+		miniParagraphs('paragraphs', 'Introduction paragraphs', { required: true, hint: 'Press Enter for a new paragraph.' }),
 		{ ...lines('includes', 'What this service includes'), required: true },
 		{
 			key: 'audience',
@@ -388,8 +397,8 @@ const services: AdminConfig<ServicesPageCard> = {
 			type: 'group',
 			fields: [lines('items', 'List items'), imageField()],
 		},
-		area('approach', 'Consultation approach', { required: true }),
-		area('approachMore', 'Consultation approach (second paragraph)', { rows: 3 }),
+		mini('approach', 'Consultation approach', { required: true }),
+		mini('approachMore', 'Consultation approach (second paragraph)', { rows: 3 }),
 		{
 			key: 'whyChoose',
 			label: 'Why choose this service',
@@ -542,14 +551,14 @@ const expertise: AdminConfig<ExpertiseCard> = {
 	fields: () => [
 		text('title', 'Title', { required: true }),
 		imageField(),
-		area('intro', 'Introduction', { required: true }),
+		mini('intro', 'Introduction', { required: true }),
 		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: SECTION_FIELDS },
 		{ key: 'splits', label: 'Image + list sections', type: 'repeater', itemLabel: 'Image section', fields: SPLIT_FIELDS },
 		{
 			key: 'note',
 			label: 'Closing note (optional)',
 			type: 'group',
-			fields: [text('heading', 'Heading'), area('body', 'Text', { rows: 3 })],
+			fields: [text('heading', 'Heading'), mini('body', 'Text', { rows: 3 })],
 		},
 	],
 	toForm: (e) => ({
@@ -761,7 +770,7 @@ const faq: AdminConfig<FaqItem> = {
 	description: 'Questions and answers. The first four also appear on the home page.',
 	group: 'website',
 	icon: 'mail',
-	fields: () => [text('question', 'Question', { required: true }), area('answer', 'Answer', { required: true })],
+	fields: () => [text('question', 'Question', { required: true }), mini('answer', 'Answer', { required: true })],
 	toForm: (f) => ({ question: f.question, answer: f.answer }),
 	fromForm: (v, existing, all) => {
 		const question = asString(v.question);
@@ -773,7 +782,10 @@ const faq: AdminConfig<FaqItem> = {
 	},
 	columns: [
 		{ label: 'Question', kind: 'strong', value: (f) => f.question },
-		{ label: 'Answer', value: (f) => (f.answer.length > 100 ? `${f.answer.slice(0, 100)}...` : f.answer) },
+		{ label: 'Answer', value: (f) => {
+			const answer = plainText(f.answer);
+			return answer.length > 100 ? `${answer.slice(0, 100)}...` : answer;
+		} },
 	],
 	searchText: (f) => `${f.question} ${f.answer}`,
 	publicPath: () => '/faq',
@@ -1032,19 +1044,19 @@ export const ABOUT_FIELDS: Field[] = [
 		key: 'hero',
 		label: 'Top of the page',
 		type: 'group',
-		fields: [text('title', 'Page title', { required: true }), area('intro', 'First paragraph', { required: true }), area('introMore', 'Second paragraph'), picture()],
+		fields: [text('title', 'Page title', { required: true }), mini('intro', 'First paragraph', { required: true }), mini('introMore', 'Second paragraph'), picture()],
 	},
 	{
 		key: 'education',
 		label: 'Education and credentials',
 		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), area('intro', 'Introduction', { required: true }), lines('items', 'List of qualifications'), picture()],
+		fields: [text('heading', 'Heading', { required: true }), mini('intro', 'Introduction', { required: true }), lines('items', 'List of qualifications'), picture()],
 	},
 	{
 		key: 'expertise',
 		label: 'Areas of expertise',
 		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), area('intro', 'Introduction', { required: true }), lines('items', 'List of areas'), picture()],
+		fields: [text('heading', 'Heading', { required: true }), mini('intro', 'Introduction', { required: true }), lines('items', 'List of areas'), picture()],
 	},
 	{
 		key: 'whyChoose',
@@ -1063,7 +1075,7 @@ export const ABOUT_FIELDS: Field[] = [
 				fields: [
 					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS },
 					text('title', 'Title', { required: true }),
-					area('body', 'Text', { required: true, rows: 3 }),
+					mini('body', 'Text', { required: true, rows: 3 }),
 				],
 			},
 		],
@@ -1072,7 +1084,7 @@ export const ABOUT_FIELDS: Field[] = [
 		key: 'approach',
 		label: 'Treatment approach',
 		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), { key: 'paragraphs', label: 'Paragraphs', type: 'paragraphs', hint: 'Leave a blank line between paragraphs.', required: true }],
+		fields: [text('heading', 'Heading', { required: true }), miniParagraphs('paragraphs', 'Paragraphs', { hint: 'Press Enter for a new paragraph.', required: true })],
 	},
 	{
 		key: 'chambers',
@@ -1080,7 +1092,7 @@ export const ABOUT_FIELDS: Field[] = [
 		type: 'group',
 		fields: [
 			text('heading', 'Heading', { required: true }),
-			area('intro', 'Introduction', { hint: 'The places, days, times and fees under it come from the Chambers page and the Settings page, so they are always up to date.' }),
+			mini('intro', 'Introduction', { hint: 'The places, days, times and fees under it come from the Chambers page and the Settings page, so they are always up to date.' }),
 			text('onlineTitle', 'Online card: title', { required: true }),
 			text('onlineHint', 'Online card: second line', { hint: 'Shown where a chamber shows its address.' }),
 			{ ...imageField('onlineImage', 'Online card: picture', false), hint: 'Optional picture on the online card.' },
@@ -1090,17 +1102,17 @@ export const ABOUT_FIELDS: Field[] = [
 
 /** Bangla for every text on the About page. The pictures, icons and the number of items follow the English tab. */
 export const ABOUT_BN_FIELDS: Field[] = [
-	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), area('intro', 'First paragraph'), area('introMore', 'Second paragraph'), altGroup()] },
-	{ key: 'education', label: 'Education and credentials', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), lines('items', 'List of qualifications', SAME_LINES), altGroup()] },
-	{ key: 'expertise', label: 'Areas of expertise', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), lines('items', 'List of areas', SAME_LINES), altGroup()] },
+	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), mini('intro', 'First paragraph'), mini('introMore', 'Second paragraph'), altGroup()] },
+	{ key: 'education', label: 'Education and credentials', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of qualifications', SAME_LINES), altGroup()] },
+	{ key: 'expertise', label: 'Areas of expertise', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of areas', SAME_LINES), altGroup()] },
 	{
 		key: 'whyChoose',
 		label: 'Why choose me',
 		type: 'group',
-		fields: [text('heading', 'Heading'), text('captionLine1', 'Sentence, first line'), text('captionLine2', 'Sentence, second line'), rows('features', 'Cards', 'Card', [text('title', 'Title'), area('body', 'Text', { rows: 3 })])],
+		fields: [text('heading', 'Heading'), text('captionLine1', 'Sentence, first line'), text('captionLine2', 'Sentence, second line'), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })])],
 	},
-	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), { key: 'paragraphs', label: 'Paragraphs', type: 'paragraphs', hint: SAME_LINES }] },
-	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), area('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
+	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), miniParagraphs('paragraphs', 'Paragraphs', { hint: SAME_LINES })] },
+	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
 ];
 
 export function clinicToForm(clinic: ClinicSettings): Values {

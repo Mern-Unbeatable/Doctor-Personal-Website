@@ -2,6 +2,7 @@
  * What the site assistant knows: the public website content only (services, areas of expertise, fees, chambers,
  * FAQ, clinic contact). Patients, appointments and income are never read here.
  */
+import { isRichHtml, plainText } from '../rich-text/text';
 
 /** The collections the assistant may read. Anything private stays out by not being on this list. */
 export const PUBLIC_COLLECTIONS = ['services', 'expertise', 'fees', 'chambers', 'faq', 'clinic'] as const;
@@ -15,7 +16,11 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 
 /** A record without its picture and layout fields, with long text cut short. */
 export function compact(value: unknown): unknown {
-	if (typeof value === 'string') return value.length > MAX_TEXT ? `${value.slice(0, MAX_TEXT)}…` : value;
+	if (typeof value === 'string') {
+		// Text from the rich text editor is read as its words: the tags would only cost tokens.
+		const words = isRichHtml(value) ? plainText(value) : value;
+		return words.length > MAX_TEXT ? `${words.slice(0, MAX_TEXT)}…` : words;
+	}
 	if (Array.isArray(value)) return value.map(compact);
 	if (value && typeof value === 'object') {
 		const out: Record<string, unknown> = {};

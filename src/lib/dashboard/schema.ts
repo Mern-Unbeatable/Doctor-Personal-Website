@@ -1,3 +1,5 @@
+import { isRichEmpty, type RichVariant } from '../rich-text/text';
+
 /**
  * One schema describes an editable record. The dashboard renders its form from it,
  * and the server uses the same schema to validate and clean whatever is submitted.
@@ -10,6 +12,8 @@ export type TextField = Base & {
 	placeholder?: string;
 	maxLength?: number;
 	rows?: number;
+	/** A long text written with the rich text editor ('full' for an article, 'mini' for a paragraph), saved as clean HTML. */
+	rich?: RichVariant;
 };
 
 export type Field =
@@ -20,7 +24,7 @@ export type Field =
 	/** An array of short strings, one per line. */
 	| (Base & { type: 'lines'; placeholder?: string })
 	/** An array of paragraphs, separated by a blank line. */
-	| (Base & { type: 'paragraphs'; placeholder?: string })
+	| (Base & { type: 'paragraphs'; placeholder?: string; rich?: RichVariant })
 	| (Base & { type: 'image' })
 	| (Base & { type: 'group'; fields: readonly Field[] })
 	| (Base & {
@@ -38,6 +42,8 @@ export type Values = Record<string, unknown>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_MAX = 600;
 const LONG_MAX = 8000;
+/** Editor HTML is longer than the words it holds (tags, links, pictures). */
+const RICH_MAX = { mini: 20_000, full: 60_000 } as const;
 
 export function slugify(text: string): string {
 	const slug = text
@@ -99,12 +105,24 @@ function splitList(input: unknown, separator: RegExp): string[] {
 	return raw.map((line) => line.trim()).filter(Boolean);
 }
 
-/** Validates `input` against `fields`. Returns the cleaned value and errors keyed by dotted path. */
+/** Cleans the HTML of a rich text field (lib/rich-text/sanitize.ts on the server). */
+export type RichSanitizer = (html: string, variant: RichVariant) => string;
+
+/**
+ * Validates `input` against `fields`. Returns the cleaned value and errors keyed by dotted path.
+ * A form with rich text fields needs `sanitize`: without it nothing is saved (an error is thrown), so HTML can never be
+ * stored uncleaned. It is passed in (not imported) so this file stays free of the HTML parser.
+ */
 export function cleanValue(
 	fields: readonly Field[],
 	input: unknown,
 	path = '',
+	sanitize?: RichSanitizer,
 ): { value: Values; errors: Errors } {
+	const clean: RichSanitizer = (html, variant) => {
+		if (!sanitize) throw new Error('cleanValue: a rich text field needs a sanitizer.');
+		return sanitize(html, variant);
+	};
 	const source = (typeof input === 'object' && input !== null ? input : {}) as Values;
 	const value: Values = {};
 	const errors: Errors = {};
@@ -123,9 +141,10 @@ export function cleanValue(
 			case 'email':
 			case 'date':
 			case 'time': {
-				const text = asString(raw).trim();
-				const max = field.maxLength ?? (field.type === 'textarea' ? LONG_MAX : DEFAULT_MAX);
-				if (!text && field.required) required();
+				const rich = field.type === 'textarea' ? field.rich : undefined;
+				const text = rich ? clean(asString(raw), rich) : asString(raw).trim();
+				const max = field.maxLength ?? (rich ? RICH_MAX[rich] : field.type === 'textarea' ? LONG_MAX : DEFAULT_MAX);
+				if ((rich ? isRichEmpty(text) : !text) && field.required) required();
 				else if (text.length > max) errors[key] = `${field.label} must be at most ${max} characters.`;
 				else if (field.type === 'email' && text && !EMAIL_PATTERN.test(text)) errors[key] = 'Please enter a valid email address.';
 				else if (field.type === 'date' && text && !/^\d{4}-\d{2}-\d{2}$/.test(text)) errors[key] = 'Please choose a valid date.';
@@ -161,9 +180,12 @@ export function cleanValue(
 				break;
 			case 'lines':
 			case 'paragraphs': {
-				const list = splitList(raw, field.type === 'lines' ? /\r?\n/ : /\r?\n\s*\r?\n/);
+				const rich = field.type === 'paragraphs' ? field.rich : undefined;
+				const split = splitList(raw, field.type === 'lines' ? /\r?\n/ : /\r?\n\s*\r?\n/);
+				// With the editor each paragraph (or list) is its own piece of clean HTML; an empty one such as <p></p> is dropped.
+				const list = rich ? split.map((item) => clean(item, rich)).filter((item) => !isRichEmpty(item)) : split;
 				if (field.required && list.length === 0) required();
-				if (list.some((item) => item.length > LONG_MAX)) errors[key] = `${field.label} has an entry that is too long.`;
+				if (list.some((item) => item.length > (rich ? RICH_MAX[rich] : LONG_MAX))) errors[key] = `${field.label} has an entry that is too long.`;
 				value[field.key] = list;
 				break;
 			}
@@ -186,7 +208,7 @@ export function cleanValue(
 				break;
 			}
 			case 'group': {
-				const nested = cleanValue(field.fields, raw, key);
+				const nested = cleanValue(field.fields, raw, key, sanitize);
 				Object.assign(errors, nested.errors);
 				value[field.key] = nested.value;
 				break;
@@ -195,7 +217,7 @@ export function cleanValue(
 				const list = Array.isArray(raw) ? raw : [];
 				const items: Values[] = [];
 				list.forEach((item, index) => {
-					const nested = cleanValue(field.fields, item, `${key}.${index}`);
+					const nested = cleanValue(field.fields, item, `${key}.${index}`, sanitize);
 					Object.assign(errors, nested.errors);
 					items.push(nested.value);
 				});

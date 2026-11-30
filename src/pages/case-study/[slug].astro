@@ -1,4 +1,5 @@
 ---
+import { plainText } from '../../lib/rich-text/text';
 import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
@@ -16,7 +17,7 @@ if (!study) return Astro.rewrite('/404');
 
 <Layout
 	title={`${study.title} | ${ui.siteName}`}
-	description={study.sections[0]?.body ?? study.title}
+	description={plainText(study.sections[0]?.body) || study.title}
 	navbarPlacement="overlay"
 >
 	<CaseStudyDetail study={study} untranslated={locale === 'bn' && !hasBanglaBody('case-studies', study.id)} />

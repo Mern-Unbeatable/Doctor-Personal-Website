@@ -1,4 +1,5 @@
 ---
+import { plainText } from '../../lib/rich-text/text';
 import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
@@ -16,7 +17,7 @@ if (!post) return Astro.rewrite('/404');
 
 <Layout
 	title={`${post.titleLead} ${post.titleRest} | ${ui.siteName}`}
-	description={post.intro}
+	description={plainText(post.intro)}
 	navbarPlacement="overlay"
 >
 	<BlogDetail post={post} untranslated={locale === 'bn' && !hasBanglaBody('blog', post.id)} />

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { fillRich, richBox } from './rich-text-helper';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { FULL_ACCESS_PERMISSIONS } from '../src/lib/staff/store';
@@ -375,11 +376,11 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 			el.dispatchEvent(new Event('input', { bubbles: true }));
 		});
 		await image.locator('[data-image-alt]').fill('A doctor talking about winter care');
-		await staff.fill('[data-field][data-key="intro"] [data-input]', 'Keep warm and keep taking your medicine.');
+		await fillRich(staff.locator('[data-field][data-key="intro"]'), 'Keep warm and keep taking your medicine.');
 		await staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
 		const section = staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
 		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
-		await section.locator('[data-field][data-key="body"] [data-input]').fill('Cold weather raises blood pressure.');
+		await fillRich(section.locator('[data-field][data-key="body"]'), 'Cold weather raises blood pressure.');
 		await staff.click('[data-save]');
 		await expect(staff).toHaveURL(/\/dashboard\/blog$/);
 		await expect(staff.locator('[data-record-row]').first()).toContainText(lead);
@@ -390,13 +391,13 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 
 		// and the compounder can edit it
 		await staff.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
-		await staff.fill('[data-field][data-key="intro"] [data-input]', 'Updated by the compounder.');
+		await fillRich(staff.locator('[data-field][data-key="intro"]'), 'Updated by the compounder.');
 		await staff.click('[data-save]');
 		await expect(staff).toHaveURL(/\/dashboard\/blog$/);
 		await doctorSignIn(page);
 		await page.goto('/dashboard/blog');
 		await page.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
-		await expect(page.locator('[data-field][data-key="intro"] [data-input]')).toHaveValue('Updated by the compounder.');
+		await expect(richBox(page.locator('[data-field][data-key="intro"]'))).toHaveText('Updated by the compounder.');
 	});
 
 	test('switching the compounder off ends their access at once', async ({ page, browser }) => {

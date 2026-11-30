@@ -391,7 +391,7 @@ function initRepeater(wrapper: HTMLElement): void {
 			wrapper.querySelector(':scope > [data-items]')!.append(fragment);
 			initNested(item);
 			renumber(wrapper);
-			item.querySelector<HTMLElement>('[data-input]')?.focus();
+			item.querySelector<HTMLElement>('[data-input]:not([hidden])')?.focus();
 			return;
 		}
 
@@ -511,9 +511,21 @@ document.addEventListener('click', async (event) => {
 	row.closest('[data-filter]')?.dispatchEvent(new Event('filter:refresh'));
 });
 
+/**
+ * The rich text editors. Their code is loaded only on a form that has one, so the other dashboard pages stay light.
+ * Until it arrives each field is a plain text box holding the same value.
+ */
+function initRichText(root: ParentNode): void {
+	if (!root.querySelector('[data-rich-editor]')) return;
+	import('./rich-editor')
+		.then(({ initRichEditors }) => initRichEditors(root))
+		.catch(() => toast('The text editor could not load. You can still type in the plain text boxes.', 'error'));
+}
+
 function initNested(root: ParentNode): void {
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="image"]').forEach(initImageField);
 	root.querySelectorAll<HTMLElement>('[data-field][data-type="repeater"]').forEach((field) => initRepeater(repeaterOf(field)));
+	initRichText(root);
 }
 
 /** The action bar floats while the form is long and rests in place at the end of the page. */

@@ -1,4 +1,5 @@
 ---
+import RichText from '../ui/RichText.astro';
 import { getLocale } from '../../lib/i18n/locale';
 import { aboutContent } from '../../lib/about/page';
 import { getAbout } from '../../lib/store/collections';
@@ -69,17 +70,15 @@ const { ABOUT_PAGE_IMAGE, ABOUT_PAGE_INTRO, ABOUT_PAGE_INTRO_MORE, ABOUT_PAGE_TI
 			/>
 		</figure>
 
-		<p
+		<RichText
+			value={ABOUT_PAGE_INTRO}
 			data-about-intro
 			class="m-0 mt-8 max-w-none font-body text-[1.125rem] font-normal leading-[1.55] tracking-[-0.01em] text-ink xs:mt-9 xs:text-[1.1875rem] xs:leading-[1.58] laptop:mt-10 laptop:text-[1.25rem] laptop:leading-[1.6]"
-		>
-			{ABOUT_PAGE_INTRO}
-		</p>
-		<p
+		/>
+		<RichText
+			value={ABOUT_PAGE_INTRO_MORE}
 			data-about-intro
 			class="m-0 mt-5 max-w-none font-body text-[1.125rem] font-normal leading-[1.55] tracking-[-0.01em] text-ink xs:mt-5 xs:text-[1.1875rem] xs:leading-[1.58] laptop:mt-6 laptop:text-[1.25rem] laptop:leading-[1.6]"
-		>
-			{ABOUT_PAGE_INTRO_MORE}
-		</p>
+		/>
 	</div>
 </section>

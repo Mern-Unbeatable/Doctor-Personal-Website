@@ -1,7 +1,8 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
 import type { AboutPage } from '../about/page';
 import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
-import { cleanValue } from '../dashboard/schema';
+import { cleanValue as cleanSchemaValue, type Field } from '../dashboard/schema';
+import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Chamber } from '../chambers/content';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
@@ -9,6 +10,9 @@ import type { Appointment, ClinicSettings, FeaturedService } from './collections
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
 /** The logic behind the dashboard's save and delete buttons. Pure functions of (collection, data). */
+
+/** Every form is cleaned with the rich text sanitizer, so editor HTML is never saved as sent. */
+const cleanValue = (fields: readonly Field[], body: unknown) => cleanSchemaValue(fields, body, '', sanitizeRich);
 
 export interface ApiResult {
 	status: number;
