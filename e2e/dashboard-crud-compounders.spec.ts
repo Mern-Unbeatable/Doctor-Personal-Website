@@ -88,7 +88,8 @@ test.describe('compounders: list, add, edit', () => {
 
 	test('shows the compounder from the server settings, active', async ({ page }) => {
 		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
-		await expect(page.locator('[data-compounder-row]')).toContainText('+8801771771916');
+		// COMPOUNDER_PHONE in .env sets it; without it the fixed number is used (the demonstration number is also common).
+		await expect(page.locator('[data-compounder-row]')).toContainText(/\+8801771771916|\+8802222222222/);
 		await expect(page.locator('[data-compounder-status]')).toHaveAttribute('data-active', 'true');
 	});
 
@@ -123,7 +124,9 @@ test.describe('compounders: list, add, edit', () => {
 	test('the same phone number cannot be added twice', async ({ page }) => {
 		await page.locator('[data-compounder-add]').click();
 		await page.locator('[data-compounder-form] [name=name]').fill('Copy Cat');
-		await page.locator('[data-compounder-form] [name=phone]').fill(COMPOUNDER_NUMBER);
+		// The number of the compounder already in the list (it comes from COMPOUNDER_PHONE in .env), without +880.
+		const existing = ((await page.locator('[data-compounder-row]').first().textContent()) ?? '').match(/\+880(\d{10})/)?.[1] ?? COMPOUNDER_NUMBER;
+		await page.locator('[data-compounder-form] [name=phone]').fill(existing);
 		await page.locator('[data-compounder-save]').click();
 		await expect(page.locator('[data-compounder-error="phone"]')).toBeVisible();
 		await expect(page.locator('[data-compounder-row]')).toHaveCount(1);
