@@ -35,6 +35,14 @@ const referenceText = (() => {
 })();
 const translating = reference !== undefined;
 const image = field.type === 'image' ? asObject(value) : {};
+
+/** A 'cards' list: two rows side by side when there is room, and a picker shares a line with the text box after it. */
+const cards = field.type === 'repeater' && field.layout === 'cards';
+const itemsClass = cards ? 'grid gap-3 @3xl:grid-cols-2' : 'flex flex-col gap-3';
+const ITEM_BOX = 'rounded-2xl border border-card-border/40 bg-mist-light/30 p-4';
+const itemClass = cards
+	? `${ITEM_BOX} grid content-start gap-4 @md:grid-cols-[11rem_minmax(0,1fr)] *:col-span-full @md:[&>[data-type=select]]:col-span-1 @md:[&>[data-type=select]+[data-type=text]]:col-span-1`
+	: `${ITEM_BOX} flex flex-col gap-4`;
 ---
 
 <div data-field data-key={field.key} data-type={field.type} hidden={field.hidden} class="flex flex-col gap-1.5">
@@ -218,11 +226,11 @@ const image = field.type === 'image' ? asObject(value) : {};
 				</div>
 			</fieldset>
 		) : field.type === 'repeater' ? (
-			<div data-repeater data-item-label={field.itemLabel} class="flex flex-col gap-3">
+			<div data-repeater data-item-label={field.itemLabel} class="@container flex flex-col gap-3">
 				<span class="text-sm font-semibold text-ink">{label}</span>
-				<div data-items class="flex flex-col gap-3">
+				<div data-items class={itemsClass}>
 					{asList(value).map((item, rowIndex) => (
-						<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
+						<div data-item data-scope class={itemClass}>
 							<div data-item-header class="flex items-center justify-between gap-3">
 								<span data-item-title class="text-sm font-semibold text-brand" />
 								{field.fixed ? null : (
@@ -254,7 +262,7 @@ const image = field.type === 'image' ? asObject(value) : {};
 					</button>
 				)}
 				{field.fixed ? null : <template>
-					<div data-item data-scope class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4">
+					<div data-item data-scope class={itemClass}>
 						<div data-item-header class="flex items-center justify-between gap-3">
 							<span data-item-title class="text-sm font-semibold text-brand" />
 							<span class="flex items-center gap-1.5">

@@ -76,6 +76,8 @@ export type Field =
 			min?: number;
 			/** The rows cannot be added, removed or moved (a translation follows the English rows one to one). */
 			fixed?: boolean;
+			/** 'cards': on a wide screen the rows sit two side by side, and a picker with the text box after it share one line. */
+			layout?: 'cards';
 	  });
 
 export type Errors = Record<string, string>;

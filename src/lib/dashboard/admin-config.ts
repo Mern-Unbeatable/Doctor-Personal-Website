@@ -177,7 +177,7 @@ const altGroup = (): Field => ({
 });
 
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
-const rows = (key: string, label: string, itemLabel: string, fields: Field[]): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields });
+const rows = (key: string, label: string, itemLabel: string, fields: Field[], layout?: 'cards'): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields, ...(layout ? { layout } : {}) });
 
 const SAME_LINES = 'To add or remove an item, use the English tab.';
 
@@ -1080,6 +1080,7 @@ export const ABOUT_FIELDS: Field[] = [
 				label: 'Cards',
 				type: 'repeater',
 				itemLabel: 'Card',
+				layout: 'cards',
 				min: 1,
 				fields: [
 					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS },
@@ -1118,7 +1119,7 @@ export const ABOUT_BN_FIELDS: Field[] = [
 		key: 'whyChoose',
 		label: 'Why choose me',
 		type: 'group',
-		fields: [text('heading', 'Heading'), twoLines('captionLine1', 'captionLine2', 'Sentence under the heading', CAPTION_HINT), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })])],
+		fields: [text('heading', 'Heading'), twoLines('captionLine1', 'captionLine2', 'Sentence under the heading', CAPTION_HINT), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })], 'cards')],
 	},
 	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), miniParagraphs('paragraphs', 'Paragraphs', { hint: SAME_LINES })] },
 	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
