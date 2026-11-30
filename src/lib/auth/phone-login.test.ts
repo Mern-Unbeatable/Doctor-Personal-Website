@@ -43,6 +43,17 @@ describe('the demonstration numbers (all 1s, all 2s, all 3s)', () => {
 		expect(resolvePhoneLogin(ALL, '+8801111111111', '000000', DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'code' });
 		expect(resolvePhoneLogin(ALL, '+8801680092066', CODE, DOCTOR_EMAIL)).toMatchObject({ role: 'admin' });
 	});
+	test('the first fixed numbers keep working when the settings use the demonstration numbers', () => {
+		const demoSettings = { ...ALL, doctorPhone: '+8801111111111', patientPhone: '+8803333333333', compounderPhone: '+8802222222222' };
+		expect(resolvePhoneLogin(demoSettings, '+8801680092066', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'admin' });
+		expect(resolvePhoneLogin(demoSettings, '+8801771771916', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'compounder' });
+		expect(resolvePhoneLogin(demoSettings, '+8801680092067', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'patient', phone: '+8801680092067' });
+		expect(resolvePhoneLogin(demoSettings, '+8803333333333', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'patient', phone: '+8801680092067' });
+	});
+	test('all 2s still signs in when the saved list keeps the compounder under another number', () => {
+		const saved = { ...ALL, compounderPhone: '+8802222222222', compounders: [{ ...COMPOUNDER, id: 'cmp-main', phone: '+8801771771916' }] };
+		expect(resolvePhoneLogin(saved, '+8802222222222', CODE, DOCTOR_EMAIL)).toMatchObject({ ok: true, role: 'compounder', phone: '+8801771771916' });
+	});
 	test('all 2s is refused when the doctor has switched that compounder off', () => {
 		const off = { ...ALL, compounders: [{ ...COMPOUNDER, active: false }] };
 		expect(resolvePhoneLogin(off, '+8802222222222', CODE, DOCTOR_EMAIL)).toEqual({ ok: false, reason: 'inactive' });

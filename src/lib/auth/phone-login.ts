@@ -1,5 +1,5 @@
 import { MOCK_OTP } from '../auth-ui/otp';
-import { demoRoleOf } from './fixed-numbers';
+import { demoRoleOf, FIXED_NUMBERS } from './fixed-numbers';
 import { resolveStaff } from '../staff/access';
 import type { Compounder } from '../staff/store';
 
@@ -26,11 +26,32 @@ export type PhoneLoginResult = { ok: true; role: LoginRole; email: string; phone
 
 const digitsOf = (phone: string): string => phone.replace(/\D/g, '');
 
+/**
+ * The first fixed numbers (FIXED_NUMBERS) keep working next to the demonstration numbers, even when the server settings
+ * give the doctor, compounder or patient another number.
+ */
+function fixedRoleOf(phone: string): 'doctor' | 'compounder' | 'patient' | null {
+	const digits = digitsOf(phone);
+	if (digits === digitsOf(FIXED_NUMBERS.doctor)) return 'doctor';
+	if (digits === digitsOf(FIXED_NUMBERS.compounder)) return 'compounder';
+	if (digits === digitsOf(FIXED_NUMBERS.patient)) return 'patient';
+	return null;
+}
+
 /** A demonstration number stands for the real account it belongs to (see DEMO_NUMBERS); any other number stays as it is. */
 function realNumberOf(settings: PhoneLoginSettings, phone: string): string {
-	const role = demoRoleOf(phone);
+	const role = demoRoleOf(phone) ?? fixedRoleOf(phone);
 	if (role === 'doctor') return settings.doctorPhone || phone;
-	if (role === 'compounder') return settings.compounderPhone || phone;
+	if (role === 'compounder') {
+		// The compounder of the settings when the doctor's list has that number, otherwise the first compounder the site
+		// started with (or the first in the list), so the demonstration number works whatever number the list was saved with.
+		const set = digitsOf(settings.compounderPhone ?? '');
+		const chosen =
+			settings.compounders.find((item) => set !== '' && digitsOf(item.phone) === set) ??
+			settings.compounders.find((item) => item.id === 'cmp-main') ??
+			settings.compounders[0];
+		return chosen?.phone || settings.compounderPhone || phone;
+	}
 	if (role === 'patient') return settings.patientPhone || phone;
 	return phone;
 }
@@ -46,6 +67,8 @@ export function resolvePhoneLogin(settings: PhoneLoginSettings, typed: string, c
 	if (staff.state === 'ok') return { ok: true, role: 'compounder', email: staff.compounder.email || staff.compounder.phone, phone: staff.compounder.phone };
 
 	const patient = digitsOf(settings.patientPhone ?? '');
-	if (patient !== '' && patient === digitsOf(phone)) return { ok: true, role: 'patient', email: '', phone };
+	// The patient dashboard is connected for one patient (PORTAL_PATIENT_PHONE, the fixed number), so whichever number the
+	// patient signs in with, the dashboards meet on that number: what the doctor sends reaches this patient.
+	if (patient !== '' && patient === digitsOf(phone)) return { ok: true, role: 'patient', email: '', phone: FIXED_NUMBERS.patient };
 	return { ok: false, reason: 'unregistered' };
 }
