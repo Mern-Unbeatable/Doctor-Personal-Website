@@ -374,7 +374,6 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 			el.value = '/assets/article-diabetes.webp';
 			el.dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		await image.locator('[data-image-alt]').fill('A doctor talking about winter care');
 		await fillRich(staff.locator('[data-field][data-key="intro"]'), 'Keep warm and keep taking your medicine.');
 		await staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
 		const section = staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();

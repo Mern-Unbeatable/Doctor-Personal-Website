@@ -64,7 +64,6 @@ test.describe('blog: create, edit, delete', () => {
 			el.value = '/assets/article-diabetes.webp';
 			el.dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		await image.locator('[data-image-alt]').fill('A doctor talking about sleep');
 		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Good sleep protects your heart and your mood.');
 
 		// Add one text section with the "Add section" button.

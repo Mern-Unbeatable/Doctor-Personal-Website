@@ -63,12 +63,11 @@ test.describe('which editor each form gets', () => {
 		await expect(field(page, 'intro').locator('[data-rich-preview] h2')).toHaveText('Warning signs');
 		await expect(box).toBeHidden();
 		await expect(field(page, 'intro').getByRole('button', { name: 'Bold' })).toBeDisabled();
-		// The picture is uploaded with a description, never pasted as an address.
+		// The picture is uploaded, never pasted as an address, and there is no description box.
 		await field(page, 'intro').getByRole('button', { name: 'Preview' }).click();
 		await field(page, 'intro').getByRole('button', { name: 'Picture' }).click();
 		await expect(field(page, 'intro').getByText('Upload picture')).toBeVisible();
-		await expect(field(page, 'intro').getByRole('textbox', { name: 'Picture description' })).toBeVisible();
-		await expect(field(page, 'intro').getByRole('button', { name: 'Insert picture' })).toBeDisabled();
+		await expect(field(page, 'intro').getByRole('textbox')).toHaveCount(1); // only the editor itself
 		// The blog's image + list sections keep their plain inputs.
 		await page.locator('[data-field][data-key="splitSections"] > [data-repeater] > [data-add]').click();
 		const split = page.locator('[data-field][data-key="splitSections"] [data-item]').first();
@@ -239,5 +238,19 @@ test.describe('one editor for two paragraphs that the page shows apart', () => {
 		const classes = await paragraphs.evaluateAll((all) => all.map((p) => p.className.replace(' rich-text', '')));
 		expect(classes[0]).toBe(classes[1]);
 		expect(classes[0]).toContain('mt-3');
+	});
+});
+
+test.describe('no picture description boxes', () => {
+	test('no form shows a box for the picture description, and the saved one is kept', async ({ page }) => {
+		await signIn(page);
+		for (const url of ['/dashboard/about', '/dashboard/blog/diabetes-prevention', '/dashboard/blog/diabetes-prevention?lang=bn', '/dashboard/services/general-medicine?lang=bn', '/dashboard/videos/new', '/dashboard/featured-services/new']) {
+			await page.goto(url);
+			await expect(page.getByText(/description/i).filter({ visible: true }), url).toHaveCount(0);
+			await expect(page.locator('input[data-image-alt]:not([type="hidden"])'), url).toHaveCount(0);
+		}
+		// the description saved before stays with the picture
+		await page.goto('/dashboard/about');
+		await expect(page.locator('[data-image-alt]').first()).toHaveValue(/Dr\. Thomas/);
 	});
 });

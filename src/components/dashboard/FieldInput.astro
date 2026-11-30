@@ -37,7 +37,7 @@ const translating = reference !== undefined;
 const image = field.type === 'image' ? asObject(value) : {};
 ---
 
-<div data-field data-key={field.key} data-type={field.type} class="flex flex-col gap-1.5">
+<div data-field data-key={field.key} data-type={field.type} hidden={field.hidden} class="flex flex-col gap-1.5">
 	{
 		field.type === 'boolean' ? (
 			<label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
@@ -186,15 +186,8 @@ const image = field.type === 'image' ? asObject(value) : {};
 							disabled={disabled}
 							class={INPUT_CLASS}
 						/>
-						<input
-							type="text"
-							data-image-alt
-							value={asText(image.alt)}
-							placeholder="Describe the image (for screen readers)"
-							aria-label={`${field.label} description`}
-							disabled={disabled}
-							class={INPUT_CLASS}
-						/>
+						{/* The saved description goes along unchanged; there is no box for it (the doctor asked for it to go). */}
+						<input type="hidden" data-image-alt value={asText(image.alt)} />
 						<input type="hidden" data-image-width value={asText(image.width)} />
 						<input type="hidden" data-image-height value={asText(image.height)} />
 					</div>

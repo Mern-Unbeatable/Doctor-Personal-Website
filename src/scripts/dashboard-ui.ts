@@ -368,8 +368,6 @@ function initImageField(wrapper: HTMLElement): void {
 		src.value = result.src;
 		wrapper.querySelector<HTMLInputElement>('[data-image-width]')!.value = String(result.width);
 		wrapper.querySelector<HTMLInputElement>('[data-image-height]')!.value = String(result.height);
-		const alt = wrapper.querySelector<HTMLInputElement>('[data-image-alt]')!;
-		if (!alt.value.trim()) alt.focus();
 		status.textContent = 'Uploaded.';
 		sync();
 	});

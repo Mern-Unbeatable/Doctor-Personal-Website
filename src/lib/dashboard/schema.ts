@@ -35,7 +35,14 @@ export function mergeHeld(fields: readonly Field[], input: unknown): Values {
  * and the server uses the same schema to validate and clean whatever is submitted.
  */
 
-type Base = { key: string; label: string; hint?: string; required?: boolean };
+type Base = {
+	key: string;
+	label: string;
+	hint?: string;
+	required?: boolean;
+	/** Kept and saved as it is, but not shown in the form (the picture descriptions). */
+	hidden?: boolean;
+};
 
 export type TextField = Base & {
 	type: 'text' | 'textarea' | 'email' | 'date' | 'time';

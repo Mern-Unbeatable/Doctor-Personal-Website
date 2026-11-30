@@ -323,17 +323,13 @@ function mount(shell: HTMLElement): void {
 		showPanel(...children);
 	}
 
+	/** Upload a picture: it goes in where the cursor is as soon as it has uploaded. */
 	function openImagePanel(): void {
-		let uploaded: { src: string; width: number; height: number } | null = null;
-		const choose = element('label', `${SECONDARY} inline-flex items-center gap-2`);
+		const choose = element('label', `${PRIMARY} inline-flex items-center gap-2`);
 		const file = element('input', 'sr-only', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif' });
 		const chooseText = element('span', '');
 		chooseText.textContent = 'Upload picture';
 		choose.append(file, chooseText);
-		const alt = element('input', SMALL_INPUT, { type: 'text', placeholder: 'Picture description (read aloud by screen readers)', 'aria-label': 'Picture description' });
-		const insert = element('button', PRIMARY, { type: 'button', 'data-apply': '' });
-		insert.textContent = 'Insert picture';
-		insert.disabled = true;
 		file.addEventListener('change', async () => {
 			const chosen = file.files?.[0];
 			if (!chosen) return;
@@ -345,20 +341,8 @@ function mount(shell: HTMLElement): void {
 				toast(result);
 				return;
 			}
-			uploaded = result;
-			chooseText.textContent = 'Uploaded. Change';
-			insert.disabled = false;
-			alt.focus();
-		});
-		insert.addEventListener('click', () => {
-			if (!uploaded) return;
-			if (!alt.value.trim()) {
-				toast('Write a short description of the picture first.');
-				alt.focus();
-				return;
-			}
 			chain()
-				.setImage({ src: uploaded.src, alt: alt.value.trim(), ...(uploaded.width ? { width: uploaded.width, height: uploaded.height } : {}) } as never)
+				.setImage({ src: result.src, alt: '', ...(result.width ? { width: result.width, height: result.height } : {}) } as never)
 				.run();
 			closePanel();
 		});
@@ -368,7 +352,7 @@ function mount(shell: HTMLElement): void {
 			closePanel();
 			editor.commands.focus();
 		});
-		showPanel(choose, alt, insert, cancel);
+		showPanel(choose, cancel);
 	}
 
 	if (disabled) toolbar.hidden = true;

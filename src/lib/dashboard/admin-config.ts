@@ -168,11 +168,13 @@ const slugsOf = (items: readonly { slug?: string; id: string }[], except?: strin
 // Bangla forms: only the text, in the same shape as the record
 // ---------------------------------------------------------------------------
 
+/** The picture's saved description: kept as it is, not shown in the form (the doctor asked for it to go). */
 const altGroup = (): Field => ({
 	key: 'image',
 	label: 'Image description',
 	type: 'group',
-	fields: [text('alt', 'Description (read aloud by screen readers)')],
+	hidden: true,
+	fields: [text('alt', 'Description')],
 });
 
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
@@ -236,7 +238,7 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 	},
 	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
 	faq: { fields: [text('question', 'Question'), mini('answer', 'Answer')] },
-	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', fields: [text('alt', 'Description (read aloud by screen readers)')] }] },
+	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', hidden: true, fields: [text('alt', 'Description')] }] },
 };
 
 function ensureSlug(title: string, existing: { slug: string } | undefined, all: readonly { slug: string; id: string }[]): string {
