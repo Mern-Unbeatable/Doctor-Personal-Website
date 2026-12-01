@@ -120,6 +120,47 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		expect(Math.round(real.width)).toBe(Math.round(outline.width));
 	});
 
+	test('on a phone the patient chat fills the whole screen, like a messaging app, with a way back', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 800 });
+		await signIn(page, 'patient', '01680092067');
+		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
+		await page.locator('[data-portal-menu-toggle]').click();
+		await page.locator('[data-portal-nav="documents"]').click();
+		await page.locator('[data-portal-menu-toggle]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
+		const chat = page.locator('[data-portal-section="messages"]');
+		await expect(chat).toBeVisible();
+		expect(await chat.boundingBox()).toMatchObject({ x: 0, y: 0, width: 375, height: 800 });
+		const input = (await page.locator('[data-chat-input]').boundingBox())!;
+		expect(input.y + input.height).toBeGreaterThan(800 - 40);
+		expect(await page.evaluate(() => Boolean(document.elementFromPoint(180, 20)?.closest('[data-portal-section="messages"]')))).toBe(true);
+		// The arrow goes back to where the patient was.
+		await chat.locator('[data-thread-back]').click();
+		await expect(page.locator('[data-portal-section="documents"]')).toBeVisible();
+		await expect(chat).toBeHidden();
+		// The phone's own Back button closes the chat too.
+		await page.locator('[data-portal-menu-toggle]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(chat).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/patient$/);
+		await expect(page.locator('[data-portal-section="documents"]')).toBeVisible();
+		// The arrow reads out in Bangla on the Bangla dashboard.
+		await page.locator('[data-portal-menu-toggle]').click();
+		await page.locator('[data-portal-lang="bn"]').click();
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(chat.locator('[data-thread-back]')).toHaveAttribute('title', 'ফিরে যান');
+	});
+
+	test('on a wide screen the patient chat stays in the page, with no back arrow', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page, 'patient', '01680092067');
+		await page.locator('[data-portal-nav="messages"]').click();
+		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
+		await expect(page.locator('[data-portal-section="messages"] [data-thread-back]')).toBeHidden();
+		expect((await page.locator('[data-portal-section="messages"]').boundingBox())!.x).toBeGreaterThan(288);
+	});
+
 	test('on a phone the menu is a drawer opened from a bar at the top, like the doctor dashboard, and nothing sticks out', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await signIn(page, 'patient', '01680092067');

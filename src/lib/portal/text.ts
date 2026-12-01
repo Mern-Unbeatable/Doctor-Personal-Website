@@ -181,6 +181,7 @@ export const PORTAL_EN = {
 	'chat.attach.hint': 'The doctor sees it in the chat and in your documents.',
 	'chat.attach.cancel': 'Cancel',
 	'chat.placeholder': 'Write a message',
+	'chat.back': 'Back',
 	'chat.send': 'Send',
 	'chat.empty': 'No messages yet.',
 	'chat.you': 'You',

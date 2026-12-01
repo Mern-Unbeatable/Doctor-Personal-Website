@@ -585,6 +585,8 @@ test.describe('fits every screen', () => {
 				await tab(page, id).click();
 				await page.evaluate(() => document.fonts.ready);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${id} at ${width}px`).toBeLessThanOrEqual(0);
+				// below the large breakpoint the chat fills the screen: its arrow goes back
+				if (id === 'messages' && width < 1024) await section(page, 'messages').locator('[data-thread-back]').click();
 			}
 		});
 	}

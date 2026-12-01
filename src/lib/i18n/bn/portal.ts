@@ -177,6 +177,7 @@ export const PORTAL_BN: PortalText = {
 	'chat.attach.hint': 'ডাক্তার এটি চ্যাটে এবং আপনার নথির তালিকায় দেখবেন।',
 	'chat.attach.cancel': 'বাতিল',
 	'chat.placeholder': 'একটি বার্তা লিখুন',
+	'chat.back': 'ফিরে যান',
 	'chat.send': 'পাঠান',
 	'chat.empty': 'এখনও কোনো বার্তা নেই।',
 	'chat.you': 'আপনি',

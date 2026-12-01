@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { portalDateFormat } from '../../lib/portal/date-format';
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
@@ -134,6 +135,46 @@
 	};
 	const remove = (id: string) => update(removeDocument(data, id));
 
+	/** A phone or tablet: there the chat fills the screen. */
+	const SMALL_SCREEN = '(max-width: 63.98rem)';
+	/** Where the arrow at the top of the full-screen chat goes back to. */
+	let beforeChat: Section = 'overview';
+	/** Whether opening the chat added a step to the browser history, so the phone's Back button closes the chat. */
+	let chatInHistory = false;
+
+	function select(next: Section) {
+		if (next === 'messages' && active !== 'messages' && window.matchMedia(SMALL_SCREEN).matches) {
+			beforeChat = active;
+			if (!chatInHistory) {
+				history.pushState({ ...history.state, chatOpen: true }, '');
+				chatInHistory = true;
+			}
+		}
+		active = next;
+	}
+
+	function closeChat() {
+		if (chatInHistory) history.back();
+		else active = beforeChat;
+	}
+
+	onMount(() => {
+		const onPop = () => {
+			if (!chatInHistory) return;
+			chatInHistory = false;
+			if (active === 'messages') active = beforeChat;
+		};
+		window.addEventListener('popstate', onPop);
+		return () => window.removeEventListener('popstate', onPop);
+	});
+
+	// While the chat fills a small screen, the page behind it does not scroll.
+	$effect(() => {
+		const fills = active === 'messages' && window.matchMedia(SMALL_SCREEN).matches;
+		document.documentElement.style.overflow = fills ? 'hidden' : '';
+		return () => (document.documentElement.style.overflow = '');
+	});
+
 	function viewDocument(id: string) {
 		previewId = id;
 		active = 'documents';
@@ -164,7 +205,7 @@
 {/snippet}
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} onLanguage={switchLanguage} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} onLanguage={switchLanguage} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => select(id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
@@ -252,13 +293,14 @@
 				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
 				onViewDocument={viewDocument}
-				onOpenChat={() => (active = 'messages')}
+				onOpenChat={() => select('messages')}
 					onDelete={(id) => update({ ...data, notifications: removeNotification(data.notifications, id) })}
 			/>
 		</section>
 
-		<section data-portal-section="messages" hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1">
-			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} subtitle={text['call.available']} onCall={(mode) => (callMode = mode)} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
+		<section data-portal-section="messages" data-chat-screen hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1 max-lg:fixed max-lg:inset-0 max-lg:z-55 max-lg:h-dvh max-lg:bg-mist-light max-lg:pb-[env(safe-area-inset-bottom)] max-lg:[&>[data-chat-panel]]:rounded-none max-lg:[&>[data-chat-panel]]:bg-surface max-lg:[&>[data-chat-panel]]:border-0 max-lg:[&>[data-chat-panel]]:shadow-none max-lg:[&>[data-chat-panel]]:gap-3 max-lg:[&>[data-chat-panel]]:px-3 max-lg:[&>[data-chat-panel]]:pb-3 max-lg:[&>[data-chat-panel]]:pt-[max(0.75rem,env(safe-area-inset-top))]">
+			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} subtitle={text['call.available']} onCall={(mode) => (callMode = mode)} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
 				{#snippet attach()}
 					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>

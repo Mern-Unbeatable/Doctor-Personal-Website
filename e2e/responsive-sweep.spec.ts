@@ -128,6 +128,8 @@ test.describe('responsive sweep', () => {
 					await settle(page);
 					const result = await measure(page);
 					if (result.sideways || result.outside.length) problems.push(`patient${lang} ${id} @${width}: sideways=${result.sideways} ${result.outside.join(' | ')}`);
+					// below the large breakpoint the chat fills the screen: its arrow goes back to the menu
+					if (id === 'messages' && width < 1024) await page.locator('[data-portal-section="messages"] [data-thread-back]').click();
 				}
 			}
 		}
