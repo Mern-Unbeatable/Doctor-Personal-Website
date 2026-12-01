@@ -369,7 +369,7 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		await staff.goto('/dashboard/blog/new');
 		await staff.fill('[data-field][data-key="titleLead"] [data-input]', `${lead}\nStay Well`);
 		await staff.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		const image = staff.locator('[data-field][data-key="image"]');
+		const image = staff.locator('[data-en-panel] [data-field][data-key="image"]');
 		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
 			el.value = '/assets/article-diabetes.webp';
 			el.dispatchEvent(new Event('input', { bubbles: true }));

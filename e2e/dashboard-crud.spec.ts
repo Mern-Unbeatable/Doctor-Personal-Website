@@ -58,7 +58,7 @@ test.describe('blog: create, edit, delete', () => {
 		// One box for the headline: the bold part on line 1, the light part on line 2.
 		await page.fill('[data-field][data-key="titleLead"] [data-input]', `${lead}\nRest Well`);
 		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		const image = page.locator('[data-field][data-key="image"]');
+		const image = page.locator('[data-en-panel] [data-field][data-key="image"]');
 		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does
 		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
 			el.value = '/assets/article-diabetes.webp';
@@ -162,7 +162,22 @@ test.describe('other content shows up on the website', () => {
 		await page.goto('/dashboard/reviews/new');
 		await page.fill('[data-field][data-key="quote"] [data-input]', `${UNIQUE} wonderful care and clear advice.`);
 		await page.fill('[data-field][data-key="name"] [data-input]', 'Casey T.');
-		await page.fill('[data-field][data-key="rating"] [data-input]', '4.8');
+		const rating = page.locator('[data-en-panel] [data-field][data-key="rating"] [data-input]');
+		// A rating is a whole number from 1 to 5: a decimal is refused.
+		await rating.fill('4.8');
+		await page.click('[data-save]');
+		await expect(page.locator('[data-en-panel] [data-field][data-key="rating"] [data-error]')).toContainText('whole number');
+		await rating.fill('4');
+		// The rating is one value for both languages: the Bangla tab shows it in Bangla digits.
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(page.locator('[data-bn-panel] [data-field][data-key="rating"] [data-input]')).toHaveValue('৪');
+		// The Bangla box has the same up and down arrows, kept within 1 to 5.
+		const banglaRating = page.locator('[data-bn-panel] [data-field][data-key="rating"]');
+		await banglaRating.locator('[data-number-step="1"]').click();
+		await banglaRating.locator('[data-number-step="1"]').click();
+		await expect(banglaRating.locator('[data-input]')).toHaveValue('৫');
+		await banglaRating.locator('[data-number-step="-1"]').click();
+		await expect(banglaRating.locator('[data-input]')).toHaveValue('৪');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/reviews$/);
 		await page.goto('/');
@@ -293,7 +308,7 @@ test.describe('photo upload', () => {
 		await signIn(page);
 		await page.goto('/dashboard/featured-services/new');
 		const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#36565f' } }).png().toBuffer();
-		const image = page.locator('[data-field][data-key="image"]');
+		const image = page.locator('[data-en-panel] [data-field][data-key="image"]');
 		await image.locator('[data-image-file]').setInputFiles({ name: 'tiny photo.png', mimeType: 'image/png', buffer: png });
 		await expect(image.locator('[data-image-src]')).toHaveValue(/^\/assets\/uploads\/tiny-photo-[a-z0-9]+\.webp$/);
 		await expect(image.locator('[data-image-preview]')).toBeVisible();
@@ -302,7 +317,7 @@ test.describe('photo upload', () => {
 	test('a file that is not an image is refused', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/featured-services/new');
-		const image = page.locator('[data-field][data-key="image"]');
+		const image = page.locator('[data-en-panel] [data-field][data-key="image"]');
 		await image.locator('[data-image-file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
 		await expect(page.locator('[data-toast="error"]')).toContainText('not an image');
 		await expect(image.locator('[data-image-src]')).toHaveValue('');

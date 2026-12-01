@@ -79,7 +79,7 @@ test.describe('Health Videos: the doctor', () => {
 	test('a link that is not a YouTube video is refused and nothing is saved', async ({ page }) => {
 		await doctorSignIn(page);
 		await addVideo(page, `${UNIQUE} bad link`, 'https://example.com/not-youtube');
-		await expect(page.locator('[data-field][data-key="url"] [data-error]')).toContainText('YouTube');
+		await expect(page.locator('[data-en-panel] [data-field][data-key="url"] [data-error]')).toContainText('YouTube');
 		await expect(page).toHaveURL(/\/dashboard\/videos\/new$/);
 		await page.goto('/dashboard/videos');
 		await expect(page.locator('[data-record-row]')).toHaveCount(3);

@@ -188,6 +188,23 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-en-panel]')).toBeVisible();
 	});
 
+	test('the Bangla tab shows the fields that are the same in both languages, and changing one there changes the record', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/fees/basic?lang=bn');
+		const price = page.locator('[data-field][data-key="price"] [data-input]');
+		await expect(price).toHaveValue('$70');
+		for (const key of ['category', 'featured', 'active', 'description', 'duration']) await expect(page.locator(`[data-field][data-key="${key}"]`).first()).toBeVisible();
+		await price.fill('$75');
+		await page.click('[data-save]');
+		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
+		await page.goto('/dashboard/fees/basic');
+		await expect(page.locator('[data-field][data-key="price"] [data-input]')).toHaveValue('$75');
+		// Put it back from the English tab.
+		await page.locator('[data-field][data-key="price"] [data-input]').fill('$70');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+	});
+
 	test('a blog post is translated row by row: the rows follow the English ones and cannot be added or removed', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/blog/diabetes-prevention');

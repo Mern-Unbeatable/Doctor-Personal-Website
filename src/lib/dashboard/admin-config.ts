@@ -178,6 +178,11 @@ const altGroup = (): Field => ({
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
 const rows = (key: string, label: string, itemLabel: string, fields: Field[], layout?: 'cards'): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields, ...(layout ? { layout } : {}) });
 
+/** A review's stars: a whole number from 1 to 5 (no decimals). */
+const RATING_FIELD: Field = { key: 'rating', label: 'Rating (1 to 5)', type: 'number', required: true, min: 1, max: 5, step: 1 };
+/** A saved rating as a whole number (an older 4.8 opens as 5). */
+const wholeRating = (rating: string): number => Math.min(5, Math.max(1, Math.round(Number.parseFloat(rating) || 5)));
+
 const SAME_LINES = 'To add or remove an item, use the English tab.';
 
 const BANGLA_FORMS: Record<string, BanglaForm> = {
@@ -229,6 +234,8 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		fields: [
 			text('name', 'Plan name'),
 			text('period', 'Per'),
+			text('description', 'Short description'),
+			text('duration', 'Duration'),
 			text('includesLabel', 'List heading'),
 			lines('features', 'What is included', SAME_LINES),
 			{ key: 'cta', label: 'Button', type: 'group', fields: [text('label', 'Button text')] },
@@ -707,9 +714,9 @@ const reviews: AdminConfig<PatientReview> = {
 		area('quote', 'Review', { required: true, rows: 4 }),
 		text('name', 'Patient name', { required: true, placeholder: 'Michael R.' }),
 		text('role', 'Label', { placeholder: 'Patient' }),
-		{ key: 'rating', label: 'Rating (1 to 5)', type: 'number', required: true, min: 1, max: 5, step: 0.1 },
+		RATING_FIELD,
 	],
-	toForm: (r) => ({ quote: r.quote, name: r.name, role: r.role, rating: Number.parseFloat(r.rating) }),
+	toForm: (r) => ({ quote: r.quote, name: r.name, role: r.role, rating: wholeRating(r.rating) }),
 	fromForm: (v, existing, all) => {
 		const name = asString(v.name);
 		return {
@@ -1148,7 +1155,53 @@ export function clinicFromForm(values: Values): ClinicSettings {
 
 // ---------------------------------------------------------------------------
 
-const withBangla = (config: AdminConfig): AdminConfig => (BANGLA_FORMS[config.name] ? { ...config, bn: BANGLA_FORMS[config.name] } : config);
+/** Text fields that are the same in both languages (a price, a link): shown in the Bangla tab too, like the pictures. */
+const SHARED_TEXT = new Set(['price', 'url', 'offlineFee']);
+/** A field with nothing to translate: a picture, a number, a choice, a yes/no, a time, or a group made only of those. */
+const isLanguageFree = (field: Field): boolean =>
+	field.type === 'image' ||
+	field.type === 'number' ||
+	field.type === 'select' ||
+	field.type === 'boolean' ||
+	field.type === 'time' ||
+	field.type === 'date' ||
+	(field.type === 'text' && SHARED_TEXT.has(field.key)) ||
+	(field.type === 'group' && field.fields.every(isLanguageFree));
+const shareField = (field: Field): Field =>
+	field.type === 'group'
+		? { ...field, shared: true, required: false, fields: field.fields.map(shareField) }
+		: ({ ...field, shared: true, required: false, ...(field.type === 'number' ? { digits: 'bn' } : {}) } as Field);
+
+/**
+ * The Bangla form with the English fields that have nothing to translate added in their English place, marked shared:
+ * the Bangla tab shows everything the English tab does, and changing a shared field there changes the record itself.
+ * The hidden picture description (kept from before) gives way to the picture.
+ */
+export function withSharedFields(english: readonly Field[], bangla: readonly Field[]): Field[] {
+	const out = [...bangla];
+	let after = -1;
+	for (const field of english) {
+		const at = out.findIndex((own) => own.key === field.key);
+		if (at >= 0) {
+			const own = out[at]!;
+			if (field.type === 'image' && own.type === 'group') out[at] = shareField(field);
+			else if ((field.type === 'group' || field.type === 'repeater') && own.type === field.type) out[at] = { ...own, fields: withSharedFields(field.fields, (own as Extract<Field, { fields: readonly Field[] }>).fields) } as Field;
+			after = at;
+			continue;
+		}
+		if (field.hidden || !isLanguageFree(field)) continue;
+		out.splice(after + 1, 0, shareField(field));
+		after += 1;
+	}
+	return out;
+}
+
+const withBangla = (config: AdminConfig): AdminConfig => {
+	const bangla = BANGLA_FORMS[config.name];
+	if (!bangla) return config;
+	const english = config.fields({ services: [], sources: [] } as unknown as AdminContext);
+	return { ...config, bn: { ...bangla, fields: withSharedFields(english, bangla.fields) } };
+};
 
 export const ADMIN_CONFIGS = [
 	appointments,

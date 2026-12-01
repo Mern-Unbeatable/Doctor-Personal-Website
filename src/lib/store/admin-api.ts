@@ -1,7 +1,7 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
 import type { AboutPage } from '../about/page';
 import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
-import { cleanValue as cleanSchemaValue, type Field } from '../dashboard/schema';
+import { cleanValue as cleanSchemaValue, mergeHeld, mergeShared, splitShared, type Field } from '../dashboard/schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Chamber } from '../chambers/content';
@@ -126,22 +126,34 @@ export async function updateRecord(name: string, id: string, body: unknown, lang
 	});
 }
 
-/** Saves the Bangla text of one record. Only the text fields of the Bangla form are kept. */
+/**
+ * Saves the Bangla text of one record. The fields that are the same in both languages (a picture, a price, a rating)
+ * are shown in the Bangla tab too: they are saved on the record itself, checked like an English save.
+ */
 async function saveBangla(name: string, id: string, config: AdminConfig, body: unknown): Promise<ApiResult> {
 	if (!config.bn) return fail(400, 'This content has no Bangla version.');
-	const { value, errors } = cleanValue(config.bn.fields, body);
+	const bnForm = config.bn;
+	const { value, errors } = cleanValue(bnForm.fields, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
-	const bn = config.bn.normalize ? config.bn.normalize(value) : value;
 
 	return withCollection(name, async () => {
 		const items = await readFresh<Item[]>(name);
 		const existing = items.find((item) => item.id === id);
 		if (!existing) return fail(404, 'That record no longer exists.');
-		const updated = { ...existing, bn };
-		await writeCollection(
-			name,
-			items.map((item) => (item.id === id ? updated : item)),
-		);
+		const { own, shared } = splitShared(bnForm.fields, value, (existing as Item & { bn?: unknown }).bn, body);
+		const bn = bnForm.normalize ? bnForm.normalize(own) : own;
+		let record: Item = existing;
+		if (shared) {
+			const ctx = await contextFor();
+			const englishForm = mergeShared(bnForm.fields, mergeHeld(config.fields(ctx), config.toForm(existing)), shared);
+			const checked = checkedForm(config, ctx, englishForm);
+			if (Object.keys(checked.errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors: checked.errors });
+			record = config.fromForm(checked.value, existing, items, await relatedFor(name));
+		}
+		const updated = { ...record, id: existing.id, bn };
+		let next = items.map((item) => (item.id === id ? updated : item));
+		if (shared && config.afterSave) next = config.afterSave(next, updated);
+		await writeCollection(name, next);
 		return ok({ id, item: updated });
 	});
 }

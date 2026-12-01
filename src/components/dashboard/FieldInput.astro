@@ -1,5 +1,5 @@
 ---
-import { emptyValue, type Field, type Values } from '../../lib/dashboard/schema';
+import { emptyValue, toBanglaDigits, type Field, type Values } from '../../lib/dashboard/schema';
 import { plainText } from '../../lib/rich-text/text';
 import FieldInput from './FieldInput.astro';
 import WhyChooseIcon from '../ui/WhyChooseIcon.svelte';
@@ -35,7 +35,8 @@ const referenceText = (() => {
 	if (Array.isArray(reference)) return reference.filter((item) => typeof item === 'string').map(words).join(field.type === 'paragraphs' ? '\n\n' : '\n');
 	return typeof reference === 'string' ? words(reference) : '';
 })();
-const translating = reference !== undefined;
+// A shared field (a rating) is the same in both languages, so it has no English to translate from.
+const translating = reference !== undefined && !field.shared;
 const image = field.type === 'image' ? asObject(value) : {};
 /** The icon shown on an icon picker: the saved one, else the first (as a new card starts). */
 const chosenIcon = field.type === 'select' && field.picker === 'icon' ? (field.options.find((option) => option.value === asText(value)) ?? field.options[0]) : undefined;
@@ -49,7 +50,7 @@ const itemClass = cards
 	: `${ITEM_BOX} flex flex-col gap-4`;
 ---
 
-<div data-field data-key={field.key} data-type={field.type} hidden={field.hidden} class="flex flex-col gap-1.5">
+<div data-field data-key={field.key} data-type={field.type} data-shared={field.shared ? '' : undefined} hidden={field.hidden} class="flex flex-col gap-1.5">
 	{
 		field.type === 'boolean' ? (
 			<label class="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
@@ -94,6 +95,34 @@ const itemClass = cards
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>
 				<textarea data-input rows={field.rows ?? 4} placeholder={translating ? referenceText : field.placeholder} disabled={disabled} class={`${INPUT_CLASS} resize-y leading-relaxed`}>{asText(value)}</textarea>
+			</label>
+		) : field.type === 'number' && field.digits === 'bn' ? (
+			<label class="flex flex-col gap-1.5">
+				<span class="text-sm font-medium text-ink">{label}</span>
+				{/* In the Bangla tab a number is written in Bangla digits (৫), with the same up and down arrows as the English box. */}
+				<span data-bangla-number class="relative block">
+					<input
+						type="text"
+						inputmode="numeric"
+						data-input
+						data-bangla-digits
+						data-min={field.min}
+						data-max={field.max}
+						data-step={field.step ?? 1}
+						lang="bn"
+						value={toBanglaDigits(asText(value))}
+						disabled={disabled}
+						class={`${INPUT_CLASS} pr-9`}
+					/>
+					<span class="absolute top-1/2 right-2.5 flex -translate-y-1/2 flex-col">
+						<button type="button" data-number-step="1" tabindex="-1" aria-label="Increase" disabled={disabled} class="grid h-3 w-3.5 cursor-pointer place-items-center border-0 bg-transparent p-0 text-muted hover:text-ink disabled:cursor-not-allowed">
+							<svg viewBox="0 0 10 6" class="h-1.5 w-2.5" fill="currentColor" aria-hidden="true"><path d="M5 0 10 6H0z" /></svg>
+						</button>
+						<button type="button" data-number-step="-1" tabindex="-1" aria-label="Decrease" disabled={disabled} class="grid h-3 w-3.5 cursor-pointer place-items-center border-0 bg-transparent p-0 text-muted hover:text-ink disabled:cursor-not-allowed">
+							<svg viewBox="0 0 10 6" class="h-1.5 w-2.5" fill="currentColor" aria-hidden="true"><path d="M0 0h10L5 6z" /></svg>
+						</button>
+					</span>
+				</span>
 			</label>
 		) : field.type === 'number' ? (
 			<label class="flex flex-col gap-1.5">

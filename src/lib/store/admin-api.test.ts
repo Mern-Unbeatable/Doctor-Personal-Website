@@ -415,6 +415,33 @@ describe('Bangla versions', () => {
 		expect((saved.bn as { title: string }).title).toBe('শিরোনাম: বাকি অংশ');
 	});
 
+	test('a field that is the same in both languages (a rating) saved from the Bangla tab changes the record itself', async () => {
+		const [review] = await listRecords('reviews');
+		const result = await updateRecord('reviews', review!.id, { quote: 'ভালো চিকিৎসা', name: 'রোগী', role: '', rating: '3' }, 'bn');
+		expect(result.status).toBe(200);
+		const saved = (await listRecords('reviews')).find((i) => i.id === review!.id)! as unknown as { rating: string; quote: string; bn: Record<string, unknown> };
+		expect(saved.rating).toBe('3.0');
+		expect(saved.quote).toBe((review as unknown as { quote: string }).quote);
+		expect(saved.bn).toMatchObject({ quote: 'ভালো চিকিৎসা' });
+		expect('rating' in saved.bn).toBe(false);
+		// A decimal is refused, from either tab.
+		expect((await updateRecord('reviews', review!.id, { rating: '4.5' }, 'bn')).status).toBe(422);
+	});
+
+	test('a shared field the Bangla save does not send is left as it is', async () => {
+		const [review] = await listRecords('reviews');
+		await updateRecord('reviews', review!.id, { quote: 'শুধু লেখা' }, 'bn');
+		const saved = (await listRecords('reviews')).find((i) => i.id === review!.id)! as unknown as { rating: string };
+		expect(saved.rating).toBe((review as unknown as { rating: string }).rating);
+	});
+
+	test('a shared field is checked like an English save (a chamber open on no day is refused)', async () => {
+		const [chamber] = await listRecords('chambers');
+		const days = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((day) => [day, false]));
+		const result = await updateRecord('chambers', chamber!.id, { name: 'চেম্বার', schedule: { days, from: '10:00', to: '17:00' } }, 'bn');
+		expect(result.status).toBe(422);
+	});
+
 	test('private records have no Bangla version', async () => {
 		const [appointment] = await listRecords('appointments');
 		const result = await updateRecord('appointments', appointment!.id, { patient: 'x' }, 'bn');

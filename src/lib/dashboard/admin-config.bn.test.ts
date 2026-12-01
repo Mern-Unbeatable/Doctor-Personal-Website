@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { localizeObject } from '../i18n/localize';
 import { SEEDS } from '../store/collections';
 import { ADMIN_CONFIGS, CLINIC_BN_FIELDS, getAdminConfig } from './admin-config';
-import { cleanValue as cleanSchemaValue, shapeTranslation, type Field } from './schema';
+import { cleanValue as cleanSchemaValue, shapeTranslation, splitShared, withSharedValues, type Field } from './schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 
 /** Cleaned as the server cleans a form (rich text included). */
@@ -12,9 +12,9 @@ const TRANSLATED = ['blog', 'case-studies', 'services', 'featured-services', 'ex
 
 type Seed = { id: string; bn?: unknown } & Record<string, unknown>;
 
-/** Every key a Bangla form writes must be a key the English record really has. */
+/** Every key a Bangla form writes into `bn` must be a key the English record really has (shared fields go to the record). */
 function keysOf(fields: readonly Field[]): string[] {
-	return fields.map((field) => field.key);
+	return fields.filter((field) => !field.shared).map((field) => field.key);
 }
 
 describe('Bangla forms exist for the website content and not for private records', () => {
@@ -46,10 +46,12 @@ describe('the built-in Bangla passes through its own form without losing a word'
 			const items = SEEDS[name] as Seed[];
 			expect(items.length).toBeGreaterThan(0);
 			for (const item of items) {
-				const shaped = shapeTranslation(config.bn!.fields, item.bn, item);
+				// As the Bangla tab shows it: the translation, and the shared fields (a picture, a price) from the record.
+				const shaped = withSharedValues(config.bn!.fields, shapeTranslation(config.bn!.fields, item.bn, item), config.toForm(item as never));
 				const { value, errors } = cleanValue(config.bn!.fields, shaped);
 				expect(errors, `${name}:${item.id}`).toEqual({});
-				const saved = config.bn!.normalize ? config.bn!.normalize(value) : value;
+				const { own } = splitShared(config.bn!.fields, value, item.bn);
+				const saved = config.bn!.normalize ? config.bn!.normalize(own) : own;
 				expect(localizeObject({ ...item, bn: saved }, 'bn'), `${name}:${item.id}`).toEqual(localizeObject(item, 'bn'));
 			}
 		});
@@ -57,7 +59,8 @@ describe('the built-in Bangla passes through its own form without losing a word'
 		test(`${name}: every form field is a real field of the record`, () => {
 			const config = getAdminConfig(name)!;
 			const item = (SEEDS[name] as Seed[])[0]!;
-			for (const key of keysOf(config.bn!.fields)) expect(key in item, `${name}.${key}`).toBe(true);
+			// A key the record may leave out when empty (a fee's short description) is still one of its form fields.
+			for (const key of keysOf(config.bn!.fields)) expect(key in item || key in config.toForm(item as never), `${name}.${key}`).toBe(true);
 		});
 	}
 });

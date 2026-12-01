@@ -46,9 +46,10 @@ describe('Health Videos in the dashboard', () => {
 		expect(config.validate!({ url: `https://www.youtube.com/shorts/${ID}` })).toEqual({});
 	});
 
-	test('the Bangla form takes the title and the picture description of a sample video', () => {
+	test('the Bangla form takes the title and the picture description, and shows the link and picture shared with the English', () => {
 		const fields = config.bn!.fields;
-		expect(fields.map((field) => field.key)).toEqual(['title', 'thumbnail']);
+		expect(fields.map((field) => field.key)).toEqual(['title', 'url', 'picture', 'thumbnail']);
+		expect(fields.filter((field) => field.shared).map((field) => field.key)).toEqual(['url', 'picture']);
 		const { errors } = cleanValue(fields, { title: 'শিরোনাম', thumbnail: { alt: 'বিবরণ' } });
 		expect(errors).toEqual({});
 	});

@@ -83,7 +83,9 @@ describe('every existing website item passes through its own edit form without l
 				const { value, errors } = cleanValue(fields, config.toForm(item));
 				expect(errors, `${name}:${item.id}`).toEqual({});
 				const rebuilt = config.fromForm(value, item, items);
-				expect(normalize(rebuilt), `${name}:${item.id}`).toEqual(normalize(item));
+				// A rating is a whole number now: an older 4.9 is saved as 5.0 the next time it is edited.
+				const expected = name === 'reviews' ? { ...item, rating: Math.round(Number.parseFloat(String((item as { rating?: unknown }).rating))).toFixed(1) } : item;
+				expect(normalize(rebuilt), `${name}:${item.id}`).toEqual(normalize(expected));
 			}
 		});
 	}
@@ -197,12 +199,20 @@ describe('creating records', () => {
 		expect(updated.cta).toEqual({ label: 'New', href: '/contact' });
 	});
 
-	test('reviews store the rating as a one-decimal string', () => {
+	test('reviews take a whole rating from 1 to 5 and store it as a one-decimal string', () => {
 		const config = getAdminConfig('reviews') as AdminConfig;
-		const { value } = cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', role: '', rating: '4.76' });
+		const { value } = cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', role: '', rating: '4' });
 		const review = config.fromForm(value, undefined, []) as unknown as { rating: string; role: string };
-		expect(review.rating).toBe('4.8');
+		expect(review.rating).toBe('4.0');
 		expect(review.role).toBe('Patient');
+		// A decimal or a number outside 1 to 5 is refused.
+		for (const rating of ['4.8', '0', '6']) expect(cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', rating }).errors.rating).toBeTruthy();
+		// The Bangla tab writes it in Bangla digits: ৪ is read as 4.
+		expect(cleanValue(config.fields(ctx), { quote: 'Great', name: 'Pat Q.', rating: '৪' }).value.rating).toBe(4);
+		const bangla = config.bn!.fields.find((field) => field.key === 'rating')!;
+		expect(bangla).toMatchObject({ shared: true, digits: 'bn' });
+		// An older decimal rating opens as the nearest whole number.
+		expect(config.toForm({ id: 'x', quote: 'q', name: 'n', role: 'Patient', rating: '4.8' } as never).rating).toBe(5);
 	});
 });
 

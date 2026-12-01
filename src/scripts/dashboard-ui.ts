@@ -3,6 +3,8 @@
  * edit forms (repeating sections, image upload, validation messages) and delete buttons.
  */
 
+import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
+
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 
 // ---------------------------------------------------------------------------
@@ -513,6 +515,34 @@ document.addEventListener('click', (event) => {
 	}
 });
 
+// A number written in Bangla digits (the Bangla tab) steps up and down like the English number box: arrows and keys.
+function stepBanglaNumber(input: HTMLInputElement, direction: number): void {
+	const min = Number(input.dataset.min ?? Number.NEGATIVE_INFINITY);
+	const max = Number(input.dataset.max ?? Number.POSITIVE_INFINITY);
+	const step = Number(input.dataset.step ?? 1);
+	const current = Number(toLatinDigits(input.value).trim());
+	const next = input.value.trim() === '' || !Number.isFinite(current) ? (Number.isFinite(min) ? min : 0) : current + direction * step;
+	input.value = toBanglaDigits(String(Math.min(max, Math.max(min, next))));
+	input.dispatchEvent(new Event('input', { bubbles: true }));
+	input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+document.addEventListener('click', (event) => {
+	const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-number-step]');
+	const input = button?.closest('[data-bangla-number]')?.querySelector<HTMLInputElement>('[data-bangla-digits]');
+	if (!button || !input || input.disabled) return;
+	event.preventDefault();
+	stepBanglaNumber(input, Number(button.dataset.numberStep));
+	input.focus();
+});
+
+document.addEventListener('keydown', (event) => {
+	const input = event.target as HTMLInputElement | null;
+	if (!input?.matches?.('[data-bangla-digits]') || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+	event.preventDefault();
+	stepBanglaNumber(input, event.key === 'ArrowUp' ? 1 : -1);
+});
+
 // Enter in an item starts the next one (instead of saving the whole form).
 document.addEventListener('keydown', (event) => {
 	const target = event.target as HTMLElement | null;
@@ -699,15 +729,65 @@ function matchBanglaRows(form: HTMLFormElement, bangla: HTMLElement): void {
 	}
 }
 
+/** Where a field sits in its form: its keys and row numbers from `root` (the same in the English and Bangla panels). */
+function fieldPath(field: HTMLElement, root: Element): string {
+	const parts: string[] = [];
+	for (let element: HTMLElement | null = field; element && element !== root; element = element.parentElement) {
+		if (element.matches('[data-field]')) parts.unshift(element.dataset.key ?? '');
+		else if (element.matches('[data-item]')) parts.unshift(String([...(element.parentElement?.children ?? [])].indexOf(element)));
+	}
+	return parts.join('/');
+}
+
+/** Copies one field's value into the same field of the other panel (a picture with its preview, a yes/no, a box). */
+function copyFieldValue(from: HTMLElement, to: HTMLElement): void {
+	if (from.dataset.type === 'image') {
+		for (const part of ['src', 'alt', 'width', 'height']) {
+			const target = to.querySelector<HTMLInputElement>(`[data-image-${part}]`);
+			const source = from.querySelector<HTMLInputElement>(`[data-image-${part}]`);
+			if (target && source) target.value = source.value;
+		}
+		to.querySelector('[data-image-src]')?.dispatchEvent(new Event('input', { bubbles: true }));
+		return;
+	}
+	const source = from.querySelector<HTMLInputElement | HTMLSelectElement>('[data-input]');
+	const target = to.querySelector<HTMLInputElement | HTMLSelectElement>('[data-input]');
+	if (!source || !target) return;
+	if (source instanceof HTMLInputElement && source.type === 'checkbox' && target instanceof HTMLInputElement) target.checked = source.checked;
+	// A number in the Bangla tab is shown in Bangla digits (৫); the English tab keeps plain digits.
+	else if (target.hasAttribute('data-bangla-digits')) target.value = toBanglaDigits(source.value);
+	else if (source.hasAttribute('data-bangla-digits')) target.value = toLatinDigits(source.value);
+	else target.value = source.value;
+}
+
+/**
+ * On a new record the fields that are the same in both languages (a picture, a price, a rating) are in both panels.
+ * When the tab changes (and before saving) the panel left behind passes its values to the other, so both agree.
+ */
+function copySharedFields(form: HTMLFormElement, bangla: HTMLElement, toBangla: boolean): void {
+	const english = new Map(
+		[...form.querySelectorAll<HTMLElement>('[data-field]')].filter((field) => !bangla.contains(field)).map((field) => [fieldPath(field, form), field]),
+	);
+	for (const copy of bangla.querySelectorAll<HTMLElement>('[data-field][data-shared]:not([data-type="group"])')) {
+		const original = english.get(fieldPath(copy, bangla));
+		if (!original) continue;
+		if (toBangla) copyFieldValue(original, copy);
+		else copyFieldValue(copy, original);
+	}
+}
+
 function initForm(form: HTMLFormElement): void {
 	initNested(form);
 	// A new record has its Bangla fields on the page too: the tabs switch between them, and one save adds both.
 	const englishPanel = form.querySelector<HTMLElement>(':scope > [data-en-panel]');
 	const banglaPanel = form.querySelector<HTMLElement>(':scope > [data-bn-panel]');
 	const localTabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-language-tab][data-local-tab]')];
+	let shown = 'en';
 	const showLanguage = (code: string) => {
-		if (!englishPanel || !banglaPanel) return;
+		if (!englishPanel || !banglaPanel || code === shown) return;
 		if (code === 'bn') matchBanglaRows(form, banglaPanel);
+		copySharedFields(form, banglaPanel, code === 'bn');
+		shown = code;
 		englishPanel.hidden = code === 'bn';
 		banglaPanel.hidden = code !== 'bn';
 		for (const tab of localTabs) {
@@ -741,7 +821,11 @@ function initForm(form: HTMLFormElement): void {
 		submit.textContent = 'Saving...';
 
 		const method = form.dataset.method ?? 'POST';
-		if (banglaPanel) matchBanglaRows(form, banglaPanel);
+		if (banglaPanel) {
+			matchBanglaRows(form, banglaPanel);
+			// The shared fields of the open tab are the ones last changed: the other panel takes them.
+			copySharedFields(form, banglaPanel, shown === 'en');
+		}
 		const bangla = banglaPanel ? readScope(banglaPanel) : undefined;
 		const english = bangla ? fillFromBangla(readScope(form), bangla) : readScope(form);
 		const result = await api(method, form.dataset.action!, english);

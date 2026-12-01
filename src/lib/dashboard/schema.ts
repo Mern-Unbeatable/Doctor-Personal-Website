@@ -42,6 +42,10 @@ type Base = {
 	required?: boolean;
 	/** Kept and saved as it is, but not shown in the form (the picture descriptions). */
 	hidden?: boolean;
+	/** In a Bangla form: the same value in both languages (a rating), saved on the record itself and shown in both tabs. */
+	shared?: boolean;
+	/** A number shown and typed in Bangla digits (৫) in the Bangla tab. */
+	digits?: 'bn';
 };
 
 export type TextField = Base & {
@@ -217,7 +221,7 @@ export function cleanValue(
 				break;
 			}
 			case 'number': {
-				const text = asString(raw).trim();
+				const text = toLatinDigits(asString(raw)).trim();
 				const number = Number(text);
 				if (!text) {
 					if (field.required) required();
@@ -229,6 +233,8 @@ export function cleanValue(
 					if ((field.min !== undefined && number < field.min) || (field.max !== undefined && number > field.max)) {
 						errors[key] = `${field.label} must be between ${field.min ?? '-'} and ${field.max ?? '-'}.`;
 					}
+					// A field that counts in whole steps (a 1 to 5 rating) takes no decimals.
+					else if (field.step === 1 && !Number.isInteger(number)) errors[key] = `${field.label} must be a whole number.`;
 					value[field.key] = number;
 				}
 				break;
@@ -295,8 +301,85 @@ export function cleanValue(
 	return { value, errors };
 }
 
+const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
+/** "5" as "৫": a number shown in the Bangla tab. */
+export const toBanglaDigits = (text: string): string => text.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]!);
+/** "৫" as "5": a number typed in Bangla digits is read like any other. */
+export const toLatinDigits = (text: string): string => text.replace(/[০-৯]/g, (digit) => String(BANGLA_DIGITS.indexOf(digit)));
+
 const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const objectOf = (value: unknown): Values => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Values) : {});
+
+/**
+ * A Bangla save holds the translation and, for the fields that are the same in both languages (a picture, a price,
+ * a rating), the record's own values. This separates them: `own` is the Bangla to keep (a shared field keeps its
+ * earlier saved Bangla, such as a picture description), `shared` the values for the record itself (none: undefined).
+ */
+export function splitShared(fields: readonly Field[], value: Values, saved: unknown, sent?: unknown): { own: Values; shared: Values | undefined } {
+	const before = objectOf(saved);
+	// Only what was really sent changes the record (a save that holds only the text leaves the picture alone).
+	const given = sent === undefined ? value : objectOf(sent);
+	const own: Values = { ...value };
+	const shared: Values = {};
+	let any = false;
+	for (const field of fields) {
+		if (!(field.key in value)) continue;
+		const current = value[field.key];
+		if (field.shared) {
+			if (field.key in given) {
+				shared[field.key] = current;
+				any = true;
+			}
+			if (field.key in before) own[field.key] = before[field.key];
+			else delete own[field.key];
+		} else if (field.type === 'group') {
+			const inner = splitShared(field.fields, objectOf(current), before[field.key], sent === undefined ? undefined : given[field.key] ?? {});
+			own[field.key] = inner.own;
+			if (inner.shared) {
+				shared[field.key] = inner.shared;
+				any = true;
+			}
+		} else if (field.type === 'repeater' && Array.isArray(current)) {
+			const rows = current.map((row, index) => splitShared(field.fields, objectOf(row), arrayOf(before[field.key])[index], sent === undefined ? undefined : arrayOf(given[field.key])[index] ?? {}));
+			own[field.key] = rows.map((row) => row.own);
+			if (rows.some((row) => row.shared)) {
+				shared[field.key] = rows.map((row) => row.shared ?? {});
+				any = true;
+			}
+		}
+	}
+	return { own, shared: any ? shared : undefined };
+}
+
+/** The record's form values with the shared values of a Bangla save laid over them (rows by position). */
+export function mergeShared(fields: readonly Field[], form: Values, shared: Values): Values {
+	const out: Values = { ...form };
+	for (const field of fields) {
+		if (!(field.key in shared)) continue;
+		if (field.shared) out[field.key] = shared[field.key];
+		else if (field.type === 'group') out[field.key] = mergeShared(field.fields, objectOf(form[field.key]), objectOf(shared[field.key]));
+		else if (field.type === 'repeater') {
+			const rows = arrayOf(shared[field.key]);
+			out[field.key] = arrayOf(form[field.key]).map((row, index) => mergeShared(field.fields, objectOf(row), objectOf(rows[index])));
+		}
+	}
+	return out;
+}
+
+/** A Bangla form's values with each shared field showing the record's own value (rows by position). */
+export function withSharedValues(fields: readonly Field[], values: Values, form: Values): Values {
+	const out: Values = { ...values };
+	for (const field of fields) {
+		if (field.shared) out[field.key] = form[field.key];
+		else if (field.type === 'group') out[field.key] = withSharedValues(field.fields, objectOf(values[field.key]), objectOf(form[field.key]));
+		else if (field.type === 'repeater') {
+			const rows = arrayOf(form[field.key]);
+			out[field.key] = arrayOf(values[field.key]).map((row, index) => withSharedValues(field.fields, objectOf(row), objectOf(rows[index])));
+		}
+	}
+	return out;
+}
+
 
 /**
  * The values to show in a translation form: what is already saved in `saved`, and empty everywhere else.
