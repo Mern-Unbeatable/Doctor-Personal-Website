@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { portalDateFormat } from '../../lib/portal/date-format';
 	import { EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { formatDuration, removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
@@ -49,7 +50,7 @@
 	let askOpen = $state(false);
 
 	const otherParty = $derived(role === 'patient' ? text['call.doctor'] : partner);
-	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	// The newest message is always in view.
 	$effect(() => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { portalDateFormat } from '../../lib/portal/date-format';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { sortNotifications, unreadCount, type Audience, type PortalNotification } from '../../lib/portal/notifications';
 	import type { PortalText } from '../../lib/portal/text';
@@ -24,7 +25,7 @@
 
 	const mine = $derived(sortNotifications(notifications.filter((item) => item.for === audience)));
 	const unread = $derived(unreadCount(notifications, audience));
-	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	const DANGER = 'cursor-pointer rounded-lg border border-red-300 bg-transparent px-3 py-1.5 font-body text-sm font-medium text-red-700 transition hover:bg-red-50';
 	let deletingId = $state<string | null>(null);

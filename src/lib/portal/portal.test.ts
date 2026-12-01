@@ -5,6 +5,7 @@ import { appendCall, cameraAllowed, endCall, formatDuration, initialCall, markCo
 import { PORTAL_STORAGE_KEY, SAMPLE_PORTAL, addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, type StorageLike } from './store';
 import { PORTAL_BN } from '../i18n/bn/portal';
 import { PORTAL_EN } from './text';
+import { portalDateFormat } from './date-format';
 import { resolveStaff } from '../staff/access';
 import { SAMPLE_COMPOUNDERS } from '../staff/store';
 
@@ -61,6 +62,21 @@ describe('uploading a document', () => {
 		expect(formatSize(512)).toBe('512 B');
 		expect(formatSize(2048)).toBe('2 KB');
 		expect(formatSize(1_572_864)).toBe('1.5 MB');
+	});
+
+	test('in Bangla, file sizes have Bangla digits and units', () => {
+		expect(formatSize(512, 'bn-BD')).toBe('৫১২ বাইট');
+		expect(formatSize(184_320, 'bn-BD')).toBe('১৮০ কেবি');
+		expect(formatSize(1_572_864, 'bn-BD')).toBe('১.৫ এমবি');
+	});
+
+	test('in Bangla, the time says before or after noon in Bangla, not AM or PM', () => {
+		const bn = portalDateFormat('bn-BD');
+		const afternoon = bn.format(new Date(2026, 9, 20, 15, 30));
+		expect(afternoon).toContain('৩:৩০ অপরাহ্ণ');
+		expect(afternoon).not.toMatch(/[A-Za-z0-9]/);
+		expect(bn.format(new Date(2026, 9, 20, 9, 5))).toContain('৯:০৫ পূর্বাহ্ণ');
+		expect(portalDateFormat('en-US').format(new Date(2026, 9, 20, 15, 30))).toBe('Oct 20, 2026, 3:30 PM');
 	});
 });
 

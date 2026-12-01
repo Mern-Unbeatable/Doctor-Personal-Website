@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatNumber } from '../../lib/auth-ui/format';
 	import type { Snippet } from 'svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { rememberLanguage } from '../../lib/i18n/preference';
@@ -266,7 +267,7 @@
 								<span>{@render icon(item.icon)}</span>
 								<span data-portal-label class={['whitespace-nowrap', hideWhenCollapsed]}>{item.label}</span>
 								{#if item.badge}
-									<span data-badge class={['grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface ml-auto', collapsed && 'lg:absolute lg:right-1 lg:top-0.5 lg:ml-0 lg:min-w-4 lg:px-1 lg:text-[0.65rem] lg:leading-4']}>{item.badge}</span>
+									<span data-badge class={['grid min-w-5 place-items-center rounded-full bg-feature px-1.5 text-xs leading-5 text-surface ml-auto', collapsed && 'lg:absolute lg:right-1 lg:top-0.5 lg:ml-0 lg:min-w-4 lg:px-1 lg:text-[0.65rem] lg:leading-4']}>{formatNumber(item.badge, locale)}</span>
 								{/if}
 							</button>
 						</li>

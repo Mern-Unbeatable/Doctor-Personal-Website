@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { portalDateFormat } from '../../lib/portal/date-format';
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
 	import ChatPanel from './ChatPanel.svelte';
@@ -90,7 +91,7 @@
 	const mine = $derived(threadMessages(shown.messages, phone));
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(data.notifications, 'patient'));
-	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	/** A sample next appointment: the first open day of the first chamber. */
 	const nextAppointment = $derived.by(() => {

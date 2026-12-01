@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { portalDateFormat } from '../../lib/portal/date-format';
 	import { ChevronRight, CircleCheck, Mic, MicOff, Phone, PhoneOff, SendHorizontal, Trash2, User, Video, VideoOff } from '@lucide/svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { appendCall, endCall, formatDuration, initialCall, markConnected, removeCall, removeMessage, sendMessage, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
@@ -69,7 +70,7 @@
 	const busy = $derived(call.status === 'connecting' || call.status === 'in-call');
 	const inCall = $derived(call.status === 'in-call');
 	const elapsed = $derived(inCall && call.startedAt !== undefined ? Math.max(0, Math.floor((now - call.startedAt) / MS_PER_SECOND)) : 0);
-	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 	const statusText = $derived(fillTemplate(text[`call.status.${call.status}`], { duration: formatDuration(elapsed) }));
 	const otherParty = $derived(role === 'patient' ? text['call.doctor'] : partner);
 

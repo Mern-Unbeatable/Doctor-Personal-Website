@@ -112,7 +112,7 @@
 			<span class="text-xs text-muted">{text['doc.upload.hint']}</span>
 			<input data-attach-file type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => choose(event.currentTarget.files?.[0])} class="sr-only" />
 		</label>
-		{#if chosen}<p data-attach-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })} ({formatSize(chosen.size)})</p>{/if}
+		{#if chosen}<p data-attach-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })} ({formatSize(chosen.size, text['portal.dateLocale'])})</p>{/if}
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="flex flex-col gap-1.5">
 				<span class="font-body text-sm font-medium text-ink">{text['doc.upload.name']}</span>

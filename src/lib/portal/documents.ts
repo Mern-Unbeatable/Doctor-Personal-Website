@@ -86,8 +86,15 @@ export const sortNewest = (list: readonly PatientDocument[]): PatientDocument[] 
 
 export const canPreview = (doc: Pick<PatientDocument, 'mime' | 'dataUrl'>): boolean => Boolean(doc.dataUrl) && (doc.mime.startsWith('image/') || doc.mime === 'application/pdf');
 
-export function formatSize(bytes: number): string {
-	if (bytes < BYTES_PER_KB) return `${bytes} B`;
-	if (bytes < BYTES_PER_MB) return `${Math.round(bytes / BYTES_PER_KB)} KB`;
-	return `${Number((bytes / BYTES_PER_MB).toFixed(1))} MB`;
+/** "1.5 MB"; in Bangla, with Bangla digits and units ("১.৫ এমবি"). */
+export function formatSize(bytes: number, dateLocale = 'en-US'): string {
+	const bangla = dateLocale.startsWith('bn');
+	const units = bangla ? BANGLA_SIZE_UNITS : SIZE_UNITS;
+	const number = (value: number) => (bangla ? new Intl.NumberFormat('bn-BD', { useGrouping: false }).format(value) : String(value));
+	if (bytes < BYTES_PER_KB) return `${number(bytes)} ${units.b}`;
+	if (bytes < BYTES_PER_MB) return `${number(Math.round(bytes / BYTES_PER_KB))} ${units.kb}`;
+	return `${number(Number((bytes / BYTES_PER_MB).toFixed(1)))} ${units.mb}`;
 }
+
+const SIZE_UNITS = { b: 'B', kb: 'KB', mb: 'MB' } as const;
+const BANGLA_SIZE_UNITS = { b: 'বাইট', kb: 'কেবি', mb: 'এমবি' } as const;

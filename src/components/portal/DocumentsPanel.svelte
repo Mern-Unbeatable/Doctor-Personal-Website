@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { portalDateFormat } from '../../lib/portal/date-format';
 	import { tick, untrack } from 'svelte';
 	import { DOCUMENT_TYPES, HEADER_BYTES, MAX_PREVIEW_BYTES, canPreview, matchesKind, formatSize, inferType, newDocument, sortNewest, validateFile, type DocumentType, type FileCheck, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
@@ -83,7 +84,7 @@
 	const sorted = $derived(sortNewest(documents).map(withUrl));
 	const deletingDoc = $derived(sorted.find((doc) => doc.id === deletingId));
 	const previewed = $derived(sorted.find((doc) => doc.id === previewId));
-	const dateFormat = $derived(new Intl.DateTimeFormat(text['portal.dateLocale'], { dateStyle: 'medium', timeStyle: 'short' }));
+	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	const problemText = (check: Extract<FileCheck, { ok: false }>) => text[`doc.error.${check.reason}`];
 
@@ -289,7 +290,7 @@
 				<input data-upload-input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => choose(event.currentTarget.files?.[0])} class="sr-only" />
 			</label>
 			{#if chosen}
-				<p data-upload-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })} ({formatSize(chosen.size)})</p>
+				<p data-upload-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })} ({formatSize(chosen.size, text['portal.dateLocale'])})</p>
 			{/if}
 			<div class="grid gap-4 md:grid-cols-2">
 				<label class="flex flex-col gap-1.5">
@@ -322,7 +323,7 @@
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{doc.name}</span>
 						<span class="font-body text-sm text-muted">
 							<span data-doc-type>{text[`doc.type.${doc.type}`]}</span>
-							&middot; {formatSize(doc.size)} &middot; {fillTemplate(text['doc.uploadedOn'], { date: dateFormat.format(doc.uploadedAt) })}
+							&middot; {formatSize(doc.size, text['portal.dateLocale'])} &middot; {fillTemplate(text['doc.uploadedOn'], { date: dateFormat.format(doc.uploadedAt) })}
 						</span>
 						{#if mode === 'doctor'}<span data-doc-owner class="wrap-break-word font-body text-sm text-muted">{fillTemplate(doc.from === 'doctor' ? text['doc.sentTo'] : text['doc.by'], { patient: doc.patient })}</span>{:else if doc.from === 'doctor'}<span data-doc-owner class="wrap-break-word font-body text-sm text-muted">{fillTemplate(text['doc.fromDoctor'], { doctor: text['call.doctor'] })}</span>{/if}
 					</div>
@@ -359,7 +360,7 @@
 								<span class="font-body text-sm font-medium text-ink">{text['doc.update.file']}</span>
 								<label class="flex flex-wrap items-center gap-3 font-body text-sm text-muted">
 									<span class={BUTTON}>{text['doc.upload.browse']}</span>
-									<span data-doc-edit-chosen class="min-w-0 wrap-break-word">{editFile ? `${fillTemplate(text['doc.upload.chosen'], { name: editFile.name })} (${formatSize(editFile.size)})` : fillTemplate(text['doc.update.keep'], { file: doc.fileName })}</span>
+									<span data-doc-edit-chosen class="min-w-0 wrap-break-word">{editFile ? `${fillTemplate(text['doc.upload.chosen'], { name: editFile.name })} (${formatSize(editFile.size, text['portal.dateLocale'])})` : fillTemplate(text['doc.update.keep'], { file: doc.fileName })}</span>
 									<input data-doc-edit-file type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => pickEditFile(event.currentTarget.files?.[0])} class="sr-only" />
 								</label>
 							</div>
@@ -393,7 +394,7 @@
 			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-4 py-2.5 shadow-sm xs:px-5">
 				<div class="flex min-w-0 flex-col leading-tight">
 					<h3 data-doc-preview-title class="m-0 truncate font-display text-base font-semibold text-ink">{previewed.name}</h3>
-					<span class="font-body text-xs text-muted">{text[`doc.type.${previewed.type}`]} &middot; {formatSize(previewed.size)} &middot; {dateFormat.format(previewed.uploadedAt)}</span>
+					<span class="font-body text-xs text-muted">{text[`doc.type.${previewed.type}`]} &middot; {formatSize(previewed.size, text['portal.dateLocale'])} &middot; {dateFormat.format(previewed.uploadedAt)}</span>
 				</div>
 				<div class="flex flex-wrap items-center gap-2">
 					{#if canPreview(previewed)}
