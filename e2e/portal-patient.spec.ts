@@ -832,3 +832,83 @@ test('the photo circle shows a camera strip while the mouse is over it, and noth
 	await page.locator('[data-portal-avatar]').hover();
 	await expect.poll(() => strip.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
+
+test.describe('documents and the chat, and the number of new messages', () => {
+	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
+	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
+	const doctorBadge = (page: Page) => page.locator('[data-dashboard-sidebar] [data-nav-badge="messages"]');
+	const patientBadge = (page: Page) => tab(page, 'messages').locator('[data-badge]');
+
+	async function doctorSignsIn(page: Page) {
+		await page.goto('/login?method=email');
+		await page.fill('input[name=email]', EMAIL);
+		await page.fill('input[name=password]', PASSWORD);
+		await page.click('[data-login-submit]');
+		await expect(page).toHaveURL(/\/dashboard$/);
+	}
+
+	test('a document uploaded on the Documents page is listed there only: nothing appears in the chat', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'xray.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('Chest x-ray');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-document-row]', { hasText: 'Chest x-ray' })).toBeVisible();
+		// The new document opens in the preview; close it.
+		await page.locator('[data-doc-preview-close]').click();
+		await tab(page, 'messages').click();
+		await expect(section(page, 'messages').locator('[data-chat-message]').first()).toBeVisible();
+		await expect(section(page, 'messages').locator('[data-chat-document]', { hasText: 'Chest x-ray' })).toHaveCount(0);
+
+		await doctorSignsIn(page);
+		await expect(doctorBadge(page)).toBeHidden();
+		await page.goto('/dashboard/messages');
+		await expect(page.locator('[data-chat-document]', { hasText: 'Chest x-ray' })).toHaveCount(0);
+	});
+
+	test('a document sent in the chat shows in the chat and under Documents, and counts as a new message for the doctor', async ({ page }) => {
+		await signInAsPatient(page);
+		await tab(page, 'messages').click();
+		await page.locator('[data-chat-attach]').click();
+		await page.locator('[data-attach-file]').setInputFiles({ name: 'sugar.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-attach-name]').fill('Sugar diary');
+		await page.locator('[data-attach-submit]').click();
+		await expect(section(page, 'messages').locator('[data-chat-document]', { hasText: 'Sugar diary' })).toBeVisible();
+		await tab(page, 'documents').click();
+		await expect(page.locator('[data-document-row]', { hasText: 'Sugar diary' })).toBeVisible();
+
+		await doctorSignsIn(page);
+		await expect(doctorBadge(page)).toHaveText('1');
+	});
+
+	test('Messages in the menu shows how many new messages came, for the doctor and for the patient, and clears when the chat is opened', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signInAsPatient(page);
+		await tab(page, 'messages').click();
+		for (const words of ['Hello doctor.', 'My sugar is 9 today.', 'Should I change the dose?']) {
+			await page.locator('[data-chat-input]').fill(words);
+			await page.locator('[data-chat-send]').click();
+		}
+
+		await doctorSignsIn(page);
+		await expect(doctorBadge(page)).toHaveText('3');
+		// Opening Messages opens the newest chat on a wide screen: read, so the number goes.
+		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: /Messages/ }).click();
+		await expect(page).toHaveURL(/\/dashboard\/messages$/);
+		await expect(page.locator('[data-chat-message]', { hasText: 'Should I change the dose?' })).toBeVisible();
+		await expect(doctorBadge(page)).toBeHidden();
+		for (const words of ['Keep the same dose.', 'We will check on Monday.']) {
+			await page.locator('[data-chat-input]').fill(words);
+			await page.locator('[data-chat-send]').click();
+			await expect(page.locator('[data-chat-message]', { hasText: words })).toBeVisible();
+		}
+
+		// The patient signs in on the same browser (the doctor signed out).
+		await page.context().clearCookies();
+		await signInAsPatient(page);
+		await expect(patientBadge(page)).toHaveText('2');
+		await tab(page, 'messages').click();
+		await expect(section(page, 'messages').locator('[data-chat-message]', { hasText: 'Keep the same dose' })).toBeVisible();
+		await expect(patientBadge(page)).toHaveCount(0);
+	});
+});

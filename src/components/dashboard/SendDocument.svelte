@@ -20,6 +20,8 @@
 	let dialog = $state<HTMLDialogElement>();
 	let patientName = $state('');
 	let patientPhone = $state(PORTAL_PATIENT_PHONE);
+	/** Opened from the chat: the document shows in the chat as well. From the Patients list it goes to Documents only. */
+	let inChat = $state(false);
 	let chosen = $state<File | null>(null);
 	let name = $state('');
 	let type = $state<DocumentType>('prescription');
@@ -41,6 +43,7 @@
 			reset();
 			patientName = button.dataset.name ?? '';
 			patientPhone = button.dataset.phone ?? PORTAL_PATIENT_PHONE;
+			inChat = button.dataset.inChat !== undefined;
 			dialog?.showModal();
 		}
 		document.addEventListener('click', onClick);
@@ -95,7 +98,7 @@
 		const dataUrl = await readAsDataUrl(file);
 		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient: patientPhone, dataUrl, from: 'doctor' }, now);
 		if (!dataUrl) await putFile(doc.id, file);
-		savePortal(localStorage, addDoctorUpload(loadPortal(localStorage), doc, now));
+		savePortal(localStorage, addDoctorUpload(loadPortal(localStorage), doc, now, { inChat }));
 		showToast(`Sent "${doc.name}" to ${patientName}.`);
 		dialog?.close();
 		reset();

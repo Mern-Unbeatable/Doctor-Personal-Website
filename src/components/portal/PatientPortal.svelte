@@ -19,7 +19,7 @@
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
-	import { threadMessages, withThread } from '../../lib/portal/threads';
+	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
 	import type { PortalText } from '../../lib/portal/text';
 
 	/** Everything that changes with the language. */
@@ -102,11 +102,27 @@
 		return date && time ? { chamber, when: fillTemplate(text['patient.appointment.when'], { date: formatDateLabel(date, locale), time: formatTimeLabel(time, locale) }) } : null;
 	});
 
+	/** The doctor's messages this patient has not read yet: the number on Messages in the menu. */
+	const unreadMessages = $derived(unreadInThread(data.messages, data.notifications, phone, 'patient'));
 	const items = $derived(
-		SECTIONS.map((id) => ({ id, label: text[`patient.nav.${id}`], icon: SECTION_ICONS[id], badge: id === 'notifications' ? unread : undefined })),
+		SECTIONS.map((id) => ({
+			id,
+			label: text[`patient.nav.${id}`],
+			icon: SECTION_ICONS[id],
+			badge: id === 'notifications' ? unread : id === 'messages' ? unreadMessages : undefined,
+		})),
 	);
+	// Opening the chat reads the doctor's new messages.
+	$effect(() => {
+		if (active !== 'messages') return;
+		const notifications = readThread(data.notifications, phone, 'patient');
+		if (notifications !== data.notifications) update({ ...data, notifications: [...notifications] });
+	});
 
+	/** Uploaded on the Documents page: it is listed under Documents only. */
 	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));
+	/** Sent from the chat: it shows in the chat as well, and the doctor gets it as a new message. */
+	const sendInChat = (doc: PatientDocument) => update(addUpload(data, doc, Date.now(), { inChat: true }));
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
@@ -249,7 +265,7 @@
 					</button>
 				{/snippet}
 			</ChatPanel>
-			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={upload} />
+			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
 		<CallOverlay {text} mode={callMode} name={text['call.doctor']} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => (callMode = null)} />

@@ -4,6 +4,7 @@ import { notifyMessage, notifySent, unreadCount } from './notifications';
 import { PORTAL_PATIENT_PHONE, isPortalPatient } from './patient';
 import { SAMPLE_PORTAL, addDoctorUpload, addUpload, removeDocument, updateDocument, withMessages } from './store';
 import { sendMessage } from './call';
+import { readThread, unreadForDoctor, unreadInThread } from './threads';
 
 const NOW = Date.UTC(2026, 10, 20, 9, 0);
 const FILE = { name: 'rx.pdf', type: 'application/pdf', size: 1200 };
@@ -34,23 +35,63 @@ describe('a document the doctor sends', () => {
 		expect(unreadCount(next.notifications, 'doctor')).toBe(unreadCount(SAMPLE_PORTAL.notifications, 'doctor'));
 	});
 
-	test('also leaves a message in the chat with that patient, so both sides see it was sent', () => {
+	test('sent from the Patients list, it goes to the documents only: nothing in the chat', () => {
 		const doc = sent('prescription');
 		const next = addDoctorUpload(SAMPLE_PORTAL, doc, NOW);
-		const last = next.messages[next.messages.length - 1]!;
-		expect(last).toMatchObject({ from: 'doctor', documentId: doc.id, documentName: 'Medicine list', patient: PORTAL_PATIENT_PHONE });
-		expect(next.messages).toHaveLength(SAMPLE_PORTAL.messages.length + 1);
-		// it is a chat message, not a "new message" notification: the patient has the document notification already
+		expect(next.documents[0]!.id).toBe(doc.id);
+		expect(next.messages).toEqual(SAMPLE_PORTAL.messages);
 		expect(next.notifications.filter((item) => item.kind === 'message')).toHaveLength(0);
 	});
 
-	test('a patient’s upload also leaves a card in the chat; deleting or renaming the document follows', () => {
+	test('sent from the chat, it is in the documents and in the chat, and a new message for the patient', () => {
+		const doc = sent('prescription');
+		const next = addDoctorUpload(SAMPLE_PORTAL, doc, NOW, { inChat: true });
+		expect(next.documents[0]!.id).toBe(doc.id);
+		const last = next.messages[next.messages.length - 1]!;
+		expect(last).toMatchObject({ from: 'doctor', documentId: doc.id, documentName: 'Medicine list', patient: PORTAL_PATIENT_PHONE });
+		expect(next.messages).toHaveLength(SAMPLE_PORTAL.messages.length + 1);
+		expect(unreadInThread(next.messages, next.notifications, PORTAL_PATIENT_PHONE, 'patient')).toBe(1);
+	});
+
+	test('a patient’s upload on the Documents page stays out of the chat', () => {
 		const doc = newDocument({ name: 'Sugar chart', type: 'report', file: FILE, patient: PORTAL_PATIENT_PHONE }, NOW);
 		const added = addUpload(SAMPLE_PORTAL, doc, NOW);
+		expect(added.documents[0]!.id).toBe(doc.id);
+		expect(added.messages).toEqual(SAMPLE_PORTAL.messages);
+		expect(unreadForDoctor(added.messages, added.notifications)).toBe(0);
+	});
+
+	test('a patient’s document sent in the chat is a card there and in Documents; deleting or renaming it follows', () => {
+		const doc = newDocument({ name: 'Sugar chart', type: 'report', file: FILE, patient: PORTAL_PATIENT_PHONE }, NOW);
+		const added = addUpload(SAMPLE_PORTAL, doc, NOW, { inChat: true });
+		expect(added.documents[0]!.id).toBe(doc.id);
 		expect(added.messages[added.messages.length - 1]).toMatchObject({ from: 'patient', documentId: doc.id, documentName: 'Sugar chart' });
+		expect(unreadForDoctor(added.messages, added.notifications)).toBe(1);
 		const renamed = updateDocument(added, doc.id, { name: 'Sugar log' });
 		expect(renamed.messages[renamed.messages.length - 1]).toMatchObject({ documentName: 'Sugar log', text: 'Sent a document: Sugar log' });
 		expect(removeDocument(renamed, doc.id).messages.map((message) => message.id)).toEqual(SAMPLE_PORTAL.messages.map((message) => message.id));
+	});
+
+	test('the first new message counts too, when the notification is saved a moment after it was written', () => {
+		const written = sendMessage(SAMPLE_PORTAL.messages, 'Hello doctor', 'patient', NOW).map((message) => ({ ...message, patient: message.patient ?? PORTAL_PATIENT_PHONE }));
+		const data = withMessages(SAMPLE_PORTAL, written, 'patient', PORTAL_PATIENT_PHONE, NOW + 7);
+		expect(unreadForDoctor(data.messages, data.notifications)).toBe(1);
+	});
+
+	test('the unread number counts every new message, not the chats, and goes when the chat is opened', () => {
+		let data = SAMPLE_PORTAL;
+		for (let index = 0; index < 3; index++) {
+			const next = sendMessage(data.messages, `Question ${index + 1}`, 'patient', NOW + index);
+			data = withMessages(data, next.map((message) => ({ ...message, patient: message.patient ?? PORTAL_PATIENT_PHONE })), 'patient', PORTAL_PATIENT_PHONE, NOW + index);
+		}
+		expect(unreadForDoctor(data.messages, data.notifications)).toBe(3);
+		const opened = { ...data, notifications: [...readThread(data.notifications, PORTAL_PATIENT_PHONE)] };
+		expect(unreadForDoctor(opened.messages, opened.notifications)).toBe(0);
+		// The doctor answers: the patient has one unread message, read when the patient opens the chat.
+		const answered = withMessages(opened, sendMessage(opened.messages, 'Please come on Monday.', 'doctor', NOW + 10), 'doctor', PORTAL_PATIENT_PHONE, NOW + 10);
+		expect(unreadInThread(answered.messages, answered.notifications, PORTAL_PATIENT_PHONE, 'patient')).toBe(1);
+		const seen = readThread(answered.notifications, PORTAL_PATIENT_PHONE, 'patient');
+		expect(unreadInThread(answered.messages, seen, PORTAL_PATIENT_PHONE, 'patient')).toBe(0);
 	});
 
 	test('a prescription says it is ready, any other kind says the doctor sent it', () => {

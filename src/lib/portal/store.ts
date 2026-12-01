@@ -47,37 +47,59 @@ export const SAMPLE_PORTAL: PortalData = {
 	calls: [{ id: 'call-sample-1', mode: 'video', startedAt: SAMPLE_AT - 72 * HOUR_MS, durationSec: SAMPLE_CALL_SECONDS, with: 'Dr. Thomas' }],
 };
 
-/** A new upload goes first in the documents, with its two notifications, and a card in the chat so the doctor sees it there too. */
-export const addUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => {
-	const note: ChatMessage = { id: `msg-doc-${doc.id}`, from: 'patient', text: `Sent a document: ${doc.name}`, at: now, patient: doc.patient, documentId: doc.id, documentName: doc.name };
+/** Where a document was sent from. Only one sent in the chat shows in the chat (as a card) and counts as a new message. */
+export interface UploadOptions {
+	inChat?: boolean;
+}
+
+/** A document card in the chat, for a document sent from the chat. */
+const chatCard = (doc: PatientDocument, from: 'patient' | 'doctor', now: number): ChatMessage => ({
+	id: `msg-doc-${doc.id}`,
+	from,
+	text: `Sent a document: ${doc.name}`,
+	at: now,
+	patient: doc.patient,
+	documentId: doc.id,
+	documentName: doc.name,
+});
+
+/**
+ * A new upload goes first in the documents (every document is listed there, wherever it was sent from), with its two
+ * notifications. Sent from the chat, it is also a card in the chat and a new message for the doctor.
+ */
+export const addUpload = (data: PortalData, doc: PatientDocument, now: number, { inChat = false }: UploadOptions = {}): PortalData => {
+	const notifications = [...notifyUpload(doc, now), ...data.notifications];
 	return {
 		...data,
 		documents: [doc, ...data.documents],
-		notifications: [...notifyUpload(doc, now), ...data.notifications],
-		messages: withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), note]),
+		notifications: inChat ? notifyMessage(notifications, 'doctor', doc.patient, now) : notifications,
+		messages: inChat ? withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), chatCard(doc, 'patient', now)]) : data.messages,
 	};
 };
 
 /**
- * A document the doctor sends goes first in the documents, and the patient is told. The chat with that patient also gets a
- * message about it, so both sides can see in the chat that it was sent and open it from there.
+ * A document the doctor sends goes first in the documents, and the patient is told. Sent from the chat, it is also a card
+ * in the chat with that patient and a new message for them.
  */
-export const addDoctorUpload = (data: PortalData, doc: PatientDocument, now: number): PortalData => {
-	const note: ChatMessage = { id: `msg-doc-${doc.id}`, from: 'doctor', text: `Sent a document: ${doc.name}`, at: now, patient: doc.patient, documentId: doc.id, documentName: doc.name };
+export const addDoctorUpload = (data: PortalData, doc: PatientDocument, now: number, { inChat = false }: UploadOptions = {}): PortalData => {
+	const notifications = [notifySent(doc, now), ...data.notifications];
 	return {
 		...data,
 		documents: [doc, ...data.documents],
-		notifications: [notifySent(doc, now), ...data.notifications],
-		messages: withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), note]),
+		notifications: inChat ? notifyMessage(notifications, 'patient', doc.patient, now) : notifications,
+		messages: inChat ? withThread(data.messages, doc.patient, [...threadMessages(data.messages, doc.patient), chatCard(doc, 'doctor', now)]) : data.messages,
 	};
 };
 
 /** The messages after one side wrote, with the other side told. */
-export const withMessages = (data: PortalData, next: readonly ChatMessage[], from: 'patient' | 'doctor', patient: string, now: number): PortalData => ({
-	...data,
-	messages: [...next],
-	notifications: next.length > data.messages.length ? notifyMessage(data.notifications, from === 'patient' ? 'doctor' : 'patient', patient, now) : data.notifications,
-});
+export const withMessages = (data: PortalData, next: readonly ChatMessage[], from: 'patient' | 'doctor', patient: string, now: number): PortalData => {
+	if (next.length <= data.messages.length) return { ...data, messages: [...next] };
+	// The notification carries the new message's own time, so the count of unread messages starts at that message.
+	const known = new Set(data.messages.map((message) => message.id));
+	const added = next.filter((message) => !known.has(message.id)).map((message) => message.at);
+	const at = added.length > 0 ? Math.min(now, ...added) : now;
+	return { ...data, messages: [...next], notifications: notifyMessage(data.notifications, from === 'patient' ? 'doctor' : 'patient', patient, at) };
+};
 
 /**
  * A call that really took place: it goes in the call history and in the chat with that patient as a card (like a messaging
