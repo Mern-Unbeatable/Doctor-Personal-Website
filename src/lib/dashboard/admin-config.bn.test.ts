@@ -51,7 +51,9 @@ describe('the built-in Bangla passes through its own form without losing a word'
 				const { value, errors } = cleanValue(config.bn!.fields, shaped);
 				expect(errors, `${name}:${item.id}`).toEqual({});
 				const { own } = splitShared(config.bn!.fields, value, item.bn);
-				const saved = config.bn!.normalize ? config.bn!.normalize(own) : own;
+				// As the server saves it: the earlier Bangla the form does not show is kept.
+				const kept = { ...(item.bn as Record<string, unknown> | undefined), ...own };
+				const saved = config.bn!.normalize ? config.bn!.normalize(kept) : kept;
 				expect(localizeObject({ ...item, bn: saved }, 'bn'), `${name}:${item.id}`).toEqual(localizeObject(item, 'bn'));
 			}
 		});

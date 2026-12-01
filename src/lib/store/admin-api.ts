@@ -140,8 +140,11 @@ async function saveBangla(name: string, id: string, config: AdminConfig, body: u
 		const items = await readFresh<Item[]>(name);
 		const existing = items.find((item) => item.id === id);
 		if (!existing) return fail(404, 'That record no longer exists.');
-		const { own, shared } = splitShared(bnForm.fields, value, (existing as Item & { bn?: unknown }).bn, body);
-		const bn = bnForm.normalize ? bnForm.normalize(own) : own;
+		const before = (existing as Item & { bn?: unknown }).bn;
+		const { own, shared } = splitShared(bnForm.fields, value, before, body);
+		// Bangla the form no longer shows (the fee's "/ভিজিট") is kept as it was.
+		const kept = { ...(typeof before === 'object' && before !== null && !Array.isArray(before) ? (before as Record<string, unknown>) : {}), ...own };
+		const bn = bnForm.normalize ? bnForm.normalize(kept) : kept;
 		let record: Item = existing;
 		if (shared) {
 			const ctx = await contextFor();

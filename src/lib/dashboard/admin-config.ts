@@ -233,13 +233,17 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 	fees: {
 		fields: [
 			text('name', 'Plan name'),
-			text('period', 'Per'),
 			text('description', 'Short description'),
 			text('duration', 'Duration'),
-			text('includesLabel', 'List heading'),
 			lines('features', 'What is included', SAME_LINES),
 			{ key: 'cta', label: 'Button', type: 'group', fields: [text('label', 'Button text')] },
 		],
+		// The "/visit" after the price and the list heading are fixed text now: a plan keeps its saved Bangla, a new plan gets these.
+		normalize: (value) => ({
+			...value,
+			period: typeof value.period === 'string' && value.period !== '' ? value.period : '/ভিজিট',
+			includesLabel: typeof value.includesLabel === 'string' && value.includesLabel !== '' ? value.includesLabel : 'যা যা থাকছে:',
+		}),
 	},
 	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
 	faq: { fields: [text('question', 'Question'), mini('answer', 'Answer')] },
@@ -635,12 +639,10 @@ const fees: AdminConfig<FeePlan> = {
 			],
 		},
 		text('price', 'Price', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
-		text('period', 'Per', { required: true, placeholder: '/visit' }),
 		text('description', 'Short description', { placeholder: 'One line under the plan name (optional)' }),
 		text('duration', 'Duration', { placeholder: 'For example 30 minutes (optional)' }),
 		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'One plan can be highlighted in each type.' },
 		{ key: 'active', label: 'Show on the website', type: 'boolean', hint: 'Turn off to hide this plan without deleting it.' },
-		text('includesLabel', 'List heading', { placeholder: "What's included:" }),
 		{ ...lines('features', 'What is included (the + list on the card)', 'One item per line. Each line becomes one + item on this plan card on the home page.'), required: true },
 		{
 			key: 'cta',
@@ -654,12 +656,10 @@ const fees: AdminConfig<FeePlan> = {
 		name: p.name,
 		category: categoryOf(p),
 		price: p.price,
-		period: p.period,
 		description: p.description ?? '',
 		duration: p.duration ?? '',
 		featured: p.featured,
 		active: isActivePlan(p),
-		includesLabel: p.includesLabel,
 		features: p.features,
 		cta: { label: p.cta.label },
 	}),
@@ -670,13 +670,15 @@ const fees: AdminConfig<FeePlan> = {
 			category: v.category === 'online' ? 'online' : 'offline',
 			name,
 			price: asString(v.price),
-			period: asString(v.period),
+			// The "/visit" after the price is no longer a form field: a plan keeps its own, a new one says /visit.
+			period: existing?.period ?? '/visit',
 			// optional parts are left out when empty, so a plan without them stays exactly as it was
 			...(asString(v.description) ? { description: asString(v.description) } : {}),
 			...(asString(v.duration) ? { duration: asString(v.duration) } : {}),
 			featured: v.featured === true,
 			...(v.active === false ? { active: false } : {}),
-			includesLabel: asString(v.includesLabel) || "What's included:",
+			// The list heading is fixed text now (not in the form): a plan keeps its own, a new one says What's included:.
+			includesLabel: existing?.includesLabel ?? "What's included:",
 			features: asArray(v.features),
 			cta: { label: asString((v.cta as { label?: unknown } | undefined)?.label), href: existing?.cta.href || '/book-appointment' },
 		};
@@ -1226,7 +1228,7 @@ export function getAdminConfig(name: string): AdminConfig | undefined {
 export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	const blank = emptyValue(config.fields(ctx));
 	if (config.name === 'appointments') return { ...blank, status: 'pending' };
-	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, includesLabel: "What's included:", period: '/visit', cta: { label: 'Book Appointment', href: '/book-appointment' } };
+	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, cta: { label: 'Book Appointment', href: '/book-appointment' } };
 	if (config.name === 'chambers') return { ...blank, schedule: scheduleToForm({ days: [1, 2, 3, 4, 5], from: '10:00', to: '17:00', slotMinutes: 30 }) };
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };

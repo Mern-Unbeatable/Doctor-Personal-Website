@@ -192,6 +192,10 @@ describe('creating records', () => {
 		// a new plan opens the booking form
 		const created = config.fromForm({ name: 'Plan', price: '$10', period: '/visit', features: ['A'], cta: { label: 'Start' } }, undefined, []) as unknown as { cta: { label: string; href: string } };
 		expect(created.cta).toEqual({ label: 'Start', href: '/book-appointment' });
+		// "/visit" and the list heading are fixed text, not form fields.
+		expect(config.fields(ctx).map((f) => f.key)).not.toContain('period');
+		expect(config.fields(ctx).map((f) => f.key)).not.toContain('includesLabel');
+		expect(created).toMatchObject({ period: '/visit', includesLabel: "What's included:" });
 
 		// an existing plan keeps whatever link it already has
 		const plan = { ...getFeePlans()[0]!, cta: { label: 'Old', href: '/contact' } };

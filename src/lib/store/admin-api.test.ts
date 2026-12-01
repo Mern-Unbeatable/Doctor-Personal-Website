@@ -428,6 +428,17 @@ describe('Bangla versions', () => {
 		expect((await updateRecord('reviews', review!.id, { rating: '4.5' }, 'bn')).status).toBe(422);
 	});
 
+	test('a fee plan keeps its "/visit" and "/ভিজিট" now that the form no longer shows them', async () => {
+		const plans = await listRecords('fees');
+		const plan = plans.find((item) => item.id === 'basic')! as unknown as { id: string; period: string; bn?: { period?: string } };
+		await updateRecord('fees', plan.id, { name: 'সাধারণ পরামর্শ' }, 'bn');
+		const saved = (await listRecords('fees')).find((item) => item.id === plan.id)! as unknown as { period: string; bn: { period: string; name: string; includesLabel: string } };
+		expect(saved.period).toBe(plan.period);
+		expect(saved.bn.period).toBe(plan.bn?.period ?? '/ভিজিট');
+		expect(saved.bn.name).toBe('সাধারণ পরামর্শ');
+		expect(saved.bn.includesLabel).toBe('যা যা থাকছে:');
+	});
+
 	test('a shared field the Bangla save does not send is left as it is', async () => {
 		const [review] = await listRecords('reviews');
 		await updateRecord('reviews', review!.id, { quote: 'শুধু লেখা' }, 'bn');
