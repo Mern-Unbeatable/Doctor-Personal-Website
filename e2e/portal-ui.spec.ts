@@ -82,7 +82,8 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page, 'patient', '01680092067', '/bn');
 		await expect(page.locator('[data-portal-sidebar]')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-portal-home]')).toHaveText(/[ঀ-৿]/);
+		// The website button is an icon: its name (read out and shown on hover) is in Bangla.
+		await expect(page.locator('[data-portal-home]')).toHaveAttribute('aria-label', /[ঀ-৿]/);
 		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
 	});
 });

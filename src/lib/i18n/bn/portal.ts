@@ -14,7 +14,6 @@ export const PORTAL_BN: PortalText = {
 	'photo.error.size': 'ছবিটি ৫ এমবির চেয়ে বড়।',
 	'photo.error.read': 'ছবিটি খোলা যায়নি।',
 	'portal.backToSite': 'ওয়েবসাইটে ফিরে যান',
-	'portal.home': 'হোম',
 	'portal.language': 'ভাষা',
 	'portal.demoNote': 'শুধু প্রদর্শনের জন্য: আপনার ফাইল ও বার্তা এই ব্রাউজারেই থাকে, কোথাও পাঠানো হয় না।',
 	'portal.dateLocale': 'bn-BD',

@@ -29,8 +29,17 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 ---
 
 <div class="flex h-full flex-col gap-2">
-	<!-- Profile: the photo sits at the very top; the collapse button floats in the corner -->
+	<!-- Profile: the photo sits at the very top; the website button and the collapse button float in its two corners -->
 	<div class="relative flex flex-col items-center gap-1.5 text-center lg:in-data-[sidebar=collapsed]:gap-3">
+		<a
+			href="/"
+			data-dashboard-home
+			aria-label="Visit website"
+			title="Visit website"
+			class="absolute left-0 top-0 flex size-8 items-center justify-center rounded-lg border border-card-border/50 bg-transparent text-muted no-underline transition hover:bg-mist/60 hover:text-brand lg:in-data-[sidebar=collapsed]:static"
+		>
+			<DashboardIcon name="globe" class="size-4" />
+		</a>
 		{
 			collapsible ? (
 				<button
@@ -133,30 +142,17 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 		})();
 	</script>
 
-	<!-- Back to the public website (as on the patient dashboard; its bar shows Dashboard to come back here), next to Log out
-	     so the menu stays as tall as before. When the sidebar is narrow the two stand one above the other. -->
-	<div class="flex gap-2 lg:in-data-[sidebar=collapsed]:flex-col">
-		<a
-			href="/"
-			data-dashboard-home
-			title="Back to the website home page"
-			class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium whitespace-nowrap text-brand no-underline transition hover:bg-mist/60"
+	<form method="post" action="/logout">
+		<button
+			type="submit"
+			data-logout
+			title="Log out"
+			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
 		>
-			<DashboardIcon name="home" class="size-[1.15rem] shrink-0" />
-			<span class={HIDE_WHEN_COLLAPSED}>Home</span>
-		</a>
-		<form method="post" action="/logout" class="flex min-w-0 flex-1">
-			<button
-				type="submit"
-				data-logout
-				title="Log out"
-				class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium whitespace-nowrap text-brand transition hover:bg-mist/60"
-			>
-				<DashboardIcon name="logout" class="size-[1.15rem] shrink-0" />
-				<span class={HIDE_WHEN_COLLAPSED}>Log out</span>
-			</button>
-		</form>
-	</div>
+			<DashboardIcon name="logout" class="size-[1.15rem] shrink-0" />
+			<span class={HIDE_WHEN_COLLAPSED}>Log out</span>
+		</button>
+	</form>
 </div>
 
 <script>

@@ -172,6 +172,16 @@
 		]}
 	>
 		<div class={['relative flex shrink-0 flex-col items-center gap-1.5 text-center', collapsed && 'lg:gap-3']}>
+			<!-- The public website, in the top corner opposite the collapse button (as on the doctor dashboard). -->
+			<a
+				href={homeHref}
+				data-portal-home
+				aria-label={text['portal.backToSite']}
+				title={text['portal.backToSite']}
+				class={['absolute left-0 top-0 grid size-8 place-items-center rounded-lg border border-card-border/50 bg-transparent text-muted no-underline transition hover:bg-mist/60 hover:text-brand', collapsed && 'lg:static']}
+			>
+				{@render icon('globe', 'size-4')}
+			</a>
 			<button
 				type="button"
 				data-portal-menu-close
@@ -275,30 +285,17 @@
 					{/each}
 				</div>
 			</div>
-			<!-- Home (the website) next to Sign out, as on the doctor dashboard; one above the other when the sidebar is narrow. -->
-			<div class={['flex gap-2', collapsed && 'lg:flex-col']}>
-				<a
-					href={homeHref}
-					data-portal-home
-					title={text['portal.backToSite']}
-					aria-label={text['portal.backToSite']}
-					class="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand no-underline transition hover:bg-mist/60"
-				>
-					<span>{@render icon('home')}</span>
-					<span class={hideWhenCollapsed}>{text['portal.home']}</span>
-				</a>
-				<button
-					type="button"
-					data-mock-sign-out
-					title={text['portal.signOut']}
-					aria-label={text['portal.signOut']}
-					onclick={onSignOut}
-					class="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
-				>
-					<span>{@render icon('logout')}</span>
-					<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>
-				</button>
-			</div>
+			<button
+				type="button"
+				data-mock-sign-out
+				title={text['portal.signOut']}
+				aria-label={text['portal.signOut']}
+				onclick={onSignOut}
+				class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
+			>
+				<span>{@render icon('logout')}</span>
+				<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>
+			</button>
 		</div>
 	</aside>
 

@@ -18,7 +18,6 @@ export const PORTAL_EN = {
 	'photo.error.size': 'This picture is bigger than 5 MB.',
 	'photo.error.read': 'This picture could not be opened.',
 	'portal.backToSite': 'Back to website',
-	'portal.home': 'Home',
 	'portal.language': 'Language',
 	'portal.demoNote': 'Demonstration only: your files and messages stay in this browser and are not sent anywhere.',
 	'portal.dateLocale': 'en-US',
