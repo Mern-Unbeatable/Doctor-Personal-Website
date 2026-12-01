@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { portalDateFormat } from '../../lib/portal/date-format';
-	import { EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
+	import { ArrowLeft, EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { formatDuration, removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
 	import type { PortalText } from '../../lib/portal/text';
@@ -31,9 +31,12 @@
 		onCall?: (mode: CallMode) => void;
 		/** A line under the name at the top (who is there, or the number). */
 		subtitle?: string;
+		/** When given, an arrow at the top left goes back to the list of chats (only on a phone or tablet, where the chat fills the screen). */
+		onBack?: () => void;
+		backLabel?: string;
 	}
 
-	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, subtitle }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, subtitle, onBack, backLabel = 'All chats' }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
 	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
@@ -116,6 +119,11 @@
 <section data-chat-panel class={[CARD, tall && 'min-h-0 flex-1']} aria-label={text['chat.title']}>
 	<header class="flex items-center justify-between gap-3">
 		<div class="flex min-w-0 items-center gap-2.5 min-[425px]:gap-3">
+			{#if onBack}
+				<button type="button" data-thread-back onclick={onBack} title={backLabel} class="-ml-1 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink transition hover:bg-mist/60 lg:hidden">
+					<ArrowLeft class="size-5" aria-hidden="true" /><span class="sr-only">{backLabel}</span>
+				</button>
+			{/if}
 			{#if onCall}
 				<span class="hidden size-9 shrink-0 place-items-center min-[360px]:grid min-[425px]:size-11 rounded-full bg-brand text-surface" aria-hidden="true"><User class="size-5" strokeWidth={1.75} /></span>
 			{/if}

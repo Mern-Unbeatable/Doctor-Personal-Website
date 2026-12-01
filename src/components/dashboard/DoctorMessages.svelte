@@ -76,6 +76,42 @@
 		if (selected !== null && hasUnreadMessage(data.notifications, selected)) update({ ...data, notifications: [...readThread(data.notifications, selected)] });
 	});
 
+	/** A phone or tablet: there an open chat fills the screen. */
+	const SMALL_SCREEN = '(max-width: 63.98rem)';
+	/** Whether opening the chat added a step to the browser history, so the phone's Back button closes the chat. */
+	let chatInHistory = false;
+
+	function openChat(patient: string) {
+		selected = patient;
+		if (!chatInHistory && window.matchMedia(SMALL_SCREEN).matches) {
+			history.pushState({ ...history.state, chatOpen: true }, '');
+			chatInHistory = true;
+		}
+	}
+
+	/** The arrow at the top of the chat (and the phone's Back button) goes back to the chats. */
+	function closeChat() {
+		if (chatInHistory) history.back();
+		else selected = null;
+	}
+
+	onMount(() => {
+		const onPop = () => {
+			if (!chatInHistory) return;
+			chatInHistory = false;
+			selected = null;
+		};
+		window.addEventListener('popstate', onPop);
+		return () => window.removeEventListener('popstate', onPop);
+	});
+
+	// While the chat fills a small screen, the page behind it does not scroll.
+	$effect(() => {
+		const fills = current !== null && window.matchMedia(SMALL_SCREEN).matches;
+		document.documentElement.style.overflow = fills ? 'hidden' : '';
+		return () => (document.documentElement.style.overflow = '');
+	});
+
 	const write = (next: readonly import('../../lib/portal/call').ChatMessage[]) => {
 		if (selected === null) return;
 		update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));
@@ -112,7 +148,7 @@
 						data-patient={thread.patient}
 						data-unread={thread.unread > 0}
 						aria-current={open ? 'true' : undefined}
-						onclick={() => (selected = thread.patient)}
+						onclick={() => openChat(thread.patient)}
 						class={['flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-0 p-2.5 text-left transition', open ? 'bg-mist/70' : 'bg-transparent hover:bg-mist/40']}
 					>
 						<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-body text-sm font-medium text-surface">{initials(thread.name)}</span>
@@ -140,10 +176,21 @@
 		</ul>
 	</aside>
 
-	<div class={['min-h-0 min-w-0 flex-col gap-3', current ? 'flex' : 'hidden min-[1280px]:flex']}>
+	<!--
+		On a phone or tablet an open chat fills the whole screen, like a messaging app: the person and the call buttons at the
+		top with an arrow back to the chats, the messages in the middle, the message box at the bottom.
+	-->
+	<div
+		data-chat-screen
+		class={[
+			'min-h-0 min-w-0 flex-col gap-3',
+			current ? 'flex' : 'hidden min-[1280px]:flex',
+			current && 'max-lg:fixed max-lg:inset-0 max-lg:z-55 max-lg:h-dvh max-lg:bg-mist-light max-lg:pb-[env(safe-area-inset-bottom)] max-lg:[&>[data-chat-panel]]:rounded-none max-lg:[&>[data-chat-panel]]:bg-surface max-lg:[&>[data-chat-panel]]:border-0 max-lg:[&>[data-chat-panel]]:shadow-none max-lg:[&>[data-chat-panel]]:gap-3 max-lg:[&>[data-chat-panel]]:px-3 max-lg:[&>[data-chat-panel]]:pb-3 max-lg:[&>[data-chat-panel]]:pt-[max(0.75rem,env(safe-area-inset-top))]',
+		]}
+	>
 		{#if current}
-			<button type="button" data-thread-back onclick={() => (selected = null)} class="{BUTTON} self-start min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => (callMode = mode)} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
+			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => (callMode = mode)} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>

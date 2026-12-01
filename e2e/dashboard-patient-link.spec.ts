@@ -267,9 +267,23 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await thread(page).first().click();
 		await expect(page.locator('[data-chat-panel]')).toBeVisible();
 		await expect(page.locator('[data-thread-list]')).toBeHidden();
+		// The open chat fills the whole screen, like a messaging app: the message box at the very bottom.
+		const screen = (await page.locator('[data-chat-screen]').boundingBox())!;
+		expect(screen).toMatchObject({ x: 0, y: 0, width: 375, height: 800 });
+		const box = (await page.locator('[data-chat-input]').boundingBox())!;
+		expect(box.y + box.height).toBeGreaterThan(800 - 40);
+		await expect(page.locator('[data-chat-panel] [data-call-start="video"]')).toBeVisible();
 		await page.locator('[data-thread-back]').click();
 		await expect(thread(page).first()).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+		// The phone's own Back button closes the chat too, and stays on Messages.
+		await thread(page).first().click();
+		await expect(page.locator('[data-chat-panel]')).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/dashboard\/messages/);
+		await expect(thread(page).first()).toBeVisible();
+		await expect(page.locator('[data-chat-panel]')).toBeHidden();
 	});
 });
 
