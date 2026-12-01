@@ -61,6 +61,8 @@ export interface LoginPageText {
 
 export interface LoginText {
 	trigger: string;
+	/** Shown instead of Login when someone is signed in: back to their dashboard. */
+	dashboardLink: string;
 	menuLabel: string;
 	roles: { doctor: LoginRoleText; patient: LoginRoleText; staff: LoginRoleText };
 	/** {role} is replaced by the role title. */
@@ -157,6 +159,7 @@ export const UI_EN: Ui = {
 	nav: { primary: 'Primary', mobile: 'Mobile', openMenu: 'Open menu', closeMenu: 'Close menu', language: 'Language' },
 	login: {
 		trigger: 'Login',
+		dashboardLink: 'Dashboard',
 		menuLabel: 'Choose how you sign in',
 		roles: {
 			doctor: { title: 'Consultant / Doctor', hint: 'Manage the clinic and the website' },
@@ -335,6 +338,7 @@ export const UI_BN: Ui = {
 	nav: { primary: 'প্রধান মেনু', mobile: 'মোবাইল মেনু', openMenu: 'মেনু খুলুন', closeMenu: 'মেনু বন্ধ করুন', language: 'ভাষা' },
 	login: {
 		trigger: 'লগইন',
+		dashboardLink: 'ড্যাশবোর্ড',
 		menuLabel: 'কীভাবে লগইন করবেন, বেছে নিন',
 		roles: {
 			doctor: { title: 'পরামর্শক / ডাক্তার', hint: 'ক্লিনিক ও ওয়েবসাইট পরিচালনা করুন' },

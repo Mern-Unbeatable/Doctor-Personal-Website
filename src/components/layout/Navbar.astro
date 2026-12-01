@@ -19,6 +19,8 @@ const locale = getLocale(Astro);
 const ui = uiFor(locale);
 const login = ui.login;
 const loginHref = loginPath(locale);
+/** The patient dashboard in this language (the doctor and compounder dashboard is English only). */
+const patientHref = localePath('/patient', locale);
 /** The page's English address, so the same page is "current" in every language. */
 const basePath = Astro.locals.pathname ?? splitLocale(Astro.url.pathname).path;
 const currentPath = basePath.replace(/\/$/, '') || '/';
@@ -125,6 +127,23 @@ function isActiveNav(href: string) {
 					<span class="max-[1199px]:sr-only">{login.trigger}</span>
 				</a>
 
+				<!-- Signed in: Dashboard takes the place of Login (the script below shows it and sets where it goes). -->
+				<a
+					href={loginHref}
+					hidden
+					data-dashboard-link="desktop"
+					data-patient-href={patientHref}
+					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline shadow-[0_6px_16px_rgb(54_86_95/0.3)] transition hover:bg-feature motion-safe:hover:-translate-y-px max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
+				>
+					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<rect x="3" y="3" width="7" height="7" rx="1"></rect>
+						<rect x="14" y="3" width="7" height="7" rx="1"></rect>
+						<rect x="3" y="14" width="7" height="7" rx="1"></rect>
+						<rect x="14" y="14" width="7" height="7" rx="1"></rect>
+					</svg>
+					<span class="max-[1199px]:sr-only">{login.dashboardLink}</span>
+				</a>
+
 				<!-- The Contact button joins the bar from 480px (it needs the room once the language switch is there); on smaller phones it lives in the menu. -->
 				<ButtonLink
 					href={SITE_CONTACT_CTA.href}
@@ -192,6 +211,15 @@ function isActiveNav(href: string) {
 						>
 							{login.trigger}
 						</a>
+						<a
+							href={loginHref}
+							hidden
+							data-dashboard-link="mobile"
+							data-patient-href={patientHref}
+							class="flex min-h-11 items-center rounded-xl px-4 py-2.5 text-base font-normal text-ink no-underline transition hover:bg-mist/60"
+						>
+							{login.dashboardLink}
+						</a>
 					</div>
 					<div class="mt-1 border-t border-line pt-3 min-[480px]:hidden">
 						<ButtonLink href={SITE_CONTACT_CTA.href} label={SITE_CONTACT_CTA.label} variant="primary" class="w-full" />
@@ -201,6 +229,42 @@ function isActiveNav(href: string) {
 		</div>
 	</Container>
 </header>
+
+<script>
+	import { MOCK_SESSION_KEY } from '../../lib/auth-ui/session';
+
+	// Signed in (the doctor, a compounder, or the patient): the bar shows Dashboard instead of Login, so the visitor can
+	// go back to their dashboard. The page is the same for everyone, so this is found out in the browser.
+	function showDashboard(href: string): void {
+		for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-dashboard-link]')) {
+			link.href = link.dataset.dashboardLink === 'patient' ? link.dataset.patientHref ?? href : href;
+			link.hidden = false;
+		}
+		for (const login of document.querySelectorAll<HTMLElement>('[data-login-trigger]')) login.hidden = true;
+	}
+
+	function findSignedIn(): void {
+		let patient = false;
+		try {
+			patient = JSON.parse(sessionStorage.getItem(MOCK_SESSION_KEY) ?? 'null')?.role === 'patient';
+		} catch {
+			/* no session storage */
+		}
+		const patientHref = document.querySelector<HTMLElement>('[data-dashboard-link]')?.dataset.patientHref ?? '/patient';
+		if (patient) return showDashboard(patientHref);
+		fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+			.then((response) => (response.ok ? response.json() : null))
+			.then((data: { role?: string | null } | null) => {
+				if (data?.role === 'admin' || data?.role === 'compounder') showDashboard('/dashboard');
+			})
+			.catch(() => {
+				/* offline: Login stays */
+			});
+	}
+
+	findSignedIn();
+	document.addEventListener('astro:page-load', findSignedIn);
+</script>
 
 <script>
 	import { rememberLanguage } from '../../lib/i18n/preference';
