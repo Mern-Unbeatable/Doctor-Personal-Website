@@ -95,6 +95,31 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await expect(section('overview')).toBeVisible();
 	});
 
+	test('while the dashboard loads, its outline shows in the same place instead of an empty page', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		// Hold the dashboard's script back, as on a slow connection.
+		let release = () => {};
+		const held = new Promise<void>((resolve) => (release = resolve));
+		await page.route(/PatientPortal\.svelte/, async (route) => {
+			await held;
+			await route.continue();
+		});
+		await signIn(page, 'patient', '01680092067');
+		await expect(page).toHaveURL(/\/patient$/);
+		const skeleton = page.locator('[data-portal-skeleton]');
+		await expect(skeleton).toBeVisible();
+		await expect(skeleton.locator('aside')).toContainText('Documents');
+		await expect(skeleton.locator('h1')).toHaveText('Overview');
+		const outline = (await skeleton.locator('aside li').first().boundingBox())!;
+		release();
+		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
+		await expect(skeleton).toHaveCount(0);
+		// The real menu sits exactly where the outline was: nothing jumps.
+		const real = (await page.locator('[data-portal-nav="overview"]').boundingBox())!;
+		expect(Math.round(real.y)).toBe(Math.round(outline.y));
+		expect(Math.round(real.width)).toBe(Math.round(outline.width));
+	});
+
 	test('on a phone the menu is a drawer opened from a bar at the top, like the doctor dashboard, and nothing sticks out', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await signIn(page, 'patient', '01680092067');

@@ -1,5 +1,6 @@
 ---
 import PatientPortal from '../components/portal/PatientPortal.svelte';
+import PatientPortalSkeleton from '../components/portal/PatientPortalSkeleton.astro';
 import PortalLayout from '../layouts/PortalLayout.astro';
 import { signInPath } from '../lib/auth-ui/roles';
 import { alternatePath, getLocale, localePath, type Locale } from '../lib/i18n/locale';
@@ -28,5 +29,7 @@ const pages = { en: languagePage('en'), bn: languagePage('bn') };
 			client:only="svelte"
 			initialLocale={locale}
 			pages={pages}
-		/>
+		>
+			<PatientPortalSkeleton slot="fallback" text={text} locale={locale} />
+		</PatientPortal>
 </PortalLayout>

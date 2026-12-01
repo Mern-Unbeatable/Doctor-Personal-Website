@@ -68,10 +68,11 @@ test.describe('page title and upload size', () => {
 	test('a big document is accepted, there is no size limit', async ({ page }) => {
 		await signInAsPatient(page);
 		await tab(page, 'documents').click();
-		await expect(page.locator('body')).not.toContainText('5 MB');
+		await expect(page.locator('[data-mock-dashboard]')).not.toContainText('5 MB');
 		const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(6 * 1024 * 1024, 32)]);
-		await page.locator('input[type=file]').first().setInputFiles({ name: 'big-scan.pdf', mimeType: 'application/pdf', buffer: pdf });
-		await expect(page.locator('body')).not.toContainText('bigger than');
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'big-scan.pdf', mimeType: 'application/pdf', buffer: pdf });
+		await expect(page.locator('[data-mock-dashboard]')).not.toContainText('bigger than');
+		await expect(page.locator('[data-upload-chosen]')).toContainText('big-scan.pdf');
 	});
 });
 
@@ -331,7 +332,7 @@ test.describe('updating a document', () => {
 		const updated = page.locator('[data-document-row]', { hasText: 'Prescription, November visit' });
 		await expect(updated).toHaveCount(1);
 		await expect(updated.locator('[data-doc-type]')).toHaveText('Medical report');
-		await expect(page.getByText('Prescription, October visit')).toHaveCount(0);
+		await expect(page.locator('[data-mock-dashboard]').getByText('Prescription, October visit')).toHaveCount(0);
 
 		await tab(page, 'notifications').click();
 		await expect(page.locator('[data-notification]', { hasText: 'Prescription, November visit' })).toHaveCount(1);
@@ -436,7 +437,7 @@ test.describe('deleting a notification', () => {
 		await expect(items).toHaveCount(before - 1);
 		await expect(page.locator('[data-notification][data-read="false"]')).toHaveCount(unreadBefore - 1);
 		await expect(tab(page, 'notifications').locator('[data-badge]')).toHaveCount(0);
-		await expect(page.getByText('No notifications.')).toBeVisible();
+		await expect(page.locator('[data-mock-dashboard]').getByText('No notifications.')).toBeVisible();
 
 		await page.reload();
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();

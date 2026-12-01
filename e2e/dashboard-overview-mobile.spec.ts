@@ -104,3 +104,19 @@ test('desktop keeps its tall hero: the photo rises above the card beside the hea
 	const chips = page.locator('[data-stat-chip]');
 	for (let i = 0; i < (await chips.count()); i++) expect(overlaps(photo, (await chips.nth(i).boundingBox())!)).toBe(false);
 });
+
+// On a laptop the sidebar leaves a narrow card: the greeting keeps to the left of the photo (the name on its own line),
+// so the doctor's face never covers the name. The photo's own picture fills only its middle, so its left third is clear.
+for (const width of [1440, 1280, 1024, 768, 640]) {
+	test(`${width}px: the doctor's name in the greeting is never under the photo`, async ({ page }) => {
+		await openOverview(page, width);
+		const photo = await box(page, '[data-dashboard-hero-image]');
+		const clearUntil = photo.x + photo.width * 0.3;
+		const lines = await page.locator('[data-greeting-name]').evaluate((el) =>
+			[...el.getClientRects()].map((rect) => ({ right: rect.right, bottom: rect.bottom })),
+		);
+		expect(lines.length).toBe(1);
+		for (const line of lines) expect(line.right <= clearUntil || line.bottom <= photo.y).toBe(true);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+	});
+}
