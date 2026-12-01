@@ -274,19 +274,31 @@
 						{/if}
 					{/each}
 				</div>
-				<a href={homeHref} data-portal-home class="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-center font-body text-sm text-brand no-underline transition hover:bg-mist/60">{text['portal.backToSite']}</a>
 			</div>
-			<button
-				type="button"
-				data-mock-sign-out
-				title={text['portal.signOut']}
-				aria-label={text['portal.signOut']}
-				onclick={onSignOut}
-				class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
-			>
-				<span>{@render icon('logout')}</span>
-				<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>
-			</button>
+			<!-- Home (the website) next to Sign out, as on the doctor dashboard; one above the other when the sidebar is narrow. -->
+			<div class={['flex gap-2', collapsed && 'lg:flex-col']}>
+				<a
+					href={homeHref}
+					data-portal-home
+					title={text['portal.backToSite']}
+					aria-label={text['portal.backToSite']}
+					class="flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand no-underline transition hover:bg-mist/60"
+				>
+					<span>{@render icon('home')}</span>
+					<span class={hideWhenCollapsed}>{text['portal.home']}</span>
+				</a>
+				<button
+					type="button"
+					data-mock-sign-out
+					title={text['portal.signOut']}
+					aria-label={text['portal.signOut']}
+					onclick={onSignOut}
+					class="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
+				>
+					<span>{@render icon('logout')}</span>
+					<span class={hideWhenCollapsed}>{text['portal.signOut']}</span>
+				</button>
+			</div>
 		</div>
 	</aside>
 
