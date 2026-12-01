@@ -34,3 +34,17 @@ export const initialsOf = (name: string): string =>
 		.slice(0, 2)
 		.map((word) => word.charAt(0).toUpperCase())
 		.join('');
+
+/** The last ten digits of a phone number: "+880 1680 092067", "+8801680092067" and "01680092067" are the same phone. */
+const PHONE_DIGITS = 10;
+const phoneKey = (phone: string): string => phone.replace(/\D/g, '').slice(-PHONE_DIGITS);
+
+/** Whether two phone numbers are the same phone, however they are written. An empty or too short number matches nothing. */
+export function samePhone(a: string, b: string): boolean {
+	const key = phoneKey(a);
+	return key.length === PHONE_DIGITS && key === phoneKey(b);
+}
+
+/** The documents one patient uploaded or was sent, found by their phone number. */
+export const documentsOf = <T extends { patient: string }>(documents: readonly T[], phone: string): T[] =>
+	documents.filter((doc) => samePhone(doc.patient, phone));

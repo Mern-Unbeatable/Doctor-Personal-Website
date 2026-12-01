@@ -25,9 +25,11 @@
 		/** Only the patient can change a document: its name, its kind, or the file itself. */
 		onUpdate?: (id: string, changes: DocumentChanges) => void;
 		onPreview?: (id: string | null) => void;
+		/** Given, a "Show all documents" button sits at the right of the list heading (the doctor looking at one patient). */
+		onShowAll?: () => void;
 	}
 
-	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview }: Props = $props();
+	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview, onShowAll }: Props = $props();
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
@@ -313,7 +315,12 @@
 	{/if}
 
 	<section class="flex min-w-0 flex-col gap-3" aria-label={text['doc.list.title']}>
-		<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['doc.list.title']}</h2>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['doc.list.title']}</h2>
+			{#if onShowAll}
+				<button type="button" data-care-show-all onclick={onShowAll} class={BUTTON}>Show all documents</button>
+			{/if}
+		</div>
 		{#if updated}<p data-doc-updated role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.update.done']}</p>{/if}
 		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
 		<ul class="m-0 grid list-none gap-3 p-0">

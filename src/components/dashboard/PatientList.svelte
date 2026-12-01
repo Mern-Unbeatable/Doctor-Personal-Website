@@ -9,9 +9,20 @@
 		patients: readonly CarePatient[];
 		/** Where one patient is opened. Left out, the name is not a link (the person may not change patients). */
 		openHref?: (id: string) => string;
+		/** The patient whose documents are shown, if one is chosen. */
+		selectedId?: string | null;
+		/** A click on a card chooses that patient; a click on the chosen one shows everyone again. */
+		onSelect?: (id: string | null) => void;
 	}
 
-	let { patients, openHref }: Props = $props();
+	let { patients, openHref, selectedId = null, onSelect }: Props = $props();
+
+	const toggle = (id: string) => onSelect?.(selectedId === id ? null : id);
+	function onCardKey(event: KeyboardEvent, id: string) {
+		if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+		event.preventDefault();
+		toggle(id);
+	}
 
 	const PAGE_SIZE = 6;
 	const FILTERS: readonly { id: CareFilter; label: string; hint: string }[] = [
@@ -79,11 +90,26 @@
 
 	<ul data-care-list class="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
 		{#each visible as patient (patient.id)}
-			<li data-care-patient data-visit-type={patient.visitType} class="flex min-w-0 items-center gap-3 rounded-2xl border border-card-border/40 bg-mist-light/30 p-3.5">
+			<li
+				data-care-patient
+				data-patient-id={patient.id}
+				data-visit-type={patient.visitType}
+				role={onSelect ? 'button' : undefined}
+				tabindex={onSelect ? 0 : undefined}
+				aria-pressed={onSelect ? selectedId === patient.id : undefined}
+				title={onSelect ? (selectedId === patient.id ? "Show everyone's documents" : `Show ${patient.name}'s documents`) : undefined}
+				onclick={onSelect ? () => toggle(patient.id) : undefined}
+				onkeydown={onSelect ? (event) => onCardKey(event, patient.id) : undefined}
+				class={[
+					'flex min-w-0 items-center gap-3 rounded-2xl border p-3.5 transition',
+					onSelect && 'cursor-pointer outline-none hover:border-brand/50 hover:bg-mist/50 focus-visible:ring-2 focus-visible:ring-brand/40',
+					selectedId === patient.id ? 'border-brand bg-mist/60 ring-1 ring-brand' : 'border-card-border/40 bg-mist-light/30',
+				]}
+			>
 				<span class="grid size-11 shrink-0 place-items-center rounded-full bg-mist font-display text-sm font-semibold text-brand" aria-hidden="true">{initialsOf(patient.name)}</span>
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 					{#if openHref}
-						<a href={openHref(patient.id)} class="wrap-break-word font-display text-base font-semibold text-ink no-underline hover:text-brand">{patient.name}</a>
+						<a href={openHref(patient.id)} onclick={(event) => event.stopPropagation()} class="w-fit wrap-break-word font-display text-base font-semibold text-ink no-underline hover:text-brand">{patient.name}</a>
 					{:else}
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{patient.name}</span>
 					{/if}

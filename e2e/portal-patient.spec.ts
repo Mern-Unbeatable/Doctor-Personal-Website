@@ -679,6 +679,47 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' })).toHaveCount(0);
 	});
 
+	test('a click on a patient card shows only that patient\'s documents, and Show all brings everyone back', async ({ page }) => {
+		// Stacy Mitchell's phone is the number the sample patient signs in with.
+		await signInAsPatient(page);
+		await tab(page, 'documents').click();
+		await page.locator('[data-upload-input]').setInputFiles({ name: 'sugar.png', mimeType: 'image/png', buffer: PNG });
+		await page.locator('[data-upload-name]').fill('Stacy sugar chart');
+		await page.locator('[data-upload-submit]').click();
+		await expect(page.locator('[data-upload-success]')).toBeVisible();
+
+		await doctorOpens(page);
+		const rows = page.locator('[data-document-row]');
+		const everyone = await rows.count();
+		expect(everyone).toBeGreaterThan(1);
+		const stacy = page.locator('[data-care-patient]', { hasText: 'Stacy Mitchell' });
+		await stacy.click();
+		await expect(stacy).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByRole('heading', { name: "Stacy Mitchell's documents" })).toBeVisible();
+		await expect(rows).toHaveCount(1);
+		await expect(rows.first()).toContainText('Stacy sugar chart');
+
+		// Another patient with nothing uploaded: an empty list that says so.
+		const robert = page.locator('[data-care-patient]', { hasText: 'Robert Hayes' });
+		await robert.click();
+		await expect(stacy).toHaveAttribute('aria-pressed', 'false');
+		await expect(rows).toHaveCount(0);
+		await expect(page.locator('[data-care-documents]')).toContainText('Robert Hayes has no documents yet.');
+
+		// Show all documents, or a second click on the chosen card, shows everyone's again.
+		await page.locator('[data-care-show-all]').click();
+		await expect(rows).toHaveCount(everyone);
+		await expect(page.locator('[data-care-show-all]')).toHaveCount(0);
+		await stacy.press('Enter');
+		await expect(rows).toHaveCount(1);
+		await stacy.click();
+		await expect(rows).toHaveCount(everyone);
+
+		// The name still opens the patient's record.
+		await stacy.getByRole('link', { name: 'Stacy Mitchell' }).click();
+		await expect(page).toHaveURL(/\/dashboard\/patients\//);
+	});
+
 	test('the doctor menu shows the number of new patient notifications on Notifications, and it goes when they are read', async ({ page }) => {
 		await signInAsPatient(page);
 		await tab(page, 'documents').click();

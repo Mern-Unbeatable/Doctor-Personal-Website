@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { visitTypeOf } from '../store/collections';
 import { isSampleDocument, sampleFileUrl } from '../portal/sample-file';
-import { inGroup, initialsOf, searchPatients, type CarePatient } from './care';
+import { documentsOf, inGroup, initialsOf, samePhone, searchPatients, type CarePatient } from './care';
 
 const patient = (id: string, name: string, visitType: 'offline' | 'online', extra: Partial<CarePatient> = {}): CarePatient => ({
 	id,
@@ -64,5 +64,28 @@ describe('example documents', () => {
 		expect(text).toContain('Prescription, October visit');
 		expect(text).toContain('Example document for the demonstration');
 		expect(sampleFileUrl(doc)).toBe(url);
+	});
+});
+
+describe('a patient\'s own documents', () => {
+	test('the same phone written in different ways matches', () => {
+		expect(samePhone('+880 1680 092067', '+8801680092067')).toBe(true);
+		expect(samePhone('01680092067', '+8801680092067')).toBe(true);
+		expect(samePhone('+1 628 555 0119', '+8801680092067')).toBe(false);
+	});
+
+	test('a missing or too short number matches nobody', () => {
+		expect(samePhone('', '')).toBe(false);
+		expect(samePhone('123', '123')).toBe(false);
+	});
+
+	test('only the documents with that phone are kept', () => {
+		const docs = [
+			{ id: 'a', patient: '+8801680092067' },
+			{ id: 'b', patient: '+8801712345678' },
+			{ id: 'c', patient: '+880 1680 092067' },
+		];
+		expect(documentsOf(docs, '+880 1680 092067').map((doc) => doc.id)).toEqual(['a', 'c']);
+		expect(documentsOf(docs, '+1 628 555 0119')).toEqual([]);
 	});
 });
