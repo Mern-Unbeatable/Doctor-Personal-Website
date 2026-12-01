@@ -32,12 +32,14 @@
 		locale: 'en' | 'bn';
 		onSelect?: (id: string) => void;
 		onSignOut: () => void;
+		/** Given, the language switch changes the language in place instead of loading the other page. */
+		onLanguage?: (code: 'en' | 'bn') => void;
 		/** The page is exactly the window tall (large screens) and does not scroll; what is inside scrolls instead. */
 		lockMain?: boolean;
 		children: Snippet;
 	}
 
-	let { text, title, phone, displayName, dashboard, navName = 'data-portal-nav', items = [], activeId = '', homeHref, langLinks, locale, onSelect, onSignOut, lockMain = false, children }: Props = $props();
+	let { text, title, phone, displayName, dashboard, navName = 'data-portal-nav', items = [], activeId = '', homeHref, langLinks, locale, onSelect, onSignOut, onLanguage, lockMain = false, children }: Props = $props();
 
 	const LANGUAGES = [
 		{ code: 'en', short: 'EN' },
@@ -280,7 +282,13 @@
 						{#if language.code === locale}
 							<span lang={language.code} aria-current="true" data-portal-lang-current={language.code} class="rounded-md bg-brand px-2.5 py-1.5 font-medium leading-none text-surface">{language.short}</span>
 						{:else}
-							<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} onclick={() => rememberLanguage(language.code)} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
+							<a href={langLinks[language.code]} hreflang={language.code} lang={language.code} data-portal-lang={language.code} onclick={(event) => {
+								rememberLanguage(language.code);
+								// A plain click switches in place; a click with a key held (a new tab) opens the page.
+								if (!onLanguage || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+								event.preventDefault();
+								onLanguage(language.code);
+							}} class="rounded-md px-2.5 py-1.5 leading-none text-ink no-underline transition hover:bg-brand-soft/15">{language.short}</a>
 						{/if}
 					{/each}
 				</div>

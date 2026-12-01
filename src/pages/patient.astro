@@ -2,7 +2,7 @@
 import PatientPortal from '../components/portal/PatientPortal.svelte';
 import PortalLayout from '../layouts/PortalLayout.astro';
 import { signInPath } from '../lib/auth-ui/roles';
-import { alternatePath, getLocale, localePath } from '../lib/i18n/locale';
+import { alternatePath, getLocale, localePath, type Locale } from '../lib/i18n/locale';
 import { portalText } from '../lib/portal/text';
 import { getChambers } from '../lib/store/collections';
 
@@ -11,18 +11,22 @@ export const prerender = false;
 const locale = getLocale(Astro);
 const text = portalText(locale);
 const page = Astro.locals.pathname ?? '/patient';
-const langLinks = { en: alternatePath(page, 'en'), bn: alternatePath(page, 'bn') };
+// Both languages go to the dashboard, so its language switch works in place, without loading the page again.
+const languagePage = (language: Locale) => ({
+	text: portalText(language),
+	chambers: getChambers(language),
+	bookHref: localePath('/book-appointment', language),
+	signInHref: signInPath('patient', language),
+	homeHref: localePath('/', language),
+	href: alternatePath(page, language),
+});
+const pages = { en: languagePage('en'), bn: languagePage('bn') };
 ---
 
 <PortalLayout title={text['patient.title']}>
 	<PatientPortal
 			client:only="svelte"
-			text={text}
-			locale={locale}
-			chambers={getChambers(locale)}
-			bookHref={localePath('/book-appointment', locale)}
-			signInHref={signInPath('patient', locale)}
-			homeHref={localePath('/', locale)}
-			langLinks={langLinks}
+			initialLocale={locale}
+			pages={pages}
 		/>
 </PortalLayout>

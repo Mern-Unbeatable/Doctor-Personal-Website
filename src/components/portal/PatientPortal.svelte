@@ -21,18 +21,43 @@
 	import { threadMessages, withThread } from '../../lib/portal/threads';
 	import type { PortalText } from '../../lib/portal/text';
 
-	interface Props {
+	/** Everything that changes with the language. */
+	interface LanguagePage {
 		text: PortalText;
-		locale: Locale;
 		chambers: readonly Chamber[];
-		/** Where to book another appointment, in the page's language. */
+		/** Where to book another appointment, in this language. */
 		bookHref: string;
 		signInHref: string;
 		homeHref: string;
-		langLinks: { en: string; bn: string };
+		/** This dashboard's own address in this language. */
+		href: string;
 	}
 
-	let { text, locale, chambers, bookHref, signInHref, homeHref, langLinks }: Props = $props();
+	interface Props {
+		/** The language the page opened in. */
+		initialLocale: Locale;
+		/** Both languages, so the switch changes the language in place, without loading the page again. */
+		pages: Record<Locale, LanguagePage>;
+	}
+
+	let { initialLocale, pages }: Props = $props();
+	let locale = $state<Locale>(initialLocale);
+	const current = $derived(pages[locale]);
+	const text = $derived(current.text);
+	const chambers = $derived(current.chambers);
+	const bookHref = $derived(current.bookHref);
+	const signInHref = $derived(current.signInHref);
+	const homeHref = $derived(current.homeHref);
+	const langLinks = $derived({ en: pages.en.href, bn: pages.bn.href });
+
+	/** The language switch: the same section stays open, and the address, the page language and the tab title follow. */
+	function switchLanguage(next: Locale) {
+		if (next === locale) return;
+		locale = next;
+		history.replaceState(history.state, '', pages[next].href);
+		document.documentElement.lang = next;
+		document.title = pages[next].text['patient.title'];
+	}
 
 	type Section = 'overview' | 'documents' | 'notifications' | 'messages' | 'profile';
 	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'messages', 'profile'];
@@ -42,7 +67,7 @@
 
 	// The mock sign-in lives in this tab. Without it, back to the sign-in page.
 	const session = readMockSession(sessionStorage, 'patient');
-	if (!session) window.location.replace(signInHref);
+	if (!session) window.location.replace(pages[initialLocale].signInHref);
 	const phone = session?.phone ?? '';
 
 	let data = $state<PortalData>(loadPortal(localStorage));
@@ -122,7 +147,7 @@
 {/snippet}
 
 {#if session}
-	<PortalFrame {text} {locale} {homeHref} {langLinks} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
+	<PortalFrame {text} {locale} {homeHref} {langLinks} onLanguage={switchLanguage} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => (active = id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
 		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
 
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">

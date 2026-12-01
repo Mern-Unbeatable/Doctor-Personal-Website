@@ -61,6 +61,40 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await expect(page).toHaveURL(/\/patient$/);
 	});
 
+	test('switching the language stays on the same page of the dashboard', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await signIn(page, 'patient', '01680092067');
+		const section = (id: string) => page.locator(`[data-portal-section="${id}"]`);
+		// The switch changes the language in place: the page is not loaded again (no blank screen in between).
+		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
+		await page.evaluate(() => ((window as unknown as { samePage: boolean }).samePage = true));
+		for (const id of ['documents', 'notifications', 'messages', 'profile']) {
+			await page.locator(`[data-portal-nav="${id}"]:visible`).click();
+			await expect(section(id)).toBeVisible();
+			await page.locator('[data-portal-lang="bn"]').click();
+			await expect(page).toHaveURL(/\/bn\/patient$/);
+			await expect(section(id)).toBeVisible();
+			await expect(section('overview')).toBeHidden();
+			await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
+			await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+			await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
+			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
+			expect(await page.evaluate(() => (window as unknown as { samePage?: boolean }).samePage)).toBe(true);
+			await page.locator('[data-portal-lang="en"]').click();
+			await expect(page).toHaveURL(/localhost:\d+\/patient$/);
+			await expect(section(id)).toBeVisible();
+			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/Sign out/);
+		}
+		// A reload in Bangla opens the Bangla dashboard.
+		await page.locator('[data-portal-lang="bn"]').click();
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
+		// Only a language switch keeps the section: a plain reload opens the overview.
+		await page.reload();
+		await expect(section('overview')).toBeVisible();
+	});
+
 	test('on a phone the menu is a drawer opened from a bar at the top, like the doctor dashboard, and nothing sticks out', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await signIn(page, 'patient', '01680092067');
