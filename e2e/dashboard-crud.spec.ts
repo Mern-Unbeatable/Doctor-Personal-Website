@@ -48,7 +48,7 @@ test.describe('blog: create, edit, delete', () => {
 		await page.goto('/dashboard/blog/new');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-error]:not([hidden])').first()).toBeVisible();
-		await expect(page.locator('[data-field][data-key="titleLead"] [data-error]')).toContainText('required');
+		await expect(page.locator('[data-en-panel] [data-field][data-key="titleLead"] [data-error]')).toContainText('required');
 		await expect(page).toHaveURL(/\/dashboard\/blog\/new$/);
 	});
 

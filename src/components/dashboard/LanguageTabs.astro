@@ -5,9 +5,11 @@ interface Props {
 	current: 'en' | 'bn';
 	/** No space under the tabs, when the page lays them out itself. */
 	flush?: boolean;
+	/** A new record: the tabs switch between the English and Bangla fields on the page (both are saved together). */
+	local?: boolean;
 }
 
-const { href, current, flush = false } = Astro.props;
+const { href, current, flush = false, local = false } = Astro.props;
 
 const TABS = [
 	{ code: 'en', label: 'English', address: href },
@@ -22,6 +24,7 @@ const TABS = [
 				role="tab"
 				href={tab.address}
 				data-language-tab={tab.code}
+				data-local-tab={local ? '' : undefined}
 				aria-selected={tab.code === current ? 'true' : 'false'}
 				lang={tab.code}
 				class:list={[

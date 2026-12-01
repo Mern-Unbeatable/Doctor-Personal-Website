@@ -111,7 +111,7 @@ const here = () => window.location.pathname + window.location.search;
 
 function goTo(url: string): void {
 	try {
-		sessionStorage.setItem(NEXT_KEY, JSON.stringify({ to: url, from: here() }));
+		sessionStorage.setItem(NEXT_KEY, JSON.stringify({ to: url, from: here(), at: Date.now() }));
 	} catch {
 		/* ignore */
 	}
@@ -123,8 +123,10 @@ function finishPendingRedirect(): boolean {
 		const saved = sessionStorage.getItem(NEXT_KEY);
 		if (!saved) return false;
 		sessionStorage.removeItem(NEXT_KEY);
-		const { to, from } = JSON.parse(saved) as { to?: string; from?: string };
-		if (to && here() === from && here() !== to) {
+		const { to, from, at } = JSON.parse(saved) as { to?: string; from?: string; at?: number };
+		// Only a trip started a moment ago: an old one (the visitor went elsewhere and came back later) is forgotten.
+		const fresh = typeof at === 'number' && Date.now() - at < 10_000;
+		if (to && fresh && here() === from && here() !== to) {
 			window.location.href = to;
 			return true;
 		}
@@ -660,8 +662,70 @@ function initNested(root: ParentNode): void {
 	initRichText(root);
 }
 
+/** Text that is empty once the editor markup (an empty <p></p>) is taken away. */
+const isBlank = (value: unknown): boolean => typeof value !== 'string' || value.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
+const hasText = (value: unknown): boolean =>
+	typeof value === 'string' ? !isBlank(value) : Array.isArray(value) ? value.some(hasText) : typeof value === 'object' && value !== null ? Object.values(value).some(hasText) : false;
+
+/** The English values with every empty text filled from the Bangla (a record written only in Bangla still has its text). */
+function fillFromBangla(english: unknown, bangla: unknown): unknown {
+	if (typeof english === 'string') return isBlank(english) && typeof bangla === 'string' && !isBlank(bangla) ? bangla : english;
+	if (Array.isArray(english)) return Array.isArray(bangla) && english.length === 0 ? bangla : english.map((item, index) => fillFromBangla(item, Array.isArray(bangla) ? bangla[index] : undefined));
+	if (typeof english === 'object' && english !== null && typeof bangla === 'object' && bangla !== null) {
+		const out: Record<string, unknown> = { ...(english as Record<string, unknown>) };
+		for (const key of Object.keys(out)) out[key] = fillFromBangla(out[key], (bangla as Record<string, unknown>)[key]);
+		return out;
+	}
+	return english;
+}
+
+/** The Bangla rows of a new record follow the English ones (one Bangla row per English section, card or item). */
+function matchBanglaRows(form: HTMLFormElement, bangla: HTMLElement): void {
+	for (const wrapper of fieldsIn(bangla).filter((field) => field.dataset.type === 'repeater')) {
+		const english = fieldsIn(form).find((field) => field.dataset.type === 'repeater' && field.dataset.key === wrapper.dataset.key);
+		if (!english) continue;
+		const repeater = repeaterOf(wrapper);
+		const list = repeater.querySelector<HTMLElement>(':scope > [data-items]');
+		const template = repeater.querySelector<HTMLTemplateElement>(':scope > template');
+		if (!list || !template) continue;
+		const want = itemsOf(english).length;
+		while (itemsOf(wrapper).length < want) {
+			const item = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+			list.append(item);
+			initNested(item);
+		}
+		while (itemsOf(wrapper).length > want) itemsOf(wrapper).at(-1)?.remove();
+		renumber(repeater);
+	}
+}
+
 function initForm(form: HTMLFormElement): void {
 	initNested(form);
+	// A new record has its Bangla fields on the page too: the tabs switch between them, and one save adds both.
+	const englishPanel = form.querySelector<HTMLElement>(':scope > [data-en-panel]');
+	const banglaPanel = form.querySelector<HTMLElement>(':scope > [data-bn-panel]');
+	const localTabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-language-tab][data-local-tab]')];
+	const showLanguage = (code: string) => {
+		if (!englishPanel || !banglaPanel) return;
+		if (code === 'bn') matchBanglaRows(form, banglaPanel);
+		englishPanel.hidden = code === 'bn';
+		banglaPanel.hidden = code !== 'bn';
+		for (const tab of localTabs) {
+			const active = tab.dataset.languageTab === code;
+			tab.setAttribute('aria-selected', String(active));
+			tab.classList.toggle('bg-brand', active);
+			tab.classList.toggle('font-medium', active);
+			tab.classList.toggle('text-surface', active);
+			tab.classList.toggle('text-ink', !active);
+			tab.classList.toggle('hover:bg-mist/60', !active);
+		}
+	};
+	localTabs.forEach((tab) =>
+		tab.addEventListener('click', (event) => {
+			event.preventDefault();
+			showLanguage(tab.dataset.languageTab ?? 'en');
+		}),
+	);
 	let dirty = false;
 	form.addEventListener('input', () => (dirty = true));
 	window.addEventListener('beforeunload', (event) => {
@@ -677,7 +741,21 @@ function initForm(form: HTMLFormElement): void {
 		submit.textContent = 'Saving...';
 
 		const method = form.dataset.method ?? 'POST';
-		const result = await api(method, form.dataset.action!, readScope(form));
+		if (banglaPanel) matchBanglaRows(form, banglaPanel);
+		const bangla = banglaPanel ? readScope(banglaPanel) : undefined;
+		const english = bangla ? fillFromBangla(readScope(form), bangla) : readScope(form);
+		const result = await api(method, form.dataset.action!, english);
+		const newId = result.ok ? (result.data as { id?: unknown }).id : undefined;
+		if (result.ok && bangla && hasText(bangla) && typeof newId === 'string') {
+			const saved = await api('PUT', `${form.dataset.action!}/${encodeURIComponent(newId)}?lang=bn`, bangla);
+			if (!saved.ok) {
+				// The record is added; its Bangla tab opens so nothing typed is lost from view.
+				dirty = false;
+				flash(`${form.dataset.savedMessage ?? 'Saved.'} The Bangla could not be saved: ${String(saved.data.error ?? 'please try again')}.`);
+				goTo(`${form.dataset.action!.replace(/^\/api\/admin\//, '/dashboard/')}/${encodeURIComponent(newId)}?lang=bn`);
+				return;
+			}
+		}
 		submit.disabled = false;
 		submit.textContent = label;
 
@@ -691,6 +769,8 @@ function initForm(form: HTMLFormElement): void {
 		}
 		const errors = result.data.errors as Record<string, string> | undefined;
 		if (errors) {
+			// The missing parts (a picture, a date) are on the English side.
+			if (banglaPanel && !banglaPanel.hidden) showLanguage('en');
 			const first = showErrors(form, errors);
 			if (first) revealField(first);
 			first?.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -129,7 +129,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					</p>
 				) : null}
 
-				{hasBangla ? <LanguageTabs href={recordHref} current={language} /> : null}
+				{hasBangla ? <LanguageTabs href={recordHref} current={language} /> : config.bn && isNew ? <LanguageTabs href={recordHref} current="en" local /> : null}
 				{
 					language === 'bn' ? (
 						<p data-bangla-note class="mb-5 max-w-3xl text-sm text-muted">
@@ -160,6 +160,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					}
 					submitLabel={language === 'bn' ? 'Save Bangla version' : isNew ? `Add ${config.singular}` : 'Save changes'}
 					cancelHref={listHref}
+					banglaFields={isNew && config.bn ? config.bn.fields : undefined}
 					disabled={!canEdit}
 				/>
 			</>

@@ -41,8 +41,10 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
 
+		// A new record has the same two tabs, English open.
 		await page.goto('/dashboard/faq/new');
-		await expect(page.locator('[data-language-tabs]')).toHaveCount(0);
+		await expect(page.locator('[data-language-tabs]')).toBeVisible();
+		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
 		await page.goto('/dashboard/appointments/new');
 		await expect(page.locator('[data-language-tabs]')).toHaveCount(0);
 		await page.goto('/dashboard/settings?section=all');
@@ -120,6 +122,70 @@ test.describe('Bangla tab', () => {
 		await page.locator('[data-record-row]', { hasText: question }).locator('[data-delete]').click();
 		await page.locator('[data-confirm-yes]').click();
 		await expect(page.locator('[data-record-row]', { hasText: question })).toHaveCount(0);
+	});
+
+	test('a new question can be written in English, in Bangla or both: the tabs switch, and one Add saves both', async ({ page }) => {
+		const question = `E2E ${Date.now().toString(36)} question about Wi-Fi?`;
+		const english = page.locator('[data-en-panel]');
+		const bangla = page.locator('[data-bn-panel]');
+		await signIn(page);
+
+		// Both languages: the tabs only switch what is shown, the address stays.
+		await page.goto('/dashboard/faq/new');
+		await english.locator('[data-field][data-key="question"] [data-input]').fill(question);
+		await fillRich(english.locator('[data-field][data-key="answer"]').first(), 'Yes, there is free Wi-Fi.');
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(page).toHaveURL(/\/dashboard\/faq\/new$/);
+		await expect(page.locator('[data-language-tab="bn"]')).toHaveAttribute('aria-selected', 'true');
+		await expect(bangla).toBeVisible();
+		await expect(english).toBeHidden();
+		await bangla.locator('[data-field][data-key="question"] [data-input]').fill('ওয়াই-ফাই আছে কি?');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/faq$/);
+		// The list has loaded (it shows the saved message), so no redirect is still pending.
+		await expect(page.locator('[data-toast]').last()).toContainText('Added the question');
+		await page.goto('/faq');
+		await expect(page.getByText(question)).toBeVisible();
+		await page.goto('/bn/faq');
+		await expect(page.getByText('ওয়াই-ফাই আছে কি?')).toBeVisible();
+
+		// Only Bangla: the English is filled from it, so the question is added and shows on both sites.
+		await page.goto('/dashboard/faq/new');
+		await page.locator('[data-language-tab="bn"]').click();
+		await bangla.locator('[data-field][data-key="question"] [data-input]').fill('পার্কিং আছে কি?');
+		await fillRich(bangla.locator('[data-field][data-key="answer"]').first(), 'হ্যাঁ, আছে।');
+		await page.click('[data-save]');
+		await expect(page).toHaveURL(/\/dashboard\/faq$/);
+		// The list has loaded (it shows the saved message), so no redirect is still pending.
+		await expect(page.locator('[data-toast]').last()).toContainText('Added the question');
+		await page.goto('/faq');
+		await expect(page.getByText('পার্কিং আছে কি?')).toBeVisible();
+		await page.goto('/bn/faq');
+		await expect(page.getByText('পার্কিং আছে কি?')).toBeVisible();
+
+		for (const text of [question, 'পার্কিং আছে কি?']) {
+			await page.goto('/dashboard/faq');
+			await page.fill('[data-filter-search]', text);
+			await page.locator('[data-record-row]', { hasText: text }).locator('[data-delete]').click();
+			await page.locator('[data-confirm-yes]').click();
+			await expect(page.locator('[data-record-row]', { hasText: text })).toHaveCount(0);
+		}
+	});
+
+	test('a new blog post has one Bangla section per English section, without add or remove', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/blog/new');
+		const add = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]');
+		await add.click();
+		await add.click();
+		await page.locator('[data-language-tab="bn"]').click();
+		const sections = page.locator('[data-bn-panel] [data-field][data-key="sections"] [data-item]');
+		await expect(sections).toHaveCount(2);
+		await expect(page.locator('[data-bn-panel] [data-remove], [data-bn-panel] [data-add]')).toHaveCount(0);
+		// A missing picture or date is on the English side: the form switches back to it.
+		await page.click('[data-save]');
+		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('[data-en-panel]')).toBeVisible();
 	});
 
 	test('a blog post is translated row by row: the rows follow the English ones and cannot be added or removed', async ({ page }) => {

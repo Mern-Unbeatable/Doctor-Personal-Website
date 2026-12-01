@@ -2,7 +2,7 @@
 import DashboardIcon from './DashboardIcon.astro';
 import FieldInput from './FieldInput.astro';
 import type { NavIcon } from '../../lib/dashboard/content';
-import { mergeHeld, type Field, type Values } from '../../lib/dashboard/schema';
+import { emptyValue, mergeHeld, type Field, type Values } from '../../lib/dashboard/schema';
 
 /** A card of related fields with a title and a short explanation (used by the Settings page). */
 export interface FormSection {
@@ -36,6 +36,8 @@ interface Props {
 	sections?: readonly FormSection[];
 	/** Marks each top-level field as a part a SectionPicker can show or hide. The part named here (or "all") is shown first. */
 	visiblePart?: string;
+	/** A new record that can be written in Bangla too: its Bangla fields, shown by the Bangla tab and saved with the English. */
+	banglaFields?: readonly Field[];
 }
 
 const {
@@ -52,7 +54,9 @@ const {
 	language = 'en',
 	sections,
 	visiblePart,
+	banglaFields,
 } = Astro.props;
+const banglaValues = banglaFields ? mergeHeld(banglaFields, emptyValue(banglaFields)) : {};
 
 // A field that holds two saved fields (First + Second paragraph) shows both in its one editor.
 const values = mergeHeld(fields, savedValues);
@@ -126,7 +130,7 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 				))}
 			</div>
 		) : (
-			<div class:list={['flex flex-col rounded-3xl bg-surface p-5 xs:p-6 lg:p-8', visiblePart === undefined ? 'gap-6' : 'gap-10']}>
+			<div data-en-panel class:list={['flex flex-col rounded-3xl bg-surface p-5 xs:p-6 lg:p-8', visiblePart === undefined ? 'gap-6' : 'gap-10']}>
 				{fields.map((field) =>
 					visiblePart === undefined ? (
 						<FieldInput field={field} value={values[field.key]} disabled={disabled} reference={reference ? reference[field.key] ?? null : undefined} />
@@ -138,6 +142,17 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 				)}
 			</div>
 		)
+	}
+
+	{
+		banglaFields ? (
+			<div data-bn-panel data-scope hidden lang="bn" class="flex flex-col gap-6 rounded-3xl bg-surface p-5 xs:p-6 lg:p-8">
+				<p data-bangla-note class="m-0 text-sm text-muted">
+					Write the Bangla version here. It is saved together with the English. Anything left empty in one language is filled from the other.
+				</p>
+				{banglaFields.map((field) => <FieldInput field={field} value={banglaValues[field.key]} disabled={disabled} />)}
+			</div>
+		) : null
 	}
 
 	<!-- Just the two buttons, at the end of the form on the left, in line with it. They stay there (they do not float over the

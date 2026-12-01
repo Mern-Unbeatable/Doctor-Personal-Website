@@ -310,10 +310,12 @@ const itemClass = cards
 						+ Add {field.itemLabel.toLowerCase()}
 					</button>
 				)}
-				{field.fixed ? null : <template>
+				{/* A fixed list (a translation) has the template too, so a new record can add its rows to match the English. */}
+				<template>
 					<div data-item data-scope class={itemClass}>
 						<div data-item-header class="flex items-center justify-between gap-3">
 							<span data-item-title class="text-sm font-semibold text-brand" />
+							{field.fixed ? null : (
 							<span class="flex items-center gap-1.5">
 								<button type="button" data-move="up" aria-label="Move up" class="grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-sm text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40">
 									&uarr;
@@ -325,12 +327,13 @@ const itemClass = cards
 									Remove
 								</button>
 							</span>
+							)}
 						</div>
 						{field.fields.map((child) => (
 							<FieldInput field={child} value={emptyValue(field.fields)[child.key]} />
 						))}
 					</div>
-				</template>}
+				</template>
 			</div>
 		) : null
 	}
