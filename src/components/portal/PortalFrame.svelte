@@ -180,7 +180,7 @@
 				title={text['portal.backToSite']}
 				class={['absolute left-0 top-0 grid size-8 place-items-center rounded-lg border border-card-border/50 bg-transparent text-muted no-underline transition hover:bg-mist/60 hover:text-brand', collapsed && 'lg:static']}
 			>
-				{@render icon('globe', 'size-4')}
+				{@render icon('home', 'size-4')}
 			</a>
 			<button
 				type="button"
