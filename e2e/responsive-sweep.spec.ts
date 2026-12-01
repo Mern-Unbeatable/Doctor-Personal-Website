@@ -123,13 +123,14 @@ test.describe('responsive sweep', () => {
 					await page.setViewportSize({ width, height: HEIGHT });
 					const nav = page.locator(`[data-portal-nav="${id}"]`).first();
 					// below the large breakpoint the menu is a drawer, opened with the Menu button in the bar at the top
+					// below the large breakpoint an open chat fills the screen (also when the window shrinks): its arrow goes back first
+					const back = page.locator('[data-portal-section="messages"] [data-thread-back]');
+					if (width < 1024 && (await back.isVisible())) await back.click();
 					if (width < 1024) await page.locator('[data-portal-menu-toggle]').click();
 					await nav.click();
 					await settle(page);
 					const result = await measure(page);
 					if (result.sideways || result.outside.length) problems.push(`patient${lang} ${id} @${width}: sideways=${result.sideways} ${result.outside.join(' | ')}`);
-					// below the large breakpoint the chat fills the screen: its arrow goes back to the menu
-					if (id === 'messages' && width < 1024) await page.locator('[data-portal-section="messages"] [data-thread-back]').click();
 				}
 			}
 		}
