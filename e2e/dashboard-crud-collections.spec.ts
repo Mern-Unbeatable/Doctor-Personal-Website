@@ -285,3 +285,36 @@ test('on a phone the collection form and the Finance collections fit the screen'
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await setChamberRule(page, '', '');
 });
+
+test('Finance shows six collections of a hospital per page, with a pager for the rest', async ({ page }) => {
+	saveCompounder(CHAMBER);
+	await doctorSignIn(page);
+	const headers = { 'X-Requested-With': 'dashboard', 'Content-Type': 'application/json' };
+	const today = new Date().toISOString().slice(0, 10);
+	const made: string[] = [];
+	for (let index = 1; index <= 7; index += 1) {
+		const response = await page.request.post('/api/admin/payments', { headers, data: { date: today, source: CHAMBER, patientName: `${MARK} Pager ${index}`, patientPhone: '', amount: '100', note: '' } });
+		expect(response.status(), await response.text()).toBe(201);
+		made.push(((await response.json()) as { id: string }).id);
+	}
+	try {
+		await page.goto('/dashboard/finance');
+		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
+		const hospital = page.locator('[data-collections-hospital]', { hasText: HOSPITAL });
+		await expect(hospital.locator('[data-collection-row]')).toHaveCount(6);
+		await expect(hospital.locator('[data-collections-pager]')).toBeVisible();
+		await expect(hospital.locator('[data-collections-count]')).toContainText('Showing 1 - 6 of');
+		await hospital.getByRole('button', { name: 'Next page' }).click();
+		await expect(hospital.locator('[data-collections-count]')).toContainText('Showing 7 -');
+		expect(await hospital.locator('[data-collection-row]').count()).toBeGreaterThan(0);
+		await hospital.getByRole('button', { name: 'Previous page' }).click();
+		await expect(hospital.locator('[data-collection-row]')).toHaveCount(6);
+		for (const width of [768, 375, 320]) {
+			await page.setViewportSize({ width, height: 800 });
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `pager @${width}`).toBeLessThanOrEqual(0);
+		}
+		await page.setViewportSize({ width: 1440, height: 900 });
+	} finally {
+		for (const id of made) await page.request.delete(`/api/admin/payments/${id}`, { headers });
+	}
+});

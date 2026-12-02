@@ -20,7 +20,7 @@ const STATUS_LABEL = { pending: 'Pending', confirmed: 'Confirmed', completed: 'C
 const initialDay = DASHBOARD_DAY_FILTERS[0]!.value;
 // Reserve room for the longest list so the panel never resizes when the filter changes.
 const maxRows = Math.max(5, rows.length);
-const listMinHeight = `calc(${maxRows} * 2.75rem + ${maxRows - 1} * 1rem)`;
+const listMinHeight = `calc(${maxRows} * 3.25rem + ${maxRows - 1} * 0.75rem)`;
 const todayCount = rows.filter((row) => row.day === 'today').length;
 
 const details = consultation
@@ -62,7 +62,7 @@ const details = consultation
 		</div>
 		<ul
 			data-patient-rows
-			class="m-0 mt-4 flex list-none flex-col content-start gap-4 p-0 sm:min-h-(--rows-min)"
+			class="m-0 mt-4 flex list-none flex-col content-start gap-3 p-0 sm:min-h-(--rows-min)"
 			style={`--rows-min: ${listMinHeight}`}
 		>
 			{

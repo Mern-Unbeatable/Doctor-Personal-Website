@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BarChart from './BarChart.svelte';
+	import { PAGE_SIZE, clampPage, pageCount, pageItems, pageRange } from '../../lib/dashboard/pagination';
 	import {
 		bySource,
 		dailySeries,
@@ -63,6 +64,13 @@
 	const collected = $derived(paymentTotals(periodPayments));
 	const hospitals = $derived(paymentsByHospital(payments, shownSources, range));
 	const longDate = (key: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
+
+	// Each hospital has its own page of collections: six rows, then a pager.
+	let pageOf = $state<Record<string, number>>({});
+	const pageFor = (id: string, total: number) => clampPage(pageOf[id] ?? 1, pageCount(total));
+	const rowsOnPage = (id: string, all: readonly PaymentRecord[]) => all.slice((pageFor(id, all.length) - 1) * PAGE_SIZE, pageFor(id, all.length) * PAGE_SIZE);
+	const goTo = (id: string, page: number) => (pageOf = { ...pageOf, [id]: page });
+	const PAGER_BUTTON = 'grid h-9 min-w-9 cursor-pointer place-items-center rounded-lg border px-2.5 font-body text-sm transition';
 
 	const cards = $derived([
 		{ id: 'today', label: "Today's income", value: summary.today },
@@ -212,7 +220,7 @@
 							</tr>
 						</thead>
 						<tbody class="block sm:table-row-group">
-							{#each group.rows as row (row.id)}
+							{#each rowsOnPage(group.id, group.rows) as row (row.id)}
 								<tr data-collection-row class="grid grid-cols-3 gap-x-2 gap-y-2 border-t border-line/60 py-3 sm:table-row sm:py-0">
 									<td class="order-2 col-span-3 text-xs text-muted sm:table-cell sm:px-3 sm:py-3 sm:text-sm sm:whitespace-nowrap sm:text-ink sm:order-none">{longDate(row.date)}<span data-collection-by-short class="sm:hidden"> &middot; {row.compounderName}</span></td>
 									<th scope="row" class="order-1 col-span-3 flex min-w-0 flex-col font-medium sm:table-cell sm:px-3 sm:py-3">
@@ -228,6 +236,25 @@
 						</tbody>
 					</table>
 				</div>
+				{#if group.rows.length > PAGE_SIZE}
+					{@const pages = pageCount(group.rows.length)}
+					{@const current = pageFor(group.id, group.rows.length)}
+					{@const range = pageRange(current, group.rows.length)}
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<p data-collections-count class="m-0 font-body text-sm text-muted">Showing {range.from} - {range.to} of {range.total}</p>
+						<nav data-collections-pager aria-label="Pagination for {group.name}" class="flex flex-wrap items-center gap-1.5">
+							<button type="button" aria-label="Previous page" disabled={current === 1} onclick={() => goTo(group.id, current - 1)} class="{PAGER_BUTTON} border-card-border/50 bg-transparent text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent">Prev</button>
+							{#each pageItems(current, pages) as item, index (index)}
+								{#if item === 'gap'}
+									<span aria-hidden="true" class="grid h-9 min-w-6 place-items-center text-sm text-muted">…</span>
+								{:else}
+									<button type="button" aria-label="Page {item}" aria-current={item === current ? 'page' : undefined} onclick={() => goTo(group.id, item)} class="{PAGER_BUTTON} {item === current ? 'border-brand bg-brand text-surface' : 'cursor-pointer border-card-border/50 bg-transparent text-ink hover:bg-mist/60'}">{item}</button>
+								{/if}
+							{/each}
+							<button type="button" aria-label="Next page" disabled={current === pages} onclick={() => goTo(group.id, current + 1)} class="{PAGER_BUTTON} border-card-border/50 bg-transparent text-ink hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent">Next</button>
+						</nav>
+					</div>
+				{/if}
 			</div>
 		{/each}
 	</section>
