@@ -12,7 +12,6 @@ import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
 import type { Chamber } from '../../../lib/chambers/content';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../../../lib/finance/finance';
-import type { FeaturedService } from '../../../lib/store/collections';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
@@ -34,7 +33,7 @@ const allow = (method: string, withId: boolean) =>
 	user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, `/api/admin/${Astro.params.collection}${withId ? '/record' : ''}`);
 const canEdit = serverEditing && allow(isNew ? 'POST' : 'PUT', !isNew);
 const canDelete = serverEditing && allow('DELETE', true);
-const services = (await readFresh<FeaturedService[]>('featured-services')).map((service) => service.title);
+const services = (await readFresh<{ title: string }[]>('services')).map((service) => service.title);
 const chambers = await readFresh<Chamber[]>('chambers');
 const ctx = {
 	services,

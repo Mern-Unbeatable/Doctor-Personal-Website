@@ -39,13 +39,14 @@ export const CONTACT_SOCIALS = [
 
 export type ContactSocialId = (typeof CONTACT_SOCIALS)[number]['id'];
 
+/** The services of the Services page. The booking form lists the saved ones; this is what it shows before any are saved. */
 export const CONTACT_SERVICE_OPTIONS = [
 	'General Medicine Consultation',
 	'Chronic Disease Management',
+	'Preventive Healthcare',
+	'Lifestyle & Wellness Guidance',
+	'Diabetes Screening & Management',
 	'Preventive Health Checkups',
-	'Hypertension Care Plans',
-	'Heart & Thyroid Screening',
-	'Respiratory Care Support',
 ] as const;
 
 export const CONTACT_FORM = {

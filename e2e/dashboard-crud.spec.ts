@@ -306,7 +306,7 @@ test.describe('clinic settings', () => {
 test.describe('photo upload', () => {
 	test('an uploaded photo is saved as a WebP and shown in the preview', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/featured-services/new');
+		await page.goto('/dashboard/services/new');
 		const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#36565f' } }).png().toBuffer();
 		const image = page.locator('[data-en-panel] [data-field][data-key="image"]');
 		await image.locator('[data-image-file]').setInputFiles({ name: 'tiny photo.png', mimeType: 'image/png', buffer: png });
@@ -316,7 +316,7 @@ test.describe('photo upload', () => {
 
 	test('a file that is not an image is refused', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/featured-services/new');
+		await page.goto('/dashboard/services/new');
 		const image = page.locator('[data-en-panel] [data-field][data-key="image"]');
 		await image.locator('[data-image-file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
 		await expect(page.locator('[data-toast="error"]')).toContainText('not an image');

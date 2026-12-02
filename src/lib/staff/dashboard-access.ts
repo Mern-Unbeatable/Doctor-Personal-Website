@@ -21,7 +21,6 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	videos: ['blog'],
 	'case-studies': ['website'],
 	services: ['website'],
-	'featured-services': ['website'],
 	expertise: ['website'],
 	fees: ['packages', 'fees'],
 	chambers: ['chambers'],

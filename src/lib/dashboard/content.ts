@@ -73,7 +73,6 @@ export const DASHBOARD_NAV: readonly DashboardNavItem[] = [
 	{ label: 'Health Videos', icon: 'video', href: '/dashboard/videos', group: 'Website' },
 	{ label: 'Case Studies', icon: 'file', href: '/dashboard/case-studies', group: 'Website' },
 	{ label: 'Services', icon: 'stethoscope', href: '/dashboard/services', group: 'Website' },
-	{ label: 'Home Services', icon: 'home', href: '/dashboard/featured-services', group: 'Website' },
 	{ label: 'Expertise', icon: 'award', href: '/dashboard/expertise', group: 'Website' },
 	{ label: 'Fees', icon: 'tag', href: '/dashboard/fees', group: 'Website' },
 	{ label: 'Chambers', icon: 'home', href: '/dashboard/chambers', group: 'Website' },

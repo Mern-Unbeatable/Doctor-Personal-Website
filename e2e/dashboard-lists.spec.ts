@@ -23,7 +23,7 @@ const visibleCards = (page: Page) => page.locator('[data-record-row]:visible');
 const summary = (page: Page) => page.locator('[data-filter-count]');
 const pager = (page: Page) => page.locator('[data-pager]');
 
-const LISTS = ['appointments', 'patients', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'reviews', 'faq'];
+const LISTS = ['appointments', 'patients', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews', 'faq'];
 const CARD_WIDTHS = [320, 375, 425, 768] as const; // Mobile S, M, L and Tablet
 const TABLE_WIDTHS = [1020, 1440] as const; // Laptop and Laptop L
 

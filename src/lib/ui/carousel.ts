@@ -7,6 +7,8 @@
  *   [data-carousel-prev] / [data-carousel-next]  buttons
  *
  * A carousel that also carries `data-carousel-edges` switches its arrows off at the start and at the end of the track.
+ * One that carries `data-carousel-loop` never stops: "next" at the last card goes back to the first, and "previous" at
+ * the first goes to the last.
  */
 const DEFAULT_STEP = 320;
 const DEFAULT_GAP = 20;
@@ -39,8 +41,15 @@ function bindCarousel(root: HTMLElement): void {
 	const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
 	if (!track || !prev || !next) return;
 
-	const scroll = (direction: -1 | 1) =>
+	const loop = root.hasAttribute('data-carousel-loop');
+	const scroll = (direction: -1 | 1) => {
+		if (loop) {
+			const { atStart, atEnd } = edgeState(track);
+			if (direction === 1 && atEnd) return track.scrollTo({ left: 0, behavior: 'smooth' });
+			if (direction === -1 && atStart) return track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+		}
 		track.scrollBy({ left: direction * scrollStep(track), behavior: 'smooth' });
+	};
 	prev.addEventListener('click', () => scroll(-1));
 	next.addEventListener('click', () => scroll(1));
 	if (root.hasAttribute('data-carousel-edges')) {

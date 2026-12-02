@@ -3,12 +3,15 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-	SERVICES_CARDS,
 	SERVICES_DESCRIPTION,
 	SERVICES_HEADING,
 	SERVICES_LAYOUT,
 } from '../../lib/services/content';
+import { getServices } from '../../lib/store/collections';
 import MyServices from './MyServices.astro';
+
+/** The cards are the services of the Services page. */
+const SERVICES_CARDS = getServices();
 
 let html = '';
 

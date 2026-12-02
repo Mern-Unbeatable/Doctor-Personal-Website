@@ -9,7 +9,7 @@ import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
-import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type FeaturedService, type IncomeEntry, type Patient } from '../store/collections';
+import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type Patient } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 import { plainText } from '../rich-text/text';
@@ -26,20 +26,8 @@ export interface Column<T> {
 
 /** Other website content that a record is connected to automatically. */
 export interface AdminRelated {
-	services: readonly { title: string; href: string }[];
 	/** The places income is kept for (the chambers and the online clinic). */
 	sources?: readonly { id: string; name: string }[];
-}
-
-const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-/**
- * Where a home service card opens. The doctor never types an address: the card opens the service page with the same
- * title, and the Services list page when there is none. A card whose title did not change keeps the link it has.
- */
-export function homeServiceHref(title: string, existing: { title: string; href: string } | undefined, related?: AdminRelated): string {
-	if (existing && sameTitle(existing.title, title)) return existing.href;
-	return related?.services.find((service) => sameTitle(service.title, title))?.href ?? '/services';
 }
 
 export interface AdminContext {
@@ -60,7 +48,7 @@ export interface AdminConfig<T extends { id: string } = { id: string }> {
 	newestFirst?: boolean;
 	fields: (ctx: AdminContext) => Field[];
 	toForm: (item: T) => Values;
-	/** `related` holds other collections a record may need (for example the service pages a home service card links to). */
+	/** `related` holds other collections a record may need (for example the chambers an income entry belongs to). */
 	fromForm: (values: Values, existing: T | undefined, all: readonly T[], related?: AdminRelated) => T;
 	columns: Column<T>[];
 	searchText: (item: T) => string;
@@ -218,7 +206,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
 		],
 	},
-	'featured-services': { fields: [text('title', 'Title'), altGroup()] },
 	chambers: { fields: [text('name', 'Chamber name'), text('address', 'Address')] },
 	expertise: {
 		fields: [
@@ -397,7 +384,7 @@ const caseStudies: AdminConfig<CaseStudy> = {
 };
 
 // ---------------------------------------------------------------------------
-// Services (detail pages) and the featured list on the home page
+// Services (detail pages). The home page carousel shows the same list.
 // ---------------------------------------------------------------------------
 
 const services: AdminConfig<ServicesPageCard> = {
@@ -458,35 +445,6 @@ const services: AdminConfig<ServicesPageCard> = {
 		{ label: 'Name', kind: 'strong', value: (s) => s.title },
 		{ label: 'Includes', value: (s) => `${s.includes.length} items` },
 		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
-	],
-	searchText: (s) => s.title,
-	publicPath: (s) => s.href,
-};
-
-const featuredServices: AdminConfig<FeaturedService> = {
-	name: 'featured-services',
-	label: 'Home Services',
-	singular: 'home service',
-	description: 'The service cards in the carousel on the home page. They also fill the booking form dropdown.',
-	group: 'website',
-	icon: 'stethoscope',
-	fields: () => [
-		text('title', 'Title', { required: true, hint: 'Also shown in the booking form dropdown.' }),
-		imageField(),
-	],
-	toForm: (s) => ({ title: s.title, image: s.image }),
-	fromForm: (v, existing, all, related) => {
-		const title = asString(v.title);
-		return {
-			id: existing?.id ?? uniqueSlug(slugify(title), all.map((s) => s.id)),
-			title,
-			href: homeServiceHref(title, existing, related),
-			image: v.image as FeaturedService['image'],
-		};
-	},
-	columns: [
-		{ label: 'Card', kind: 'thumb', value: (s) => s.image.src },
-		{ label: 'Title', kind: 'strong', value: (s) => s.title },
 	],
 	searchText: (s) => s.title,
 	publicPath: (s) => s.href,
@@ -1212,7 +1170,6 @@ export const ADMIN_CONFIGS = [
 	blog,
 	caseStudies,
 	services,
-	featuredServices,
 	expertise,
 	fees,
 	chambers,

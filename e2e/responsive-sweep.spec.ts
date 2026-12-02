@@ -8,7 +8,7 @@ const WIDTHS = [1920, 1440, 1024, 768, 425, 375, 320];
 const HEIGHT = 900;
 
 const PUBLIC = ['/', '/about', '/services', '/blog', '/case-study', '/areas-of-expertise', '/faq', '/contact', '/book-appointment', '/privacy', '/terms', '/services/general-medicine-consultation', '/blog/understanding-diabetes-early-signs-and-prevention', '/case-study/comprehensive-diabetes-management', '/areas-of-expertise/hypertension-management', '/no-such-page'];
-const COLLECTIONS = ['blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'clinic', 'appointments', 'patients'];
+const COLLECTIONS = ['blog', 'case-studies', 'services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'clinic', 'appointments', 'patients'];
 const DOCTOR_PAGES = ['/dashboard', '/dashboard/patient-care', '/dashboard/finance', '/dashboard/compounders', '/dashboard/settings', '/dashboard/about', ...COLLECTIONS.map((name) => `/dashboard/${name}`)];
 
 async function measure(page: Page) {

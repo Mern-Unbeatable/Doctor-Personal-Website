@@ -61,7 +61,6 @@ describe('static dashboard content', () => {
 			'Health Videos',
 			'Case Studies',
 			'Services',
-			'Home Services',
 			'Expertise',
 			'Fees',
 			'Chambers',

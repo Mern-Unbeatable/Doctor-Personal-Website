@@ -6,7 +6,7 @@ import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Chamber } from '../chambers/content';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
-import type { Appointment, ClinicSettings, FeaturedService } from './collections';
+import type { Appointment, ClinicSettings } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
 /** The logic behind the dashboard's save and delete buttons. Pure functions of (collection, data). */
@@ -24,10 +24,9 @@ const fail = (status: number, error: string, extra: Record<string, unknown> = {}
 
 const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or CONTENT_EDITING=off).';
 
-/** Other collections a record is connected to (a home service card opens the service page with its title). */
+/** Other collections a record is connected to (the income entries are kept per chamber). */
 async function relatedFor(name: string) {
-	if (name === 'income') return { services: [], sources: (await contextFor()).sources };
-	return name === 'featured-services' ? { services: await readFresh<{ title: string; href: string }[]>('services') } : undefined;
+	return name === 'income' ? { sources: (await contextFor()).sources } : undefined;
 }
 
 /** The cleaned form values with the problems of its single fields and of the config's own checks. */
@@ -37,10 +36,10 @@ function checkedForm(config: AdminConfig, ctx: Awaited<ReturnType<typeof context
 }
 
 async function contextFor() {
-	const featured = await readFresh<FeaturedService[]>('featured-services');
+	const services = await readFresh<{ title: string }[]>('services');
 	const chambers = await readFresh<Chamber[]>('chambers');
 	return {
-		services: featured.map((service) => service.title),
+		services: services.map((service) => service.title),
 		// Income is kept for every chamber and for the online clinic.
 		sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
 	};

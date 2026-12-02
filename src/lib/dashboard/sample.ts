@@ -22,10 +22,10 @@ interface SampleAppointment {
 export const SAMPLE_APPOINTMENTS: readonly SampleAppointment[] = [
 	{ id: 'a1', patient: 'Stacy Mitchell', initials: 'SM', service: 'General Medicine Consultation', dayOffset: 0, time: '9:15 AM', status: 'confirmed', phone: '+1 415 555 0142', note: 'Weekly follow-up' },
 	{ id: 'a2', patient: 'Amy Dunham', initials: 'AD', service: 'Preventive Health Checkups', dayOffset: 0, time: '9:30 AM', status: 'confirmed', phone: '+1 415 555 0177', note: 'Annual check-up' },
-	{ id: 'a3', patient: 'Robert Hayes', initials: 'RH', service: 'Hypertension Care Plans', dayOffset: 0, time: '10:45 AM', status: 'pending', phone: '+1 628 555 0119', note: 'Blood pressure review' },
+	{ id: 'a3', patient: 'Robert Hayes', initials: 'RH', service: 'Chronic Disease Management', dayOffset: 0, time: '10:45 AM', status: 'pending', phone: '+1 628 555 0119', note: 'Blood pressure review' },
 	{ id: 'a4', patient: 'Laura Bennett', initials: 'LB', service: 'Chronic Disease Management', dayOffset: 1, time: '9:00 AM', status: 'pending', phone: '+1 510 555 0166', note: 'New patient' },
-	{ id: 'a5', patient: 'Daniel Ortiz', initials: 'DO', service: 'Heart & Thyroid Screening', dayOffset: 2, time: '11:30 AM', status: 'pending', phone: '+1 408 555 0108', note: 'Thyroid blood test results' },
-	{ id: 'a6', patient: 'Susan Myers', initials: 'SM', service: 'Respiratory Care Support', dayOffset: -2, time: '10:15 AM', status: 'completed', phone: '+1 415 555 0190', note: 'Cough, two weeks' },
+	{ id: 'a5', patient: 'Daniel Ortiz', initials: 'DO', service: 'Diabetes Screening & Management', dayOffset: 2, time: '11:30 AM', status: 'pending', phone: '+1 408 555 0108', note: 'Thyroid blood test results' },
+	{ id: 'a6', patient: 'Susan Myers', initials: 'SM', service: 'General Medicine Consultation', dayOffset: -2, time: '10:15 AM', status: 'completed', phone: '+1 415 555 0190', note: 'Cough, two weeks' },
 	{ id: 'a7', patient: 'Demi Joan', initials: 'DJ', service: 'General Medicine Consultation', dayOffset: -4, time: '9:50 AM', status: 'completed', phone: '+1 650 555 0133', note: 'Report review' },
 	{ id: 'a8', patient: 'Kevin Walsh', initials: 'KW', service: 'Preventive Health Checkups', dayOffset: -1, time: '2:00 PM', status: 'cancelled', phone: '+1 925 555 0154', note: 'Asked to reschedule' },
 ];

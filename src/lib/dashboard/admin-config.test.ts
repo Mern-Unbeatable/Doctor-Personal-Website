@@ -5,7 +5,6 @@ import {
 	getChambers,
 	getExpertise,
 	getFaqItems,
-	getFeaturedServices,
 	getFeePlans,
 	getReviews,
 	getServices,
@@ -35,7 +34,6 @@ const seeds: Record<string, readonly { id: string }[]> = {
 	blog: getBlogPosts(),
 	'case-studies': getCaseStudies(),
 	services: getServices(),
-	'featured-services': getFeaturedServices(),
 	expertise: getExpertise(),
 	fees: getFeePlans(),
 	chambers: getChambers(),
@@ -59,7 +57,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'blog', 'case-studies', 'services', 'featured-services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -160,30 +158,6 @@ describe('creating records', () => {
 		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to']);
 	});
 
-	test('a home service card has no link field; its link is worked out from the title', () => {
-		const config = getAdminConfig('featured-services') as AdminConfig;
-		expect(config.fields(ctx).map((f) => f.key)).toEqual(['title', 'image']);
-		expect(config.columns.map((c) => c.label)).not.toContain('Links to');
-
-		const related = { services: getServices().map((s) => ({ title: s.title, href: s.href })) };
-		const image = { src: '/assets/x.webp', alt: 'x', width: 1, height: 1 };
-		const general = related.services[0]!;
-
-		// a new card with the title of a service opens that service page (any capital letters)
-		const matched = config.fromForm({ title: general.title.toUpperCase(), image }, undefined, [], related) as unknown as { href: string };
-		expect(matched.href).toBe(general.href);
-		// a title with no service page opens the Services list
-		const other = config.fromForm({ title: 'Brand New Card', image }, undefined, [], related) as unknown as { href: string };
-		expect(other.href).toBe('/services');
-
-		// an existing card keeps its link while the title is unchanged, and gets a new one when the title changes
-		const card = { id: 'c', title: 'Heart Card', href: '/areas-of-expertise/heart-thyroid-care', image };
-		const kept = config.fromForm({ title: 'Heart Card', image }, card, [card], related) as unknown as { href: string };
-		expect(kept.href).toBe('/areas-of-expertise/heart-thyroid-care');
-		const changed = config.fromForm({ title: general.title, image }, card, [card], related) as unknown as { href: string };
-		expect(changed.href).toBe(general.href);
-	});
-
 	test('a fee plan button asks only for its text; the link is kept automatically', () => {
 		const config = getAdminConfig('fees') as AdminConfig;
 		const cta = config.fields(ctx).find((f) => f.key === 'cta') as unknown as { fields: { key: string }[] };
@@ -263,7 +237,7 @@ describe('income entries', () => {
 		{ id: 'popular-clinic', name: 'Popular Clinic' },
 		{ id: 'online', name: 'Online video' },
 	];
-	const context = { services: [], sources };
+	const context = { services: [] as string[], sources };
 	const form = { date: '2026-11-10', source: 'popular-clinic', consultations: '4', income: '280', note: '' };
 
 	test('the chamber list holds every chamber and the online clinic', () => {
@@ -275,7 +249,7 @@ describe('income entries', () => {
 		const { value, errors } = cleanValue(config.fields(context), { ...form, income: '280.5' });
 		expect(errors).toEqual({});
 		expect(config.validate?.(value)).toEqual({});
-		const entry = config.fromForm(value, undefined, [], { services: [], sources }) as unknown as { sourceName: string; consultations: number; income: number; id: string };
+		const entry = config.fromForm(value, undefined, [], { sources }) as unknown as { sourceName: string; consultations: number; income: number; id: string };
 		expect(entry).toMatchObject({ sourceName: 'Popular Clinic', consultations: 4, income: 280.5 });
 		expect(entry.id).toMatch(/^inc-/);
 	});

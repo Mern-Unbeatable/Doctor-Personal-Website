@@ -10,7 +10,6 @@ import { ALL_FEE_PLANS, type FeePlan } from '../fees/content';
 import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type Chamber, type WeeklySchedule } from '../chambers/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
-import { SERVICES_CARDS } from '../services/content';
 import { VIDEOS, type VideoItem } from '../videos/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
 import { ABOUT_PAGE_SEED, type AboutPage } from '../about/page';
@@ -46,7 +45,6 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('blog', 'Blog posts', 'public'),
 	info('case-studies', 'Case studies', 'public'),
 	info('services', 'Services', 'public'),
-	info('featured-services', 'Home services', 'public'),
 	info('expertise', 'Areas of expertise', 'public'),
 	info('fees', 'Consultation fees', 'public'),
 	info('chambers', 'Chambers', 'public'),
@@ -104,7 +102,6 @@ const SEEDED = {
 	blog: withBangla(BLOG_POSTS, RECORD_TRANSLATIONS.blog),
 	'case-studies': withBangla(CASE_STUDIES_PAGE, RECORD_TRANSLATIONS['case-studies']),
 	services: withBangla(SERVICES_PAGE_CARDS, RECORD_TRANSLATIONS.services),
-	'featured-services': withBangla(SERVICES_CARDS as readonly FeaturedService[], RECORD_TRANSLATIONS['featured-services']),
 	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
 	fees: withBangla(ALL_FEE_PLANS, RECORD_TRANSLATIONS.fees),
 	chambers: withBangla(CHAMBERS, RECORD_TRANSLATIONS.chambers),
@@ -131,16 +128,6 @@ export const getFaqItems = (locale: Locale = DEFAULT_LOCALE): readonly FaqItem[]
 /** The health videos under the Blog list: what the doctor or a compounder saved, or the sample videos. */
 export const getVideos = (locale: Locale = DEFAULT_LOCALE): readonly VideoItem[] => records('videos', SEEDED.videos, locale);
 
-export type FeaturedService = {
-	id: string;
-	title: string;
-	href: string;
-	image: { src: string; alt: string; width: number; height: number };
-};
-
-export const getFeaturedServices = (locale: Locale = DEFAULT_LOCALE): readonly FeaturedService[] =>
-	records('featured-services', SEEDED['featured-services'], locale);
-
 type TranslatedCollection = 'blog' | 'services' | 'case-studies' | 'expertise';
 
 /** The body fields that hold an item's long text; if none has Bangla, the page is shown in English with a notice. */
@@ -153,13 +140,13 @@ export function hasBanglaBody(name: TranslatedCollection, id: string): boolean {
 	return !!bn && LONG_TEXT_FIELDS.some((field) => Array.isArray(bn[field]) && (bn[field] as unknown[]).length > 0);
 }
 
-/** The booking dropdown lists the same services the home page features (in English: that is what is saved). */
-export const getServiceOptions = (): string[] => getFeaturedServices().map((service) => service.title);
+/** The booking dropdown lists the services of the Services page, the same ones the home page carousel shows (in English: that is what is saved). */
+export const getServiceOptions = (): string[] => getServices().map((service) => service.title);
 
 /** The same dropdown for a visitor: the saved English name as the value, the visitor's language as the label. */
 export const getServiceChoices = (locale: Locale = DEFAULT_LOCALE): { value: string; label: string }[] => {
-	const english = getFeaturedServices();
-	const shown = getFeaturedServices(locale);
+	const english = getServices();
+	const shown = getServices(locale);
 	return english.map((service, index) => ({ value: service.title, label: shown[index]?.title ?? service.title }));
 };
 

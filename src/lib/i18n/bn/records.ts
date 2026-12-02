@@ -5,7 +5,7 @@ import type { FaqItem } from '../../faq/content';
 import type { FeePlan } from '../../fees/content';
 import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
-import type { ClinicSettings, FeaturedService } from '../../store/collections';
+import type { ClinicSettings } from '../../store/collections';
 import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
 import { VIDEOS_BN } from './videos';
@@ -22,15 +22,6 @@ import { servicesLongBn } from './long-services';
  */
 
 type By<T> = Record<string, Loose<T>>;
-
-const featuredServicesBn: By<FeaturedService> = {
-	'general-medicine': { title: 'সাধারণ মেডিসিন পরামর্শ', image: { alt: 'ল্যাপটপসহ ডেস্কে রোগীর নোট দেখছেন চিকিৎসক' } },
-	'chronic-disease': { title: 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা', image: { alt: 'রোগী পরীক্ষার সময় স্টেথোস্কোপ ব্যবহার করছেন চিকিৎসক' } },
-	'preventive-care': { title: 'প্রতিরোধমূলক স্বাস্থ্য পরীক্ষা', image: { alt: 'প্রতিরোধমূলক সেবার পরামর্শ দিচ্ছেন চিকিৎসক' } },
-	'hypertension-care': { title: 'উচ্চ রক্তচাপের চিকিৎসা-পরিকল্পনা', image: { alt: 'ক্লিনিক ভিজিটে রক্তচাপ মাপছেন চিকিৎসক' } },
-	'heart-thyroid': { title: 'হৃদরোগ ও থাইরয়েড স্ক্রিনিং', image: { alt: 'থাইরয়েডের আল্ট্রাসাউন্ড পরীক্ষা করছেন চিকিৎসক' } },
-	'respiratory-care': { title: 'শ্বাসতন্ত্রের সেবা ও সহায়তা', image: { alt: 'স্টেথোস্কোপ দিয়ে রোগীর ফুসফুসের শব্দ শুনছেন চিকিৎসক' } },
-};
 
 const servicesShortBn: By<ServicesPageCard> = {
 	'general-medicine': {
@@ -325,7 +316,6 @@ export const RECORD_TRANSLATIONS = {
 	blog: blogBn,
 	'case-studies': caseStudiesBn,
 	services: servicesBn,
-	'featured-services': featuredServicesBn,
 	expertise: expertiseBn,
 	fees: { ...feesBn, ...onlineFeesBn },
 	chambers: CHAMBERS_BN,

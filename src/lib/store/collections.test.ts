@@ -8,7 +8,6 @@ import {
 	getClinic,
 	getExpertise,
 	getFaqItems,
-	getFeaturedServices,
 	getFeePlans,
 	getReviews,
 	getServices,
@@ -82,9 +81,14 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(getFaqItems().map((f) => f.question)).toEqual(FAQ_PAGE_ITEMS.map((f) => f.question));
 	});
 
-	test('the booking dropdown is built from the featured services', () => {
-		expect(getServiceOptions()).toEqual(getFeaturedServices().map((s) => s.title));
+	test('the booking dropdown is built from the services of the Services page', () => {
+		expect(getServiceOptions()).toEqual(getServices().map((s) => s.title));
 		expect(getServiceOptions()).toContain('General Medicine Consultation');
+	});
+
+	test('there is no separate list of home page services: the home page shows the Services page list', () => {
+		expect(COLLECTIONS.map((collection) => collection.name)).not.toContain('featured-services');
+		expect(COLLECTIONS.map((collection) => collection.name)).toContain('services');
 	});
 
 	test('clinic settings carry contact details, hours, socials and the appointment schedule', () => {
@@ -108,7 +112,6 @@ describe('Bangla', () => {
 			services: getServices('bn'),
 			expertise: getExpertise('bn'),
 			cases: getCaseStudies('bn'),
-			featured: getFeaturedServices('bn'),
 		})) {
 			expect(list.length, name).toBeGreaterThan(0);
 			for (const item of list) expect(JSON.stringify(item).match(/[ঀ-৿]/), `${name}:${item.id}`).not.toBeNull();

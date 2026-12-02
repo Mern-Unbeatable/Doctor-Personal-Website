@@ -6,10 +6,11 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as servicesBase from '../../lib/services/content';
 import { servicesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getFeaturedServices } from '../../lib/store/collections';
+import { getServices } from '../../lib/store/collections';
 const { SERVICES_DESCRIPTION, SERVICES_HEADING, SERVICES_LAYOUT } = content(Astro, servicesBase, servicesBn);
 const locale = getLocale(Astro);
-const SERVICES_CARDS = getFeaturedServices(locale);
+// The cards are the services of the Services page (the dashboard's Services), so there is one list to keep.
+const SERVICES_CARDS = getServices(locale);
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =
@@ -19,6 +20,7 @@ const ui = getUi(Astro);
 
 <section
 	data-carousel
+	data-carousel-loop
 	id={SERVICES_LAYOUT.sectionId}
 	aria-labelledby={SERVICES_LAYOUT.headingId}
 	class="w-full bg-surface py-[clamp(2.5rem,6vw,4.5rem)]"
@@ -131,6 +133,8 @@ const ui = getUi(Astro);
 								</article>
 							))
 						}
+						<!-- Room after the last card, the same as the panel has before the first, so the last card is not cut by the edge. -->
+						<div aria-hidden="true" class="hidden shrink-0 laptop:block laptop:w-[clamp(0.5rem,1.2vw,1.625rem)]"></div>
 					</div>
 				</div>
 			</div>

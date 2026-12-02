@@ -252,7 +252,7 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 	test('with everything open the menu has every content area and the compounder can reach them', async ({ browser }) => {
 		const staff = await compounderWindow(browser);
 		const names = await menuOf(staff);
-		for (const open of ['Appointments', 'Patients', 'Patient Care', 'Blog', 'Case Studies', 'Services', 'Home Services', 'Expertise', 'Fees', 'Chambers', 'Reviews', 'FAQ']) expect(names).toContain(open);
+		for (const open of ['Appointments', 'Patients', 'Patient Care', 'Blog', 'Case Studies', 'Services', 'Expertise', 'Fees', 'Chambers', 'Reviews', 'FAQ']) expect(names).toContain(open);
 		for (const path of ['/dashboard/blog', '/dashboard/faq', '/dashboard/chambers', '/dashboard/reviews']) expect((await staff.goto(path))?.status(), path).toBe(200);
 	});
 
