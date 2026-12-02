@@ -157,12 +157,12 @@ test.describe('laptop and desktop: a normal table, as before', () => {
 		expect(positions.service).toBeLessThan(positions.actions);
 	});
 
-	test('the heading cells match the columns: appointments has Patient, Service, Date, Time and Status', async ({ page }) => {
+	test('the heading cells match the columns: appointments has Patient, Service, Date, Serial, Time and Status', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
 		await openList(page, 'appointments');
 		const headings = (await page.locator('#main thead th').allInnerTexts()).map((t) => t.trim());
-		expect(headings).toEqual(['PATIENT', 'SERVICE', 'DATE', 'TIME', 'STATUS', 'ACTIONS']);
+		expect(headings).toEqual(['PATIENT', 'SERVICE', 'DATE', 'SERIAL', 'TIME', 'STATUS', 'ACTIONS']);
 	});
 });
 

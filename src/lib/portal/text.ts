@@ -257,6 +257,7 @@ export const PORTAL_EN = {
 	'module.documents': 'Document Management',
 	'module.chambers': 'Chambers and Hours',
 	'module.reviews': 'Patient Reviews',
+	'module.collections': 'Patient Collections',
 	'module.finance': 'Finance and Income',
 	'module.messages': 'Messages with Patients',
 	'module.settings': 'Clinic Settings',

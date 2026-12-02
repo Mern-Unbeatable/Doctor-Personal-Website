@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 const PAGES = [
 	['/bn', 'ডা. টমাস | মেডিসিন বিশেষজ্ঞ'],
@@ -25,7 +25,7 @@ async function english(page: Page): Promise<string[]> {
 			const parent = node.parentElement;
 			if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName)) continue;
 			const text = (node.textContent ?? '').trim();
-			if (/[A-Za-z]{3,}/.test(text) && !/[ঀ-৿]/.test(text)) out.push(text);
+			if (/[A-Za-z]{3,}/.test(text) && !/[ঀ-৲৴-৿]/.test(text)) out.push(text);
 		}
 		return out.filter((t) => !/^MBBS, FCPS \(Medicine\)$|@|^Website$/.test(t));
 	});
@@ -78,7 +78,7 @@ test.describe('Bangla website', () => {
 		await page.fill('input[name="email"]', 'nobody@example.com');
 		await page.fill('input[name="password"]', 'wrong-password');
 		await page.click('[data-login-submit]');
-		await expect(page.locator('[data-login-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-login-error]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 	});
 

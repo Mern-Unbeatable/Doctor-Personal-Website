@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { Building2, CalendarDays, Check, ChevronDown, Clock, MapPin, Video, X } from '@lucide/svelte';
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsByPeriod, slotsFor } from '../../lib/booking/availability';
+	import { BOOKING_TAKEN_EVENT, ONLINE_PLACE_ID } from '../../lib/booking/serial';
 	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
 		bookingProblems,
@@ -50,12 +51,60 @@
 	let selection = $state(emptySelection());
 	let dialog: HTMLDialogElement | undefined = $state();
 
+	// Which times of the chosen day are already given to a patient: asked from the server whenever the place or the day changes.
+	const SLOTS_URL = '/api/booking/slots';
+	let taken = $state<string[]>([]);
+	let dayFull = $state(false);
+	let checking = $state(false);
+	/** Said by the server when the time chosen was given to someone else meanwhile. */
+	let notice = $state('');
+	let lastAsk = 0;
+	const placeId = $derived(selection.type === 'online' ? ONLINE_PLACE_ID : selection.chamberId);
+	const numbers = $derived(new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US'));
+
+	async function loadDay() {
+		const place = untrack(() => placeId);
+		const date = untrack(() => selection.date);
+		const ask = ++lastAsk;
+		if (!place || !date) {
+			taken = [];
+			dayFull = false;
+			checking = false;
+			return;
+		}
+		checking = true;
+		try {
+			const response = await fetch(`${SLOTS_URL}?chamber=${encodeURIComponent(place)}&date=${encodeURIComponent(date)}`);
+			const body = (await response.json()) as { taken?: string[]; full?: boolean };
+			if (ask !== lastAsk) return;
+			// When the answer cannot be had every time is shown: the server still refuses a time that is taken.
+			taken = response.ok && Array.isArray(body.taken) ? body.taken : [];
+			dayFull = response.ok && Boolean(body.full);
+			if (selection.time && taken.includes(selection.time)) selection = chooseTime(selection, '');
+		} catch {
+			if (ask === lastAsk) {
+				taken = [];
+				dayFull = false;
+			}
+		} finally {
+			if (ask === lastAsk) checking = false;
+		}
+	}
+
+	$effect(() => {
+		void placeId;
+		void selection.date;
+		notice = '';
+		void loadDay();
+	});
+
 	const schedule = $derived(scheduleFor(selection, chambers, onlineSchedule));
 	const fee = $derived(feeFor(selection, chambers, onlineFee));
 	const chamber = $derived(chambers.find((item) => item.id === selection.chamberId));
 	const dates = $derived(schedule ? datesFor(schedule, new Date()) : []);
 	const slots = $derived(schedule && selection.date ? slotsFor(schedule) : []);
 	const periods = $derived(slotsByPeriod(slots));
+	const serialOf = (time: string) => slots.indexOf(time) + 1;
 	const stillMissing = $derived(bookingProblems(selection, chambers));
 	const shownErrors = $derived({
 		chamber: attempted.chamber && stillMissing.chamber,
@@ -64,9 +113,13 @@
 	});
 	/** "Mon, Nov 23 at 11:00 AM": what the button shows once something is chosen. */
 	const chosenText = $derived(
-		selection.date ? [formatDateLabel(selection.date, locale), selection.time ? formatTimeLabel(selection.time, locale) : ''].filter(Boolean).join(' · ') : '',
+		selection.date
+			? [formatDateLabel(selection.date, locale), selection.time ? formatTimeLabel(selection.time, locale) : '', selection.time ? `${text.serial.label} ${numbers.format(serialOf(selection.time))}` : '']
+					.filter(Boolean)
+					.join(' · ')
+			: '',
 	);
-	const problemText = $derived(shownErrors.chamber ? text.errors.chamber : shownErrors.date ? text.errors.date : shownErrors.time ? text.errors.time : '');
+	const problemText = $derived(notice || (shownErrors.chamber ? text.errors.chamber : shownErrors.date ? text.errors.date : shownErrors.time ? text.errors.time : ''));
 
 	const typeLabel = (type: ConsultationType) => (type === 'online' ? text.online : text.offline);
 	const openPicker = () => dialog?.showModal();
@@ -84,8 +137,17 @@
 		if (first) selection = selectionFromChoice(first);
 		delete (window as unknown as Record<string, unknown>)[PENDING_CHOICE_KEY];
 		const onChoice = (event: Event) => (selection = selectionFromChoice((event as CustomEvent<BookingChoice>).detail));
+		// The server gave the time to someone else first: say so, clear the time and show the day again.
+		const onTaken = (event: Event) => {
+			selection = chooseTime(selection, '');
+			void loadDay().then(() => (notice = String((event as CustomEvent<string>).detail || text.serial.takenNow)));
+		};
 		window.addEventListener(BOOKING_CHOICE_EVENT, onChoice);
-		return () => window.removeEventListener(BOOKING_CHOICE_EVENT, onChoice);
+		window.addEventListener(BOOKING_TAKEN_EVENT, onTaken);
+		return () => {
+			window.removeEventListener(BOOKING_CHOICE_EVENT, onChoice);
+			window.removeEventListener(BOOKING_TAKEN_EVENT, onTaken);
+		};
 	});
 </script>
 
@@ -211,25 +273,46 @@
 					<span class="select-chevron pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true"><ChevronDown class="size-5" strokeWidth={1.75} /></span>
 				</div>
 
-				{#if slots.length > 0}
-					<div class="flex flex-col gap-4" role="radiogroup" aria-label={text.time}>
+				{#if selection.date && dayFull}
+					<p data-booking-full role="status" class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand">{text.serial.dayFull}</p>
+				{:else if slots.length > 0}
+					<div class="flex flex-col gap-4" role="radiogroup" aria-label={text.time} aria-busy={checking}>
 						<span class="flex items-center gap-1.5 font-body text-xs font-medium uppercase tracking-wider text-muted"><Clock class="size-3.5" strokeWidth={2} aria-hidden="true" />{text.time}</span>
 						{#each periods as part (part.period)}
 							<div data-booking-period={part.period} class="flex flex-col gap-2">
 								<span class="font-body text-xs text-muted">{text.periods[part.period]}</span>
-								<div class="grid grid-cols-3 gap-2 xs:grid-cols-4">
+								<div class="grid grid-cols-3 gap-2 min-[480px]:grid-cols-4">
 									{#each part.times as time (time)}
+										{@const isTaken = taken.includes(time)}
 										<button
 											type="button"
 											role="radio"
 											aria-checked={selection.time === time}
+											aria-label={`${formatTimeLabel(time, locale)}, ${text.serial.label} ${numbers.format(serialOf(time))}${isTaken ? `, ${text.serial.booked}` : ''}`}
+											disabled={isTaken}
 											data-booking-slot
 											data-time={time}
-											onclick={() => (selection = chooseTime(selection, time))}
-											class={[CHOICE, 'flex items-center justify-center gap-1', selection.time === time ? 'border-brand bg-brand font-medium text-white shadow-md' : 'border-card-border bg-transparent text-ink hover:border-brand hover:bg-mist/50']}
+											data-serial={serialOf(time)}
+											data-taken={isTaken ? '' : undefined}
+											onclick={() => {
+												notice = '';
+												selection = chooseTime(selection, time);
+											}}
+											class={[
+												CHOICE,
+												'flex flex-col items-center justify-center gap-1',
+												isTaken
+													? 'cursor-not-allowed border-card-border/40 bg-mist/40 text-muted'
+													: selection.time === time
+														? 'border-brand bg-brand font-medium text-white shadow-md'
+														: 'border-card-border bg-transparent text-ink hover:border-brand hover:bg-mist/50',
+											]}
 										>
-											{#if selection.time === time}<Check class="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />{/if}
-											{formatTimeLabel(time, locale)}
+											<span class={['flex items-center gap-1 whitespace-nowrap', isTaken && 'line-through']}>
+												{#if selection.time === time}<Check class="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />{/if}
+												{formatTimeLabel(time, locale)}
+											</span>
+											<span class="text-[0.65rem] font-normal opacity-75">{isTaken ? text.serial.booked : `${text.serial.label} ${numbers.format(serialOf(time))}`}</span>
 										</button>
 									{/each}
 								</div>

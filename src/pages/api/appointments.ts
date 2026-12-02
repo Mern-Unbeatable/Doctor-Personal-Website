@@ -35,6 +35,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 			date: text('date'),
 			service: text('service'),
 			message: text('message'),
+			chamber: text('chamber'),
+			time: text('time'),
 			website: text('website'),
 		}),
 	);

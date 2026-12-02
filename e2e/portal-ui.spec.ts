@@ -77,8 +77,8 @@ test.describe('dashboard look for the patient and the compounder', () => {
 			await expect(section('overview')).toBeHidden();
 			await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
 			await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-			await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
-			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
+			await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৲৴-৿]/);
+			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৲৴-৿]/);
 			expect(await page.evaluate(() => (window as unknown as { samePage?: boolean }).samePage)).toBe(true);
 			await page.locator('[data-portal-lang="en"]').click();
 			await expect(page).toHaveURL(/localhost:\d+\/patient$/);
@@ -89,7 +89,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await page.locator('[data-portal-lang="bn"]').click();
 		await page.reload();
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৲৴-৿]/);
 		// Only a language switch keeps the section: a plain reload opens the overview.
 		await page.reload();
 		await expect(section('overview')).toBeVisible();
@@ -181,10 +181,10 @@ test.describe('dashboard look for the patient and the compounder', () => {
 	test('the Bangla dashboard has Bangla words in the sidebar', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page, 'patient', '01680092067', '/bn');
-		await expect(page.locator('[data-portal-sidebar]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-portal-sidebar]')).toHaveText(/[ঀ-৲৴-৿]/);
 		// The website button is an icon: its name (read out and shown on hover) is in Bangla.
-		await expect(page.locator('[data-portal-home]')).toHaveAttribute('aria-label', /[ঀ-৿]/);
-		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-portal-home]')).toHaveAttribute('aria-label', /[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 

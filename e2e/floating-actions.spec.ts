@@ -55,7 +55,7 @@ test.describe('public site', () => {
 
 test.describe('doctor dashboard', () => {
 	test('the chat button opens the assistant, which answers with links', async ({ page }) => {
-		await page.route('**/api/admin/chat', (route) => route.fulfill({ json: { reply: 'Basic Consultation is $70. Book at /book-appointment.' } }));
+		await page.route('**/api/admin/chat', (route) => route.fulfill({ json: { reply: 'Basic Consultation is ৳70. Book at /book-appointment.' } }));
 		await doctorSignsIn(page);
 		await chatReady(page);
 		await page.locator('[data-assistant-launcher]').click();

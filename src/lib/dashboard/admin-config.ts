@@ -4,12 +4,14 @@ import type { ExpertiseCard } from '../expertise/content';
 import type { FaqItem } from '../faq/content';
 import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
 import type { Chamber } from '../chambers/content';
+import { ONLINE_PLACE_ID, serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
+import { CHARGE_TYPE_OPTIONS, CURRENCY_SIGN, NO_CHARGE, chargeFor, chargeNumber, chargeProblems, describeRule, hospitalNameOf, isChargeType, netOf, ruleOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
-import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type Patient } from '../store/collections';
+import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type PaymentEntry, type Patient } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 import { plainText } from '../rich-text/text';
@@ -28,6 +30,12 @@ export interface Column<T> {
 export interface AdminRelated {
 	/** The places income is kept for (the chambers and the online clinic). */
 	sources?: readonly { id: string; name: string }[];
+	/** The hospitals a payment can be recorded for, with their charge rule. */
+	hospitals?: readonly HospitalInfo[];
+	/** Who is saving the record (a compounder or the doctor). */
+	recordedBy?: { id: string; name: string };
+	/** The chambers and the online clinic with their hours, for an appointment's time. */
+	places?: readonly BookablePlace[];
 }
 
 export interface AdminContext {
@@ -35,6 +43,10 @@ export interface AdminContext {
 	services: readonly string[];
 	/** The chambers and the online clinic, for the income form. */
 	sources?: readonly { id: string; name: string }[];
+	/** The hospitals the person saving may record payments for: all of them for the doctor, the assigned one for a compounder. */
+	hospitals?: readonly HospitalInfo[];
+	/** The chambers and the online clinic with their hours, for an appointment's chamber and time. */
+	places?: readonly BookablePlace[];
 }
 
 export interface AdminConfig<T extends { id: string } = { id: string }> {
@@ -59,7 +71,12 @@ export interface AdminConfig<T extends { id: string } = { id: string }> {
 	/** Arrows on each row put the records in order. `groupOf` keeps a record among its own kind (offline plans stay with offline plans). */
 	reorder?: { groupOf: (item: T) => string };
 	/** Extra checks on the cleaned form values. Returns the problems by field path, for example "schedule.days". */
-	validate?: (values: Values) => Record<string, string>;
+	validate?: (values: Values, ctx?: AdminContext) => Record<string, string>;
+	/**
+	 * Checks against the other records, inside the lock that saves, so two saves can never both pass (for example two
+	 * patients given the same appointment time). Returns the problems by field.
+	 */
+	check?: (values: Values, existing: T | undefined, all: readonly T[], related?: AdminRelated) => Record<string, string>;
 	/** Hook to keep a collection consistent after a save (for example only one featured plan). */
 	afterSave?: (items: T[], saved: T) => T[];
 	/** Prefix used when a new record gets an id that is not derived from its title. */
@@ -478,6 +495,14 @@ const photoOf = (value: unknown): Chamber['image'] => {
 	return src ? { src, alt: asString(image.alt), width: Number(image.width) || 0, height: Number(image.height) || 0 } : undefined;
 };
 
+/** The hospital charge fields of the chamber form, kept as the chamber stores them (no amount when there is no charge). */
+function chargeFromForm(v: Values): Pick<Chamber, 'chargeType' | 'hospitalCharge'> | Record<string, never> {
+	const type = asString(v.chargeType);
+	if (!isChargeType(type) || type === 'none') return {};
+	const value = chargeNumber(asString(v.hospitalCharge));
+	return Number.isFinite(value) ? { chargeType: type, hospitalCharge: String(value) } : {};
+}
+
 const chambers: AdminConfig<Chamber> = {
 	name: 'chambers',
 	label: 'Chambers',
@@ -488,27 +513,31 @@ const chambers: AdminConfig<Chamber> = {
 	fields: () => [
 		text('name', 'Chamber name', { required: true }),
 		text('address', 'Address', { required: true }),
-		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
+		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '৳800', hint: 'In taka, for example ৳800. A dollar sign is changed to ৳.' }),
+		{ key: 'chargeType', label: 'Hospital charge', type: 'select', options: CHARGE_TYPE_OPTIONS.map(({ value, label }) => ({ value: value === 'none' ? '' : value, label })), hint: 'What the hospital takes from each payment a compounder records. It is taken off automatically and never shown on the website.' },
+		text('hospitalCharge', 'Hospital charge amount', { placeholder: '200', hint: 'Fixed amount: the money for each patient, for example 200. Percentage: a number from 0 to 100, for example 20. Not used when there is no charge.' }),
 		{ key: 'schedule', label: 'Weekly hours', type: 'group', fields: SCHEDULE_FIELDS },
 		{ ...imageField('image', 'Photo of the chamber', false), hint: 'Optional. Shown on the chamber card on the About and booking pages.' },
 	],
-	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, schedule: scheduleToForm(c.schedule), image: c.image ?? { src: '', alt: '', width: 0, height: 0 } }),
+	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, chargeType: c.chargeType && c.chargeType !== 'none' ? c.chargeType : '', hospitalCharge: c.hospitalCharge ?? '', schedule: scheduleToForm(c.schedule), image: c.image ?? { src: '', alt: '', width: 0, height: 0 } }),
 	fromForm: (v, existing, all) => {
 		const name = asString(v.name);
 		return {
 			id: existing?.id ?? uniqueSlug(slugify(name), all.map((c) => c.id)),
 			name,
 			address: asString(v.address),
-			offlineFee: asString(v.offlineFee),
+			offlineFee: takaPrice(asString(v.offlineFee)),
 			schedule: scheduleFromForm((v.schedule ?? {}) as Values),
 			...(photoOf(v.image) ? { image: photoOf(v.image) } : {}),
+			...chargeFromForm(v),
 		};
 	},
-	validate: (v) => scheduleProblems('schedule', v.schedule),
+	validate: (v) => ({ ...scheduleProblems('schedule', v.schedule), ...chargeProblems(v.chargeType, v.hospitalCharge) }),
 	reorder: { groupOf: () => 'all' },
 	columns: [
 		{ label: 'Chamber', kind: 'strong', value: (c) => c.name },
 		{ label: 'Address', value: (c) => c.address },
+		{ label: 'Hospital charge', value: (c) => describeRule(ruleOf(c), CURRENCY_SIGN) },
 		{ label: 'Fee', value: (c) => c.offlineFee },
 		{ label: 'Open on', value: (c) => c.schedule.days.map((day) => SHORT_DAYS[day]).join(', ') },
 	],
@@ -596,7 +625,7 @@ const fees: AdminConfig<FeePlan> = {
 				{ value: 'online', label: 'Online (video)' },
 			],
 		},
-		text('price', 'Price', { required: true, placeholder: '$70', hint: 'Include the currency sign, for example $70.' }),
+		text('price', 'Price', { required: true, placeholder: '৳800', hint: 'In taka, for example ৳800. A dollar sign is changed to ৳.' }),
 		text('description', 'Short description', { placeholder: 'One line under the plan name (optional)' }),
 		text('duration', 'Duration', { placeholder: 'For example 30 minutes (optional)' }),
 		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'One plan can be highlighted in each type.' },
@@ -627,7 +656,7 @@ const fees: AdminConfig<FeePlan> = {
 			id: existing?.id ?? uniqueSlug(slugify(name), all.map((p) => p.id)),
 			category: v.category === 'online' ? 'online' : 'offline',
 			name,
-			price: asString(v.price),
+			price: takaPrice(asString(v.price)),
 			// The "/visit" after the price is no longer a form field: a plan keeps its own, a new one says /visit.
 			period: existing?.period ?? '/visit',
 			// optional parts are left out when empty, so a plan without them stays exactly as it was
@@ -816,28 +845,59 @@ const appointments: AdminConfig<Appointment> = {
 			options: ctx.services.map((s) => ({ value: s, label: s })),
 		},
 		{ key: 'date', label: 'Date', type: 'date', required: true },
-		{ key: 'time', label: 'Time', type: 'time', hint: 'Leave empty until you confirm a time.' },
+		{
+			key: 'chamber',
+			label: 'Chamber',
+			type: 'select',
+			options: [{ value: '', label: 'No chamber yet' }, ...(ctx.places ?? []).map((place) => ({ value: place.id, label: place.name }))],
+			hint: 'Choose the chamber (or online) to give the patient a serial number. Every appointment is 10 minutes, one after the other, and a time can go to one patient only.',
+		},
+		{ key: 'time', label: 'Time', type: 'time', hint: 'With a chamber: one of its appointment times, every 10 minutes from opening (for example 10:20). The serial number follows from the time. Without a chamber it can stay empty.' },
 		{ key: 'status', label: 'Status', type: 'select', required: true, options: APPOINTMENT_STATUS_OPTIONS },
 		area('note', 'Notes', { rows: 3 }),
 	],
-	toForm: (a) => ({ patient: a.patient, phone: a.phone, email: a.email, service: a.service, date: a.date, time: a.time, status: a.status, note: a.note }),
-	fromForm: (v, existing) => ({
-		id: existing?.id ?? newId('apt'),
-		patient: asString(v.patient),
-		service: asString(v.service),
-		date: asString(v.date),
-		time: asString(v.time),
-		status: asString(v.status) as Appointment['status'],
-		phone: asString(v.phone),
-		email: asString(v.email),
-		note: asString(v.note),
-		source: existing?.source ?? 'dashboard',
-		createdAt: existing?.createdAt ?? new Date().toISOString(),
-	}),
+	toForm: (a) => ({ patient: a.patient, phone: a.phone, email: a.email, service: a.service, date: a.date, chamber: a.chamberId ?? '', time: a.time, status: a.status, note: a.note }),
+	fromForm: (v, existing, _all, related) => {
+		const chamberId = asString(v.chamber);
+		const place = related?.places?.find((item) => item.id === chamberId);
+		const serial = place ? serialOf(place.schedule, asString(v.time)) : 0;
+		return {
+			id: existing?.id ?? newId('apt'),
+			patient: asString(v.patient),
+			service: asString(v.service),
+			date: asString(v.date),
+			time: asString(v.time),
+			status: asString(v.status) as Appointment['status'],
+			phone: asString(v.phone),
+			email: asString(v.email),
+			note: asString(v.note),
+			source: existing?.source ?? 'dashboard',
+			createdAt: existing?.createdAt ?? new Date().toISOString(),
+			...(place ? { chamberId: place.id } : {}),
+			...(serial > 0 ? { serial } : {}),
+		};
+	},
+	check: (v, existing, all, related): Record<string, string> => {
+		const chamberId = asString(v.chamber);
+		if (!chamberId) return {};
+		const place = related?.places?.find((item) => item.id === chamberId);
+		if (!place) return { chamber: 'Please choose a chamber from the list.' };
+		const time = asString(v.time);
+		if (!time) return { time: 'Choose an appointment time for this chamber.' };
+		const date = asString(v.date);
+		// Every time given on that day in that place stays taken, also when the appointment was cancelled.
+		const taken = all.filter((item) => item.chamberId === place.id && item.date === date && item.time && item.id !== existing?.id).map((item) => item.time);
+		const problem = slotProblem(place.schedule, date, time, taken);
+		if (!problem) return {};
+		const owner = problem === 'taken' ? all.find((item) => item.chamberId === place.id && item.date === date && item.time === time) : undefined;
+		const text = slotProblemText(problem, place, time) + (owner ? ` It is ${owner.patient}'s.` : '');
+		return { [problem === 'closed' ? 'date' : 'time']: text };
+	},
 	columns: [
 		{ label: 'Patient', kind: 'strong', value: (a) => a.patient },
 		{ label: 'Service', value: (a) => a.service },
 		{ label: 'Date', value: (a) => formatDate(a.date) },
+		{ label: 'Serial', value: (a) => (a.serial ? `#${a.serial}` : '') },
 		{ label: 'Time', value: (a) => formatTime(a.time) },
 		{ label: 'Status', kind: 'badge', value: (a) => APPOINTMENT_STATUS_OPTIONS.find((o) => o.value === a.status)?.label ?? a.status, tone: (a) => a.status },
 	],
@@ -928,7 +988,7 @@ const income: AdminConfig<IncomeEntry> = {
 		{ key: 'date', label: 'Date', type: 'date', required: true, hint: 'The day the patients were seen.' },
 		{ key: 'source', label: 'Chamber', type: 'select', required: true, options: (ctx.sources ?? []).map((source) => ({ value: source.id, label: source.name })) },
 		{ key: 'consultations', label: 'Patients seen', type: 'number', required: true, min: 1, max: 999, hint: 'How many patients you saw there that day.' },
-		{ key: 'income', label: 'Money received', type: 'number', required: true, min: 0, max: 99_999_999, step: 0.01, hint: 'The total for that day, as a number only. Example: 4500' },
+		{ key: 'income', label: 'Money received', type: 'number', required: true, min: 0, max: 99_999_999, step: 0.01, hint: 'The total for that day in taka (৳), as a number only. Example: 4500' },
 		area('note', 'Note', { rows: 2, hint: 'Optional. Anything you want to remember about this entry.' }),
 	],
 	toForm: (entry) => ({ date: entry.date, source: entry.source, consultations: entry.consultations, income: entry.income, note: entry.note }),
@@ -958,6 +1018,98 @@ const income: AdminConfig<IncomeEntry> = {
 		{ label: 'Income', value: (entry) => entry.income.toLocaleString('en-US') },
 	],
 	searchText: (entry) => `${entry.date} ${entry.sourceName} ${entry.note}`,
+};
+
+// ---------------------------------------------------------------------------
+// Patient collections: the payments a compounder collects, for the hospital the doctor assigned
+// ---------------------------------------------------------------------------
+
+const PHONE_TEXT = /^\+?[\d\s-]{6,20}$/;
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+const money = (value: number): string => value.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 });
+
+/** The hospital charge in words for the amount field: of the one hospital a compounder has, or in general for the doctor. */
+function chargeHint(hospitals: readonly HospitalInfo[]): string {
+	const only = hospitals.length === 1 ? hospitals[0]! : undefined;
+	const rule = only ? `Hospital charge for ${only.name}: ${describeRule(only.rule, only.currency)}. ` : '';
+	return `${rule}It is taken off automatically; the rest is the net amount shown on the Finance page.`;
+}
+
+const payments: AdminConfig<PaymentEntry> = {
+	name: 'payments',
+	label: 'Collections',
+	singular: 'collection',
+	description: 'The money collected from patients. The hospital charge is taken off automatically and every collection goes to the Finance page.',
+	group: 'clinic',
+	icon: 'grid',
+	newestFirst: true,
+	randomIdPrefix: 'pay',
+	fields: (ctx) => [
+		{ key: 'date', label: 'Date', type: 'date', required: true, hint: 'The day the patient paid.' },
+		{
+			key: 'source',
+			label: 'Chamber',
+			type: 'select',
+			required: true,
+			options: (ctx.hospitals ?? []).map((hospital) => ({ value: hospital.id, label: hospital.name })),
+			// A compounder has one chamber, the one the doctor assigned: it is filled in and cannot be changed.
+			...((ctx.hospitals ?? []).length === 1 ? { locked: true, hint: 'Given by the doctor. You record collections for this chamber only.' } : { hint: 'Where the patient paid.' }),
+		},
+		text('patientName', 'Patient name', { required: true }),
+		text('patientPhone', 'Patient phone', { placeholder: '+8801712345678', hint: 'Optional.' }),
+		{ key: 'amount', label: 'Amount collected', type: 'number', required: true, min: 0.01, max: 99_999_999, step: 0.01, hint: chargeHint(ctx.hospitals ?? []) },
+		area('note', 'Note', { rows: 2, hint: 'Optional. Anything you want to remember about this payment.' }),
+	],
+	toForm: (entry) => ({ date: entry.date, source: entry.source, patientName: entry.patientName, patientPhone: entry.patientPhone, amount: entry.amount, note: entry.note }),
+	fromForm: (v, existing, _all, related) => {
+		const source = asString(v.source);
+		const chamber = related?.hospitals?.find((hospital) => hospital.id === source);
+		// A payment keeps the rule it was saved with, unless the doctor moves it to another hospital.
+		const sameHospital = existing !== undefined && existing.source === source;
+		const rule: ChargeRule = sameHospital ? { type: existing.chargeType, value: existing.chargeValue } : (chamber?.rule ?? NO_CHARGE);
+		const amount = round2(Number(v.amount));
+		const charge = chargeFor(rule, amount);
+		return {
+			id: existing?.id ?? newId('pay'),
+			date: asString(v.date),
+			source,
+			hospital: sameHospital ? existing.hospital : (chamber?.name ?? source),
+			patientName: asString(v.patientName).trim(),
+			patientPhone: asString(v.patientPhone).trim(),
+			amount,
+			chargeType: rule.type,
+			chargeValue: rule.value,
+			charge,
+			net: netOf(amount, charge),
+			compounderId: existing?.compounderId ?? related?.recordedBy?.id ?? 'admin',
+			compounderName: existing?.compounderName ?? related?.recordedBy?.name ?? 'Doctor',
+			note: asString(v.note).trim(),
+			createdAt: existing?.createdAt ?? Date.now(),
+		};
+	},
+	validate: (v, ctx): Record<string, string> => {
+		const problems: Record<string, string> = {};
+		if (asString(v.date) > clinicToday(new Date(Date.now() + MS_PER_DAY))) problems.date = 'Choose today or an earlier day.';
+		const phone = asString(v.patientPhone).trim();
+		if (phone && !PHONE_TEXT.test(phone)) problems.patientPhone = 'This phone number does not look right.';
+		if (!INCOME_NUMBER.test(String(v.amount))) problems.amount = 'Use at most two digits after the point.';
+		else {
+			const hospital = (ctx?.hospitals ?? []).find((item) => item.id === asString(v.source));
+			const charge = hospital ? chargeFor(hospital.rule, Number(v.amount)) : 0;
+			if (hospital && Number(v.amount) < charge) problems.amount = `The hospital charge is ${hospital.currency}${money(charge)}, so the amount collected cannot be less than that.`;
+		}
+		return problems;
+	},
+	columns: [
+		{ label: 'Date', kind: 'strong', value: (entry) => formatDate(entry.date) },
+		{ label: 'Chamber', value: (entry) => entry.hospital },
+		{ label: 'Patient', value: (entry) => entry.patientName },
+		{ label: 'Collected', value: (entry) => money(entry.amount) },
+		{ label: 'Hospital charge', value: (entry) => money(entry.charge) },
+		{ label: 'Net', value: (entry) => money(entry.net) },
+		{ label: 'Recorded by', value: (entry) => entry.compounderName },
+	],
+	searchText: (entry) => `${entry.date} ${entry.hospital} ${entry.patientName} ${entry.patientPhone} ${entry.compounderName} ${entry.note}`,
 };
 
 // ---------------------------------------------------------------------------
@@ -997,7 +1149,7 @@ export const CLINIC_FIELDS: Field[] = [
 		key: 'online',
 		label: 'Online video consultation',
 		type: 'group',
-		fields: [text('fee', 'Online consultation fee', { required: true, placeholder: '$50', hint: 'Include the currency sign, for example $50.' }), ...SCHEDULE_FIELDS],
+		fields: [text('fee', 'Online consultation fee', { required: true, placeholder: '৳600', hint: 'In taka, for example ৳600. A dollar sign is changed to ৳.' }), ...SCHEDULE_FIELDS],
 	},
 	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
 	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
@@ -1109,7 +1261,7 @@ export function clinicFromForm(values: Values): ClinicSettings {
 		schedule: asArray(values.schedule),
 		contactSocials: asArray(values.contactSocials),
 		footerSocials: asArray(values.footerSocials),
-		online: { fee: asString((values.online as Values | undefined)?.fee), ...scheduleFromForm(((values.online as Values | undefined) ?? {}) as Values) },
+		online: { fee: takaPrice(asString((values.online as Values | undefined)?.fee)), ...scheduleFromForm(((values.online as Values | undefined) ?? {}) as Values) },
 	};
 }
 
@@ -1161,6 +1313,7 @@ export const ADMIN_CONFIGS = [
 	appointments,
 	patients,
 	income,
+	payments,
 	blog,
 	caseStudies,
 	services,
@@ -1184,5 +1337,6 @@ export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
 	if (config.name === 'income') return { ...blank, consultations: 1, income: 0, source: ctx.sources?.[0]?.id ?? '' };
+	if (config.name === 'payments') return { ...blank, date: clinicToday(new Date()), source: ctx.hospitals?.[0]?.id ?? '', amount: '' };
 	return blank;
 }

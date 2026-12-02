@@ -7,23 +7,28 @@ const POPULAR = CHAMBERS[0]!;
 const OTHER = CHAMBERS[1]!;
 
 describe('time slots', () => {
-	test('start every slot length, with no gap, and stop before closing time', () => {
+	test('start every 10 minutes, with no gap, and stop before closing time', () => {
 		const slots = slotsFor(POPULAR.schedule);
 		expect(slots[0]).toBe('11:00');
 		expect(slots).toContain('13:00');
-		expect(slots).toContain('13:30');
-		expect(slots.at(-1)).toBe('18:30');
-		// 11:00 to 19:00 is 16 half hours
-		expect(slots).toHaveLength(16);
+		expect(slots).toContain('13:10');
+		expect(slots).not.toContain('13:05');
+		expect(slots.at(-1)).toBe('18:50');
+		// 11:00 to 19:00 is 48 appointments of 10 minutes
+		expect(slots).toHaveLength(48);
 	});
 
 	test('a short day gives every slot', () => {
-		const slots = slotsFor({ days: [1], from: '09:00', to: '10:30', slotMinutes: 30 });
-		expect(slots).toEqual(['09:00', '09:30', '10:00']);
+		const slots = slotsFor({ days: [1], from: '09:00', to: '09:45', slotMinutes: 10 });
+		expect(slots).toEqual(['09:00', '09:10', '09:20', '09:30']);
 	});
 
 	test('a slot that would run past closing time is not offered', () => {
-		expect(slotsFor({ days: [1], from: '09:00', to: '10:00', slotMinutes: 45 })).toEqual(['09:00']);
+		expect(slotsFor({ days: [1], from: '09:00', to: '09:25', slotMinutes: 10 })).toEqual(['09:00', '09:10']);
+	});
+
+	test('the length is always 10 minutes, even for a schedule that was saved with another one', () => {
+		expect(slotsFor({ days: [1], from: '09:00', to: '10:00', slotMinutes: 30 })).toHaveLength(6);
 	});
 });
 
@@ -58,9 +63,9 @@ describe('labels follow the language', () => {
 	test('dates and times', () => {
 		expect(formatDateLabel('2026-11-12', 'en')).toMatch(/Thu/);
 		expect(formatDateLabel('2026-11-12', 'en')).toMatch(/12/);
-		expect(formatDateLabel('2026-11-12', 'bn')).toMatch(/[ঀ-৿]/);
+		expect(formatDateLabel('2026-11-12', 'bn')).toMatch(/[ঀ-৲৴-৿]/);
 		expect(formatTimeLabel('13:30', 'en')).toMatch(/1:30\s?PM/i);
-		expect(formatTimeLabel('13:30', 'bn')).toMatch(/[ঀ-৿]/);
+		expect(formatTimeLabel('13:30', 'bn')).toMatch(/[ঀ-৲৴-৿]/);
 		// Bangla writes the morning and the afternoon in Bangla too, not AM and PM
 		expect(formatTimeLabel('13:30', 'bn')).not.toMatch(/[A-Za-z]/);
 		expect(formatTimeLabel('13:30', 'bn')).toBe('১:৩০ অপরাহ্ণ');

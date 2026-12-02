@@ -3,7 +3,7 @@ import { PORTAL_BN } from '../i18n/bn/portal';
 import { PERMISSION_ACTIONS, PERMISSION_MODULES } from '../staff/permissions';
 import { PORTAL_EN, portalText } from './text';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 const markers = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 /** Keys whose Bangla is a code or only {markers}, not words. */
 const NOT_WORDS = new Set(['portal.dateLocale', 'patient.appointment.when']);

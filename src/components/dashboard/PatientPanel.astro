@@ -12,7 +12,7 @@ const { rows, consultation } = Astro.props;
 const TONES = {
 	mint: 'bg-mist text-brand',
 	steel: 'bg-brand-soft/25 text-brand',
-	sand: 'bg-surface text-muted ring-1 ring-card-border',
+	sand: 'bg-card-border/30 text-muted',
 } as const;
 
 const STATUS_LABEL = { pending: 'Pending', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled' } as const;
@@ -74,11 +74,11 @@ const details = consultation
 					>
 						<a
 							href={`/dashboard/appointments/${encodeURIComponent(row.id)}`}
-							class="flex items-center gap-3 rounded-xl text-inherit no-underline transition hover:bg-mist/40"
+							class="-mx-2 flex items-center gap-3 rounded-xl px-2 py-1 text-inherit no-underline transition hover:bg-mist/40"
 						>
 							<span
 								aria-hidden="true"
-								class:list={['grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold', TONES[row.tone]]}
+								class:list={['grid size-11 min-w-11 shrink-0 place-items-center rounded-full text-sm font-semibold', TONES[row.tone]]}
 							>
 								{row.initials}
 							</span>
@@ -86,7 +86,7 @@ const details = consultation
 								<span class="block truncate text-[0.95rem] font-semibold text-ink">{row.name}</span>
 								<span class="block truncate text-xs text-brand-soft">{row.visit}</span>
 							</span>
-							<span class="shrink-0 rounded-md bg-mist px-2.5 py-1 text-xs font-medium text-brand">{row.time}</span>
+							<span data-patient-time class="min-w-[5.25rem] shrink-0 whitespace-nowrap rounded-md bg-mist px-2.5 py-1 text-center text-xs font-medium tabular-nums text-brand">{row.time}</span>
 						</a>
 					</li>
 				))

@@ -13,13 +13,19 @@ import SendDocument from '../../../components/dashboard/SendDocument.svelte';
 import { isPortalPatient } from '../../../lib/portal/patient';
 import { PAGE_SIZE } from '../../../lib/dashboard/pagination';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { readCompounders } from '../../../lib/staff/server-store';
 
 export const prerender = false;
 
 const config = getAdminConfig(Astro.params.collection ?? '');
 if (!config) Astro.response.status = 404;
 
-const items = config ? await listRecords(config.name) : [];
+let items = config ? await listRecords(config.name) : [];
+// A compounder sees only the collections they recorded themselves.
+if (config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
+	const me = (await readCompounders()).find((compounder) => compounder.phone === Astro.locals.user?.phone);
+	items = items.filter((entry) => entry.compounderId === me?.id);
+}
 const serverEditing = editingEnabled();
 // The doctor may do everything. A compounder may only do what the doctor gave (the server checks it again on every save).
 const user = Astro.locals.user;
@@ -30,7 +36,7 @@ const canChange = serverEditing && allow('PUT', true);
 const canDelete = serverEditing && allow('DELETE', true);
 // Only the patient records can be taken out as a PDF, by anyone who may look at them.
 // These lists have the most columns: they stay cards until 1280px, because their table does not fit before that.
-const CARDS_UNTIL_WIDE = ['patients', 'fees', 'videos'];
+const CARDS_UNTIL_WIDE = ['patients', 'fees', 'videos', 'payments'];
 // Only the first page is drawn on the server, so the list never grows or shrinks when the script starts.
 const canExport = config?.name === 'patients';
 // The doctor can send a document (a prescription, a report) to the connected patient, from that patient's row.
@@ -57,7 +63,7 @@ for (const item of items) {
 }
 
 /** True when the record already has Bangla text saved. */
-const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৿]/.test(JSON.stringify((item as { bn?: unknown }).bn ?? ''));
+const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.test(JSON.stringify((item as { bn?: unknown }).bn ?? ''));
 ---
 
 <DashboardLayout title={`${config?.label ?? 'Not found'} | ${SITE_BRAND}`}>

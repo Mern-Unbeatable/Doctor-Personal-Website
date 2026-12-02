@@ -13,6 +13,7 @@ export const MODULE_LABELS: Record<ModuleId, string> = {
 	documents: 'Document Management',
 	chambers: 'Chambers and Hours',
 	reviews: 'Patient Reviews',
+	collections: 'Patient Collections',
 	finance: 'Finance and Income',
 	messages: 'Messages with Patients',
 	settings: 'Clinic Settings',

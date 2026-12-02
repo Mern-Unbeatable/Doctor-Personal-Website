@@ -32,7 +32,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 		id: 'basic',
 		category: 'offline',
 		name: 'Basic Consultation',
-		price: '$70',
+		price: '৳800',
 		period: '/visit',
 		featured: false,
 		includesLabel: "What's included:",
@@ -48,7 +48,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 		id: 'standard',
 		category: 'offline',
 		name: 'Standard Care Plan',
-		price: '$100',
+		price: '৳1000',
 		period: '/visit',
 		featured: true,
 		includesLabel: "What's included:",
@@ -64,7 +64,7 @@ export const FEE_PLANS: readonly FeePlan[] = [
 		id: 'comprehensive',
 		category: 'offline',
 		name: 'Comprehensive Care',
-		price: '$120',
+		price: '৳1200',
 		period: '/visit',
 		featured: false,
 		includesLabel: "What's included:",
@@ -84,7 +84,7 @@ export const ONLINE_FEE_PLANS: readonly FeePlan[] = [
 		id: 'online-basic',
 		category: 'online',
 		name: 'Online Basic Consultation',
-		price: '$50',
+		price: '৳600',
 		period: '/session',
 		featured: false,
 		includesLabel: "What's included:",
@@ -100,7 +100,7 @@ export const ONLINE_FEE_PLANS: readonly FeePlan[] = [
 		id: 'online-care',
 		category: 'online',
 		name: 'Online Care Plan',
-		price: '$80',
+		price: '৳800',
 		period: '/session',
 		featured: true,
 		includesLabel: "What's included:",
@@ -116,7 +116,7 @@ export const ONLINE_FEE_PLANS: readonly FeePlan[] = [
 		id: 'online-comprehensive',
 		category: 'online',
 		name: 'Online Comprehensive Care',
-		price: '$100',
+		price: '৳1000',
 		period: '/session',
 		featured: false,
 		includesLabel: "What's included:",
@@ -146,7 +146,7 @@ export const FEES_LAYOUT = {
 	headingId: 'fees-heading',
 } as const;
 
-/** Splits "$70" into the currency symbol and the amount so each can be styled on its own. */
+/** Splits "৳70" into the currency symbol and the amount so each can be styled on its own. */
 export function splitPrice(price: string): { currency: string; amount: string } {
 	const amountStart = price.search(/\d/);
 	if (amountStart < 0) return { currency: '', amount: price };

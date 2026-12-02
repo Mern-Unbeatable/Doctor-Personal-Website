@@ -45,7 +45,8 @@ describe('validateSchedule', () => {
 	test('closing time must be after opening time, and there must be room for one slot', () => {
 		expect(validateSchedule({ ...good, to: '09:00' })).toHaveProperty('to');
 		expect(validateSchedule({ ...good, to: '08:00' })).toHaveProperty('to');
-		expect(validateSchedule({ ...good, to: '09:15' })).toHaveProperty('to');
+		expect(validateSchedule({ ...good, to: '09:05' })).toHaveProperty('to');
+		expect(validateSchedule({ ...good, to: '09:10' })).not.toHaveProperty('to');
 	});
 
 	test('a time must be a real time', () => {

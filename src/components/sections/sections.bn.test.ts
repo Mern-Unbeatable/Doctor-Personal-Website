@@ -31,7 +31,7 @@ import ServicesIntro from './ServicesIntro.astro';
 import TreatmentApproach from './TreatmentApproach.astro';
 import WhyChooseMe from './WhyChooseMe.astro';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 /** The sections of every public page, rendered the way the Bangla website renders them. */
 const SECTIONS: [name: string, component: any][] = [

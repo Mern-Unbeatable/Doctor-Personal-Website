@@ -162,12 +162,12 @@ test.describe('Bangla', () => {
 		await page.locator('[data-login-trigger]:visible').first().click();
 		await expect(page).toHaveURL(/\/login\?lang=bn$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-		await expect(page.locator('main h1')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-login-use-email]')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-login-home]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('main h1')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-login-use-email]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-login-home]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await hydrated(page);
 		await page.locator('[data-phone-submit]').click();
-		await expect(page.locator('[data-phone-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-phone-error]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await page.locator('[data-phone-input]').fill(BD_NUMBER);
 		await page.locator('[data-phone-submit]').click();
 		await fillOtp(page, DEMO_OTP);

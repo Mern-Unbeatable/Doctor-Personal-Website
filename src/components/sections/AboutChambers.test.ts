@@ -11,7 +11,7 @@ beforeAll(async () => {
 	container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 });
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 describe('About page: where the doctor sees patients', () => {
 	test('has a heading and a card for every chamber with its name, address, days, hours and fee', async () => {

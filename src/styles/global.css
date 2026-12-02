@@ -166,6 +166,10 @@ html[lang='bn'] * {
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 		transition: rotate 0.2s ease;
 	}
+	/* A value the doctor fixed (like a compounder's chamber) is shown, not chosen: no arrow. */
+	select[data-locked]::picker-icon {
+		display: none;
+	}
 	select:open::picker-icon {
 		rotate: 180deg;
 	}

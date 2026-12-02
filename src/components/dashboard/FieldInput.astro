@@ -186,7 +186,7 @@ const itemClass = cards
 		) : field.type === 'select' ? (
 			<label class="flex flex-col gap-1.5">
 				<span class="text-sm font-medium text-ink">{label}</span>
-				<select data-input disabled={disabled} class={INPUT_CLASS}>
+				<select data-input data-locked={field.locked ? '' : undefined} disabled={disabled || field.locked} class={INPUT_CLASS}>
 					{field.options.map((option) => (
 						<option value={option.value} selected={option.value === asText(value)}>
 							{option.label}

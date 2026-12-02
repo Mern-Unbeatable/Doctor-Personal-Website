@@ -100,10 +100,10 @@ test.describe('Offline | Online package toggle', () => {
 
 	test('in Bangla the options and the package cards are Bangla', async ({ page }) => {
 		await openHome(page, '/bn');
-		await expect(tab(page, 'offline')).toHaveText(/[ঀ-৿]/);
-		await expect(tab(page, 'online')).toHaveText(/[ঀ-৿]/);
+		await expect(tab(page, 'offline')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(tab(page, 'online')).toHaveText(/[ঀ-৲৴-৿]/);
 		await tab(page, 'online').click();
-		await expect(panel(page, 'online').locator('h3').first()).toHaveText(/[ঀ-৿]/);
+		await expect(panel(page, 'online').locator('h3').first()).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 
@@ -129,8 +129,8 @@ test.describe('videos under the blog list', () => {
 
 	test('in Bangla the section heading and the play label are Bangla', async ({ page }) => {
 		await openHome(page, '/bn/blog');
-		await expect(page.locator('[data-blog-videos] h2')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-video-card]').first()).toHaveAttribute('aria-label', /[ঀ-৿]/);
+		await expect(page.locator('[data-blog-videos] h2')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-video-card]').first()).toHaveAttribute('aria-label', /[ঀ-৲৴-৿]/);
 	});
 });
 

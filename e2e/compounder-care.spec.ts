@@ -35,9 +35,9 @@ test.describe('the compounder menu', () => {
 		await compounderSignsIn(page);
 	});
 
-	test("the menu keeps the doctor's order (Patient Care, Messages, Notifications), and Compounders is never there", async ({ page }) => {
+	test("the menu keeps the doctor's order (Patient Care, Collections, Messages, Notifications), and Compounders is never there", async ({ page }) => {
 		const names = await sidebarNames(page);
-		expect(names.slice(names.indexOf('Patient Care'), names.indexOf('Patient Care') + 3)).toEqual(['Patient Care', 'Messages', 'Notifications']);
+		expect(names.slice(names.indexOf('Patient Care'), names.indexOf('Patient Care') + 4)).toEqual(['Patient Care', 'Collections', 'Messages', 'Notifications']);
 		expect(names).not.toContain('Compounders');
 	});
 

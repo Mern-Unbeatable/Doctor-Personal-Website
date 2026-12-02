@@ -6,7 +6,7 @@ import { WHY_CHOOSE_CAPTION, WHY_CHOOSE_FEATURES, WHY_CHOOSE_HEADING } from '../
 import { getAbout } from '../store/collections';
 import { aboutContent } from './page';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 describe('the About page content that the doctor can edit', () => {
 	test('English starts exactly as the page was written: nothing on the site changes', () => {

@@ -28,7 +28,7 @@ test.describe('payment logos', () => {
 		await expect(page.locator('[data-footer-payments] [data-payment-logos]')).toHaveAttribute('src', '/assets/payments/SSLCommerz-Payment.png');
 		await expect(page.locator('[data-payment-logos]')).toHaveAttribute('alt', /Visa.*bKash/);
 		await page.goto('/bn');
-		await expect(page.locator('[data-payment-logos]')).toHaveAttribute('alt', /[ঀ-৿]/);
+		await expect(page.locator('[data-payment-logos]')).toHaveAttribute('alt', /[ঀ-৲৴-৿]/);
 	});
 
 	test('"Pay With" and the picture sit on the right of the copyright line, on every page', async ({ page }) => {

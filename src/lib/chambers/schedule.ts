@@ -46,7 +46,7 @@ export function validateSchedule(schedule: WeeklySchedule): Record<string, strin
 	if (isTime(schedule.from) && isTime(schedule.to) && !errors.to) {
 		const open = toMinutes(schedule.to) - toMinutes(schedule.from);
 		if (open <= 0) errors.to = 'Closing time must be after opening time.';
-		else if (open < schedule.slotMinutes) errors.to = 'There is not enough time for even one appointment.';
+		else if (open < SLOT_MINUTES) errors.to = 'There is not enough time for even one appointment.';
 	}
 	return errors;
 }

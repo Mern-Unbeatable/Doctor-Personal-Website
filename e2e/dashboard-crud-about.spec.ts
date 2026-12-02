@@ -199,14 +199,14 @@ test.describe('the chamber cards are changed and uploaded from the dashboard', (
 		await signIn(page);
 		await page.goto('/dashboard/chambers/popular-clinic');
 		await page.locator('[data-field][data-key="address"] [data-input]').fill(`9 Dashboard Road ${MARK}`);
-		await page.locator('[data-field][data-key="offlineFee"] [data-input]').fill('$95');
+		await page.locator('[data-field][data-key="offlineFee"] [data-input]').fill('৳95');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 		await page.goto('/about');
 		const card = page.locator('[data-chamber-card="popular-clinic"]');
 		await card.scrollIntoViewIfNeeded();
 		await expect(card.locator('[data-chamber-address]')).toHaveText(`9 Dashboard Road ${MARK}`);
-		await expect(card.locator('[data-chamber-fee]')).toHaveText('$95');
+		await expect(card.locator('[data-chamber-fee]')).toHaveText('৳95');
 	});
 
 	test('the online card has its own title, second line and photo, edited on the About page', async ({ page }) => {

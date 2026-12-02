@@ -9,6 +9,9 @@ export type AppointmentRequest = {
 	date: string;
 	service: string;
 	message: string;
+	/** The chamber (or "online") and the appointment time the visitor picked, when the booking steps were used. */
+	chamber?: string;
+	time?: string;
 };
 
 export type AppointmentField = keyof AppointmentRequest;

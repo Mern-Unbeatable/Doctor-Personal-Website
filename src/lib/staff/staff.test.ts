@@ -13,9 +13,13 @@ import {
 } from './permissions';
 import {
 	COMPOUNDER_STORAGE_KEY,
+	DEFAULT_PERMISSIONS,
+	OFF_BY_DEFAULT,
+	PERMISSIONS_VERSION,
 	SAMPLE_COMPOUNDERS,
 	addCompounder,
 	loadCompounders,
+	parseCompounders,
 	saveCompounders,
 	setCompounderActive,
 	setCompounderPermissions,
@@ -232,5 +236,36 @@ describe('sample compounders and saving', () => {
 		const storage = memory();
 		saveCompounders(storage, []);
 		expect(loadCompounders(storage)).toEqual([]);
+	});
+});
+
+describe('areas added after a compounder was saved', () => {
+	const saved = (over: Record<string, unknown> = {}) => ({ id: 'old', name: 'Old', phone: '+8801700000001', email: '', active: true, createdAt: 0, ...over });
+
+	test('Patient Collections is given once to a compounder saved before it existed, with the other areas as the doctor left them', () => {
+		const [list] = parseCompounders([saved({ permissions: { appointments: ['view'], blog: ['view', 'create'] } })])!;
+		expect(list!.permissions).toEqual({ appointments: ['view'], blog: ['view', 'create'], collections: ['view', 'add'] });
+		expect(list!.permissionsVersion).toBe(PERMISSIONS_VERSION);
+	});
+
+	test('a compounder who already has the new version keeps exactly what the doctor ticked, also when Collections is unticked', () => {
+		const [list] = parseCompounders([saved({ permissionsVersion: PERMISSIONS_VERSION, permissions: { appointments: ['view'] } })])!;
+		expect(list!.permissions).toEqual({ appointments: ['view'] });
+	});
+
+	test('an area that starts closed is not opened for an older compounder, and a new compounder starts with Collections open', () => {
+		expect(OFF_BY_DEFAULT).toEqual(expect.arrayContaining(['finance', 'messages', 'settings']));
+		expect(OFF_BY_DEFAULT).not.toContain('collections');
+		expect(DEFAULT_PERMISSIONS.collections).toEqual(['view', 'add']);
+		const added = addCompounder([], { name: 'New One', countryCode: '+880', phone: '1711223344', email: '' }, 1);
+		expect(added.ok && added.value.permissions.collections).toEqual(['view', 'add']);
+		expect(added.ok && added.value.permissionsVersion).toBe(PERMISSIONS_VERSION);
+	});
+
+	test('the list that was migrated is saved with the new version, so unticking Collections afterwards sticks', () => {
+		const [migrated] = parseCompounders([saved({ permissions: { blog: ['view'] } })])!;
+		const unticked = setCompounderPermissions([migrated!], 'old', { blog: ['view'] });
+		const [again] = parseCompounders(JSON.parse(JSON.stringify(unticked)))!;
+		expect(again!.permissions).toEqual({ blog: ['view'] });
 	});
 });

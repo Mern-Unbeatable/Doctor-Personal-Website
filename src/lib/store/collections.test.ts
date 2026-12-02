@@ -55,15 +55,15 @@ describe('chambers and the online video consultation', () => {
 
 	test('in Bangla a chamber has its Bangla name and address and keeps its fee and hours', () => {
 		const [first] = getChambers('bn');
-		expect(first?.name).toMatch(/[ঀ-৿]/);
-		expect(first?.address).toMatch(/[ঀ-৿]/);
+		expect(first?.name).toMatch(/[ঀ-৲৴-৿]/);
+		expect(first?.address).toMatch(/[ঀ-৲৴-৿]/);
 		expect(first?.offlineFee).toBe(getChambers()[0]!.offlineFee);
 		expect(first?.schedule).toEqual(getChambers()[0]!.schedule);
 	});
 
 	test('the online consultation has a fee and hours of its own', () => {
 		const online = getOnlineConsultation();
-		expect(online.fee).toBe('$50');
+		expect(online.fee).toBe('৳50');
 		expect(online.schedule.days.length).toBeGreaterThan(0);
 		expect(online.schedule.from < online.schedule.to).toBe(true);
 	});
@@ -114,7 +114,7 @@ describe('Bangla', () => {
 			cases: getCaseStudies('bn'),
 		})) {
 			expect(list.length, name).toBeGreaterThan(0);
-			for (const item of list) expect(JSON.stringify(item).match(/[ঀ-৿]/), `${name}:${item.id}`).not.toBeNull();
+			for (const item of list) expect(JSON.stringify(item).match(/[ঀ-৲৴-৿]/), `${name}:${item.id}`).not.toBeNull();
 		}
 	});
 
@@ -128,7 +128,7 @@ describe('Bangla', () => {
 		const bangla = getServiceChoices('bn');
 		expect(bangla.map((c) => c.value)).toEqual(english.map((c) => c.value));
 		expect(english.every((c) => c.value === c.label)).toBe(true);
-		expect(bangla.every((c) => /[ঀ-৿]/.test(c.label))).toBe(true);
+		expect(bangla.every((c) => /[ঀ-৲৴-৿]/.test(c.label))).toBe(true);
 	});
 
 	test('the clinic opening hours are written out in Bangla, and the phone and email are not changed', () => {

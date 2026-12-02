@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { describeDays, describeOpening } from './format';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 describe('describeDays', () => {
 	test('a run of three or more days is written as a range', () => {

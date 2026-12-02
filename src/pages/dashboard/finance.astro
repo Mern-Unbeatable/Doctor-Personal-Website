@@ -2,19 +2,26 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
 import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte';
-import { ONLINE_SOURCE_NAME, sourcesFor } from '../../lib/finance/finance';
+import { ONLINE_SOURCE_NAME, paymentIncome, sourcesFor, type PaymentRecord } from '../../lib/finance/finance';
+import { CURRENCY_SIGN } from '../../lib/finance/charge';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { getChambers } from '../../lib/store/collections';
-import { editingEnabled, readIncome } from '../../lib/store/server';
+import { editingEnabled, readIncome, readPayments } from '../../lib/store/server';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
 const entries = await readIncome();
-const sources = sourcesFor(getChambers(), ONLINE_SOURCE_NAME, entries);
-const records = entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income }));
-/** The sign in front of the amounts, so they follow the currency the clinic already uses for its fees. */
-const currency = getChambers()[0]?.offlineFee.replace(/[\d\s.,]+$/, '') ?? '$';
+const collected = await readPayments();
+// A hospital that is no longer a chamber still keeps its name, so its money is never left out.
+const sources = sourcesFor(getChambers(), ONLINE_SOURCE_NAME, [...entries, ...collected.map((payment) => ({ source: payment.source, sourceName: payment.hospital }))]);
+const payments: PaymentRecord[] = collected.map(({ id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt }) => ({
+	id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt,
+}));
+// The charts and cards add up the income book and what is left of every collection (its net amount).
+const records = [...entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income })), ...payments.map(paymentIncome)];
+/** Every amount is in taka. */
+const currency = CURRENCY_SIGN;
 const user = Astro.locals.user;
 // A compounder sees Add income only when the doctor gave them adding in Finance.
 const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminApi(user.permissions, 'POST', '/api/admin/income'));
@@ -24,7 +31,7 @@ const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminAp
 	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div class="flex max-w-3xl flex-col gap-2">
 			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Finance</h1>
-			<p class="m-0 text-[0.95rem] text-muted">Income by day, week and month, for every chamber and for online visits. It is added up from the entries you make.</p>
+			<p class="m-0 text-[0.95rem] text-muted">Income by day, week and month, for every chamber and for online visits. It is added up from the entries you make and from what the compounders collect, after the hospital charge.</p>
 		</div>
 		<span class="flex flex-wrap items-center gap-3">
 			<a
@@ -48,5 +55,5 @@ const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminAp
 			}
 		</span>
 	</header>
-	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} />
+	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} payments={payments} />
 </DashboardLayout>

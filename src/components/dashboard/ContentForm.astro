@@ -38,6 +38,8 @@ interface Props {
 	visiblePart?: string;
 	/** A new record that can be written in Bangla too: its Bangla fields, shown by the Bangla tab and saved with the English. */
 	banglaFields?: readonly Field[];
+	/** A form for a payment: each hospital's charge rule, so the box under the fields shows the charge and the net amount as the amount is typed. */
+	chargeRules?: Record<string, { type: string; value: number; currency: string }>;
 }
 
 const {
@@ -55,6 +57,7 @@ const {
 	sections,
 	visiblePart,
 	banglaFields,
+	chargeRules,
 } = Astro.props;
 const banglaValues = banglaFields ? mergeHeld(banglaFields, emptyValue(banglaFields)) : {};
 
@@ -78,6 +81,7 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 	data-after-save={afterSave}
 	data-saved-message={savedMessage}
 	data-language={language}
+	data-charge-rules={chargeRules ? JSON.stringify(chargeRules) : undefined}
 	novalidate
 	class="flex flex-col gap-5"
 >
@@ -151,6 +155,18 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 					Write the Bangla version here. It is saved together with the English. Anything left empty in one language is filled from the other.
 				</p>
 				{banglaFields.map((field) => <FieldInput field={field} value={banglaValues[field.key]} disabled={disabled} />)}
+			</div>
+		) : null
+	}
+
+	{
+		chargeRules ? (
+			<div data-charge-preview aria-live="polite" class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-card-border/40 bg-surface px-5 py-4 font-body text-sm text-muted">
+				<span data-charge-empty>Enter the amount collected to see the hospital charge and the net amount.</span>
+				<span data-charge-line hidden class="flex flex-wrap items-center gap-x-6 gap-y-1 text-ink">
+					<span>Hospital charge: <strong data-charge-amount class="font-semibold">-</strong></span>
+					<span>Net amount: <strong data-charge-net class="font-semibold">-</strong></span>
+				</span>
 			</div>
 		) : null
 	}

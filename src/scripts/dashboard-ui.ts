@@ -4,6 +4,7 @@
  */
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
+import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
 
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 
@@ -795,8 +796,40 @@ function copySharedFields(form: HTMLFormElement, bangla: HTMLElement, toBangla: 
 	}
 }
 
+/** The hospital charge and the net amount, shown under a payment form as the hospital and the amount change. */
+function initChargePreview(form: HTMLFormElement): void {
+	const raw = form.dataset.chargeRules;
+	const box = form.querySelector<HTMLElement>('[data-charge-preview]');
+	if (!raw || !box) return;
+	const rules = JSON.parse(raw) as Record<string, { type: string; value: number; currency: string }>;
+	const source = form.querySelector<HTMLSelectElement>('[data-field][data-key="source"] [data-input]');
+	const amount = form.querySelector<HTMLInputElement>('[data-field][data-key="amount"] [data-input]');
+	if (!source || !amount) return;
+	const empty = box.querySelector<HTMLElement>('[data-charge-empty]')!;
+	const line = box.querySelector<HTMLElement>('[data-charge-line]')!;
+	const charge = box.querySelector<HTMLElement>('[data-charge-amount]')!;
+	const net = box.querySelector<HTMLElement>('[data-charge-net]')!;
+	const show = (value: number, sign: string) => `${sign}${value.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
+	const update = () => {
+		const collected = Number(amount.value);
+		const rule = rules[source.value];
+		const ready = Boolean(rule) && amount.value.trim() !== '' && Number.isFinite(collected) && collected > 0;
+		empty.hidden = ready;
+		line.hidden = !ready;
+		if (!ready || !rule) return;
+		const taken = chargeFor({ type: rule.type as ChargeType, value: rule.value }, collected);
+		charge.textContent = show(taken, rule.currency);
+		net.textContent = show(netOf(collected, taken), rule.currency);
+		net.dataset.negative = collected < taken ? 'true' : 'false';
+	};
+	form.addEventListener('input', update);
+	form.addEventListener('change', update);
+	update();
+}
+
 function initForm(form: HTMLFormElement): void {
 	initNested(form);
+	initChargePreview(form);
 	// A new record has its Bangla fields on the page too: the tabs switch between them, and one save adds both.
 	const englishPanel = form.querySelector<HTMLElement>(':scope > [data-en-panel]');
 	const banglaPanel = form.querySelector<HTMLElement>(':scope > [data-bn-panel]');

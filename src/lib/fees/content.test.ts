@@ -14,7 +14,7 @@ describe('splitPrice', () => {
 	test('every plan price can be split into a symbol and digits', () => {
 		for (const plan of FEE_PLANS) {
 			const { currency, amount } = splitPrice(plan.price);
-			expect(currency).toBe('$');
+			expect(currency).toBe('৳');
 			expect(amount).toMatch(/^\d+$/);
 		}
 	});
@@ -33,7 +33,7 @@ describe('fees content', () => {
 			'Standard Care Plan',
 			'Comprehensive Care',
 		]);
-		expect(FEE_PLANS.map((p) => p.price)).toEqual(['$70', '$100', '$120']);
+		expect(FEE_PLANS.map((p) => p.price)).toEqual(['৳800', '৳1000', '৳1200']);
 		expect(FEE_PLANS[1].featured).toBe(true);
 		for (const plan of FEE_PLANS) {
 			expect(plan.features).toHaveLength(4);

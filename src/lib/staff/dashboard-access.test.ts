@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { mayOpenDashboardPath, mayUseAdminApi } from './dashboard-access';
-import type { Permissions } from './permissions';
+import { ADMIN_CONFIGS } from '../dashboard/admin-config';
+import { DASHBOARD_NAV } from '../dashboard/content';
+import { PERMISSION_MODULES, type Permissions } from './permissions';
+
+/** Every action of every area ticked, as the doctor could tick them. */
+const FULL_ACCESS_PERMISSIONS = Object.fromEntries(PERMISSION_MODULES.map((module) => [module.id, module.actions])) as Permissions;
 
 const BLOGGER: Permissions = { blog: ['view', 'create', 'edit'], faq: ['view'], fees: ['view'] };
 
@@ -109,5 +114,48 @@ describe('what a compounder starts with', () => {
 		expect(mayUseAdminApi({ settings: ['view'] }, 'PUT', '/api/admin/clinic')).toBe(false);
 		expect(mayUseAdminApi({ settings: ['view', 'edit'] }, 'PUT', '/api/admin/clinic')).toBe(true);
 		expect(mayUseAdminApi({ settings: ['view', 'edit'] }, 'PUT', '/api/admin/compounders')).toBe(false);
+	});
+});
+
+describe('every part of the dashboard can be given to a compounder, and nothing is open without a tick', () => {
+	// A page every signed-in compounder may open, and the one page that is never handed out.
+	const OPEN = ['/dashboard', '/dashboard/restricted'];
+	const pages = DASHBOARD_NAV.map((item) => item.href).filter((href) => !OPEN.includes(href));
+
+	test('each menu page opens with the area ticked in full, and with nothing ticked it stays shut', () => {
+		for (const href of pages.filter((item) => item !== '/dashboard/compounders')) {
+			expect(mayOpenDashboardPath(FULL_ACCESS_PERMISSIONS, href), `${href} with everything ticked`).toBe(true);
+			expect(mayOpenDashboardPath({}, href), `${href} with nothing ticked`).toBe(false);
+		}
+		for (const href of OPEN) expect(mayOpenDashboardPath({}, href), href).toBe(true);
+	});
+
+	test('the Compounders page is the doctor\'s only: never given, even with every box ticked', () => {
+		expect(mayOpenDashboardPath(FULL_ACCESS_PERMISSIONS, '/dashboard/compounders')).toBe(false);
+		expect(mayUseAdminApi(FULL_ACCESS_PERMISSIONS, 'PUT', '/api/admin/compounders')).toBe(false);
+	});
+
+	test('every kind of record the dashboard keeps belongs to an area a compounder can be given', () => {
+		for (const config of ADMIN_CONFIGS) {
+			expect(mayUseAdminApi(FULL_ACCESS_PERMISSIONS, 'GET', `/api/admin/${config.name}`), `${config.name} (read)`).toBe(true);
+			expect(mayUseAdminApi({}, 'GET', `/api/admin/${config.name}`), `${config.name} with nothing ticked`).toBe(false);
+		}
+	});
+
+	test('Patient Collections: a compounder can see and add a collection, never change or delete one, and cannot open the doctor\'s other money pages', () => {
+		const given = { collections: ['view', 'add'] } as const;
+		expect(mayOpenDashboardPath(given, '/dashboard/payments')).toBe(true);
+		expect(mayUseAdminApi(given, 'GET', '/api/admin/payments')).toBe(true);
+		expect(mayUseAdminApi(given, 'POST', '/api/admin/payments')).toBe(true);
+		expect(mayUseAdminApi(given, 'PUT', '/api/admin/payments/pay-1')).toBe(false);
+		expect(mayUseAdminApi(given, 'DELETE', '/api/admin/payments/pay-1')).toBe(false);
+		expect(mayOpenDashboardPath(given, '/dashboard/finance')).toBe(false);
+		expect(mayUseAdminApi(given, 'POST', '/api/admin/income')).toBe(false);
+	});
+
+	test('every area on the Compounders page opens something, except the one that has no page of its own yet (Document Management)', () => {
+		const opensSomething = (id: string) => pages.some((href) => mayOpenDashboardPath({ [id]: ['view'] } as never, href)) || ADMIN_CONFIGS.some((config) => mayUseAdminApi({ [id]: ['view'] } as never, 'GET', `/api/admin/${config.name}`));
+		const idle = PERMISSION_MODULES.map((module) => module.id).filter((id) => !opensSomething(id));
+		expect(idle).toEqual(['documents']);
 	});
 });

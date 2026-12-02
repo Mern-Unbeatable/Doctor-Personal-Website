@@ -1,4 +1,4 @@
-import type { WeeklySchedule } from '../chambers/content';
+import { SLOT_MINUTES, type WeeklySchedule } from '../chambers/content';
 import type { Locale } from '../i18n/locale';
 
 /** How many days ahead a visitor can book, counting from tomorrow. */
@@ -16,11 +16,14 @@ const toMinutes = (time: string): number => {
 const toTime = (minutes: number): string =>
 	`${String(Math.floor(minutes / MINUTES_PER_HOUR)).padStart(2, '0')}:${String(minutes % MINUTES_PER_HOUR).padStart(2, '0')}`;
 
-/** The start times of the appointments in one day: every slot that fits before closing. */
+/**
+ * The start times of the appointments in one day: every 10 minutes (SLOT_MINUTES) from opening, as long as the
+ * appointment ends before closing. A schedule saved earlier with another length is read with the same 10 minutes.
+ */
 export function slotsFor(schedule: WeeklySchedule): string[] {
 	const end = toMinutes(schedule.to);
 	const slots: string[] = [];
-	for (let start = toMinutes(schedule.from); start + schedule.slotMinutes <= end; start += schedule.slotMinutes) {
+	for (let start = toMinutes(schedule.from); start + SLOT_MINUTES <= end; start += SLOT_MINUTES) {
 		slots.push(toTime(start));
 	}
 	return slots;

@@ -91,7 +91,7 @@ test.describe('who gets in', () => {
 
 	test('in Bangla the refusal is Bangla', async ({ page }) => {
 		await phoneSignIn(page, '01999999999', '/login?lang=bn');
-		await expect(page.locator('[data-otp-server-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-otp-server-error]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 
 	test('the sign-in request itself is checked: dashboard header, code and number', async ({ request }) => {

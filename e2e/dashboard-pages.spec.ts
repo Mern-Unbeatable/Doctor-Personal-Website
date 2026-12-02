@@ -208,8 +208,8 @@ test.describe('dashboard pages', () => {
 	test('the edit form lets you add, reorder and remove repeating sections', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/blog/new');
-		const add = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]');
-		const items = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]');
+		const add = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]');
+		const items = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]');
 		await add.click();
 		await add.click();
 		await expect(items).toHaveCount(2);

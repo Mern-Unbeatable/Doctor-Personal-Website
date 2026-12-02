@@ -30,7 +30,8 @@ describe('the compounder set in the server settings', () => {
 describe('reading a saved list of compounders', () => {
 	test('a good list comes back with missing details filled in and permissions cleaned', () => {
 		const list = parseCompounders([{ id: 'a', name: 'A', phone: '+8801700000000', active: true, permissions: { blog: ['view', 'fly'], nothing: ['view'] } }]);
-		expect(list).toEqual([{ id: 'a', name: 'A', phone: '+8801700000000', email: '', active: true, permissions: { blog: ['view'] }, createdAt: 0 }]);
+		// A list saved before Patient Collections existed is given it once, like a new compounder.
+		expect(list).toEqual([{ id: 'a', name: 'A', phone: '+8801700000000', email: '', active: true, permissions: { blog: ['view'], collections: ['view', 'add'] }, createdAt: 0, permissionsVersion: 2 }]);
 	});
 
 	test('anything that is not a list of compounders is refused', () => {

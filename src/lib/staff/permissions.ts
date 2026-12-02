@@ -24,6 +24,8 @@ export const PERMISSION_MODULES = [
 	{ id: 'documents', actions: ['view', 'add', 'delete', 'manage'] },
 	{ id: 'chambers', actions: ['view', 'add', 'edit', 'delete', 'manage'] },
 	{ id: 'reviews', actions: ['view', 'add', 'edit', 'delete', 'publish'] },
+	// The payments a compounder collects from patients, for the hospital the doctor gave them. A compounder can see and add, never change or delete.
+	{ id: 'collections', actions: ['view', 'add'] },
 	// Finance (the income book and its figures).
 	{ id: 'finance', actions: ['view', 'add', 'edit', 'delete'] },
 	// Messages with patients (reading and answering the chats).

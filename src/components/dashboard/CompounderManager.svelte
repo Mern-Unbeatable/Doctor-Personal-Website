@@ -16,15 +16,18 @@
 	interface Props {
 		/** The list the server has now. */
 		initial: Compounder[];
+		/** The hospitals (chambers) a compounder can be assigned to. */
+		hospitals?: readonly { id: string; label: string }[];
 	}
 
-	let { initial }: Props = $props();
+	let { initial, hospitals = [] }: Props = $props();
+	const hospitalName = (id: string | undefined) => hospitals.find((hospital) => hospital.id === id)?.label;
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-ink aria-invalid:ring-2 aria-invalid:ring-ink/20';
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature';
-	const EMPTY_INPUT: CompounderInput = { name: '', countryCode: DEFAULT_COUNTRY_CODE, phone: '', email: '' };
+	const EMPTY_INPUT: CompounderInput = { name: '', countryCode: DEFAULT_COUNTRY_CODE, phone: '', email: '', chamberId: '' };
 	const SAVED_NOTE_MS = 2500;
 
 	let list = $state<Compounder[]>(initial);
@@ -75,7 +78,7 @@
 	function startEdit(item: Compounder) {
 		const country = COUNTRY_CODES.find((code) => item.phone.startsWith(code.dial));
 		const dial = country?.dial ?? DEFAULT_COUNTRY_CODE;
-		editing = { id: item.id, input: { name: item.name, countryCode: dial, phone: item.phone.slice(dial.length), email: item.email } };
+		editing = { id: item.id, input: { name: item.name, countryCode: dial, phone: item.phone.slice(dial.length), email: item.email, chamberId: item.chamberId ?? '' } };
 		errors = {};
 	}
 
@@ -156,6 +159,16 @@
 					</div>
 					{#if errors.phone}<span data-compounder-error="phone" role="alert" class="text-sm font-medium text-ink">{errors.phone}</span>{/if}
 				</div>
+				<label class="flex flex-col gap-1.5 md:col-span-2">
+					<span class="font-body text-sm font-medium text-ink">Chamber</span>
+					<select name="chamberId" data-compounder-hospital bind:value={editing.input.chamberId} class={FIELD}>
+						<option value="">No chamber yet</option>
+						{#each hospitals as hospital (hospital.id)}
+							<option value={hospital.id}>{hospital.label}</option>
+						{/each}
+					</select>
+					<span class="font-body text-xs text-muted">The chamber (hospital) this compounder records patient payments for. They can record collections for it only, and its hospital charge is taken off automatically.</span>
+				</label>
 			</div>
 			<div class="flex flex-wrap gap-2">
 				<button type="submit" data-compounder-save class={PRIMARY}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
@@ -180,6 +193,7 @@
 					</div>
 					<span data-compounder-phone class="font-body text-sm text-ink">{item.phone}</span>
 					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {PERMISSION_MODULES.length} areas</span>
+					<span data-compounder-hospital-name class="font-body text-sm text-muted">Chamber: {hospitalName(item.chamberId) ?? 'none yet (cannot record collections)'}</span>
 				</div>
 				<div class="flex flex-wrap gap-2">
 					<button type="button" data-compounder-open onclick={() => openProfile(item)} aria-expanded={openId === item.id} class={BUTTON}>Permissions</button>

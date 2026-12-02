@@ -116,7 +116,7 @@ test.describe('compounders: list, add, edit', () => {
 		await expect(page.locator('[data-compounder-row]')).toHaveCount(2);
 		const row = page.locator('[data-compounder-row]', { hasText: 'Tania Akter' });
 		await expect(row).toContainText('+8801811223344');
-		await expect(row.locator('[data-compounder-access-count]')).toHaveText('11');
+		await expect(row.locator('[data-compounder-access-count]')).toHaveText('12');
 
 		await openCompounders(page);
 		await expect(page.locator('[data-compounder-row]', { hasText: 'Tania Akter' })).toHaveCount(1);
@@ -170,19 +170,19 @@ test.describe('compounders: permissions', () => {
 
 	test('each area is one tick, with no line of actions under it', async ({ page }) => {
 		await expect(page.locator('[data-compounder-profile] [data-permission]')).toHaveCount(0);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(14);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(15);
 	});
 
 	test('the compounder from the settings starts with every area ticked except Finance, Messages and Clinic Settings', async ({ page }) => {
 		rmSync(compounderFile, { force: true });
 		await openProfile(page);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(11);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(12);
 		for (const off of ['finance', 'messages', 'settings']) await expect(area(page, off), off).not.toBeChecked();
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('11');
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('12');
 	});
 
 	test('ticking everything gives every area in full', async ({ page }) => {
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(14);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(15);
 		await expect(page.locator('[data-permission-limited]')).toHaveCount(0);
 	});
 
@@ -208,7 +208,7 @@ test.describe('compounders: permissions', () => {
 		// A toast says so, with what the compounder can use now.
 		const toast = page.locator('[data-toast="success"]');
 		await expect(toast).toContainText('Permissions saved');
-		await expect(toast).toContainText('can now use 13 of 14 areas');
+		await expect(toast).toContainText('can now use 14 of 15 areas');
 		await toast.getByRole('button', { name: 'Dismiss' }).click();
 		await expect(toast).toHaveCount(0);
 		await openProfile(page);

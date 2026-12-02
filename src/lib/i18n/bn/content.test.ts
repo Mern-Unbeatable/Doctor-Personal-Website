@@ -25,7 +25,7 @@ import { aboutBn, educationBn, getInTouchBn, heroBn, siteBn, treatmentBn, whyCho
 import { bookBn, contactBn, expertiseBn as expertiseHeadingsBn, faqBn as faqHeadingsBn, feesBn as feesHeadingsBn, footerBn, notFoundBn, privacyBn, termsBn, reviewsBn as reviewsHeadingsBn, servicesBn as servicesHeadingsBn } from './pages';
 import { clinicBn, RECORD_TRANSLATIONS } from './records';
 
-const BANGLA = /[ঀ-৿]/;
+const BANGLA = /[ঀ-৲৴-৿]/;
 
 /** Every text in a value, with the path it sits at. */
 function texts(value: unknown, path = ''): { path: string; text: string }[] {

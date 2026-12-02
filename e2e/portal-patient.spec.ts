@@ -384,8 +384,8 @@ test.describe('toasts on the patient dashboard', () => {
 		await tab(page, 'documents').click();
 		await page.locator('[data-upload-input]').setInputFiles({ name: 'scan.png', mimeType: 'image/png', buffer: PNG });
 		await page.locator('[data-upload-submit]').click();
-		await expect(page.locator('[data-toast]')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-toast-close]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-toast]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-toast-close]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 
@@ -497,15 +497,15 @@ test.describe('Bangla', () => {
 		await signInAsPatient(page, '/login?lang=bn');
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৿]/);
-		for (const id of ['overview', 'documents', 'notifications', 'messages', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৿]/);
+		await expect(page.locator('[data-portal-title]')).toHaveText(/[ঀ-৲৴-৿]/);
+		for (const id of ['overview', 'documents', 'notifications', 'messages', 'profile']) await expect(tab(page, id)).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-patient-card="next"]')).toContainText(/[ঀ-৲৴-৿]/);
 		await tab(page, 'documents').click();
-		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-upload-submit]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await page.locator('[data-upload-submit]').click();
-		await expect(page.locator('[data-upload-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-upload-error]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await tab(page, 'messages').click();
-		await expect(page.locator('[data-call-start="video"]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-call-start="video"]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 
@@ -566,11 +566,11 @@ test.describe('profile', () => {
 	test('in Bangla the page is Bangla', async ({ page }) => {
 		await signInAsPatient(page, '/login?lang=bn');
 		await tab(page, 'profile').click();
-		await expect(page.locator('[data-profile-save]')).toHaveText(/[ঀ-৿]/);
-		await expect(page.locator('[data-profile-complete]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-profile-save]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-profile-complete]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await field(page, 'email').fill('bad');
 		await page.locator('[data-profile-save]').click();
-		await expect(page.locator('[data-profile-error]')).toHaveText(/[ঀ-৿]/);
+		await expect(page.locator('[data-profile-error]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 

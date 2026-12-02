@@ -2,6 +2,8 @@
 	import { Calendar, ChevronDown, Stethoscope } from '@lucide/svelte';
 	import ArrowUpRight from './ArrowUpRight.svelte';
 	import BookingFields from './BookingFields.svelte';
+	import { formatDateLabel, formatTimeLabel } from '../../lib/booking/availability';
+	import { BOOKING_TAKEN_EVENT, ONLINE_PLACE_ID } from '../../lib/booking/serial';
 	import { bookingProblems, describeBooking, type BookingProblems, type ConsultationType } from '../../lib/booking/selection';
 	import type { Chamber, WeeklySchedule } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
@@ -59,6 +61,8 @@
 	let dateFocused = $state(false);
 	let errors = $state<AppointmentErrors>({});
 	let sent = $state<'' | 'saved' | 'email'>('');
+	/** The serial number and time given to the visitor when the booking was saved. */
+	let given = $state<{ serial: number; date: string; time: string } | null>(null);
 	let sending = $state(false);
 	/** What the last send attempt found missing in the booking steps. */
 	let attempted = $state<BookingProblems>({});
@@ -73,7 +77,13 @@
 			date: String(data.get('date') ?? ''),
 			time: String(data.get('time') ?? ''),
 		};
-		return { problems: bookingProblems(selection, chambers), details: describeBooking(selection, chambers, onlineFee, phone), date: selection.date };
+		return {
+			problems: bookingProblems(selection, chambers),
+			details: describeBooking(selection, chambers, onlineFee, phone),
+			date: selection.date,
+			time: selection.time,
+			place: selection.type === 'online' ? ONLINE_PLACE_ID : selection.chamberId,
+		};
 	}
 
 	async function onsubmit(event: SubmitEvent) {
@@ -94,12 +104,15 @@
 		errors = validateAppointment(request, messages, !booking);
 		if (phone.problem) errors.phone = messages?.phoneInvalid ?? 'Please enter a valid phone number.';
 		sent = '';
+		given = null;
 		let readyToSend = Object.keys(errors).length === 0;
 		if (booking) {
 			const choices = readBooking(data, booking.chambers, booking.onlineFee, request.phone);
 			attempted = choices.problems;
 			readyToSend = readyToSend && Object.keys(choices.problems).length === 0;
 			request.date = choices.date;
+			request.chamber = choices.place;
+			request.time = choices.time;
 			request.message = [choices.details, request.message.trim()].filter(Boolean).join('\n\n');
 		}
 		if (!readyToSend) return;
@@ -117,10 +130,19 @@
 				body: JSON.stringify({ ...request, website: String(data.get('website') ?? '') }),
 			});
 			if (response.ok) {
+				const saved = (await response.json().catch(() => ({}))) as { serial?: number; date?: string; time?: string };
+				given = booking && typeof saved.serial === 'number' && saved.time && saved.date ? { serial: saved.serial, date: saved.date, time: saved.time } : null;
 				sent = 'saved';
 				form.reset();
 				attempted = {};
 				resetCount += 1;
+				return;
+			}
+			// The time was given to someone else first (or the day is full or closed): say so, show the day again, and stay on the form.
+			if (booking && response.status === 409) {
+				const refused = (await response.json().catch(() => ({}))) as { error?: string };
+				window.dispatchEvent(new CustomEvent(BOOKING_TAKEN_EVENT, { detail: refused.error ?? booking.text.serial.takenNow }));
+				given = null;
 				return;
 			}
 		} catch {
@@ -327,5 +349,13 @@
 		<p class="m-0 text-sm text-white" data-form-result={sent} aria-hidden="true">
 			{sent === 'saved' ? labels.savedNotice : labels.sentNotice}
 		</p>
+		{#if sent === 'saved' && given && booking}
+			<p data-booking-serial={given.serial} class="m-0 rounded-[0.625rem] bg-white/15 px-4 py-3 text-base font-medium text-white" role="status">
+				{booking.text.serial.saved
+					.replace('{serial}', new Intl.NumberFormat(booking.locale === 'bn' ? 'bn-BD' : 'en-US').format(given.serial))
+					.replace('{date}', formatDateLabel(given.date, booking.locale))
+					.replace('{time}', formatTimeLabel(given.time, booking.locale))}
+			</p>
+		{/if}
 	{/if}
 </form>

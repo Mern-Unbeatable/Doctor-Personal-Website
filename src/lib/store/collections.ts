@@ -56,6 +56,7 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('appointments', 'Appointments', 'private'),
 	info('patients', 'Patients', 'private'),
 	info('income', 'Income', 'private'),
+	info('payments', 'Patient collections', 'private'),
 ];
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,12 @@ export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
 export const getServices = (locale: Locale = DEFAULT_LOCALE): readonly ServicesPageCard[] => records('services', SEEDED.services, locale);
 export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
-export const getChambers = (locale: Locale = DEFAULT_LOCALE): readonly Chamber[] => records('chambers', SEEDED.chambers, locale);
+/**
+ * The chambers for the public website. The hospital charge is a private agreement between the doctor and the hospital:
+ * it is left out here, so it is never part of a page or of the data a page sends to the browser.
+ */
+export const getChambers = (locale: Locale = DEFAULT_LOCALE): readonly Chamber[] =>
+	records('chambers', SEEDED.chambers, locale).map(({ chargeType: _type, hospitalCharge: _charge, ...chamber }) => chamber);
 export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
 export const getReviews = (locale: Locale = DEFAULT_LOCALE): readonly PatientReview[] => records('reviews', SEEDED.reviews, locale);
 export const getFaqItems = (locale: Locale = DEFAULT_LOCALE): readonly FaqItem[] => records('faq', SEEDED.faq, locale);
@@ -226,6 +232,10 @@ export interface Appointment {
 	note: string;
 	source: 'website' | 'dashboard';
 	createdAt: string;
+	/** The chamber (or "online") the appointment is in. Set when a time was booked from the chamber's appointment times. */
+	chamberId?: string;
+	/** The serial number of the appointment on its day (1 for the first), worked out from its time. */
+	serial?: number;
 }
 
 /** How the patient is seen: in a chamber (offline) or by video (online). */
@@ -248,6 +258,35 @@ export interface IncomeEntry {
 	/** Money received that day. */
 	income: number;
 	note: string;
+}
+
+/**
+ * One payment a compounder collected from a patient. The hospital charge is taken off when it is saved: the rule is kept
+ * with the payment, so changing the hospital's charge later does not change an older payment.
+ */
+export interface PaymentEntry {
+	id: string;
+	/** YYYY-MM-DD, clinic time zone: the day the patient paid. */
+	date: string;
+	/** The chamber id of the hospital. */
+	source: string;
+	/** The hospital's name when the payment was saved. */
+	hospital: string;
+	patientName: string;
+	patientPhone: string;
+	/** What the patient paid. */
+	amount: number;
+	chargeType: 'none' | 'fixed' | 'percent';
+	chargeValue: number;
+	/** What the hospital takes. */
+	charge: number;
+	/** What is left after the charge. */
+	net: number;
+	/** "admin" when the doctor recorded it. */
+	compounderId: string;
+	compounderName: string;
+	note: string;
+	createdAt: number;
 }
 
 export interface Patient {

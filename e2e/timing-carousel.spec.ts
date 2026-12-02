@@ -22,7 +22,7 @@ for (const path of ['/about', '/book-appointment', '/bn/about', '/bn/book-appoin
 			await open(page, path);
 			await track(page).scrollIntoViewIfNeeded();
 			await expect(page.locator('[data-chamber-card]')).toHaveCount(3);
-			await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('$50');
+			await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳50');
 			for (const card of await page.locator('[data-chamber-card]').all()) {
 				await expect(card.locator('[data-chamber-days]')).not.toHaveText('');
 				await expect(card.locator('[data-chamber-hours]')).not.toHaveText('');
@@ -67,7 +67,7 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 		const select = page.locator('[data-booking-chamber]');
 		await expect(select).toHaveValue('city-care');
 		await expect(page.locator('[data-booking-location]')).toContainText('45 Mission Road');
-		await expect(page.locator('[data-booking-fee]')).toContainText('$80');
+		await expect(page.locator('[data-booking-fee]')).toContainText('৳80');
 		await expect(page.locator('[data-booking-type="offline"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(page.locator('[data-booking-date]')).toBeEnabled();
 	});
@@ -77,7 +77,7 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').click();
 		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
-		await expect(page.locator('[data-booking-fee]')).toContainText('$50');
+		await expect(page.locator('[data-booking-fee]')).toContainText('৳50');
 	});
 
 	test('a place can be changed again by another card', async ({ page }) => {

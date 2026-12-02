@@ -42,6 +42,8 @@ type Base = {
 	required?: boolean;
 	/** Kept and saved as it is, but not shown in the form (the picture descriptions). */
 	hidden?: boolean;
+	/** Shown but cannot be changed (a choice that was made for the person); its value is still saved. */
+	locked?: boolean;
 	/** In a Bangla form: the same value in both languages (a rating), saved on the record itself and shown in both tabs. */
 	shared?: boolean;
 	/** A number shown and typed in Bangla digits (৫) in the Bangla tab. */

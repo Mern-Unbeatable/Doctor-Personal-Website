@@ -156,7 +156,7 @@ describe('clinic settings', () => {
 		const result = await saveClinicSettings({ ...form, online: { ...form.online, fee: '$55' } });
 		expect(result.status).toBe(200);
 		const saved = await readFresh<{ online: { fee: string; days: number[]; from: string } }>('clinic');
-		expect(saved.online.fee).toBe('$55');
+		expect(saved.online.fee).toBe('৳55');
 		expect(saved.online.days.every((day) => Number.isInteger(day))).toBe(true);
 	});
 
@@ -176,7 +176,7 @@ describe('clinic settings', () => {
 const chamber = (overrides: Record<string, unknown> = {}) => ({
 	name: 'Lake Side Chamber',
 	address: '9 Lake Road, Fremont, CA',
-	offlineFee: '$90',
+	offlineFee: '৳90',
 	schedule: {
 		days: { sunday: false, monday: true, tuesday: false, wednesday: true, thursday: false, friday: false, saturday: false },
 		from: '10:00',
@@ -190,8 +190,8 @@ describe('chambers', () => {
 		const result = await createRecord('chambers', chamber());
 		expect(result.status).toBe(201);
 		const saved = (await listRecords('chambers')).at(-1)!;
-		expect(saved).toMatchObject({ name: 'Lake Side Chamber', offlineFee: '$90' });
-		expect(saved.schedule).toEqual({ days: [1, 3], from: '10:00', to: '16:00', slotMinutes: 30 });
+		expect(saved).toMatchObject({ name: 'Lake Side Chamber', offlineFee: '৳90' });
+		expect(saved.schedule).toEqual({ days: [1, 3], from: '10:00', to: '16:00', slotMinutes: 10 });
 	});
 
 	test('a chamber that is open on no day, or closes before it opens, is refused and nothing is written', async () => {
@@ -210,7 +210,7 @@ describe('chambers', () => {
 		const first = (await listRecords('chambers'))[0]!;
 		const form = { name: first.name, address: first.address, offlineFee: '$75', schedule: chamber().schedule };
 		expect((await updateRecord('chambers', first.id, form)).status).toBe(200);
-		expect((await listRecords('chambers'))[0]!.offlineFee).toBe('$75');
+		expect((await listRecords('chambers'))[0]!.offlineFee).toBe('৳75');
 	});
 });
 

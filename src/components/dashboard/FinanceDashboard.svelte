@@ -3,14 +3,18 @@
 	import {
 		bySource,
 		dailySeries,
+		filterPayments,
 		filterRecords,
 		monthlySeries,
+		paymentTotals,
+		paymentsByHospital,
 		periodRange,
 		summarize,
 		totalOf,
 		weeklySeries,
 		type IncomeRecord,
 		type IncomeSource,
+		type PaymentRecord,
 		type Period,
 		type SourceFilter,
 	} from '../../lib/finance/finance';
@@ -19,11 +23,13 @@
 		sources: readonly IncomeSource[];
 		/** Every income entry the doctor has made. */
 		records: readonly IncomeRecord[];
-		/** The currency sign shown before every amount, for example "$". */
+		/** The currency sign shown before every amount, for example "৳". */
 		currency: string;
+		/** The payments compounders recorded, with the hospital charge taken off. */
+		payments?: readonly PaymentRecord[];
 	}
 
-	let { sources, records, currency }: Props = $props();
+	let { sources, records, currency, payments = [] }: Props = $props();
 
 	const PERIODS: readonly { id: Period; label: string }[] = [
 		{ id: 'today', label: 'Today' },
@@ -52,6 +58,12 @@
 	const total = $derived(totalOf(visible.filter((record) => record.date >= range.from && record.date <= range.to)));
 	const periodText = $derived(range.from === range.to ? shortDate(range.from) : `${shortDate(range.from)} - ${shortDate(range.to)}`);
 
+	// What compounders collected, hospital by hospital, in the period chosen below.
+	const periodPayments = $derived(filterPayments(payments, chamber, range));
+	const collected = $derived(paymentTotals(periodPayments));
+	const hospitals = $derived(paymentsByHospital(payments, shownSources, range));
+	const longDate = (key: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
+
 	const cards = $derived([
 		{ id: 'today', label: "Today's income", value: summary.today },
 		{ id: 'week', label: 'Weekly income', value: summary.week },
@@ -72,7 +84,7 @@
 		</label>
 		{#if records.length === 0}
 			<p data-finance-empty-note class="m-0 rounded-full bg-mist px-4 py-1.5 font-body text-sm text-brand">
-				No income entered yet. Use Add income above and these figures fill in.
+				No income entered yet. Add income above, or a compounder's collections will fill these figures in.
 			</p>
 		{/if}
 	</div>
@@ -147,5 +159,76 @@
 				</tfoot>
 			</table>
 		</div>
+	</section>
+
+	<section data-finance-collections class="flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-5" aria-label="Patient collections">
+		<div class="flex flex-col gap-1">
+			<h2 class="m-0 font-display text-lg font-semibold text-ink">Patient collections</h2>
+			<p class="m-0 font-body text-sm text-muted">
+				What the compounders collected from patients, with the hospital charge taken off. {periodText}{chamber === 'all' ? '' : ', this chamber only'}.
+			</p>
+		</div>
+
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+			<div data-collections-card="collected" class="flex flex-col gap-1 rounded-2xl bg-feature p-4 text-surface">
+				<span class="font-body text-sm text-surface/85">Total collected</span>
+				<span data-collections-amount class="font-display text-2xl font-semibold leading-tight">{money(collected.collected)}</span>
+			</div>
+			<div data-collections-card="charge" class="flex flex-col gap-1 rounded-2xl bg-surface p-4 text-ink">
+				<span class="font-body text-sm text-muted">Hospital charges</span>
+				<span data-collections-amount class="font-display text-2xl font-semibold leading-tight">{money(collected.charge)}</span>
+			</div>
+			<div data-collections-card="net" class="flex flex-col gap-1 rounded-2xl bg-brand p-4 text-surface">
+				<span class="font-body text-sm text-surface/85">Net amount</span>
+				<span data-collections-amount class="font-display text-2xl font-semibold leading-tight">{money(collected.net)}</span>
+			</div>
+		</div>
+
+		{#if hospitals.length === 0}
+			<p data-collections-empty class="m-0 rounded-xl border border-dashed border-card-border/60 px-4 py-6 text-center font-body text-sm text-muted">
+				No collections in this period. When a compounder records a patient's payment it appears here at once, under its hospital.
+			</p>
+		{/if}
+
+		{#each hospitals as group (group.id)}
+			<div data-collections-hospital data-source={group.id} class="flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-3 xs:p-4">
+				<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+					<h3 data-collections-hospital-name class="m-0 font-display text-base font-semibold text-ink">{group.name}</h3>
+					<p data-collections-hospital-total class="m-0 font-body text-sm text-muted">
+						{numbers.format(group.count)} {group.count === 1 ? 'patient' : 'patients'} &middot; Collected <strong class="text-ink">{money(group.collected)}</strong> &middot; Charge <strong class="text-ink">{money(group.charge)}</strong> &middot; Net <strong class="text-ink">{money(group.net)}</strong>
+					</p>
+				</div>
+				<!-- A table from 640px up; on a phone every collection is a card with its three amounts side by side. -->
+				<div class="min-w-0 sm:overflow-x-auto">
+					<table class="block w-full border-collapse text-left font-body text-sm text-ink sm:table sm:min-w-160">
+						<thead class="sr-only sm:not-sr-only sm:table-header-group">
+							<tr class="text-xs uppercase tracking-wider text-muted">
+								<th scope="col" class="px-3 py-2 font-medium">Date</th>
+								<th scope="col" class="px-3 py-2 font-medium">Patient</th>
+								<th scope="col" class="px-3 py-2 font-medium">Recorded by</th>
+								<th scope="col" class="px-3 py-2 text-right font-medium">Collected</th>
+								<th scope="col" class="px-3 py-2 text-right font-medium">Charge</th>
+								<th scope="col" class="px-3 py-2 text-right font-medium">Net</th>
+							</tr>
+						</thead>
+						<tbody class="block sm:table-row-group">
+							{#each group.rows as row (row.id)}
+								<tr data-collection-row class="grid grid-cols-3 gap-x-2 gap-y-2 border-t border-line/60 py-3 sm:table-row sm:py-0">
+									<td class="order-2 col-span-3 text-xs text-muted sm:table-cell sm:px-3 sm:py-3 sm:text-sm sm:whitespace-nowrap sm:text-ink sm:order-none">{longDate(row.date)}<span data-collection-by-short class="sm:hidden"> &middot; {row.compounderName}</span></td>
+									<th scope="row" class="order-1 col-span-3 flex min-w-0 flex-col font-medium sm:table-cell sm:px-3 sm:py-3">
+										<span data-collection-patient class="block wrap-break-word">{row.patientName}</span>
+										{#if row.patientPhone}<span class="block text-xs font-normal text-muted">{row.patientPhone}</span>{/if}
+									</th>
+									<td data-collection-by class="hidden px-3 py-3 text-muted sm:table-cell">{row.compounderName}</td>
+									<td data-collection-amount class="order-3 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Collected</span>{money(row.amount)}</td>
+									<td data-collection-charge class="order-4 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Charge</span>{money(row.charge)}</td>
+									<td data-collection-net class="order-5 flex flex-col font-medium sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Net</span>{money(row.net)}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		{/each}
 	</section>
 </div>

@@ -5,13 +5,13 @@ import { isDashboardRequest, json, jsonError, readJson } from '../../../../lib/s
 
 export const prerender = false;
 
-export const PUT: APIRoute = async ({ request, params }) => {
+export const PUT: APIRoute = async ({ request, params, locals }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
 	const body = await readJson(request);
 	if (body === undefined) return jsonError(400, 'Invalid data.');
 	// ?lang=bn saves the Bangla version of the record (anything unknown is refused by the API).
 	const language = (new URL(request.url).searchParams.get('lang') ?? 'en') as Locale;
-	return json(await updateRecord(params.collection ?? '', params.id ?? '', body, language));
+	return json(await updateRecord(params.collection ?? '', params.id ?? '', body, language, locals.user));
 };
 
 /** { "move": "up" | "down" }: put the record one place up or down. */

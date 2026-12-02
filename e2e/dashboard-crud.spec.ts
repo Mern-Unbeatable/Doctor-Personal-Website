@@ -248,7 +248,7 @@ test.describe('booking form to dashboard', () => {
 		const note = await page.locator('[data-field][data-key="note"] [data-input]').inputValue();
 		expect(note).toContain('Consultation: Offline');
 		expect(note).toContain('Chamber: Popular Clinic');
-		expect(note).toContain('Fee: $70');
+		expect(note).toContain('Fee: ৳70');
 		expect(note).toContain('Phone: +880 1712345678');
 		expect(note).toContain('Persistent cough');
 		await page.locator('[data-field][data-key="status"] [data-input]').selectOption('confirmed');
@@ -374,7 +374,7 @@ test.describe('packages: dashboard to the home page', () => {
 		await page.goto('/dashboard/fees/new');
 		await page.fill('[data-field][data-key="name"] [data-input]', planName);
 		await page.selectOption('[data-field][data-key="category"] [data-input]', 'online');
-		await page.fill('[data-field][data-key="price"] [data-input]', '$65');
+		await page.fill('[data-field][data-key="price"] [data-input]', '৳65');
 		await page.fill('[data-field][data-key="description"] [data-input]', 'A short video visit');
 		await page.fill('[data-field][data-key="duration"] [data-input]', '20 minutes');
 		await page.locator('[data-field][data-key="features"] [data-line]').first().fill('Video call with the doctor');
@@ -441,15 +441,15 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await page.locator('[data-record-row]', { hasText: 'Popular Clinic' }).locator('[data-edit]').click();
 		const fee = page.locator('[data-field][data-key="offlineFee"] [data-input]');
 		const original = await fee.inputValue();
-		await fee.fill('$99');
+		await fee.fill('৳99');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 
 		await page.goto('/about');
-		await expect(page.locator('[data-chamber-card="popular-clinic"] [data-chamber-fee]')).toHaveText('$99');
+		await expect(page.locator('[data-chamber-card="popular-clinic"] [data-chamber-fee]')).toHaveText('৳99');
 		const form = await openBookingForm(page);
 		await form.locator('[data-booking-chamber]').selectOption('popular-clinic');
-		await expect(form.locator('[data-booking-fee]')).toContainText('$99');
+		await expect(form.locator('[data-booking-fee]')).toContainText('৳99');
 
 		await page.goto('/dashboard/chambers');
 		await page.locator('[data-record-row]', { hasText: 'Popular Clinic' }).locator('[data-edit]').click();
@@ -493,15 +493,15 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await page.goto('/dashboard/settings?section=all');
 		const fee = page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]');
 		const original = await fee.inputValue();
-		await fee.fill('$61');
+		await fee.fill('৳61');
 		await page.click('[data-save]');
 		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
 
 		await page.goto('/about');
-		await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('$61');
+		await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳61');
 		const form = await openBookingForm(page);
 		await form.locator('[data-booking-type="online"]').click();
-		await expect(form.locator('[data-booking-fee]')).toContainText('$61');
+		await expect(form.locator('[data-booking-fee]')).toContainText('৳61');
 
 		await page.goto('/dashboard/settings?section=all');
 		await page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]').fill(original);

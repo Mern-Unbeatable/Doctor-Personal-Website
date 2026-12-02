@@ -1,12 +1,15 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
 import type { AboutPage } from '../about/page';
-import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig } from '../dashboard/admin-config';
+import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig, type AdminContext } from '../dashboard/admin-config';
 import { cleanValue as cleanSchemaValue, mergeHeld, mergeShared, splitShared, type Field } from '../dashboard/schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
 import type { Chamber } from '../chambers/content';
+import { ONLINE_PLACE_ID, dayBooking, isOpenOn, serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
+import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../finance/charge';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
-import type { Appointment, ClinicSettings } from './collections';
+import { readCompounders } from '../staff/server-store';
+import { onlineOf, type Appointment, type ClinicSettings } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
 /** The logic behind the dashboard's save and delete buttons. Pure functions of (collection, data). */
@@ -24,26 +27,81 @@ const fail = (status: number, error: string, extra: Record<string, unknown> = {}
 
 const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or CONTENT_EDITING=off).';
 
-/** Other collections a record is connected to (the income entries are kept per chamber). */
-async function relatedFor(name: string) {
-	return name === 'income' ? { sources: (await contextFor()).sources } : undefined;
+/** The places a time can be booked in: every chamber and the online clinic, with their opening hours. */
+export async function bookablePlaces(): Promise<BookablePlace[]> {
+	const chambers = await readFresh<Chamber[]>('chambers');
+	const { fee: _fee, ...online } = onlineOf(await readFresh<ClinicSettings>('clinic'));
+	return [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name, schedule: chamber.schedule })), { id: ONLINE_PLACE_ID, name: ONLINE_SOURCE_NAME, schedule: online }];
+}
+
+/** The times already given on a day in a place: every appointment with a time there, also a cancelled one (its time is not given again). */
+const timesTaken = (items: readonly Appointment[], placeId: string, date: string): string[] =>
+	items.filter((item) => item.chamberId === placeId && item.date === date && item.time).map((item) => item.time);
+
+/**
+ * What the booking page needs to show a day: which times are taken and whether the day is full. It names nobody:
+ * only the times, so it is safe to give to any visitor.
+ */
+export async function slotAvailability(placeId: string, date: string): Promise<ApiResult> {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'Choose a valid date.');
+	const place = (await bookablePlaces()).find((item) => item.id === placeId);
+	if (!place) return fail(404, 'Unknown chamber.');
+	const items = await readFresh<Appointment[]>('appointments');
+	const state = dayBooking(place.schedule, timesTaken(items, place.id, date));
+	return ok({ open: isOpenOn(place.schedule, date), total: state.total, taken: state.taken, full: state.full });
+}
+
+/** Who is saving: the doctor, or a compounder (found by the phone number they signed in with). */
+export interface Actor {
+	role: 'admin' | 'compounder';
+	name: string;
+	phone?: string;
+}
+
+/** The person saving, as the records name them, with the hospital a compounder was given. Undefined: a compounder that is no longer on the list. */
+async function whoIs(actor?: Actor): Promise<{ id: string; name: string; chamberId?: string } | undefined> {
+	if (!actor || actor.role === 'admin') return { id: 'admin', name: actor?.name || 'Doctor' };
+	const me = (await readCompounders()).find((item) => item.phone === actor.phone && item.active);
+	return me ? { id: me.id, name: me.name, ...(me.chamberId ? { chamberId: me.chamberId } : {}) } : undefined;
+}
+
+/** Other collections a record is connected to (the income entries are kept per chamber; a collection needs the hospitals and who records it). */
+async function relatedFor(name: string, actor?: Actor) {
+	if (name === 'income') return { sources: (await contextFor()).sources };
+	if (name === 'appointments') return { places: await bookablePlaces() };
+	if (name === 'payments') {
+		const context = await contextFor(actor);
+		const me = await whoIs(actor);
+		return { hospitals: context.hospitals, ...(me ? { recordedBy: { id: me.id, name: me.name } } : {}) };
+	}
+	return undefined;
 }
 
 /** The cleaned form values with the problems of its single fields and of the config's own checks. */
-function checkedForm(config: AdminConfig, ctx: Awaited<ReturnType<typeof contextFor>>, body: unknown) {
+function checkedForm(config: AdminConfig, ctx: AdminContext, body: unknown) {
 	const { value, errors } = cleanValue(config.fields(ctx), body);
-	return { value, errors: { ...errors, ...(Object.keys(errors).length === 0 ? config.validate?.(value) : {}) } };
+	return { value, errors: { ...errors, ...(Object.keys(errors).length === 0 ? config.validate?.(value, ctx) : {}) } };
 }
 
-async function contextFor() {
+/**
+ * What the forms need besides the record: the services, the places income is kept for, and the hospitals a payment can be
+ * recorded for. The doctor has every hospital; a compounder only the one the doctor assigned.
+ */
+export async function contextFor(actor?: Actor): Promise<AdminContext> {
 	const services = await readFresh<{ title: string }[]>('services');
 	const chambers = await readFresh<Chamber[]>('chambers');
+	const everyHospital: HospitalInfo[] = chambers.map((chamber) => ({ id: chamber.id, name: hospitalNameOf(chamber), currency: CURRENCY_SIGN, rule: ruleOf(chamber) }));
+	const me = await whoIs(actor);
 	return {
 		services: services.map((service) => service.title),
 		// Income is kept for every chamber and for the online clinic.
 		sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
+		hospitals: me?.id === 'admin' ? everyHospital : everyHospital.filter((hospital) => hospital.id === me?.chamberId),
+		places: await bookablePlaces(),
 	};
 }
+
+const NO_HOSPITAL = 'The doctor has not given you a chamber yet. Ask the doctor to choose your chamber on the Compounders page.';
 
 type Item = { id: string };
 
@@ -59,16 +117,23 @@ function withConfig(name: string): AdminConfig | ApiResult {
 
 const isResult = (value: AdminConfig | ApiResult): value is ApiResult => 'status' in value;
 
-export async function createRecord(name: string, body: unknown): Promise<ApiResult> {
+export async function createRecord(name: string, body: unknown, actor?: Actor): Promise<ApiResult> {
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const config = withConfig(name);
 	if (isResult(config)) return config;
-	const { value, errors } = checkedForm(config, await contextFor(), body);
+	const ctx = await contextFor(actor);
+	// A compounder records collections for their own hospital only: without one nothing can be saved, and any other
+	// hospital in the request is refused because it is not among the choices.
+	if (name === 'payments' && (ctx.hospitals ?? []).length === 0) return fail(403, NO_HOSPITAL);
+	const { value, errors } = checkedForm(config, ctx, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 
 	return withCollection(name, async () => {
 		const items = await readFresh<Item[]>(name);
-		const created = config.fromForm(value, undefined, items, await relatedFor(name));
+		const related = await relatedFor(name, actor);
+		const clash = config.check?.(value, undefined, items, related) ?? {};
+		if (Object.keys(clash).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors: clash });
+		const created = config.fromForm(value, undefined, items, related);
 		let next = config.newestFirst ? [created, ...items] : [...items, created];
 		if (config.afterSave) next = config.afterSave(next, created);
 		await writeCollection(name, next);
@@ -102,20 +167,23 @@ export async function moveRecord(name: string, id: string, direction: string): P
 }
 
 /** `language` "bn" saves the Bangla version of the record; the default saves the English record itself. */
-export async function updateRecord(name: string, id: string, body: unknown, language: Locale = 'en'): Promise<ApiResult> {
+export async function updateRecord(name: string, id: string, body: unknown, language: Locale = 'en', actor?: Actor): Promise<ApiResult> {
 	if (!isLocale(language)) return fail(400, 'Unknown language.');
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const config = withConfig(name);
 	if (isResult(config)) return config;
 	if (language === 'bn') return saveBangla(name, id, config, body);
-	const { value, errors } = checkedForm(config, await contextFor(), body);
+	const { value, errors } = checkedForm(config, await contextFor(actor), body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 
 	return withCollection(name, async () => {
 		const items = await readFresh<Item[]>(name);
 		const existing = items.find((item) => item.id === id);
 		if (!existing) return fail(404, 'That record no longer exists.');
-		const updated = config.fromForm(value, existing, items, await relatedFor(name));
+		const related = await relatedFor(name, actor);
+		const clash = config.check?.(value, existing, items, related) ?? {};
+		if (Object.keys(clash).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors: clash });
+		const updated = config.fromForm(value, existing, items, related);
 		// The Bangla version is not part of the English form, so it must survive an English edit.
 		if ('bn' in existing) (updated as Item & { bn?: unknown }).bn = (existing as Item & { bn?: unknown }).bn;
 		let next = items.map((item) => (item.id === id ? updated : item));
@@ -212,6 +280,8 @@ export async function saveAboutPage(body: unknown, language: Locale = 'en'): Pro
 
 /** A booking request from the public form. Saved as a pending appointment for the doctor to confirm. */
 export async function createWebsiteAppointment(request: AppointmentRequest & { website?: string }): Promise<ApiResult> {
+	const chamberId = typeof request.chamber === 'string' ? request.chamber : '';
+	const time = typeof request.time === 'string' ? request.time : '';
 	// Honeypot: real visitors never see this field. Pretend success so bots learn nothing.
 	if (request.website && request.website.trim() !== '') return ok();
 	if (!editingEnabled()) return fail(503, 'The server cannot store requests; use email instead.');
@@ -221,24 +291,36 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 	if (!errors.service && !services.includes(request.service)) errors.service = 'Please choose a service from the list.';
 	if (request.date && !/^\d{4}-\d{2}-\d{2}$/.test(request.date)) errors.date = 'Please choose a valid date.';
 	if (request.name.length > 120 || request.message.length > 2000) errors.message = 'That message is too long.';
+	// A visitor who picked a time (the booking steps) is given that time and its serial number, or told why not.
+	const place = time ? (await bookablePlaces()).find((item) => item.id === chamberId) : undefined;
+	if (time && !place) errors.chamber = 'Please choose a chamber.';
+	if (time && !request.date) errors.date = 'Please choose a date.';
 	if (Object.keys(errors).length > 0) return fail(422, 'Please check your details.', { errors });
 
 	return withCollection('appointments', async () => {
 		const items = await readFresh<Appointment[]>('appointments');
+		// Checked and saved inside the same lock, so two visitors can never be given the same time.
+		const problem = place ? slotProblem(place.schedule, request.date, time, timesTaken(items, place.id, request.date)) : undefined;
+		if (place && problem) {
+			const text = slotProblemText(problem, place, time);
+			return fail(409, text, { code: problem, errors: { time: text } });
+		}
+		const serial = place ? serialOf(place.schedule, time) : 0;
 		const appointment: Appointment = {
 			id: `apt-${Math.random().toString(36).slice(2, 10)}`,
 			patient: request.name.trim(),
 			service: request.service,
 			date: request.date || '',
-			time: '',
+			time: place ? time : '',
 			status: 'pending',
 			phone: typeof request.phone === 'string' ? request.phone.trim() : '',
 			email: request.email.trim(),
 			note: request.message.trim(),
 			source: 'website',
 			createdAt: new Date().toISOString(),
+			...(place ? { chamberId: place.id, serial } : {}),
 		};
 		await writeCollection('appointments', [appointment, ...items]);
-		return ok({ id: appointment.id }, 201);
+		return ok({ id: appointment.id, ...(place ? { serial, time, date: request.date, place: place.name } : {}) }, 201);
 	});
 }

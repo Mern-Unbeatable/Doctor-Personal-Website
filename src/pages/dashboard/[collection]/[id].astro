@@ -7,12 +7,13 @@ import Panel from '../../../components/dashboard/Panel.astro';
 import { blankForm, getAdminConfig } from '../../../lib/dashboard/admin-config';
 import { shapeTranslation, withEditableRows, withSharedValues } from '../../../lib/dashboard/schema';
 import { localePath } from '../../../lib/i18n/locale';
-import { listRecords } from '../../../lib/store/admin-api';
+import { contextFor, listRecords } from '../../../lib/store/admin-api';
+import { CURRENCY_SIGN } from '../../../lib/finance/charge';
+import { readCompounders } from '../../../lib/staff/server-store';
 import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
-import type { Chamber } from '../../../lib/chambers/content';
-import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../../../lib/finance/finance';
 import { SITE_BRAND } from '../../../lib/site/nav';
+import type { PaymentEntry } from '../../../lib/store/collections';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 
 export const prerender = false;
@@ -21,7 +22,12 @@ const config = getAdminConfig(Astro.params.collection ?? '');
 const id = Astro.params.id ?? '';
 const isNew = id === 'new';
 
-const items = config ? await listRecords(config.name) : [];
+let items = config ? await listRecords(config.name) : [];
+// A compounder sees only the collections they recorded themselves.
+if (config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
+	const me = (await readCompounders()).find((compounder) => compounder.phone === Astro.locals.user?.phone);
+	items = items.filter((entry) => entry.compounderId === me?.id);
+}
 const item = isNew ? undefined : items.find((entry) => entry.id === id);
 const found = Boolean(config && (isNew || item));
 if (!found) Astro.response.status = 404;
@@ -33,12 +39,14 @@ const allow = (method: string, withId: boolean) =>
 	user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, `/api/admin/${Astro.params.collection}${withId ? '/record' : ''}`);
 const canEdit = serverEditing && allow(isNew ? 'POST' : 'PUT', !isNew);
 const canDelete = serverEditing && allow('DELETE', true);
-const services = (await readFresh<{ title: string }[]>('services')).map((service) => service.title);
-const chambers = await readFresh<Chamber[]>('chambers');
-const ctx = {
-	services,
-	sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
-};
+// The hospitals a collection can be recorded for: every one for the doctor, the assigned one for a compounder.
+const ctx = await contextFor(user);
+const hospitals = ctx.hospitals ?? [];
+const noHospital = config?.name === 'payments' && hospitals.length === 0;
+const chargeRules =
+	config?.name === 'payments'
+		? Object.fromEntries(hospitals.map((hospital) => [hospital.id, { type: hospital.rule.type, value: hospital.rule.value, currency: hospital.currency }]))
+		: undefined;
 
 // A record with a Bangla version is edited in two tabs: English (the record) and Bangla (its translation).
 const hasBangla = Boolean(config?.bn) && !isNew;
@@ -59,6 +67,9 @@ const recordName = !config || isNew || !item ? '' : (config.columns.find((c) => 
 const englishPath = config && item ? config.publicPath?.(item) : undefined;
 const publicPath = englishPath && language === 'bn' ? localePath(englishPath, 'bn') : englishPath;
 const heading = isNew ? `New ${config?.singular}` : `Edit ${config?.singular}`;
+// Under the form for a new collection: the latest collections, newest first, so the compounder sees what is already recorded.
+const recent = config?.name === 'payments' && isNew ? [...(items as unknown as PaymentEntry[])].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 10) : [];
+const taka = (value: number) => `${CURRENCY_SIGN}${value.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 ---
 
@@ -139,6 +150,12 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					) : null
 				}
 
+				{noHospital ? (
+					<p data-no-hospital-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+						The doctor has not given you a chamber yet, so you cannot record a collection. Ask the doctor to choose your chamber on the Compounders page.
+					</p>
+				) : null}
+
 				<ContentForm
 					fields={fields}
 					values={values}
@@ -161,8 +178,33 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					submitLabel={language === 'bn' ? 'Save Bangla version' : isNew ? `Add ${config.singular}` : 'Save changes'}
 					cancelHref={listHref}
 					banglaFields={isNew && config.bn ? withEditableRows(config.bn.fields) : undefined}
-					disabled={!canEdit}
+					chargeRules={chargeRules}
+					disabled={!canEdit || noHospital}
 				/>
+
+				{config.name === 'payments' && isNew ? (
+					<section data-recent-collections aria-labelledby="recent-collections-title" class="mt-8 rounded-3xl bg-surface p-5 xs:p-6 md:p-8">
+						<h2 id="recent-collections-title" class="m-0 font-display text-xl font-semibold text-ink">Recent collections</h2>
+						{recent.length === 0 ? (
+							<p data-recent-empty class="mt-3 mb-0 text-sm text-muted">Nothing recorded yet. The collections you add appear here.</p>
+						) : (
+							<ul class="m-0 mt-4 grid list-none gap-3 p-0">
+								{recent.map((entry) => (
+									<li data-recent-collection={entry.id} class="grid gap-x-4 gap-y-1 rounded-2xl bg-mist/50 px-4 py-3 text-sm min-[640px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto_auto] min-[640px]:items-center">
+										<span class="min-w-0">
+											<span class="block truncate font-medium text-ink">{entry.patientName}</span>
+											<span class="block truncate text-muted">{entry.date} · {entry.hospital}</span>
+										</span>
+										<span class="hidden truncate text-muted min-[640px]:block">{entry.compounderName}</span>
+										<span data-recent-amount class="text-ink"><span class="text-muted min-[640px]:hidden">Collected </span>{taka(entry.amount)}</span>
+										<span data-recent-charge class="text-ink"><span class="text-muted min-[640px]:hidden">Hospital charge </span>{taka(entry.charge)}</span>
+										<span data-recent-net class="font-medium text-ink"><span class="font-normal text-muted min-[640px]:hidden">Net </span>{taka(entry.net)}</span>
+									</li>
+								))}
+							</ul>
+						)}
+					</section>
+				) : null}
 			</>
 		)
 	}

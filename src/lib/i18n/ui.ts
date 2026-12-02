@@ -23,6 +23,18 @@ export interface BookingText {
 	periods: { morning: string; afternoon: string; evening: string };
 	/** The date and time window, and the button that opens it. */
 	pick: { title: string; placeholder: string; confirm: string; close: string; onlineNote: string };
+	/** Serial numbers: each time of the day has one, and a time goes to one patient only. */
+	serial: {
+		label: string;
+		booked: string;
+		checking: string;
+		/** The day has no free time left. */
+		dayFull: string;
+		/** Someone else was given the time while the visitor was filling the form. */
+		takenNow: string;
+		/** After the booking is saved: {serial}, {date} and {time} are filled in. */
+		saved: string;
+	};
 }
 
 export interface HomeSectionsText {
@@ -249,6 +261,14 @@ export const UI_EN: Ui = {
 		errors: { chamber: 'Please choose a chamber.', date: 'Please choose a date.', time: 'Please choose a time.' },
 		periods: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
 		pick: { title: 'Choose date & time', placeholder: 'Choose date & time', confirm: 'Confirm', close: 'Close', onlineNote: 'Video call, from anywhere' },
+		serial: {
+			label: 'Serial',
+			booked: 'Booked',
+			checking: 'Checking the free times...',
+			dayFull: 'All the serial numbers for this day are taken. Please contact the compounder or the doctor, or choose another date.',
+			takenNow: 'That time was just booked by someone else. Please choose another time.',
+			saved: 'Your serial number is {serial}: {date} at {time}.',
+		},
 	},
 	chambersSection: { address: 'Address', days: 'Days', hours: 'Hours', fee: 'Fee', online: 'Online video consultation', onlineHint: 'From home, by video call', onlineTag: 'Online', inPerson: 'In person', how: 'How', choose: 'Book here', book: 'Book an Appointment', empty: 'The chambers will be listed here soon.' },
 	footerLabel: 'Site',
@@ -428,6 +448,14 @@ export const UI_BN: Ui = {
 		errors: { chamber: 'অনুগ্রহ করে একটি চেম্বার বেছে নিন।', date: 'অনুগ্রহ করে একটি তারিখ বেছে নিন।', time: 'অনুগ্রহ করে একটি সময় বেছে নিন।' },
 		periods: { morning: 'সকাল', afternoon: 'দুপুর ও বিকেল', evening: 'সন্ধ্যা' },
 		pick: { title: 'তারিখ ও সময় বেছে নিন', placeholder: 'তারিখ ও সময় বেছে নিন', confirm: 'নিশ্চিত করুন', close: 'বন্ধ করুন', onlineNote: 'ভিডিও কল, যেকোনো জায়গা থেকে' },
+		serial: {
+			label: 'সিরিয়াল',
+			booked: 'বুক হয়েছে',
+			checking: 'ফাঁকা সময় দেখা হচ্ছে...',
+			dayFull: 'এই দিনের সব সিরিয়াল নেওয়া হয়ে গেছে। অনুগ্রহ করে কম্পাউন্ডার বা ডাক্তারের সঙ্গে যোগাযোগ করুন, অথবা অন্য তারিখ বেছে নিন।',
+			takenNow: 'এই সময়টি এইমাত্র অন্য একজন নিয়ে নিয়েছেন। অনুগ্রহ করে অন্য সময় বেছে নিন।',
+			saved: 'আপনার সিরিয়াল নম্বর {serial}: {date}, {time}।',
+		},
 	},
 	chambersSection: { address: 'ঠিকানা', days: 'দিন', hours: 'সময়', fee: 'ফি', online: 'অনলাইন ভিডিও পরামর্শ', onlineHint: 'ঘরে বসে, ভিডিও কলে', onlineTag: 'অনলাইন', inPerson: 'সরাসরি', how: 'কীভাবে', choose: 'এখানে সময় নিন', book: 'অ্যাপয়েন্টমেন্ট নিন', empty: 'চেম্বারের তালিকা শিগগিরই এখানে থাকবে।' },
 	footerLabel: 'সাইট',

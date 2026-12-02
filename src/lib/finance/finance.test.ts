@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
 	bySource,
+	filterPayments,
+	NO_PAYMENTS,
+	paymentIncome,
+	paymentsByHospital,
+	paymentTotals,
 	dailySeries,
 	filterRecords,
 	monthlySeries,
@@ -14,6 +19,7 @@ import {
 	weeklySeries,
 	type IncomeRecord,
 	type IncomeSource,
+	type PaymentRecord,
 } from './finance';
 
 const SOURCES: IncomeSource[] = [
@@ -146,5 +152,58 @@ describe('reporting period and the table by source', () => {
 		const records = [record('2026-11-12', 'online', 1, 50), record('2026-10-12', 'online', 4, 200)];
 		const rows = bySource(records, SOURCES, periodRange('month', TODAY));
 		expect(rows.find((r) => r.id === 'online')).toMatchObject({ consultations: 1, income: 50 });
+	});
+});
+
+describe('patient collections', () => {
+	const row = (over: Partial<PaymentRecord>): PaymentRecord => ({
+		id: 'p1',
+		date: '2026-12-02',
+		source: 'popular-clinic',
+		hospital: 'Popular Clinic',
+		patientName: 'Stacy Mitchell',
+		patientPhone: '',
+		amount: 1000,
+		charge: 200,
+		net: 800,
+		compounderName: 'Nadia',
+		note: '',
+		createdAt: 1,
+		...over,
+	});
+	const rows = [
+		row({ id: 'a', amount: 1000, charge: 200, net: 800, createdAt: 1 }),
+		row({ id: 'b', amount: 500, charge: 100, net: 400, createdAt: 2 }),
+		row({ id: 'c', source: 'city', hospital: 'City Hospital', date: '2026-12-01', amount: 300, charge: 0, net: 300 }),
+		row({ id: 'd', source: 'popular-clinic', date: '2026-11-01', amount: 100, charge: 10, net: 90 }),
+	];
+	const sources = [
+		{ id: 'popular-clinic', name: 'Popular Clinic' },
+		{ id: 'city', name: 'City Hospital' },
+		{ id: 'empty', name: 'Nothing here' },
+	];
+
+	test('collected, hospital charges and net are added up to the cent', () => {
+		expect(paymentTotals(rows)).toEqual({ count: 4, collected: 1900, charge: 310, net: 1590 });
+		expect(paymentTotals([row({ amount: 0.3, charge: 0.1, net: 0.2 }), row({ amount: 0.6, charge: 0.2, net: 0.4 })])).toEqual({ count: 2, collected: 0.9, charge: 0.3, net: 0.6 });
+		expect(paymentTotals([])).toEqual(NO_PAYMENTS);
+	});
+
+	test('a hospital and a period pick out the payments', () => {
+		expect(filterPayments(rows, 'popular-clinic').map((item) => item.id)).toEqual(['a', 'b', 'd']);
+		expect(filterPayments(rows, 'all', { from: '2026-12-01', to: '2026-12-31' }).map((item) => item.id)).toEqual(['a', 'b', 'c']);
+		expect(filterPayments(rows, 'city', { from: '2026-12-02', to: '2026-12-02' })).toEqual([]);
+	});
+
+	test('the payments are grouped hospital by hospital with their own totals, newest first, and a hospital with none is left out', () => {
+		const groups = paymentsByHospital(rows, sources, { from: '2026-12-01', to: '2026-12-31' });
+		expect(groups.map((group) => group.id)).toEqual(['popular-clinic', 'city']);
+		expect(groups[0]).toMatchObject({ name: 'Popular Clinic', count: 2, collected: 1500, charge: 300, net: 1200 });
+		expect(groups[0]!.rows.map((item) => item.id)).toEqual(['b', 'a']);
+		expect(groups[1]).toMatchObject({ name: 'City Hospital', count: 1, collected: 300, charge: 0, net: 300 });
+	});
+
+	test('a payment counts as one patient and its net amount in the income charts', () => {
+		expect(paymentIncome(rows[0]!)).toEqual({ date: '2026-12-02', source: 'popular-clinic', consultations: 1, income: 800 });
 	});
 });

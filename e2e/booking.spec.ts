@@ -41,7 +41,7 @@ test.describe('consultation type', () => {
 		await form.locator('[data-booking-type="online"]').click();
 		await expect(form.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(form.locator('[data-booking-chamber]')).toBeHidden();
-		await expect(form.locator('[data-booking-fee]')).toContainText('$50');
+		await expect(form.locator('[data-booking-fee]')).toContainText('৳50');
 		await expect(form.locator('[data-booking-open]')).toBeEnabled();
 		await expect(form.locator('[data-booking-online-note]')).toBeVisible();
 		await openPicker(form);
@@ -122,13 +122,13 @@ test.describe('chamber, location, fee, dates and slots', () => {
 
 	test('in Bangla the parts of the day and the window words are Bangla', async ({ page }) => {
 		const form = await openBooking(page, '/bn/book-appointment');
-		await expect(form.locator('[data-booking-chosen]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-chosen]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
 		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
-		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"] > span`)).toHaveText(/[ঀ-৿]/);
-		await expect(form.locator('[data-booking-confirm]')).toHaveText(/[ঀ-৿]/);
-		await expect(form.locator('[data-booking-dialog] h3')).toHaveText(/[ঀ-৿]/);
+		for (const period of ['morning', 'afternoon', 'evening']) await expect(form.locator(`[data-booking-period="${period}"] > span`)).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(form.locator('[data-booking-confirm]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(form.locator('[data-booking-dialog] h3')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 
 	test('a date shows its time slots; a slot can be chosen and changed', async ({ page }) => {
@@ -275,21 +275,21 @@ test.describe('missing choices', () => {
 test.describe('Bangla', () => {
 	test('labels, dates, times and errors are Bangla; the fee keeps its sign', async ({ page }) => {
 		const form = await openBooking(page, '/bn/book-appointment');
-		await expect(form.locator('[data-booking-type="offline"]')).toHaveText(/[ঀ-৿]/);
-		await expect(form.locator('[data-booking-type="online"]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-type="offline"]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(form.locator('[data-booking-type="online"]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('button[type=submit]').click();
-		await expect(form.locator('[data-booking-error="chamber"]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-error="chamber"]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
 		// the date and time are still missing, and the line under the fields says so in Bangla
-		await expect(form.locator('[data-booking-error="date"]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-error="date"]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await expect(form.locator('[data-booking-fee]')).toContainText(POPULAR!.offlineFee);
 		await openPicker(form);
-		await expect(form.locator('[data-booking-date] option').nth(1)).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-date] option').nth(1)).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
-		await expect(form.locator('[data-booking-slot]').first()).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-slot]').first()).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('[data-booking-slot]').first().click();
 		await form.locator('[data-booking-confirm]').click();
-		await expect(form.locator('[data-booking-location]')).toHaveText(/[ঀ-৿]/);
+		await expect(form.locator('[data-booking-location]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
 });
 

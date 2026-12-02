@@ -81,5 +81,5 @@ test('in Bangla the carousel shows the Bangla names of the services', async ({ p
 	await page.goto('/bn');
 	const titles = await carouselTitles(page);
 	expect(titles.length).toBeGreaterThanOrEqual(5);
-	for (const title of titles) expect(title).toMatch(/[ঀ-৿]/);
+	for (const title of titles) expect(title).toMatch(/[ঀ-৲৴-৿]/);
 });

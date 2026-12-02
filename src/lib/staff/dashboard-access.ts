@@ -26,6 +26,8 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	chambers: ['chambers'],
 	reviews: ['reviews'],
 	faq: ['faq'],
+	// The payments a compounder records from patients.
+	payments: ['collections'],
 	// The Finance page and the income book behind it.
 	finance: ['finance'],
 	income: ['finance'],
