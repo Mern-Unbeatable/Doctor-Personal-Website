@@ -67,8 +67,8 @@ test.describe('blog: create, edit, delete', () => {
 		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Good sleep protects your heart and your mood.');
 
 		// Add one text section with the "Add section" button.
-		await page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
-		const section = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
+		await page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
+		const section = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
 		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
 		await fillRich(section.locator('[data-field][data-key="body"]'), 'Seven hours a night keeps blood pressure steady.');
 

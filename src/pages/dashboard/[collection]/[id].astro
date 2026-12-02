@@ -5,7 +5,7 @@ import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
 import LanguageTabs from '../../../components/dashboard/LanguageTabs.astro';
 import Panel from '../../../components/dashboard/Panel.astro';
 import { blankForm, getAdminConfig } from '../../../lib/dashboard/admin-config';
-import { shapeTranslation, withSharedValues } from '../../../lib/dashboard/schema';
+import { shapeTranslation, withEditableRows, withSharedValues } from '../../../lib/dashboard/schema';
 import { localePath } from '../../../lib/i18n/locale';
 import { listRecords } from '../../../lib/store/admin-api';
 import { readFresh } from '../../../lib/store/server';
@@ -160,7 +160,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					}
 					submitLabel={language === 'bn' ? 'Save Bangla version' : isNew ? `Add ${config.singular}` : 'Save changes'}
 					cancelHref={listHref}
-					banglaFields={isNew && config.bn ? config.bn.fields : undefined}
+					banglaFields={isNew && config.bn ? withEditableRows(config.bn.fields) : undefined}
 					disabled={!canEdit}
 				/>
 			</>

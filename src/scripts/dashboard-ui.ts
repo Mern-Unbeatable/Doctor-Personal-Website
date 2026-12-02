@@ -410,6 +410,23 @@ function initImageField(wrapper: HTMLElement): void {
 	}
 }
 
+/** A new empty row at the end of a list (from the list's template). */
+function appendRow(wrapper: HTMLElement): HTMLElement {
+	const template = wrapper.querySelector<HTMLTemplateElement>(':scope > template')!;
+	const fragment = template.content.cloneNode(true) as DocumentFragment;
+	const item = fragment.firstElementChild as HTMLElement;
+	wrapper.querySelector(':scope > [data-items]')!.append(fragment);
+	initNested(item);
+	renumber(wrapper);
+	return item;
+}
+
+/** Tells the form that the person added, removed or moved a row, so the other language's list can do the same. */
+const announceRow = (wrapper: HTMLElement, detail: { op: 'add' | 'remove' | 'move'; index?: number; to?: number }) =>
+	wrapper.dispatchEvent(new CustomEvent('rowop', { bubbles: true, detail }));
+
+const indexOfRow = (item: Element) => [...(item.parentElement?.children ?? [])].indexOf(item);
+
 function initRepeater(wrapper: HTMLElement): void {
 	renumber(wrapper);
 	wrapper.addEventListener('click', (event) => {
@@ -420,13 +437,9 @@ function initRepeater(wrapper: HTMLElement): void {
 
 		const addButton = target.closest<HTMLElement>('[data-add]');
 		if (addButton && addButton.parentElement === wrapper) {
-			const template = wrapper.querySelector<HTMLTemplateElement>(':scope > template')!;
-			const fragment = template.content.cloneNode(true) as DocumentFragment;
-			const item = fragment.firstElementChild as HTMLElement;
-			wrapper.querySelector(':scope > [data-items]')!.append(fragment);
-			initNested(item);
-			renumber(wrapper);
+			const item = appendRow(wrapper);
 			item.querySelector<HTMLElement>('[data-input]:not([hidden])')?.focus();
+			announceRow(wrapper, { op: 'add' });
 			return;
 		}
 
@@ -442,16 +455,22 @@ function initRepeater(wrapper: HTMLElement): void {
 				confirmLabel: 'Yes, remove',
 			}).then((confirmed) => {
 				if (!confirmed || !item.isConnected) return;
+				const index = indexOfRow(item);
 				item.remove();
 				renumber(wrapper);
 				wrapper.dispatchEvent(new Event('input', { bubbles: true }));
+				announceRow(wrapper, { op: 'remove', index });
 			});
 		} else if (target.closest('[data-move="up"]')) {
+			const index = indexOfRow(item);
 			item.previousElementSibling?.before(item);
 			renumber(wrapper);
+			announceRow(wrapper, { op: 'move', index, to: index - 1 });
 		} else if (target.closest('[data-move="down"]')) {
+			const index = indexOfRow(item);
 			item.nextElementSibling?.after(item);
 			renumber(wrapper);
+			announceRow(wrapper, { op: 'move', index, to: index + 1 });
 		}
 	});
 }
@@ -782,6 +801,28 @@ function initForm(form: HTMLFormElement): void {
 	const englishPanel = form.querySelector<HTMLElement>(':scope > [data-en-panel]');
 	const banglaPanel = form.querySelector<HTMLElement>(':scope > [data-bn-panel]');
 	const localTabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-language-tab][data-local-tab]')];
+	// The lists of a new record (sections, cards) are one list in two languages: a row added, removed or moved in one tab
+	// is added, removed or moved in the other, so the rows always belong together.
+	if (englishPanel && banglaPanel) {
+		form.addEventListener('rowop', (event) => {
+			const source = event.target as HTMLElement;
+			if (!source.matches('[data-repeater]') || source.closest('[data-item]')) return; // rows inside a row are not paired
+			const key = source.closest<HTMLElement>('[data-field]')?.dataset.key;
+			const fromBangla = banglaPanel.contains(source);
+			// The English fields are the form's own; the Bangla panel is a scope of its own.
+			const counterpart = fieldsIn(fromBangla ? form : banglaPanel).find((field) => field.dataset.type === 'repeater' && field.dataset.key === key);
+			if (!counterpart) return;
+			const list = repeaterOf(counterpart);
+			const { op, index = 0, to = 0 } = (event as CustomEvent<{ op: 'add' | 'remove' | 'move'; index?: number; to?: number }>).detail;
+			const rows = [...list.querySelectorAll<HTMLElement>(':scope > [data-items] > [data-item]')];
+			if (op === 'add') appendRow(list);
+			else if (op === 'remove') rows[index]?.remove();
+			else if (rows[index] && rows[to]) (to < index ? rows[to]!.before(rows[index]!) : rows[to]!.after(rows[index]!));
+			renumber(list);
+			dirty = true;
+		});
+	}
+	let dirty = false;
 	let shown = 'en';
 	const showLanguage = (code: string) => {
 		if (!englishPanel || !banglaPanel || code === shown) return;
@@ -806,7 +847,6 @@ function initForm(form: HTMLFormElement): void {
 			showLanguage(tab.dataset.languageTab ?? 'en');
 		}),
 	);
-	let dirty = false;
 	form.addEventListener('input', () => (dirty = true));
 	window.addEventListener('beforeunload', (event) => {
 		if (dirty) event.preventDefault();

@@ -385,6 +385,14 @@ export function withSharedValues(fields: readonly Field[], values: Values, form:
  * The values to show in a translation form: what is already saved in `saved`, and empty everywhere else.
  * A repeating section always has one row per row of the English text (`reference`), so rows line up.
  */
+/**
+ * The Bangla form of a NEW record: its lists (sections, cards) can be added to, removed from and reordered like the
+ * English ones, and the two tabs keep their rows together. (A saved record's Bangla tab follows the English rows.)
+ */
+export function withEditableRows(fields: readonly Field[]): Field[] {
+	return fields.map((field) => (field.type === 'repeater' && field.fixed ? { ...field, fixed: false } : field));
+}
+
 export function shapeTranslation(fields: readonly Field[], saved: unknown, reference: unknown): Values {
 	const bn = objectOf(saved);
 	const en = objectOf(reference);

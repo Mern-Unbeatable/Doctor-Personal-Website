@@ -375,8 +375,8 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 			el.dispatchEvent(new Event('input', { bubbles: true }));
 		});
 		await fillRich(staff.locator('[data-field][data-key="intro"]'), 'Keep warm and keep taking your medicine.');
-		await staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
-		const section = staff.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
+		await staff.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
+		const section = staff.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
 		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
 		await fillRich(section.locator('[data-field][data-key="body"]'), 'Cold weather raises blood pressure.');
 		await staff.click('[data-save]');

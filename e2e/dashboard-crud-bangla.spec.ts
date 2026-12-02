@@ -181,7 +181,9 @@ test.describe('Bangla tab', () => {
 		await page.locator('[data-language-tab="bn"]').click();
 		const sections = page.locator('[data-bn-panel] [data-field][data-key="sections"] [data-item]');
 		await expect(sections).toHaveCount(2);
-		await expect(page.locator('[data-bn-panel] [data-remove], [data-bn-panel] [data-add]')).toHaveCount(0);
+		// On a new record the Bangla list has its own Add and Remove buttons: the two tabs keep their rows together.
+		await expect(page.locator('[data-bn-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]')).toHaveCount(1);
+		await expect(sections.first().locator('[data-remove]').first()).toBeVisible();
 		// A missing picture or date is on the English side: the form switches back to it.
 		await page.click('[data-save]');
 		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
@@ -196,6 +198,73 @@ test.describe('Bangla tab', () => {
 		// They are in the English tab, once.
 		await page.goto('/dashboard/fees/basic');
 		for (const key of ['price', 'category', 'featured', 'active']) await expect(page.locator(`[data-field][data-key="${key}"]`).first(), key).toBeVisible();
+	});
+
+	test('on a new record a section can be added, removed and moved from either tab, and the other tab follows', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/case-studies/new');
+		const english = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater]');
+		const bangla = page.locator('[data-bn-panel] [data-field][data-key="sections"] > [data-repeater]');
+		const rows = (list: typeof english) => list.locator(':scope > [data-items] > [data-item]');
+		const heading = (list: typeof english, index: number) => rows(list).nth(index).locator('[data-field][data-key="heading"] [data-input]').first();
+
+		// "+ Add section" is in both tabs.
+		await expect(english.locator(':scope > [data-add]')).toBeVisible();
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(bangla.locator(':scope > [data-add]')).toBeVisible();
+		await expect(bangla.locator(':scope > [data-add]')).toContainText('Add section');
+
+		// Add from the Bangla tab: the English tab gets the same row.
+		await bangla.locator(':scope > [data-add]').click();
+		await bangla.locator(':scope > [data-add]').click();
+		await expect(rows(bangla)).toHaveCount(2);
+		await heading(bangla, 0).fill('প্রথম');
+		await heading(bangla, 1).fill('দ্বিতীয়');
+		await page.locator('[data-language-tab="en"]').click();
+		await expect(rows(english)).toHaveCount(2);
+		await heading(english, 0).fill('First');
+		await heading(english, 1).fill('Second');
+
+		// Add from the English tab: the Bangla tab gets the same row.
+		await english.locator(':scope > [data-add]').click();
+		await expect(rows(english)).toHaveCount(3);
+		await heading(english, 2).fill('Third');
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(rows(bangla)).toHaveCount(3);
+
+		// Move the second row down in the Bangla tab: English changes too.
+		await rows(bangla).nth(1).locator('[data-move="down"]').click();
+		await expect(heading(bangla, 1)).toHaveValue('');
+		await expect(heading(bangla, 2)).toHaveValue('দ্বিতীয়');
+		await page.locator('[data-language-tab="en"]').click();
+		await expect(heading(english, 1)).toHaveValue('Third');
+		await expect(heading(english, 2)).toHaveValue('Second');
+
+		// Remove the first row in the English tab: the same row goes in the Bangla tab (not the last one).
+		await rows(english).nth(0).locator('[data-remove]').click();
+		await page.locator('[data-confirm-dialog] [data-confirm-yes]').click();
+		await expect(rows(english)).toHaveCount(2);
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(rows(bangla)).toHaveCount(2);
+		await expect(heading(bangla, 1)).toHaveValue('দ্বিতীয়');
+		await expect(heading(bangla, 0)).toHaveValue('');
+
+		// And from the Bangla tab: the English row at the same place goes.
+		await rows(bangla).nth(1).locator('[data-remove]').click();
+		await page.locator('[data-confirm-dialog] [data-confirm-yes]').click();
+		await expect(rows(bangla)).toHaveCount(1);
+		await page.locator('[data-language-tab="en"]').click();
+		await expect(rows(english)).toHaveCount(1);
+		await expect(heading(english, 0)).toHaveValue('Third');
+	});
+
+	test('the Bangla tab of a saved record follows the English rows and says where to add one', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/case-studies');
+		const first = await page.locator('[data-record-row] a[href^="/dashboard/case-studies/"]').first().getAttribute('href');
+		await page.goto(`${first}?lang=bn`);
+		await expect(page.locator('[data-rows-note]').first()).toContainText('English tab');
+		await expect(page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]')).toHaveCount(0);
 	});
 
 	test('a new video asks for the YouTube link and the picture once, in the English tab: the Bangla tab has only the title', async ({ page }) => {

@@ -69,8 +69,8 @@ test.describe('which editor each form gets', () => {
 		await expect(field(page, 'intro').getByText('Upload picture')).toBeVisible();
 		await expect(field(page, 'intro').getByRole('textbox')).toHaveCount(1); // only the editor itself
 		// The blog's image + list sections keep their plain inputs.
-		await page.locator('[data-field][data-key="splitSections"] > [data-repeater] > [data-add]').click();
-		const split = page.locator('[data-field][data-key="splitSections"] [data-item]').first();
+		await page.locator('[data-en-panel] [data-field][data-key="splitSections"] > [data-repeater] > [data-add]').click();
+		const split = page.locator('[data-en-panel] [data-field][data-key="splitSections"] [data-item]').first();
 		await expect(split.locator('[data-field][data-key="lead"] input[data-input]')).toBeVisible();
 		await expect(split.locator('.rich-editor')).toHaveCount(0);
 	});

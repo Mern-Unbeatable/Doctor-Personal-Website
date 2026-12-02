@@ -306,6 +306,11 @@ const itemClass = cards
 		) : field.type === 'repeater' ? (
 			<div data-repeater data-item-label={field.itemLabel} class="@container flex flex-col gap-3">
 				<span class="text-sm font-semibold text-ink">{label}</span>
+				{field.fixed ? (
+					<p data-rows-note class="m-0 -mt-1 text-xs text-muted">
+						The rows follow the English tab. To add, remove or reorder one, use the English tab.
+					</p>
+				) : null}
 				<div data-items class={itemsClass}>
 					{asList(value).map((item, rowIndex) => (
 						<div data-item data-scope class={itemClass}>
