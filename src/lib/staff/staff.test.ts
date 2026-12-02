@@ -253,12 +253,12 @@ describe('areas added after a compounder was saved', () => {
 		expect(list!.permissions).toEqual({ appointments: ['view'] });
 	});
 
-	test('an area that starts closed is not opened for an older compounder, and a new compounder starts with Collections open', () => {
+	test('an area that starts closed is not opened for an older compounder, and a new compounder starts with every area closed', () => {
 		expect(OFF_BY_DEFAULT).toEqual(expect.arrayContaining(['finance', 'messages', 'settings']));
 		expect(OFF_BY_DEFAULT).not.toContain('collections');
 		expect(DEFAULT_PERMISSIONS.collections).toEqual(['view', 'add']);
 		const added = addCompounder([], { name: 'New One', countryCode: '+880', phone: '1711223344', email: '' }, 1);
-		expect(added.ok && added.value.permissions.collections).toEqual(['view', 'add']);
+		expect(added.ok && added.value.permissions).toEqual({});
 		expect(added.ok && added.value.permissionsVersion).toBe(PERMISSIONS_VERSION);
 	});
 

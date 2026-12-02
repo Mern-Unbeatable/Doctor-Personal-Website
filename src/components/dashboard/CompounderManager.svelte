@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE } from '../../lib/auth-ui/phone';
-	import { MODULE_LABELS } from '../../lib/staff/labels';
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
+	import { fade, fly } from 'svelte/transition';
+	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
 	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
 		addCompounder,
 		setCompounderActive,
 		setCompounderPermissions,
+		FULL_ACCESS_PERMISSIONS,
 		updateCompounder,
 		type Compounder,
 		type CompounderErrors,
@@ -29,6 +31,9 @@
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature';
 	const EMPTY_INPUT: CompounderInput = { name: '', countryCode: DEFAULT_COUNTRY_CODE, phone: '', email: '', chamberId: '' };
 	const SAVED_NOTE_MS = 2500;
+	/** A switch drawn on the checkbox itself, so the label, the keyboard and the tests all use the real input. */
+	const SWITCH =
+		'relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-card-border transition-colors before:absolute before:left-0.5 before:top-0.5 before:size-5 before:rounded-full before:bg-surface before:shadow before:transition-transform before:content-[\'\'] checked:bg-brand checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 	let list = $state<Compounder[]>(initial);
 	let saveFailed = $state(false);
@@ -42,6 +47,19 @@
 	/** The ticks of the open person that are not saved yet. Nothing changes for the compounder until Save. */
 	let draft = $state<Permissions | null>(null);
 	const shown = $derived(draft ?? opened?.permissions ?? {});
+
+	/** The same ticks, whatever the order. Ticking everything and clearing it again leaves nothing to save. */
+	const asText = (permissions: Permissions) =>
+		JSON.stringify(
+			Object.entries(permissions)
+				.filter(([, actions]) => actions && actions.length > 0)
+				.map(([id, actions]) => [id, [...(actions ?? [])].sort()])
+				.sort(([a], [b]) => String(a).localeCompare(String(b))),
+		);
+	/** Whether the ticks differ from what is saved: only then is there something to save or lose. */
+	const dirty = $derived(draft !== null && opened !== undefined && asText(draft) !== asText(opened.permissions));
+	/** Asked when the window is closed with ticks that are not saved. */
+	let leaving = $state(false);
 
 	async function persist(next: Compounder[]): Promise<boolean> {
 		try {
@@ -69,6 +87,13 @@
 		clearTimeout(noteTimer);
 		noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
 	}
+
+	// The number box takes only the digits the chosen country's numbers have.
+	$effect(() => {
+		if (!editing) return;
+		const limited = limitPhoneInput(editing.input.countryCode, editing.input.phone);
+		if (limited !== editing.input.phone) editing.input.phone = limited;
+	});
 
 	function startAdd() {
 		editing = { id: null, input: { ...EMPTY_INPUT } };
@@ -118,17 +143,77 @@
 		if (!saveFailed) draft = null;
 	}
 
+	/** Every area at once, or none: the buttons at the top of the permissions window. */
+	function selectAll() {
+		draft = { ...FULL_ACCESS_PERMISSIONS };
+		savedNote = false;
+	}
+	function clearAll() {
+		draft = {};
+		savedNote = false;
+	}
+
+	const initialsOf = (name: string) =>
+		name
+			.split(/\s+/)
+			.filter(Boolean)
+			.slice(0, 2)
+			.map((word) => word[0]!.toUpperCase())
+			.join('');
+
+	let closeButton: HTMLButtonElement | undefined = $state();
+
+	function closeNow() {
+		openId = null;
+		draft = null;
+		leaving = false;
+		savedNote = false;
+	}
+
+	/** Closing with ticks not saved asks first, inside the window: save, drop them, or keep editing. */
+	function closeProfile() {
+		if (dirty) leaving = true;
+		else closeNow();
+	}
+
+	async function saveAndClose() {
+		if (!opened) return;
+		await savePermissions(opened);
+		if (!saveFailed) closeNow();
+		else leaving = false;
+	}
+
+	// While the window is open the page behind it does not scroll, and the close button has the focus.
+	$effect(() => {
+		if (!opened) return;
+		const before = document.documentElement.style.overflow;
+		document.documentElement.style.overflow = 'hidden';
+		closeButton?.focus();
+		return () => {
+			document.documentElement.style.overflow = before;
+		};
+	});
+
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !opened) return;
+		if (leaving) leaving = false;
+		else closeProfile();
+	}
+
 	function openProfile(item: Compounder) {
 		openId = openId === item.id ? null : item.id;
+		leaving = false;
 		draft = null;
 		savedNote = false;
 	}
 </script>
 
+<svelte:window onkeydown={onKeydown} />
+
 <div class="flex min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="m-0 max-w-2xl font-body text-sm text-muted">
-			Add your assistants and choose what each one can see and do. Every area is open from the start, except Finance, Messages and Clinic Settings, which stay closed until you tick them. Only you add compounders and give permissions.
+			Add your assistants and choose what each one can see and do. A new compounder starts with every area closed. Press Permissions to switch on what they may use, one area at a time or all at once. Only you add compounders and give permissions.
 		</p>
 		<button type="button" data-compounder-add onclick={startAdd} class={PRIMARY}>Add compounder</button>
 	</div>
@@ -155,7 +240,7 @@
 								<option value={country.dial}>{country.iso} {country.dial}</option>
 							{/each}
 						</select>
-						<input name="phone" type="tel" inputmode="tel" bind:value={editing.input.phone} autocomplete="off" aria-label="Phone number" aria-invalid={errors.phone ? 'true' : undefined} class={FIELD} />
+						<input name="phone" type="tel" inputmode="numeric" bind:value={editing.input.phone} autocomplete="off" aria-label="Phone number" aria-invalid={errors.phone ? 'true' : undefined} class={FIELD} />
 					</div>
 					{#if errors.phone}<span data-compounder-error="phone" role="alert" class="text-sm font-medium text-ink">{errors.phone}</span>{/if}
 				</div>
@@ -206,42 +291,93 @@
 	</ul>
 
 	{#if opened}
-		<section data-compounder-profile aria-label={`Profile of ${opened.name}`} class="flex min-w-0 flex-col gap-5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-6">
-			<div class="flex flex-wrap items-start justify-between gap-4">
-				<div class="flex min-w-0 flex-col gap-1">
-					<h2 class="m-0 wrap-break-word font-display text-xl font-semibold text-ink">{opened.name}</h2>
-					<p class="m-0 font-body text-sm text-muted">{opened.phone}{opened.email ? ` · ${opened.email}` : ''}</p>
+		{@const total = PERMISSION_MODULES.length}
+		{@const count = accessibleModules(shown).length}
+		<div class="fixed inset-0 z-55">
+			<button type="button" data-permissions-backdrop tabindex="-1" aria-label="Close" onclick={closeProfile} transition:fade={{ duration: 150 }} class="absolute inset-0 m-0 cursor-default border-0 bg-ink/45 p-0 backdrop-blur-[2px]"></button>
+			<section
+				data-compounder-profile
+				role="dialog"
+				aria-modal="true"
+				aria-label={`Permissions of ${opened.name}`}
+				transition:fly={{ x: 48, duration: 200 }}
+				class="absolute inset-y-0 right-0 flex w-full min-w-0 flex-col bg-surface shadow-2xl sm:max-w-xl sm:rounded-l-3xl"
+			>
+				<header class="flex items-start gap-4 border-b border-card-border/40 px-5 py-5 xs:px-7">
+					<span aria-hidden="true" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand font-display text-base font-semibold text-surface">{initialsOf(opened.name)}</span>
+					<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+						<h2 class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight text-ink">{opened.name}</h2>
+						<p class="m-0 wrap-break-word font-body text-sm text-muted">{opened.phone}{opened.email ? ` · ${opened.email}` : ''}</p>
+						<label class="mt-2 inline-flex w-fit cursor-pointer items-center gap-2.5 font-body text-sm font-medium text-ink">
+							<input type="checkbox" role="switch" data-compounder-active checked={opened.active} onchange={(event) => commit(setCompounderActive(list, opened.id, event.currentTarget.checked))} class={SWITCH} />
+							{opened.active ? 'Active' : 'Inactive'}
+						</label>
+					</div>
+					<button type="button" bind:this={closeButton} data-permissions-close aria-label="Close" onclick={closeProfile} class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border/60 bg-transparent text-ink transition hover:bg-mist/60">
+						<svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+					</button>
+				</header>
+
+				<div class="flex flex-col gap-3 border-b border-card-border/40 bg-mist-light/40 px-5 py-4 xs:px-7">
+					<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+						<p class="m-0 font-body text-sm text-muted"><strong data-permissions-count class="font-display text-lg font-semibold text-ink">{count}</strong> of {total} areas switched on</p>
+						<div class="flex flex-wrap gap-2">
+							<button type="button" data-permissions-all disabled={count === total} onclick={selectAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Select all</button>
+							<button type="button" data-permissions-none disabled={count === 0} onclick={clearAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
+						</div>
+					</div>
+					<div class="h-1.5 w-full overflow-hidden rounded-full bg-card-border/40" aria-hidden="true">
+						<div class="h-full rounded-full bg-brand transition-[width] duration-300" style={`width: ${(count / total) * 100}%`}></div>
+					</div>
 				</div>
-				<label class="flex cursor-pointer items-center gap-3 font-body text-sm font-medium text-ink">
-					<input type="checkbox" role="switch" data-compounder-active checked={opened.active} onchange={(event) => commit(setCompounderActive(list, opened.id, event.currentTarget.checked))} class="size-5 accent-brand" />
-					{opened.active ? 'Active' : 'Inactive'}
-				</label>
-			</div>
 
-			<div class="flex flex-col gap-1">
-				<h3 class="m-0 font-display text-base font-semibold text-ink">What this person can do</h3>
-				<p class="m-0 font-body text-sm text-muted">Tick an area to give full access to it: seeing, adding, changing, deleting and publishing. Then press Save.</p>
-			</div>
+				<div class="slim-scroll flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 xs:px-7">
+					{#each MODULE_GROUPS as group (group.id)}
+						<div data-permission-group={group.id} class="flex flex-col gap-2.5">
+							<h3 class="m-0 font-body text-xs font-semibold uppercase tracking-wider text-muted">{group.label}</h3>
+							{#each group.modules as id (id)}
+								<label class={['flex min-w-0 cursor-pointer items-center gap-4 rounded-2xl border p-3.5 transition', can(shown, id, 'view') ? 'border-brand/50 bg-mist/60' : 'border-card-border/40 bg-surface hover:bg-mist-light/50']}>
+									<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+										<span class="wrap-break-word font-body text-sm font-semibold text-ink">{MODULE_LABELS[id]}</span>
+										<span class="font-body text-xs text-muted">{MODULE_HINTS[id]}</span>
+										{#if can(shown, id, 'view') && !hasFullAccess(shown, id)}
+											<span data-permission-limited={id} class="mt-1 w-fit rounded-full bg-mist px-2 py-0.5 text-xs font-normal text-muted">Some actions only</span>
+										{/if}
+									</span>
+									<input type="checkbox" role="switch" data-permission-module={id} checked={can(shown, id, 'view')} onchange={(event) => toggleModule(id, event.currentTarget.checked)} class={SWITCH} />
+								</label>
+							{/each}
+						</div>
+					{/each}
+				</div>
 
-			<div class="grid gap-3 min-[1200px]:grid-cols-2">
-				{#each PERMISSION_MODULES as module (module.id)}
-					<label class="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-card-border/40 bg-surface/60 p-3.5 font-body text-sm font-medium text-ink transition hover:bg-surface">
-						<input type="checkbox" data-permission-module={module.id} checked={can(shown, module.id, 'view')} onchange={(event) => toggleModule(module.id, event.currentTarget.checked)} class="size-4 shrink-0 accent-brand" />
-						<span class="min-w-0 flex-1">{MODULE_LABELS[module.id]}</span>
-						{#if can(shown, module.id, 'view') && !hasFullAccess(shown, module.id)}
-							<span data-permission-limited={module.id} class="shrink-0 rounded-full bg-mist px-2 py-0.5 text-xs font-normal text-muted">Some actions only</span>
-						{/if}
-					</label>
-				{/each}
-			</div>
+				<footer class="flex flex-wrap items-center gap-3 border-t border-card-border/40 bg-surface px-5 py-4 xs:px-7">
+					<button type="button" data-permissions-save disabled={!dirty} onclick={() => savePermissions(opened)} class="{PRIMARY} disabled:cursor-not-allowed disabled:opacity-50">Save</button>
+					<button type="button" data-permissions-undo disabled={!dirty} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
+					{#if dirty}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
+					<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
+					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
+				</footer>
 
-			<div class="flex flex-wrap items-center gap-3">
-				<button type="button" data-permissions-save disabled={!draft} onclick={() => savePermissions(opened)} class="{PRIMARY} disabled:cursor-not-allowed disabled:opacity-50">Save</button>
-				<button type="button" data-permissions-undo disabled={!draft} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
-				{#if draft}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
-				<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
-				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
-			</div>
-		</section>
+				{#if leaving}
+					<div data-permissions-confirm role="alertdialog" aria-modal="true" aria-labelledby="permissions-confirm-title" aria-describedby="permissions-confirm-text" transition:fade={{ duration: 120 }} class="absolute inset-0 z-10 grid place-items-center bg-ink/40 p-5 backdrop-blur-[1px] sm:rounded-l-3xl">
+						<div in:fly={{ y: 12, duration: 160 }} class="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-surface p-6 shadow-2xl">
+							<span aria-hidden="true" class="grid size-11 place-items-center rounded-full bg-mist text-brand">
+								<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+							</span>
+							<div class="flex flex-col gap-1.5">
+								<h3 id="permissions-confirm-title" class="m-0 font-display text-lg font-semibold text-ink">Save your changes?</h3>
+								<p id="permissions-confirm-text" class="m-0 font-body text-sm text-muted">You changed what {opened.name} can use, and it is not saved yet. If you close now, the changes are lost.</p>
+							</div>
+							<div class="flex flex-col gap-2">
+								<button type="button" data-confirm-save onclick={saveAndClose} class="{PRIMARY} w-full">Save and close</button>
+								<button type="button" data-confirm-discard onclick={closeNow} class="{BUTTON} w-full">Discard changes</button>
+								<button type="button" data-confirm-keep onclick={() => (leaving = false)} class="w-full cursor-pointer rounded-lg border-0 bg-transparent px-3.5 py-2 font-body text-sm font-medium text-muted transition hover:text-ink">Keep editing</button>
+							</div>
+						</div>
+					</div>
+				{/if}
+			</section>
+		</div>
 	{/if}
 </div>

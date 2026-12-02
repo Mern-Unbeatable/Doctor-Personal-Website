@@ -105,7 +105,7 @@ for (const path of ['/book-appointment', '/contact']) {
 			const phone = await form.locator('input[name="phone"]').boundingBox();
 			expect(phone!.y).toBeGreaterThan(email!.y + email!.height - 1);
 			expect(phone!.y - (email!.y + email!.height)).toBeLessThan(40);
-			await form.locator('input[name="phone"]').fill('call me');
+			await form.locator('input[name="phone"]').fill('12345');
 			await form.getByRole('button', { name: /book appointment/i }).click();
 			await expect(form.getByText('Please enter a valid phone number.')).toBeVisible();
 			await expect(form.locator('input[name="phone"]')).toHaveAttribute('aria-invalid', 'true');

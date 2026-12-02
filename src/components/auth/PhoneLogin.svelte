@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, validatePhone, type PhoneCheck } from '../../lib/auth-ui/phone';
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput, validatePhone, type PhoneCheck } from '../../lib/auth-ui/phone';
 	import { checkOtp, emptyOtp, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
 	import { createMockSession, saveMockSession } from '../../lib/auth-ui/session';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
@@ -39,6 +39,12 @@
 	let landing = $state(dashboardHref);
 	let secondsLeft = $state(0);
 	let boxes = $state<HTMLInputElement[]>([]);
+
+	// Only the digits the country's numbers have: more cannot be typed or pasted, and a shorter country cuts the number.
+	$effect(() => {
+		const limited = limitPhoneInput(countryCode, phoneInput);
+		if (limited !== phoneInput) phoneInput = limited;
+	});
 
 	const phoneErrorText = $derived(phoneError === 'empty' ? text.phone.errorEmpty : phoneError === 'invalid' ? text.phone.errorInvalid : '');
 	const otpErrorText = $derived(otpError === 'incomplete' ? text.otp.errorIncomplete : otpError === 'wrong' ? text.otp.errorWrong : '');
@@ -175,7 +181,7 @@
 					id="login-phone"
 					data-phone-input
 					type="tel"
-					inputmode="tel"
+					inputmode="numeric"
 					autocomplete="tel-national"
 					placeholder={text.phone.placeholder}
 					bind:value={phoneInput}

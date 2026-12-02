@@ -56,7 +56,7 @@
 	function switchLanguage(next: Locale) {
 		if (next === locale) return;
 		locale = next;
-		history.replaceState(history.state, '', pages[next].href);
+		history.replaceState(history.state, '', `${pages[next].href}${location.hash}`);
 		document.documentElement.lang = next;
 		document.title = pages[next].text['patient.title'];
 	}
@@ -74,7 +74,16 @@
 
 	let data = $state<PortalData>(loadPortal(localStorage));
 	let profile = $state<PatientProfile>(loadProfile(localStorage, phone));
-	let active = $state<Section>('overview');
+	/** The section is kept in the address (#messages), so a refresh or a shared link opens the same section, not the overview. */
+	const sectionInAddress = (): Section => {
+		const name = window.location.hash.slice(1);
+		return SECTIONS.find((section) => section === name) ?? 'overview';
+	};
+	let active = $state<Section>(sectionInAddress());
+	$effect(() => {
+		const hash = active === 'overview' ? '' : `#${active}`;
+		if (window.location.hash !== hash) history.replaceState(history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+	});
 	let previewId = $state<string | null>(null);
 	let attachOpen = $state(false);
 	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */

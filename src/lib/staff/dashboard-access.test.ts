@@ -88,17 +88,18 @@ describe('what a compounder may save through the dashboard API', () => {
 });
 
 describe('what a compounder starts with', () => {
-	test('every page except Finance, Messages, Settings (and Compounders) is open from the start', async () => {
+	test('the first compounder from the server settings has every page except Finance, Messages, Settings (and Compounders); a compounder the doctor adds has none', async () => {
 		const { seedCompounders } = await import('./server-store');
 		const { addCompounder } = await import('./store');
 		const { DASHBOARD_NAV } = await import('../dashboard/content');
 		const [seed] = seedCompounders({});
 		const added = addCompounder([], { name: 'New One', countryCode: '+880', phone: '1811223344', email: '' }, 1);
 		if (!added.ok) throw new Error('not added');
-		for (const permissions of [seed!.permissions, added.value.permissions]) {
-			const closed = DASHBOARD_NAV.map((item) => item.href).filter((href) => !mayOpenDashboardPath(permissions, href));
-			expect(closed).toEqual(['/dashboard/messages', '/dashboard/finance', '/dashboard/compounders', '/dashboard/settings']);
-		}
+		const closedFor = (permissions: Permissions) => DASHBOARD_NAV.map((item) => item.href).filter((href) => !mayOpenDashboardPath(permissions, href));
+		expect(closedFor(seed!.permissions)).toEqual(['/dashboard/messages', '/dashboard/finance', '/dashboard/compounders', '/dashboard/settings']);
+		// Only the overview stays open for a new compounder, until the doctor switches areas on.
+		expect(added.value.permissions).toEqual({});
+		expect(closedFor(added.value.permissions)).toEqual(DASHBOARD_NAV.map((item) => item.href).filter((href) => href !== '/dashboard'));
 	});
 
 	test("every page in the menu can be given, except Compounders, which stays the doctor's", async () => {

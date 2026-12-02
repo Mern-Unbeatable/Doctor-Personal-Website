@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { fillTemplate, formatNumber } from './format';
 import { LOGIN_ROLES, ROLE_DASHBOARD, isLoginRole, signInPath } from './roles';
-import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, sanitizePhoneInput, validatePhone } from './phone';
+import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput, sanitizePhoneInput, validatePhone } from './phone';
 import { MOCK_OTP, OTP_LENGTH, checkOtp, RESEND_COOLDOWN_SECONDS, isOtpComplete, otpFromPaste, setOtpDigit, verifyMockOtp } from './otp';
 import { MOCK_SESSION_KEY, clearMockSession, createMockSession, readMockSession, saveMockSession, type SessionStorageLike } from './session';
 
@@ -71,6 +71,46 @@ describe('phone number', () => {
 		expect(validatePhone('+91', '9876543210')).toEqual({ ok: true, e164: '+919876543210' });
 		expect(validatePhone('+91', '123')).toEqual({ ok: false, reason: 'invalid' });
 		expect(validatePhone('+91', '1234567890123')).toEqual({ ok: false, reason: 'invalid' });
+	});
+});
+
+describe('digits of a number, country by country', () => {
+	test('a country takes no more digits than its numbers have, and a 0 in front is allowed on top', () => {
+		expect(limitPhoneInput('+880', '17112233445566')).toBe('1711223344');
+		expect(limitPhoneInput('+880', '01711223344999')).toBe('01711223344');
+		expect(limitPhoneInput('+91', '98765432109876')).toBe('9876543210');
+		expect(limitPhoneInput('+971', '5012345678')).toBe('501234567');
+		expect(limitPhoneInput('+65', '912345678')).toBe('91234567');
+		expect(limitPhoneInput('+60', '123456789012')).toBe('1234567890');
+	});
+
+	test('letters, spaces and dashes are dropped while typing or pasting', () => {
+		expect(limitPhoneInput('+880', '1711-22 33x44')).toBe('1711223344');
+	});
+
+	test('a country with a shorter number cuts the digits when it is chosen', () => {
+		expect(limitPhoneInput('+880', '1711223344')).toBe('1711223344');
+		expect(limitPhoneInput('+65', '1711223344')).toBe('17112233');
+	});
+
+	test('a number is valid only with the digits of its country', () => {
+		expect(validatePhone('+91', '9876543210').ok).toBe(true);
+		expect(validatePhone('+91', '98765432').ok).toBe(false);
+		expect(validatePhone('+971', '501234567').ok).toBe(true);
+		expect(validatePhone('+971', '5012345678').ok).toBe(false);
+		expect(validatePhone('+65', '91234567').ok).toBe(true);
+		expect(validatePhone('+65', '912345').ok).toBe(false);
+		expect(validatePhone('+60', '123456789').ok).toBe(true);
+		expect(validatePhone('+60', '1234567890').ok).toBe(true);
+		expect(validatePhone('+60', '12345678').ok).toBe(false);
+	});
+
+	test('every country in the list has a sensible length', () => {
+		for (const country of COUNTRY_CODES) {
+			expect(country.min, country.iso).toBeGreaterThanOrEqual(8);
+			expect(country.max, country.iso).toBeGreaterThanOrEqual(country.min);
+			expect(country.max, country.iso).toBeLessThanOrEqual(10);
+		}
 	});
 });
 

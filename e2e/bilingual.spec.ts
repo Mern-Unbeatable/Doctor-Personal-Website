@@ -353,7 +353,7 @@ test.describe('booking form in Bangla', () => {
 		await expect(form.getByPlaceholder('ফোন নম্বর')).toBeVisible();
 		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
 		await expect(form.getByText('অনুগ্রহ করে আপনার ফোন নম্বর লিখুন।')).toBeVisible();
-		await form.getByPlaceholder('ফোন নম্বর').fill('abc');
+		await form.getByPlaceholder('ফোন নম্বর').fill('12345');
 		await form.getByRole('button', { name: /অ্যাপয়েন্টমেন্ট নিন/ }).click();
 		await expect(form.getByText('অনুগ্রহ করে সঠিক ফোন নম্বর লিখুন।')).toBeVisible();
 		await form.getByPlaceholder('নাম').fill('রহিম');

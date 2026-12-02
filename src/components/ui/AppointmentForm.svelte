@@ -17,7 +17,7 @@
 		type AppointmentErrors,
 		type AppointmentRequest,
 	} from '../../lib/contact/appointment';
-	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE } from '../../lib/auth-ui/phone';
+	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
 
 	interface Props {
@@ -70,6 +70,14 @@
 	let resetCount = $state(0);
 
 	/** The booking choices as the form holds them (hidden fields), turned into what the doctor will read. */
+	/** The number box takes only the digits the chosen country's numbers have (also when the country is changed). */
+	function limitPhone(event: Event) {
+		const form = (event.currentTarget as HTMLElement).closest('form');
+		const country = form?.elements.namedItem('phoneCountry') as HTMLSelectElement | null;
+		const phone = form?.elements.namedItem('phone') as HTMLInputElement | null;
+		if (country && phone) phone.value = limitPhoneInput(country.value, phone.value);
+	}
+
 	function readBooking(data: FormData, chambers: readonly Chamber[], onlineFee: string, phone: string) {
 		const selection = {
 			type: (data.get('type') === 'online' ? 'online' : 'offline') as ConsultationType,
@@ -222,6 +230,7 @@
 		<select
 			name="phoneCountry"
 			data-phone-country
+			onchange={limitPhone}
 			aria-label={labels.countryLabel}
 			class="w-26 shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-4 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10"
 		>
@@ -235,8 +244,9 @@
 			id="{idPrefix}-phone"
 			name="phone"
 			type="tel"
-			inputmode="tel"
+			inputmode="numeric"
 			autocomplete="tel-national"
+			oninput={limitPhone}
 			required={!booking}
 			aria-invalid={errors.phone ? 'true' : undefined}
 			aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}

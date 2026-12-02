@@ -72,7 +72,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 			await page.locator(`[data-portal-nav="${id}"]:visible`).click();
 			await expect(section(id)).toBeVisible();
 			await page.locator('[data-portal-lang="bn"]').click();
-			await expect(page).toHaveURL(/\/bn\/patient$/);
+			await expect(page).toHaveURL(new RegExp(`/bn/patient#${id}$`));
 			await expect(section(id)).toBeVisible();
 			await expect(section('overview')).toBeHidden();
 			await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৲৴-৿]/);
 			expect(await page.evaluate(() => (window as unknown as { samePage?: boolean }).samePage)).toBe(true);
 			await page.locator('[data-portal-lang="en"]').click();
-			await expect(page).toHaveURL(/localhost:\d+\/patient$/);
+			await expect(page).toHaveURL(new RegExp(`localhost:\\d+/patient#${id}$`));
 			await expect(section(id)).toBeVisible();
 			await expect(page.locator('[data-mock-sign-out]')).toHaveText(/Sign out/);
 		}
@@ -90,9 +90,10 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await page.reload();
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('[data-mock-sign-out]')).toHaveText(/[ঀ-৲৴-৿]/);
-		// Only a language switch keeps the section: a plain reload opens the overview.
+		// A reload keeps the section too (it is in the address), so the dashboard does not jump back to the overview.
 		await page.reload();
-		await expect(section('overview')).toBeVisible();
+		await expect(section('profile')).toBeVisible();
+		await expect(section('overview')).toBeHidden();
 	});
 
 	test('while the dashboard loads, its outline shows in the same place instead of an empty page', async ({ page }) => {
@@ -109,7 +110,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		const skeleton = page.locator('[data-portal-skeleton]');
 		await expect(skeleton).toBeVisible();
 		await expect(skeleton.locator('aside')).toContainText('Documents');
-		await expect(skeleton.locator('h1')).toHaveText('Overview');
+		await expect(skeleton.locator('h1:visible')).toHaveText('Overview');
 		const outline = (await skeleton.locator('aside li').first().boundingBox())!;
 		release();
 		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
@@ -143,7 +144,7 @@ test.describe('dashboard look for the patient and the compounder', () => {
 		await page.locator('[data-portal-nav="messages"]').click();
 		await expect(chat).toBeVisible();
 		await page.goBack();
-		await expect(page).toHaveURL(/\/patient$/);
+		await expect(page).toHaveURL(/\/patient#documents$/);
 		await expect(page.locator('[data-portal-section="documents"]')).toBeVisible();
 		// The arrow reads out in Bangla on the Bangla dashboard.
 		await page.locator('[data-portal-menu-toggle]').click();

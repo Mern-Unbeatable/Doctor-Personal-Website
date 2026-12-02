@@ -20,18 +20,28 @@ const NAV: readonly { id: string; icon: IconName }[] = [
 	{ id: 'messages', icon: 'chat' },
 	{ id: 'profile', icon: 'user' },
 ];
+/** The section open when the page was left is in the address (#messages): the outline follows it, so a refresh does not flash the overview first. Written out in full so Tailwind finds each class. */
+const WHEN = {
+	overview: { link: 'group-data-[section=overview]/skeleton:bg-brand group-data-[section=overview]/skeleton:font-medium group-data-[section=overview]/skeleton:text-surface', title: 'group-data-[section=overview]/skeleton:block' },
+	documents: { link: 'group-data-[section=documents]/skeleton:bg-brand group-data-[section=documents]/skeleton:font-medium group-data-[section=documents]/skeleton:text-surface', title: 'group-data-[section=documents]/skeleton:block' },
+	notifications: { link: 'group-data-[section=notifications]/skeleton:bg-brand group-data-[section=notifications]/skeleton:font-medium group-data-[section=notifications]/skeleton:text-surface', title: 'group-data-[section=notifications]/skeleton:block' },
+	messages: { link: 'group-data-[section=messages]/skeleton:bg-brand group-data-[section=messages]/skeleton:font-medium group-data-[section=messages]/skeleton:text-surface', title: 'group-data-[section=messages]/skeleton:block' },
+	profile: { link: 'group-data-[section=profile]/skeleton:bg-brand group-data-[section=profile]/skeleton:font-medium group-data-[section=profile]/skeleton:text-surface', title: 'group-data-[section=profile]/skeleton:block' },
+} as const;
 const label = (id: string) => text[`patient.nav.${id}` as keyof PortalText];
 const bar = 'block animate-pulse rounded-md bg-mist motion-reduce:animate-none';
 const card = 'flex min-w-0 lg:min-h-28 items-center gap-4 rounded-2xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_6px_24px_rgb(20_20_20/0.05)] xs:p-5';
 const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5';
 ---
 
-<div data-portal-skeleton aria-busy="true" aria-label={text['patient.title']} class="group/skeleton min-h-dvh lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:data-collapsed:grid-cols-[4.75rem_minmax(0,1fr)]">
+<div data-portal-skeleton data-section="overview" aria-busy="true" aria-label={text['patient.title']} class="group/skeleton min-h-dvh lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:data-collapsed:grid-cols-[4.75rem_minmax(0,1fr)]">
 	<!-- The sidebar as the visitor left it (collapsed or not), before anything is drawn. -->
 	<script is:inline>
 		try {
 			if (localStorage.getItem('portal-sidebar') === 'collapsed') document.currentScript.parentElement.dataset.collapsed = '';
 		} catch {}
+		var open = location.hash.slice(1);
+		if (['documents', 'notifications', 'messages', 'profile'].indexOf(open) >= 0) document.currentScript.parentElement.dataset.section = open;
 	</script>
 
 	<header class="sticky top-0 z-20 flex items-center justify-between bg-surface px-4 py-3 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden">
@@ -59,12 +69,13 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 		</div>
 		<ul class="m-0 flex min-h-0 flex-1 list-none flex-col gap-0.5 p-0">
 			{
-				NAV.map((item, index) => (
+				NAV.map((item) => (
 					<li class="shrink-0 lg:max-h-13 lg:flex-1">
 						<span
 							class:list={[
 								'flex h-full w-full items-center gap-3 rounded-xl px-3 font-body text-[0.92rem] lg:group-data-collapsed/skeleton:justify-center lg:group-data-collapsed/skeleton:px-0',
-								index === 0 ? 'bg-brand font-medium text-surface' : 'text-ink',
+								'text-ink',
+								WHEN[item.id as keyof typeof WHEN].link,
 							]}
 						>
 							<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS[item.icon]}></path></svg>
@@ -94,11 +105,21 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 	<main class="min-w-0 p-4 xs:p-5 lg:p-10">
 		<div class="flex min-w-0 flex-col gap-5">
 			<header class="flex flex-col gap-2">
-				<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">{label('overview')}</h1>
+				{
+					NAV.map((item) => (
+						<h1 class:list={['m-0 hidden font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink', WHEN[item.id as keyof typeof WHEN].title]}>{label(item.id)}</h1>
+					))
+				}
 				<span class:list={[bar, 'h-4 w-60 max-w-full']}></span>
 			</header>
 			<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
-			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
+			<div class:list={[panel, 'hidden min-h-96 group-data-[section=documents]/skeleton:flex group-data-[section=notifications]/skeleton:flex group-data-[section=messages]/skeleton:flex group-data-[section=profile]/skeleton:flex']}>
+				<span class:list={[bar, 'h-6 w-56 max-w-full']}></span>
+				<span class:list={[bar, 'h-10 w-full']}></span>
+				<span class:list={[bar, 'h-10 w-full']}></span>
+				<span class:list={[bar, 'h-10 w-3/4']}></span>
+			</div>
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4 group-data-[section=documents]/skeleton:hidden group-data-[section=notifications]/skeleton:hidden group-data-[section=messages]/skeleton:hidden group-data-[section=profile]/skeleton:hidden">
 				{
 					[0, 1, 2, 3].map(() => (
 						<div class={card}>
@@ -111,12 +132,12 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 					))
 				}
 			</div>
-			<div class:list={[panel, 'min-h-48']}>
+			<div class:list={[panel, 'min-h-48 group-data-[section=documents]/skeleton:hidden group-data-[section=notifications]/skeleton:hidden group-data-[section=messages]/skeleton:hidden group-data-[section=profile]/skeleton:hidden']}>
 				<span class:list={[bar, 'h-5 w-48']}></span>
 				<span class:list={[bar, 'h-6 w-72 max-w-full']}></span>
 				<span class:list={[bar, 'h-10 w-52 max-w-full rounded-xl']}></span>
 			</div>
-			<div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-5">
+			<div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-5 group-data-[section=documents]/skeleton:hidden group-data-[section=notifications]/skeleton:hidden group-data-[section=messages]/skeleton:hidden group-data-[section=profile]/skeleton:hidden">
 				{
 					[0, 1].map(() => (
 						<div class:list={[panel, 'min-h-47']}>

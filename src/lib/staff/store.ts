@@ -94,10 +94,11 @@ export function validateCompounder(input: CompounderInput, others: readonly Comp
 
 const newId = (): string => `cmp-${Math.random().toString(RADIX).slice(2, 2 + ID_RANDOM_LENGTH)}`;
 
+/** A new compounder starts with every area closed: the doctor ticks what they may use (or presses Select all). */
 export function addCompounder(list: readonly Compounder[], input: CompounderInput, now: number): CompounderResult {
 	const checked = validateCompounder(input, list);
 	if (!checked.ok) return checked;
-	const value: Compounder = { id: newId(), ...checked.value, active: true, permissions: DEFAULT_PERMISSIONS, createdAt: now, permissionsVersion: PERMISSIONS_VERSION };
+	const value: Compounder = { id: newId(), ...checked.value, active: true, permissions: {}, createdAt: now, permissionsVersion: PERMISSIONS_VERSION };
 	return { ok: true, list: [...list, value], value };
 }
 
@@ -107,7 +108,7 @@ export const FULL_ACCESS_PERMISSIONS: Permissions = Object.fromEntries(PERMISSIO
 /** Areas that stay unticked until the doctor ticks them. */
 export const OFF_BY_DEFAULT: readonly string[] = ['finance', 'messages', 'settings'];
 
-/** What a compounder starts with: every area in full, except Finance, Messages and Clinic Settings. */
+/** The areas the first compounder (from the server settings) starts with: every area in full, except Finance, Messages and Clinic Settings. A compounder the doctor adds starts with none. */
 export const DEFAULT_PERMISSIONS: Permissions = Object.fromEntries(Object.entries(FULL_ACCESS_PERMISSIONS).filter(([id]) => !OFF_BY_DEFAULT.includes(id)));
 
 /** The areas added after version 1 (the first list), by the version that added them. */
