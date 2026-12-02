@@ -14,7 +14,7 @@ const { HERO_CREDENTIALS, HERO_IMAGE, HERO_PRIMARY_CTA, HERO_STATS, HERO_TITLE }
 <section
 	id="hero"
 	aria-labelledby="hero-heading"
-	class="relative isolate h-screen min-h-screen w-full overflow-hidden bg-mist max-md:h-auto"
+	class="relative isolate h-screen min-h-screen w-full overflow-hidden bg-mist max-md:h-auto max-md:min-h-0 max-md:[--hero-photo-h:min(68vh,33rem,calc(min(94vw,30rem)*1.3393))]"
 >
 	<!-- Figma hero BG: slightly deeper #C0D4D6 + soft white center + bottom fade to white -->
 	<div
@@ -66,7 +66,7 @@ const { HERO_CREDENTIALS, HERO_IMAGE, HERO_PRIMARY_CTA, HERO_STATS, HERO_TITLE }
 	</div>
 
 	<div
-		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(86vh,52rem)] w-[min(72vw,50rem)] -translate-x-1/2 items-end justify-center md:max-[1279px]:bottom-26 md:max-[1279px]:h-[min(72vh,44rem)] max-md:relative max-md:left-auto max-md:mx-auto max-md:h-[min(68vh,33rem)] max-md:w-[min(94vw,30rem)] max-md:translate-x-0"
+		class="pointer-events-none absolute bottom-0 left-1/2 z-20 flex h-[min(86vh,52rem)] w-[min(72vw,50rem)] -translate-x-1/2 items-end justify-center md:max-[1279px]:bottom-26 md:max-[1279px]:h-[min(72vh,44rem)] max-md:relative max-md:left-auto max-md:mx-auto max-md:h-(--hero-photo-h) max-md:w-[min(94vw,30rem)] max-md:translate-x-0"
 	>
 		<img
 			src={HERO_IMAGE.src}
@@ -80,8 +80,10 @@ const { HERO_CREDENTIALS, HERO_IMAGE, HERO_PRIMARY_CTA, HERO_STATS, HERO_TITLE }
 		/>
 	</div>
 
+	<!-- On a phone the photo box is as tall as the photo (1344 x 1800) is at that width, so a narrow phone looks like a wide one, just smaller.
+	     The button comes up over the faded bottom of the photo, so it is on the first screen. -->
 	<div
-		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:pb-8 max-md:pt-4"
+		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:-mt-[calc(var(--hero-photo-h)*0.15)] max-md:pb-8 max-md:pt-[calc(var(--hero-photo-h)*0.0303)]"
 	>
 		<div class={SITE_CONTAINER}>
 			<!-- Figma: the button and the stats share one centre line -->

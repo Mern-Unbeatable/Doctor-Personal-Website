@@ -150,7 +150,13 @@ test.describe('hero', () => {
 			const stats = page.locator('[data-hero-actions] [data-stat], [data-hero-actions] > :last-child');
 			const statBox = (await stats.last().boundingBox())!;
 			expect(overlap(photo, statBox), 'stats vs photo').toBe(false);
-			expect(overlap(photo, cta), 'button vs photo').toBe(false);
+			if (width < 768) {
+				// On a phone the button comes up over the faded-out bottom of the photo (the last 22% of it, which fades to nothing),
+				// so it is on the first screen. It never covers the person.
+				expect(cta.y, 'button over the faded bottom of the photo only').toBeGreaterThanOrEqual(photo.y + photo.height * 0.78);
+			} else {
+				expect(overlap(photo, cta), 'button vs photo').toBe(false);
+			}
 		});
 	}
 
@@ -174,6 +180,14 @@ test.describe('hero', () => {
 				expect(m.credTop, 'credentials under the name').toBeGreaterThan(m.textBottom - 4);
 			});
 		}
+
+	test('on a phone the Book Appointment button is on the first screen, without scrolling', async ({ page }) => {
+		for (const [width, height] of [[425, 745], [375, 812], [320, 640]] as const) {
+			await openHome(page, width, height);
+			const cta = await rect(page, '[data-hero-actions] a');
+			expect(cta.y + cta.height, `${width}x${height} button bottom`).toBeLessThanOrEqual(height);
+		}
+	});
 
 	test('the hero height follows its content on a phone, so nothing is cut off', async ({ page }) => {
 		for (const [width, height] of [[375, 600], [320, 568], [425, 700]] as const) {
