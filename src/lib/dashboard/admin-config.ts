@@ -1115,27 +1115,22 @@ export function clinicFromForm(values: Values): ClinicSettings {
 
 // ---------------------------------------------------------------------------
 
-/** Text fields that are the same in both languages (a price, a link): shown in the Bangla tab too, like the pictures. */
-const SHARED_TEXT = new Set(['price', 'url', 'offlineFee']);
-/** A field with nothing to translate: a picture, a number, a choice, a yes/no, a time, or a group made only of those. */
+/**
+ * What the Bangla tab shows besides the text to translate: only a number (a rating, a count), because it is written in
+ * Bangla digits there (৪). Everything else that is the same in both languages (a picture, a YouTube link, a price, a
+ * yes/no, a choice, a date or a time) is filled in once, in the English tab, and the Bangla tab does not ask for it again.
+ */
 const isLanguageFree = (field: Field): boolean =>
-	field.type === 'image' ||
-	field.type === 'number' ||
-	field.type === 'select' ||
-	field.type === 'boolean' ||
-	field.type === 'time' ||
-	field.type === 'date' ||
-	(field.type === 'text' && SHARED_TEXT.has(field.key)) ||
-	(field.type === 'group' && field.fields.every(isLanguageFree));
+	field.type === 'number' || (field.type === 'group' && field.fields.length > 0 && field.fields.every(isLanguageFree));
 const shareField = (field: Field): Field =>
 	field.type === 'group'
 		? { ...field, shared: true, required: false, fields: field.fields.map(shareField) }
 		: ({ ...field, shared: true, required: false, ...(field.type === 'number' ? { digits: 'bn' } : {}) } as Field);
 
 /**
- * The Bangla form with the English fields that have nothing to translate added in their English place, marked shared:
- * the Bangla tab shows everything the English tab does, and changing a shared field there changes the record itself.
- * The hidden picture description (kept from before) gives way to the picture.
+ * The Bangla form with the English numbers added in their English place, marked shared: the number is the record's own
+ * and is shown in Bangla digits. Nothing else is repeated: the Bangla tab has only what needs translating, in the same
+ * order as the English tab.
  */
 export function withSharedFields(english: readonly Field[], bangla: readonly Field[]): Field[] {
 	const out = [...bangla];
@@ -1144,8 +1139,7 @@ export function withSharedFields(english: readonly Field[], bangla: readonly Fie
 		const at = out.findIndex((own) => own.key === field.key);
 		if (at >= 0) {
 			const own = out[at]!;
-			if (field.type === 'image' && own.type === 'group') out[at] = shareField(field);
-			else if ((field.type === 'group' || field.type === 'repeater') && own.type === field.type) out[at] = { ...own, fields: withSharedFields(field.fields, (own as Extract<Field, { fields: readonly Field[] }>).fields) } as Field;
+			if ((field.type === 'group' || field.type === 'repeater') && own.type === field.type) out[at] = { ...own, fields: withSharedFields(field.fields, (own as Extract<Field, { fields: readonly Field[] }>).fields) } as Field;
 			after = at;
 			continue;
 		}

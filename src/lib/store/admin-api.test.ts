@@ -446,11 +446,14 @@ describe('Bangla versions', () => {
 		expect(saved.rating).toBe((review as unknown as { rating: string }).rating);
 	});
 
-	test('a shared field is checked like an English save (a chamber open on no day is refused)', async () => {
+	test('the Bangla tab does not repeat the fields that are the same in both languages: a schedule sent with it changes nothing', async () => {
 		const [chamber] = await listRecords('chambers');
 		const days = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((day) => [day, false]));
 		const result = await updateRecord('chambers', chamber!.id, { name: 'চেম্বার', schedule: { days, from: '10:00', to: '17:00' } }, 'bn');
-		expect(result.status).toBe(422);
+		expect(result.status).toBe(200);
+		const saved = (await listRecords('chambers')).find((item) => item.id === chamber!.id)! as unknown as { schedule: unknown; bn: { name: string } };
+		expect(saved.schedule).toEqual((chamber as unknown as { schedule: unknown }).schedule);
+		expect(saved.bn.name).toBe('চেম্বার');
 	});
 
 	test('private records have no Bangla version', async () => {

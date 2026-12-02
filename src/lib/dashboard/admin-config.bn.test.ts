@@ -17,6 +17,57 @@ function keysOf(fields: readonly Field[]): string[] {
 	return fields.filter((field) => !field.shared).map((field) => field.key);
 }
 
+/** The visible fields of a form, deep, as "key" or "group/key" paths in the order the form shows them. */
+function pathsOf(fields: readonly Field[], prefix = ''): string[] {
+	return fields
+		.filter((field) => !field.hidden)
+		.flatMap((field) => {
+			const path = prefix + field.key;
+			return 'fields' in field && (field.type === 'group' || field.type === 'repeater') ? [path, ...pathsOf(field.fields, path + '/')] : [path];
+		});
+}
+
+describe('the Bangla tab does not ask again for what is the same in both languages', () => {
+	const ctx = { services: [], sources: [] } as never;
+
+	test('no picture, link, price, yes/no, choice, date or time is repeated: only text and numbers are in the Bangla form', () => {
+		for (const name of TRANSLATED) {
+			const config = getAdminConfig(name)!;
+			const walk = (fields: readonly Field[], where: string) => {
+				for (const field of fields) {
+					if (field.hidden) continue;
+					if ('fields' in field && (field.type === 'group' || field.type === 'repeater')) {
+						walk(field.fields, where + '/' + field.key);
+						continue;
+					}
+					const allowed = field.type === 'number' || (field.type === 'text' || field.type === 'textarea' || field.type === 'lines' || field.type === 'paragraphs');
+					expect(allowed, `${name} Bangla form: ${where}/${field.key} is a ${field.type}`).toBe(true);
+				}
+			};
+			walk(config.bn!.fields, name);
+		}
+	});
+
+	test('the Bangla fields are in the same order as the English ones (a number stays in its English place)', () => {
+		for (const name of TRANSLATED) {
+			const config = getAdminConfig(name)!;
+			const english = pathsOf(config.fields(ctx));
+			const bangla = pathsOf(config.bn!.fields).filter((path) => english.includes(path));
+			const inEnglishOrder = english.filter((path) => bangla.includes(path));
+			expect(bangla, name).toEqual(inEnglishOrder);
+		}
+	});
+
+	test('a number is the only shared field, and it is shown in Bangla digits', () => {
+		for (const name of TRANSLATED) {
+			const shared = pathsOf(getAdminConfig(name)!.bn!.fields.filter((field) => field.shared));
+			for (const path of shared) expect(path, name).toMatch(/rating|count|years|number|order/i);
+		}
+		const review = getAdminConfig('reviews')!.bn!.fields.find((field) => field.key === 'rating')!;
+		expect(review).toMatchObject({ shared: true, digits: 'bn' });
+	});
+});
+
 describe('Bangla forms exist for the website content and not for private records', () => {
 	test('each website collection has a Bangla form', () => {
 		for (const name of TRANSLATED) {

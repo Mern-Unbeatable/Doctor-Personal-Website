@@ -188,21 +188,66 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-en-panel]')).toBeVisible();
 	});
 
-	test('the Bangla tab shows the fields that are the same in both languages, and changing one there changes the record', async ({ page }) => {
+	test('the Bangla tab asks only for what needs translating: the price, the choices and the yes/no stay in the English tab', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/fees/basic?lang=bn');
-		const price = page.locator('[data-field][data-key="price"] [data-input]');
-		await expect(price).toHaveValue('$70');
-		for (const key of ['category', 'featured', 'active', 'description', 'duration']) await expect(page.locator(`[data-field][data-key="${key}"]`).first()).toBeVisible();
-		await price.fill('$75');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
+		for (const key of ['price', 'category', 'featured', 'active']) await expect(page.locator(`[data-field][data-key="${key}"]`), key).toHaveCount(0);
+		for (const key of ['description', 'duration']) await expect(page.locator(`[data-field][data-key="${key}"]`).first(), key).toBeVisible();
+		// They are in the English tab, once.
 		await page.goto('/dashboard/fees/basic');
-		await expect(page.locator('[data-field][data-key="price"] [data-input]')).toHaveValue('$75');
-		// Put it back from the English tab.
-		await page.locator('[data-field][data-key="price"] [data-input]').fill('$70');
+		for (const key of ['price', 'category', 'featured', 'active']) await expect(page.locator(`[data-field][data-key="${key}"]`).first(), key).toBeVisible();
+	});
+
+	test('a new video asks for the YouTube link and the picture once, in the English tab: the Bangla tab has only the title', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/videos/new');
+		await expect(page.locator('[data-en-panel] [data-field][data-key="url"]')).toBeVisible();
+		await expect(page.locator('[data-en-panel] [data-field][data-key="picture"]')).toBeVisible();
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(page.locator('[data-bn-panel]')).toBeVisible();
+		await expect(page.locator('[data-bn-panel] [data-field][data-key="title"]')).toBeVisible();
+		await expect(page.locator('[data-bn-panel] [data-field][data-key="url"]')).toHaveCount(0);
+		await expect(page.locator('[data-bn-panel] [data-field][data-key="picture"]')).toHaveCount(0);
+		await expect(page.locator('[data-bn-panel] [data-field][data-type="image"]')).toHaveCount(0);
+	});
+
+	test('a new blog post has the picture only in the English tab, and the Bangla fields follow the English order', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/dashboard/blog/new');
+		// The fields a person can see, top level, in the order they are on the page (the Bangla date is called "meta").
+		const order = (panel: string) =>
+			page.locator(`${panel} [data-field]`).evaluateAll((els) =>
+				els
+					.filter((el) => !el.parentElement?.closest('[data-field]') && (el as HTMLElement).offsetParent !== null)
+					.map((el) => ((el as HTMLElement).dataset.key === 'meta' ? 'date' : (el as HTMLElement).dataset.key ?? '')),
+			);
+		const english = await order('[data-en-panel]');
+		expect(english).toContain('image');
+		await page.locator('[data-language-tab="bn"]').click();
+		await expect(page.locator('[data-bn-panel]')).toBeVisible();
+		const bangla = await order('[data-bn-panel]');
+		expect(bangla).not.toContain('image');
+		// The same order as English, leaving out what is not repeated (the picture).
+		expect(bangla).toEqual(english.filter((key) => bangla.includes(key)));
+	});
+
+	test('a video written only in Bangla (the link in the English tab) is added, and its Bangla title shows on the Bangla Blog page', async ({ page }) => {
+		const title = `ভিডিও ${MARK}`;
+		await signIn(page);
+		await page.goto('/dashboard/videos/new');
+		await page.locator('[data-en-panel] [data-field][data-key="url"] [data-input]').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+		await page.locator('[data-language-tab="bn"]').click();
+		await page.locator('[data-bn-panel] [data-field][data-key="title"] [data-input]').fill(title);
 		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/fees$/);
+		await expect(page).toHaveURL(/\/dashboard\/videos$/);
+		await page.goto('/bn/blog');
+		await expect(page.locator('[data-blog-videos] [data-video-card]', { hasText: title })).toHaveCount(1);
+		// Remove it again.
+		await page.goto('/dashboard/videos');
+		const row = page.locator('[data-record-row]', { hasText: title });
+		await row.locator('[data-delete]').click();
+		await page.locator('[data-confirm-dialog] [data-confirm-yes]').click();
+		await expect(page.locator('[data-record-row]', { hasText: title })).toHaveCount(0);
 	});
 
 	test('a blog post is translated row by row: the rows follow the English ones and cannot be added or removed', async ({ page }) => {
