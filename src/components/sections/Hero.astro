@@ -83,7 +83,7 @@ const { HERO_CREDENTIALS, HERO_IMAGE, HERO_PRIMARY_CTA, HERO_STATS, HERO_TITLE }
 	<!-- On a phone the photo box is as tall as the photo (1344 x 1800) is at that width, so a narrow phone looks like a wide one, just smaller.
 	     The button comes up over the faded bottom of the photo, so it is on the first screen. -->
 	<div
-		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:-mt-[calc(var(--hero-photo-h)*0.15)] max-md:pb-8 max-md:pt-[calc(var(--hero-photo-h)*0.0303)]"
+		class="absolute inset-x-0 bottom-6 z-30 w-full md:bottom-10 max-md:relative max-md:bottom-auto max-md:mt-[calc(-0.15*var(--hero-photo-h))] max-md:pb-8 max-md:pt-[calc(var(--hero-photo-h)*0.0303)]"
 	>
 		<div class={SITE_CONTAINER}>
 			<!-- Figma: the button and the stats share one centre line -->
