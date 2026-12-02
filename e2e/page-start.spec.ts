@@ -53,10 +53,18 @@ for (const path of PAGES) {
 	}
 }
 
-test('the title sits the same distance below the navbar on every page', async ({ page }) => {
+/** The detail pages: a back link and a long title, with their own (smaller) gap under the navbar. */
+const DETAIL_PATHS = new Set<string>([
+	'/blog/understanding-diabetes-early-signs-and-prevention',
+	'/services/general-medicine-consultation',
+	'/areas-of-expertise/hypertension-management',
+	'/case-study/comprehensive-diabetes-management',
+]);
+
+test('the title sits the same distance below the navbar on every list page, and the back link on every detail page', async ({ page }) => {
 	await page.setViewportSize({ width: 1391, height: 900 });
 	const offsets: Record<string, number> = {};
-	for (const path of PAGES) {
+	for (const path of PAGES.filter((item) => !DETAIL_PATHS.has(item))) {
 		await page.goto(path);
 		offsets[path] = (await measure(page)).titleBlockTop;
 	}
@@ -66,7 +74,7 @@ test('the title sits the same distance below the navbar on every page', async ({
 	}
 });
 
-/** Detail pages (long, wrapping titles and a "Back to..." link) must not push the photo lower than About does. */
+/** Detail pages (long, wrapping titles and a "Back to..." link). */
 const DETAIL_PAGES = [
 	'/blog/understanding-diabetes-early-signs-and-prevention',
 	'/blog/managing-high-blood-pressure-long-term-heart-health',
@@ -78,20 +86,40 @@ const DETAIL_PAGES = [
 	'/case-study/managing-multiple-chronic-conditions',
 ] as const;
 
-const photoTop = (page: Page) =>
+/** Where the photo starts, how far under the title, and how far the back link is under the navbar. */
+const gaps = (page: Page) =>
 	page.evaluate(async () => {
 		await document.fonts.ready;
-		return document.querySelector('main figure img')!.getBoundingClientRect().top;
+		const photo = document.querySelector('main figure img')!.getBoundingClientRect();
+		const heading = document.querySelector('main h1')!.getBoundingClientRect();
+		const bar = document.querySelector('[data-navbar-bar]')!.getBoundingClientRect();
+		const first = document.querySelector('main h1')!.parentElement!.firstElementChild!.getBoundingClientRect();
+		return { titleToPhoto: photo.top - heading.bottom, navbarToFirst: first.top - bar.bottom };
 	});
 
+/** The old gap between the title and the photo was the band padding less the overlap; it is half of that now. */
+const expectedListGap = (width: number) => (Math.min(Math.max(7.5 * REM_PX, width * 0.15), 12 * REM_PX) - expectedOverlap(width)) / 2;
+/** Detail pages: clamp(2rem, 3.5vw, 3rem) under the title, whether it takes one line or two. */
+const expectedDetailGap = (width: number) => Math.min(Math.max(2 * REM_PX, width * 0.035), 3 * REM_PX);
+
 for (const width of VIEWPORTS) {
-	test(`detail pages start their photo exactly where About does at ${width}px`, async ({ page }) => {
+	test(`list pages have half the old gap between the title and the photo at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/about');
-		const reference = await photoTop(page);
+		for (const path of ['/about', '/blog']) {
+			await page.goto(path);
+			expect(Math.abs((await gaps(page)).titleToPhoto - expectedListGap(width)), path).toBeLessThanOrEqual(ROUNDING_PX);
+		}
+	});
+
+	test(`detail pages all have the same gap above the back link and under the title at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		let above: number | undefined;
 		for (const path of DETAIL_PAGES) {
 			await page.goto(path);
-			expect(Math.abs((await photoTop(page)) - reference), path).toBeLessThanOrEqual(ROUNDING_PX);
+			const measured = await gaps(page);
+			expect(Math.abs(measured.titleToPhoto - expectedDetailGap(width)), `${path} title to photo`).toBeLessThanOrEqual(ROUNDING_PX);
+			above ??= measured.navbarToFirst;
+			expect(Math.abs(measured.navbarToFirst - above), `${path} navbar to back link`).toBeLessThanOrEqual(ROUNDING_PX);
 		}
 	});
 }

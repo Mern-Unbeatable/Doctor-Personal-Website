@@ -18,7 +18,7 @@ const { BLOG_LAYOUT, BLOG_PAGE_TITLE } = content(Astro, blogBase, blogBn);
 >
 	<!-- Same mist band as About (title position matched) -->
 	<div
-		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[clamp(7.5rem,15vw,12rem)]"
+		class="relative isolate overflow-hidden bg-mist pt-[clamp(9rem,15vw,11rem)] pb-[calc((clamp(7.5rem,15vw,12rem)+clamp(1.5rem,3.5vw,3rem))/2)]"
 	>
 		<div
 			class="pointer-events-none absolute inset-0 z-0 bg-hero-glow"
