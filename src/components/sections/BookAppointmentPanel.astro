@@ -4,18 +4,21 @@ import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
-import { getChambers, getClinic, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
+import { getChambers, getClinic, getFeePlans, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
+import { chosenPlan } from '../../lib/fees/selected';
 import { getLocale } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import * as bookBase from '../../lib/book-appointment/content';
 import { bookBn } from '../../lib/i18n/bn/pages';
 const { CONTACT_FORM, CONTACT_HEADING, CONTACT_SUBTITLE } = content(Astro, contactBase, contactBn);
 const locale = getLocale(Astro);
+const plan = chosenPlan(Astro.url.searchParams, getFeePlans(locale));
 const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookBase, bookBn);
 ---
 
 <div
-	class="grid grid-cols-1 gap-5 md:gap-6 laptop:gap-7 min-[80rem]:grid-cols-2 min-[80rem]:items-stretch"
+	id="contact-info"
+	class="scroll-mt-28 grid grid-cols-1 gap-5 md:gap-6 laptop:gap-7 min-[80rem]:grid-cols-2 min-[80rem]:items-stretch"
 >
 	<figure
 		class="m-0 min-h-0 overflow-hidden rounded-3xl xs:rounded-[1.75rem] laptop:rounded-4xl"
@@ -57,8 +60,9 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 			countries={getUi(Astro).login.phone.countries}
 			email={getClinic().email}
 			booking={{
-				chambers: getChambers(locale),
-				onlineFee: getOnlineConsultation(locale).fee,
+				// The package chosen on the pricing section sets the fee shown for every place of that kind.
+				chambers: getChambers(locale).map((chamber) => (plan?.type === 'offline' ? { ...chamber, offlineFee: plan.fee } : chamber)),
+				onlineFee: plan?.type === 'online' ? plan.fee : getOnlineConsultation(locale).fee,
 				onlineSchedule: getOnlineConsultation(locale).schedule,
 				text: getUi(Astro).booking,
 				locale,

@@ -44,8 +44,8 @@ describe('About page: where the doctor sees patients', () => {
 		expect(html).toMatch(/<[^>]*data-chamber-carousel[^>]*data-carousel-edges|<[^>]*data-carousel-edges[^>]*data-chamber-carousel/);
 		expect(html).toContain('data-carousel-prev');
 		expect(html).toContain('data-carousel-next');
-		for (const chamber of CHAMBERS) expect(html).toContain(`href="/book-appointment?chamber=${chamber.id}"`);
-		expect(html).toContain('href="/book-appointment?type=online"');
+		for (const chamber of CHAMBERS) expect(html).toContain(`href="/book-appointment?chamber=${chamber.id}#contact-info"`);
+		expect(html).toContain('href="/book-appointment?type=online#contact-info"');
 	});
 
 	test('the buttons are the same slate bar with the dark arrow badge as the Expertise cards', async () => {

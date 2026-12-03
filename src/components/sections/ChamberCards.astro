@@ -17,15 +17,20 @@ interface Props {
 	tone?: 'dark' | 'light';
 	/** Show only this kind of place (the booking page follows the Offline / Online choice). Without it every card shows. */
 	mode?: 'offline' | 'online';
+	/** The package chosen on the pricing section: every place of that kind shows its price as the fee. */
+	plan?: { type: 'offline' | 'online'; fee: string } | null;
 }
 
-const { tone = 'dark', mode } = Astro.props;
+const { tone = 'dark', mode, plan = null } = Astro.props;
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
 const text = ui.chambersSection;
 const chambers = getChambers(locale);
 const online = getOnlineConsultation(locale);
 const { ABOUT_CHAMBERS_ONLINE } = aboutContent(getAbout(locale));
+
+/** Where "Book here" lands on the booking page: the Contact Info form, even when the page has to load again. */
+const FORM_ANCHOR = '#contact-info';
 
 interface Card {
 	id: string;
@@ -47,8 +52,8 @@ const cards: Card[] = [
 		place: chamber.address,
 		days: describeDays(chamber.schedule.days, locale),
 		hours: describeOpening(chamber.schedule, locale),
-		fee: chamber.offlineFee,
-		href: localePath(`/book-appointment?chamber=${chamber.id}`, locale),
+		fee: plan?.type === 'offline' ? plan.fee : chamber.offlineFee,
+		href: localePath(`/book-appointment?chamber=${chamber.id}`, locale) + FORM_ANCHOR,
 		photo: chamber.image?.src ? { ...chamber.image, alt: chamber.image.alt || chamber.name } : undefined,
 	})),
 	{
@@ -58,8 +63,8 @@ const cards: Card[] = [
 		place: ABOUT_CHAMBERS_ONLINE.hint || text.onlineHint,
 		days: describeDays(online.schedule.days, locale),
 		hours: describeOpening(online.schedule, locale),
-		fee: online.fee,
-		href: localePath('/book-appointment?type=online', locale),
+		fee: plan?.type === 'online' ? plan.fee : online.fee,
+		href: localePath('/book-appointment?type=online', locale) + FORM_ANCHOR,
 		photo: ABOUT_CHAMBERS_ONLINE.image.src ? { ...ABOUT_CHAMBERS_ONLINE.image, alt: ABOUT_CHAMBERS_ONLINE.image.alt || ABOUT_CHAMBERS_ONLINE.title } : undefined,
 	},
 ];
@@ -178,6 +183,21 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 
 	mountCarousels();
 
+	/**
+	 * Takes the visitor down to the Contact Info form. The form changes while it is chosen (the place is set, a time is picked),
+	 * and a smooth scroll can be cut short by that, so the position is checked again and corrected until the form is in view.
+	 */
+	function goToForm(form: HTMLElement) {
+		const target = document.getElementById('contact-info') ?? form;
+		const offset = () => target.getBoundingClientRect().top - 112;
+		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		for (const wait of [700, 1500]) {
+			setTimeout(() => {
+				if (Math.abs(offset()) > 48) window.scrollTo({ top: window.scrollY + offset(), behavior: 'auto' });
+			}, wait);
+		}
+	}
+
 	// The booking form's Offline / Online tab decides which places are listed: chambers for Offline, the video clinic for Online.
 	window.addEventListener(BOOKING_MODE_EVENT, (event) => {
 		const mode = (event as CustomEvent<'offline' | 'online'>).detail;
@@ -198,7 +218,7 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 			const choice: BookingChoice = { type: link.dataset.choiceType === 'online' ? 'online' : 'offline', chamberId: link.dataset.choiceChamber ?? '' };
 			(window as unknown as Record<string, unknown>)[PENDING_CHOICE_KEY] = choice;
 			window.dispatchEvent(new CustomEvent(BOOKING_CHOICE_EVENT, { detail: choice }));
-			form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			goToForm(form);
 		});
 	});
 </script>

@@ -65,9 +65,9 @@ test.describe('Offline and Online: the pricing buttons, the form tabs and the pl
 		await open(page, '/');
 		await page.locator('[data-package-tab="online"]').click();
 		const cta = page.locator('[data-package-panel="online"] [data-fee-cta]').first();
-		await expect(cta).toHaveAttribute('href', '/book-appointment?type=online');
+		await expect(cta).toHaveAttribute('href', /^\/book-appointment\?type=online&plan=.+/);
 		await cta.click();
-		await expect(page).toHaveURL(/\/book-appointment\?type=online$/);
+		await expect(page).toHaveURL(/\/book-appointment\?type=online&plan=/);
 		await expect(visibleCards(page)).toHaveCount(1);
 		await expect(visibleCards(page).first()).toHaveAttribute('data-chamber-card', 'online');
 		await page.locator('[data-booking-type="online"]').scrollIntoViewIfNeeded();
@@ -78,7 +78,7 @@ test.describe('Offline and Online: the pricing buttons, the form tabs and the pl
 	test('Offline on the pricing section leads to Offline with the chambers listed', async ({ page }) => {
 		await open(page, '/');
 		const cta = page.locator('[data-package-panel="offline"] [data-fee-cta]').first();
-		await expect(cta).toHaveAttribute('href', '/book-appointment?type=offline');
+		await expect(cta).toHaveAttribute('href', /^\/book-appointment\?type=offline&plan=.+/);
 		await cta.click();
 		await expect(page.locator('[data-booking-type="offline"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(visibleCards(page).first()).toHaveAttribute('data-card-kind', 'offline');
@@ -101,10 +101,77 @@ test.describe('Offline and Online: the pricing buttons, the form tabs and the pl
 		await expect(page.locator('[data-chambers-list] [data-card-kind="online"]')).toBeHidden();
 	});
 
+	for (const [index, price] of [[0, '800'], [1, '1000'], [2, '1200']] as const) {
+		test(`the offline package at ৳${price} shows ৳${price} on every chamber, in the cards and in the form`, async ({ page }) => {
+			await open(page, '/');
+			await page.locator('[data-package-panel="offline"] [data-fee-cta]').nth(index).click();
+			await expect(page).toHaveURL(/\/book-appointment\?type=offline&plan=/);
+			const cards = visibleCards(page);
+			await expect(cards).toHaveCount(2);
+			for (const card of await cards.all()) await expect(card.locator('[data-chamber-fee]')).toHaveText(`৳${price}`);
+			// Book here goes down to the form with that place chosen, and the form shows the same fee.
+			await cards.nth(1).locator('[data-chamber-choice]').click();
+			await expect(page.locator('[data-booking-chamber]')).not.toHaveValue('');
+			await expect(page.locator('[data-booking-fee]')).toContainText(`৳${price}`);
+		});
+	}
+
+	test('an online package shows only the online card, with that package price, and Book here goes to the form on Online', async ({ page }) => {
+		await open(page, '/');
+		await page.locator('[data-package-tab="online"]').click();
+		await page.locator('[data-package-panel="online"] [data-fee-cta]').nth(1).click();
+		const price = await page.locator('[data-chamber-card="online"] [data-chamber-fee]').innerText();
+		expect(price).toBe('৳800');
+		await expect(visibleCards(page)).toHaveCount(1);
+		await visibleCards(page).first().locator('[data-chamber-choice]').click();
+		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
+		await expect(page.locator('[data-booking-fee]')).toContainText('৳800');
+	});
+
+	const formTop = (page: Page) => page.evaluate(() => Math.round(document.getElementById('contact-info')!.getBoundingClientRect().top));
+
+	for (const [label, path, card] of [
+		['an offline chamber', '/book-appointment', 'city-care'],
+		['the online card', '/book-appointment?type=online', 'online'],
+		['a chamber chosen with a package', '/book-appointment?type=offline&plan=standard', 'popular-clinic'],
+	] as const) {
+		for (const height of [900, 700]) {
+			test(`Book here on ${label} takes the visitor down to the Contact Info form (${height}px high screen)`, async ({ page }) => {
+				await page.setViewportSize({ width: 1440, height });
+				await page.goto(path);
+				await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+				expect(await formTop(page)).toBeGreaterThan(height);
+				await page.locator(`[data-chamber-card="${card}"] [data-chamber-choice]`).click();
+				// The form is at the top of the screen, under the menu, and it stays there after it has been filled in.
+				await expect.poll(() => formTop(page), { timeout: 5000 }).toBeLessThan(200);
+				await page.waitForTimeout(1800);
+				const top = await formTop(page);
+				expect(top).toBeGreaterThan(40);
+				expect(top).toBeLessThan(200);
+				await expect(page.locator('[data-booking-chosen]')).toContainText('Serial');
+			});
+		}
+	}
+
+	test('Book here on another page leads straight to the form, even before the page has finished loading', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 800 });
+		await page.goto('/about');
+		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').scrollIntoViewIfNeeded();
+		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').click();
+		await expect(page).toHaveURL(/#contact-info$/);
+		await expect.poll(() => formTop(page), { timeout: 8000 }).toBeLessThan(250);
+	});
+
+	test('a link with an unknown package shows the places with their own fees', async ({ page }) => {
+		await open(page, '/book-appointment?type=offline&plan=made-up');
+		await expect(visibleCards(page).first().locator('[data-chamber-fee]')).toHaveText('৳800');
+		await expect(visibleCards(page).nth(1).locator('[data-chamber-fee]')).toHaveText('৳1000');
+	});
+
 	test('in Bangla the pricing button leads to the Bangla booking page with the same choice', async ({ page }) => {
 		await open(page, '/bn');
 		await page.locator('[data-package-tab="online"]').click();
-		await expect(page.locator('[data-package-panel="online"] [data-fee-cta]').first()).toHaveAttribute('href', '/bn/book-appointment?type=online');
+		await expect(page.locator('[data-package-panel="online"] [data-fee-cta]').first()).toHaveAttribute('href', /^\/bn\/book-appointment\?type=online&plan=.+/);
 	});
 });
 
@@ -182,7 +249,7 @@ test.describe('from the About page and from a link', () => {
 		await open(page, '/about');
 		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="city-care"] [data-chamber-choice]').click();
-		await expect(page).toHaveURL(/\/book-appointment\?chamber=city-care$/);
+		await expect(page).toHaveURL(/\/book-appointment\?chamber=city-care#contact-info$/);
 		await page.locator('form').filter({ has: page.locator('[data-booking-fields]') }).scrollIntoViewIfNeeded();
 		await expect(page.locator('[data-booking-chamber]')).toHaveValue('city-care');
 	});
@@ -191,7 +258,7 @@ test.describe('from the About page and from a link', () => {
 		await open(page, '/bn/about');
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').click();
-		await expect(page).toHaveURL(/\/bn\/book-appointment\?type=online$/);
+		await expect(page).toHaveURL(/\/bn\/book-appointment\?type=online#contact-info$/);
 		await page.locator('form').filter({ has: page.locator('[data-booking-fields]') }).scrollIntoViewIfNeeded();
 		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
 	});

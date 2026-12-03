@@ -63,8 +63,8 @@ describe('Timing for Appointments: a carousel of the places the doctor sees pati
 	});
 
 	test('each card has a "Book here" link that picks that place in the form below', () => {
-		for (const chamber of CHAMBERS) expect(html).toMatch(new RegExp(`<a[^>]*href="/book-appointment\\?chamber=${chamber.id}"[^>]*data-chamber-choice|<a[^>]*data-chamber-choice[^>]*href="/book-appointment\\?chamber=${chamber.id}"`));
-		expect(html).toMatch(/href="\/book-appointment\?type=online"/);
+		for (const chamber of CHAMBERS) expect(html).toMatch(new RegExp(`<a[^>]*href="/book-appointment\\?chamber=${chamber.id}#contact-info"[^>]*data-chamber-choice|<a[^>]*data-chamber-choice[^>]*href="/book-appointment\\?chamber=${chamber.id}#contact-info"`));
+		expect(html).toMatch(/href="\/book-appointment\?type=online#contact-info"/);
 	});
 
 	test('on the dark panel the cards are light', () => {

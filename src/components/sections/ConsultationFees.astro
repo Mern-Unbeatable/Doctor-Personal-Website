@@ -16,7 +16,7 @@ const ui = getUi(Astro);
 const text = ui.sections;
 const PANEL_ID_PREFIX = 'fees-panel-';
 /** The button on a package leads to the booking page with that kind of consultation (Offline or Online) already chosen. */
-const bookingHref = (href: string, category: PackageCategory) => (href.replace(/^\/bn(?=\/)/, '') === '/book-appointment' ? `${href}?type=${category}` : href);
+const bookingHref = (href: string, category: PackageCategory, planId: string) => (href.replace(/^\/bn(?=\/)/, '') === '/book-appointment' ? `${href}?type=${category}&plan=${encodeURIComponent(planId)}` : href);
 const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 ---
 
@@ -161,7 +161,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 
 							<a
 								data-fee-cta
-								href={bookingHref(plan.cta.href, category)}
+								href={bookingHref(plan.cta.href, category, plan.id)}
 								class:list={[
 									'group mt-8 inline-flex w-full items-center justify-between gap-3 rounded-xl border p-1.5 pl-5 no-underline transition xs:pl-6',
 									plan.featured
