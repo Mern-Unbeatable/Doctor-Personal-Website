@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
-import { FIXED_NUMBERS, orFixed } from '../../../lib/auth/fixed-numbers';
+import { loadLoginSettings } from '../../../lib/auth/login-settings';
 import { resolvePhoneLogin } from '../../../lib/auth/phone-login';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
 import { createRateLimiter, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, signSession } from '../../../lib/auth/session';
-import { readCompounders } from '../../../lib/staff/server-store';
 import { isDashboardRequest, json, jsonError, MAX_PUBLIC_BODY, readJson } from '../../../lib/store/http';
 
 export const prerender = false;
@@ -38,7 +37,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	}
 	if (limiter.isBlocked(client)) return jsonError(429, 'Too many attempts. Please wait a few minutes and try again.');
 
-	const result = resolvePhoneLogin({ doctorPhone: orFixed(process.env.DOCTOR_PHONE ?? import.meta.env.DOCTOR_PHONE, FIXED_NUMBERS.doctor), patientPhone: orFixed(process.env.PATIENT_PHONE ?? import.meta.env.PATIENT_PHONE, FIXED_NUMBERS.patient), compounderPhone: orFixed(process.env.COMPOUNDER_PHONE ?? import.meta.env.COMPOUNDER_PHONE, FIXED_NUMBERS.compounder), compounders: await readCompounders() }, phone, code, config.email);
+	const result = resolvePhoneLogin(await loadLoginSettings(), phone, code, config.email);
 	if (!result.ok) {
 		limiter.fail(client);
 		return json({ status: result.reason === 'code' ? 400 : 403, body: { error: REFUSALS[result.reason], reason: result.reason } });

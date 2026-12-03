@@ -15,7 +15,7 @@ export const LOCALE_INFO: Record<Locale, { short: string; name: string; ogLocale
 const BN_PREFIX = '/bn';
 
 /** Private pages, the API and files are the same in every language. */
-const NOT_TRANSLATED = /^\/(dashboard|login|logout|api|assets|_astro|healthz|sitemap\.xml|favicon|robots\.txt)(\/|\.|$)/;
+const NOT_TRANSLATED = /^\/(dashboard|login|signup|logout|api|assets|_astro|healthz|sitemap\.xml|favicon|robots\.txt)(\/|\.|$)/;
 
 export function isLocale(value: unknown): value is Locale {
 	return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);

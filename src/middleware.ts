@@ -10,7 +10,7 @@ import { addResponsiveImages } from './lib/site/responsive-images';
 import { loadResponsiveManifest } from './lib/site/responsive-manifest';
 import { SECURITY_HEADERS } from './lib/site/security';
 
-const PRIVATE_PATHS = ['/dashboard', '/login', '/logout', '/api/admin'];
+const PRIVATE_PATHS = ['/dashboard', '/login', '/signup', '/logout', '/api/admin'];
 
 function withSecurityHeaders(response: Response): Response {
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);

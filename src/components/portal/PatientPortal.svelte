@@ -21,6 +21,7 @@
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
+	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
 
 	/** Everything that changes with the language. */
@@ -96,11 +97,12 @@
 
 	/** What is shown: the sample items in the page's language. `data` is what is saved. */
 	const shown = $derived(locale === 'bn' ? localizeSample(data, text) : data);
-	const documents = $derived(shown.documents);
+	const documents = $derived(ownItems(shown.documents, phone));
+	const notifications = $derived(ownItems(shown.notifications, phone));
 	/** Only this patient's own chat with the doctor. */
 	const mine = $derived(threadMessages(shown.messages, phone));
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
-	const unread = $derived(unreadCount(data.notifications, 'patient'));
+	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	/** A sample next appointment: the first open day of the first chamber. */
@@ -125,8 +127,8 @@
 	// Opening the chat reads the doctor's new messages.
 	$effect(() => {
 		if (active !== 'messages') return;
-		const notifications = readThread(data.notifications, phone, 'patient');
-		if (notifications !== data.notifications) update({ ...data, notifications: [...notifications] });
+		const read = readThread(data.notifications, phone, 'patient');
+		if (read !== data.notifications) update({ ...data, notifications: [...read] });
 	});
 
 	/** Uploaded on the Documents page: it is listed under Documents only. */
@@ -298,7 +300,7 @@
 			<NotificationsPanel
 				{text}
 				audience="patient"
-				notifications={shown.notifications}
+				notifications={notifications}
 				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
 				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
 				onViewDocument={viewDocument}

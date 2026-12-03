@@ -13,9 +13,11 @@
 		dashboardHref: string;
 		/** The patient's dashboard, already in the page's language. */
 		patientHref: string;
+		/** The patient sign-up page, already in the page's language. */
+		signupHref: string;
 	}
 
-	let { locale, text, dashboardHref, patientHref }: Props = $props();
+	let { locale, text, dashboardHref, patientHref, signupHref }: Props = $props();
 
 	type Step = 'phone' | 'otp' | 'success';
 	const MS_PER_SECOND = 1000;
@@ -34,6 +36,8 @@
 	let resent = $state(false);
 	/** What the server said when it refused the sign-in (an unknown number, a switched-off account). */
 	let serverError = $state('');
+	/** The number is not registered: the message then points to the sign-up page. */
+	let notRegistered = $state(false);
 	let signingIn = $state(false);
 	/** Where the person goes next. The server says who they are, from their number. */
 	let landing = $state(dashboardHref);
@@ -111,6 +115,7 @@
 
 	/** The server's answer in the visitor's language: its own wording is English, so only the reason and the status are used. */
 	function refusalText(status: number, reason: string | undefined): string {
+		notRegistered = reason === 'unregistered';
 		if (reason === 'unregistered') return text.otp.errorUnregistered;
 		if (reason === 'inactive') return text.otp.errorInactive;
 		if (status === 429) return text.otp.errorTooMany;
@@ -155,6 +160,7 @@
 		event.preventDefault();
 		otpError = checkOtp(digits);
 		serverError = '';
+		notRegistered = false;
 		if (otpError || signingIn) return;
 		signingIn = true;
 		await signIn();
@@ -231,7 +237,12 @@
 			<p data-otp-error role="alert" class="m-0 text-sm font-medium text-ink">{otpErrorText}</p>
 		{/if}
 		{#if serverError}
-			<p data-otp-server-error role="alert" class="m-0 text-sm font-medium text-ink">{serverError}</p>
+			<p data-otp-server-error role="alert" class="m-0 text-sm font-medium text-ink">
+				{serverError}
+				{#if notRegistered}
+					<a href={signupHref} data-login-signup-link class="ml-1 font-medium text-brand underline underline-offset-2">{text.signup.newHere} {text.signup.createLink}</a>
+				{/if}
+			</p>
 		{/if}
 		{#if resent && !otpError}
 			<p data-otp-resent role="status" class="m-0 text-sm text-muted">{text.otp.resent}</p>

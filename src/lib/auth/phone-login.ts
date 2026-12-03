@@ -2,6 +2,7 @@ import { MOCK_OTP } from '../auth-ui/otp';
 import { demoRoleOf, FIXED_NUMBERS } from './fixed-numbers';
 import { resolveStaff } from '../staff/access';
 import type { Compounder } from '../staff/store';
+import { findAccount, type PatientAccount } from './patient-accounts';
 
 /**
  * Who a phone number is. One login page serves everyone, so the number decides: the doctor's number (DOCTOR_PHONE)
@@ -18,6 +19,8 @@ export interface PhoneLoginSettings {
 	/** The first compounder's number, which the compounder demonstration number signs in as. */
 	compounderPhone?: string;
 	compounders: readonly Compounder[];
+	/** The patients who signed up on the website. */
+	patients?: readonly PatientAccount[];
 }
 
 export type LoginRole = 'admin' | 'compounder' | 'patient';
@@ -70,5 +73,21 @@ export function resolvePhoneLogin(settings: PhoneLoginSettings, typed: string, c
 	// The patient dashboard is connected for one patient (PORTAL_PATIENT_PHONE, the fixed number), so whichever number the
 	// patient signs in with, the dashboards meet on that number: what the doctor sends reaches this patient.
 	if (patient !== '' && patient === digitsOf(phone)) return { ok: true, role: 'patient', email: '', phone: FIXED_NUMBERS.patient };
+	// A patient who signed up on the website: their own number opens their own dashboard.
+	const account = findAccount(settings.patients ?? [], phone);
+	if (account) return { ok: true, role: 'patient', email: '', phone: account.phone };
 	return { ok: false, reason: 'unregistered' };
+}
+
+/**
+ * Does this number already belong to someone (the doctor, a compounder, the demonstration patient or a patient who signed
+ * up)? Used by the sign-up page: a known number is sent to the login instead of being signed up again.
+ */
+export function isKnownNumber(settings: PhoneLoginSettings, typed: string): boolean {
+	const phone = realNumberOf(settings, typed);
+	const digits = digitsOf(phone);
+	if (digits === '') return false;
+	if (digits === digitsOf(settings.doctorPhone ?? '') || digits === digitsOf(settings.patientPhone ?? '')) return true;
+	if (resolveStaff(settings.compounders, phone).state !== 'unknown') return true;
+	return findAccount(settings.patients ?? [], phone) !== undefined;
 }

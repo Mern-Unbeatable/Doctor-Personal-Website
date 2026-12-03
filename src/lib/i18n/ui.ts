@@ -71,6 +71,33 @@ export interface LoginPageText {
 	errorWrong: string;
 }
 
+export interface SignupText {
+	title: string;
+	intro: string;
+	nameLabel: string;
+	namePlaceholder: string;
+	errorName: string;
+	errorNameInvalid: string;
+	/** The agreement: {terms} and {privacy} are replaced by links named by the two labels. */
+	agree: { text: string; terms: string; privacy: string };
+	errorTerms: string;
+	submit: string;
+	/** Sent to the number: the code step. */
+	verify: string;
+	errorExists: string;
+	errorTooMany: string;
+	errorFailed: string;
+	/** A number that is already registered: the person is sent to the login. */
+	exists: { title: string; body: string; login: string; another: string };
+	/** {name} is replaced by the patient's name. */
+	success: { title: string; body: string; continue: string };
+	haveAccount: string;
+	loginLink: string;
+	/** On the login page. */
+	newHere: string;
+	createLink: string;
+}
+
 export interface LoginText {
 	trigger: string;
 	/** Shown instead of Login when someone is signed in: back to their dashboard. */
@@ -114,6 +141,8 @@ export interface LoginText {
 		demoNote: string;
 	};
 	success: { title: string; body: string; continue: string };
+	/** The patient sign-up page, and the way to it from the login page. */
+	signup: SignupText;
 	/** Shown on the compounder sign-in page: which numbers work in the demonstration. */
 	dashboard: { welcome: string; signedInAs: string; signOut: string; comingSoon: string };
 }
@@ -218,7 +247,7 @@ export const UI_EN: Ui = {
 			verify: 'Verify',
 			errorIncomplete: 'Please enter all 6 digits.',
 			errorWrong: 'This code is not correct. Please try again.',
-			errorUnregistered: 'This number is not registered. Please check it, or ask the doctor to add it.',
+			errorUnregistered: 'This number is not registered yet. Please check it.',
 			errorInactive: 'This account is switched off. Please ask the doctor to turn it on.',
 			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
 			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the doctor email and password.',
@@ -231,6 +260,27 @@ export const UI_EN: Ui = {
 			title: 'You are signed in',
 			body: 'Your number has been verified.',
 			continue: 'Go to dashboard',
+		},
+		signup: {
+			title: 'Create your account',
+			intro: 'Sign up as a patient to book visits, chat with the doctor and keep your records in one place.',
+			nameLabel: 'Full name',
+			namePlaceholder: 'Your full name',
+			errorName: 'Please enter your full name.',
+			errorNameInvalid: 'Please use letters only in your name.',
+			agree: { text: 'I agree to the {terms} and the {privacy}.', terms: 'Terms', privacy: 'Privacy Policy' },
+			errorTerms: 'Please agree to continue.',
+			submit: 'Continue',
+			verify: 'Create account',
+			errorExists: 'This number is already registered. Please log in.',
+			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
+			errorFailed: 'We could not create your account. Please try again.',
+			exists: { title: 'You already have an account', body: '{phone} is already registered, so there is no need to sign up again. Please log in.', login: 'Go to login', another: 'Use another number' },
+			success: { title: 'Your account is ready', body: 'Welcome, {name}. Your number has been verified.', continue: 'Go to my dashboard' },
+			haveAccount: 'Already have an account?',
+			loginLink: 'Log in',
+			newHere: 'New patient?',
+			createLink: 'Create an account',
 		},
 		dashboard: {
 			welcome: 'Welcome',
@@ -405,7 +455,7 @@ export const UI_BN: Ui = {
 			verify: 'যাচাই করুন',
 			errorIncomplete: 'অনুগ্রহ করে ৬টি সংখ্যাই দিন।',
 			errorWrong: 'কোডটি সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।',
-			errorUnregistered: 'এই নম্বরটি নিবন্ধিত নয়। অনুগ্রহ করে নম্বরটি দেখে নিন, অথবা ডাক্তারকে যোগ করতে বলুন।',
+			errorUnregistered: 'এই নম্বরটি এখনো নিবন্ধিত নয়। অনুগ্রহ করে নম্বরটি দেখে নিন।',
 			errorInactive: 'এই অ্যাকাউন্টটি বন্ধ আছে। অনুগ্রহ করে ডাক্তারকে চালু করতে বলুন।',
 			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
 			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ডাক্তারের ইমেইল ও পাসওয়ার্ড বসাতে বলুন।',
@@ -418,6 +468,27 @@ export const UI_BN: Ui = {
 			title: 'আপনি লগইন করেছেন',
 			body: 'আপনার নম্বর যাচাই হয়েছে।',
 			continue: 'ড্যাশবোর্ডে যান',
+		},
+		signup: {
+			title: 'অ্যাকাউন্ট খুলুন',
+			intro: 'রোগী হিসেবে সাইন আপ করে অ্যাপয়েন্টমেন্ট নিন, ডাক্তারের সঙ্গে কথা বলুন এবং আপনার সব কাগজপত্র এক জায়গায় রাখুন।',
+			nameLabel: 'পূর্ণ নাম',
+			namePlaceholder: 'আপনার পূর্ণ নাম',
+			errorName: 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।',
+			errorNameInvalid: 'নামে শুধু অক্ষর ব্যবহার করুন।',
+			agree: { text: 'আমি {terms} ও {privacy} মেনে নিচ্ছি।', terms: 'শর্তাবলি', privacy: 'গোপনীয়তা নীতি' },
+			errorTerms: 'চালিয়ে যেতে অনুগ্রহ করে সম্মতি দিন।',
+			submit: 'চালিয়ে যান',
+			verify: 'অ্যাকাউন্ট খুলুন',
+			errorExists: 'এই নম্বরটি আগেই নিবন্ধিত। অনুগ্রহ করে লগইন করুন।',
+			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+			errorFailed: 'অ্যাকাউন্ট খোলা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+			exists: { title: 'আপনার অ্যাকাউন্ট আগেই আছে', body: '{phone} নম্বরটি আগেই নিবন্ধিত, তাই আবার সাইন আপ করতে হবে না। অনুগ্রহ করে লগইন করুন।', login: 'লগইনে যান', another: 'অন্য নম্বর দিন' },
+			success: { title: 'আপনার অ্যাকাউন্ট তৈরি হয়েছে', body: 'স্বাগতম, {name}। আপনার নম্বর যাচাই হয়েছে।', continue: 'আমার ড্যাশবোর্ডে যান' },
+			haveAccount: 'আগেই অ্যাকাউন্ট আছে?',
+			loginLink: 'লগইন করুন',
+			newHere: 'নতুন রোগী?',
+			createLink: 'অ্যাকাউন্ট খুলুন',
 		},
 		dashboard: {
 			welcome: 'স্বাগতম',

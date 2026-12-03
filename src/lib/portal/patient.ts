@@ -15,3 +15,11 @@ const nationalPart = (phone: string): string => digitsOf(phone).slice(-10);
 export const samePhone = (a: string, b: string): boolean => (digitsOf(a).length >= 10 && digitsOf(b).length >= 10 ? nationalPart(a) === nationalPart(b) : a === b);
 
 export const isPortalPatient = (phone: string): boolean => digitsOf(phone).length >= 10 && nationalPart(phone) === nationalPart(PORTAL_PATIENT_PHONE);
+
+/**
+ * What a patient sees of the shared sample data (documents, notifications). The connected patient (the demonstration
+ * patient) sees all of it, as before; a patient who signed up sees only the items that carry their own number, so a new
+ * patient starts with an empty dashboard and never sees someone else's papers.
+ */
+export const ownItems = <T extends { patient?: string }>(items: readonly T[], phone: string): T[] =>
+	isPortalPatient(phone) ? [...items] : items.filter((item) => item.patient !== undefined && samePhone(item.patient, phone));

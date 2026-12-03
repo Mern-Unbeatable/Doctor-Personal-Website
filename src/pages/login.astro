@@ -2,7 +2,7 @@
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
-import { loginPath } from '../lib/auth-ui/roles';
+import { loginPath, signupPath } from '../lib/auth-ui/roles';
 import { uiFor } from '../lib/i18n/ui';
 import { LANGUAGE_COOKIE } from '../lib/i18n/preference';
 import {
@@ -33,6 +33,7 @@ const text = ui.login.page;
 const brand = ui.siteName;
 const homeHref = locale === 'bn' ? '/bn' : '/';
 const phoneHref = loginPath(locale);
+const signupHref = signupPath(locale);
 const emailHref = `/login?method=email${locale === 'bn' ? '&lang=bn' : ''}`;
 
 let error = '';
@@ -110,7 +111,7 @@ const fieldClass =
 				{
 					emailMode ? null : (
 						<div data-login-phone class="mt-6">
-							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} />
+							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} signupHref={signupHref} />
 						</div>
 					)
 				}
@@ -198,6 +199,14 @@ const fieldClass =
 								</svg>
 								{text.useEmail}
 							</a>
+						)
+					}
+					{
+						emailMode ? null : (
+							<p class="m-0 text-center text-sm text-muted">
+								{ui.login.signup.newHere}
+								<a href={signupHref} data-login-signup class="ml-1 font-medium text-brand no-underline hover:underline">{ui.login.signup.createLink}</a>
+							</p>
 						)
 					}
 					<a href={homeHref} data-login-home class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-muted no-underline transition hover:text-brand">
