@@ -248,7 +248,7 @@ test.describe('booking form to dashboard', () => {
 		const note = await page.locator('[data-field][data-key="note"] [data-input]').inputValue();
 		expect(note).toContain('Consultation: Offline');
 		expect(note).toContain('Chamber: Popular Clinic');
-		expect(note).toContain('Fee: ৳70');
+		expect(note).toContain('Fee: ৳800');
 		expect(note).toContain('Phone: +880 1712345678');
 		expect(note).toContain('Persistent cough');
 		await page.locator('[data-field][data-key="status"] [data-input]').selectOption('confirmed');

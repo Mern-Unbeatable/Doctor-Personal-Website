@@ -41,7 +41,7 @@ test.describe('consultation type', () => {
 		await form.locator('[data-booking-type="online"]').click();
 		await expect(form.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(form.locator('[data-booking-chamber]')).toBeHidden();
-		await expect(form.locator('[data-booking-fee]')).toContainText('৳50');
+		await expect(form.locator('[data-booking-fee]')).toContainText('৳600');
 		await expect(form.locator('[data-booking-open]')).toBeEnabled();
 		await expect(form.locator('[data-booking-online-note]')).toBeVisible();
 		await openPicker(form);
@@ -165,14 +165,17 @@ test.describe('chamber, location, fee, dates and slots', () => {
 		for (const value of values) expect(CITY!.schedule.days, value).toContain(weekdayOf(value));
 	});
 
-	test('changing the date clears only the time', async ({ page }) => {
+	test('changing the date gives the next free serial of the new day, and the patient can still choose another', async ({ page }) => {
 		const form = await openBooking(page);
 		await form.locator('[data-booking-chamber]').selectOption(POPULAR!.id);
 		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await form.locator('[data-booking-slot]').first().click();
 		await form.locator('[data-booking-date]').selectOption({ index: 2 });
-		await expect(form.locator('input[name="time"]')).toHaveValue('');
+		// The new day starts with its first free serial, picked by the system.
+		await expect(form.locator('[data-booking-slot][aria-checked="true"]')).toHaveAttribute('data-serial', '1');
+		await form.locator('[data-booking-slot]').nth(2).click();
+		await expect(form.locator('[data-booking-slot][aria-checked="true"]')).toHaveAttribute('data-serial', '3');
 		await expect(form.locator('[data-booking-chamber]')).toHaveValue(POPULAR!.id);
 	});
 

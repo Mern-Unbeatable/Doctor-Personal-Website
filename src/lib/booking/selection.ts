@@ -62,3 +62,10 @@ export function describeBooking(selection: Selection, chambers: readonly Chamber
 	];
 	return lines.filter(Boolean).join('\n');
 }
+
+/**
+ * The time the system gives a patient on its own: the first time of the day that is still free. Every appointment is 10
+ * minutes and the times are in serial order, so the next patient always gets the next free serial and never overlaps
+ * anyone. Empty when every time of the day is taken.
+ */
+export const nextFreeTime = (slots: readonly string[], taken: readonly string[]): string => slots.find((time) => !taken.includes(time)) ?? '';

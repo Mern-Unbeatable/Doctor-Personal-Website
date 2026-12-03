@@ -49,20 +49,20 @@ export const CHAMBERS: readonly Chamber[] = [
 		id: 'popular-clinic',
 		name: 'Popular Clinic',
 		address: '120 Market Street, San Francisco, CA',
-		offlineFee: '৳70',
+		offlineFee: '৳800',
 		schedule: { days: WEEKDAYS, from: '11:00', to: '19:00', slotMinutes: SLOT_MINUTES },
 	},
 	{
 		id: 'city-care',
 		name: 'City Care Chamber',
 		address: '45 Mission Road, Oakland, CA',
-		offlineFee: '৳80',
+		offlineFee: '৳1000',
 		schedule: { days: [SUNDAY, SATURDAY], from: '10:00', to: '14:00', slotMinutes: SLOT_MINUTES },
 	},
 ];
 
 /** One fee for every online video consultation. */
-export const ONLINE_CONSULTATION_FEE = '৳50';
+export const ONLINE_CONSULTATION_FEE = '৳600';
 
 /** Online video visits: Monday to Saturday. */
 export const ONLINE_SCHEDULE: WeeklySchedule = {

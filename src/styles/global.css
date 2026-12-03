@@ -167,6 +167,8 @@ html[lang='bn'] * {
 		transition: rotate 0.2s ease;
 	}
 	/* A value the doctor fixed (like a compounder's chamber) is shown, not chosen: no arrow. */
+	/* A value the doctor fixed, or a box that cannot be used (no chamber given yet), has nothing to open: no arrow. */
+	select:disabled::picker-icon,
 	select[data-locked]::picker-icon {
 		display: none;
 	}

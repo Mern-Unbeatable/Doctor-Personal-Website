@@ -63,7 +63,7 @@ describe('chambers and the online video consultation', () => {
 
 	test('the online consultation has a fee and hours of its own', () => {
 		const online = getOnlineConsultation();
-		expect(online.fee).toBe('৳50');
+		expect(online.fee).toBe('৳600');
 		expect(online.schedule.days.length).toBeGreaterThan(0);
 		expect(online.schedule.from < online.schedule.to).toBe(true);
 	});

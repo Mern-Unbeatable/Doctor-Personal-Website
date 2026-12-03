@@ -32,6 +32,8 @@ export interface BookingText {
 		dayFull: string;
 		/** Someone else was given the time while the visitor was filling the form. */
 		takenNow: string;
+		/** Said when the system picked the next free serial and time by itself. */
+		auto: string;
 		/** After the booking is saved: {serial}, {date} and {time} are filled in. */
 		saved: string;
 	};
@@ -317,6 +319,7 @@ export const UI_EN: Ui = {
 			checking: 'Checking the free times...',
 			dayFull: 'All the serial numbers for this day are taken. Please contact the compounder or the doctor, or choose another date.',
 			takenNow: 'That time was just booked by someone else. Please choose another time.',
+			auto: 'We picked the next free serial and time for you (10 minutes each). You can change it.',
 			saved: 'Your serial number is {serial}: {date} at {time}.',
 		},
 	},
@@ -525,6 +528,7 @@ export const UI_BN: Ui = {
 			checking: 'ফাঁকা সময় দেখা হচ্ছে...',
 			dayFull: 'এই দিনের সব সিরিয়াল নেওয়া হয়ে গেছে। অনুগ্রহ করে কম্পাউন্ডার বা ডাক্তারের সঙ্গে যোগাযোগ করুন, অথবা অন্য তারিখ বেছে নিন।',
 			takenNow: 'এই সময়টি এইমাত্র অন্য একজন নিয়ে নিয়েছেন। অনুগ্রহ করে অন্য সময় বেছে নিন।',
+			auto: 'আমরা আপনার জন্য পরবর্তী ফাঁকা সিরিয়াল ও সময় বেছে দিয়েছি (প্রতিজনের জন্য ১০ মিনিট)। চাইলে বদলাতে পারেন।',
 			saved: 'আপনার সিরিয়াল নম্বর {serial}: {date}, {time}।',
 		},
 	},

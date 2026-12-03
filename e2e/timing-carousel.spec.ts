@@ -22,7 +22,7 @@ for (const path of ['/about', '/book-appointment', '/bn/about', '/bn/book-appoin
 			await open(page, path);
 			await track(page).scrollIntoViewIfNeeded();
 			await expect(page.locator('[data-chamber-card]')).toHaveCount(3);
-			await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳50');
+			await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳600');
 			for (const card of await page.locator('[data-chamber-card]').all()) {
 				await expect(card.locator('[data-chamber-days]')).not.toHaveText('');
 				await expect(card.locator('[data-chamber-hours]')).not.toHaveText('');
@@ -67,9 +67,35 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 		const select = page.locator('[data-booking-chamber]');
 		await expect(select).toHaveValue('city-care');
 		await expect(page.locator('[data-booking-location]')).toContainText('45 Mission Road');
-		await expect(page.locator('[data-booking-fee]')).toContainText('৳80');
+		await expect(page.locator('[data-booking-fee]')).toContainText('৳1000');
 		await expect(page.locator('[data-booking-type="offline"]')).toHaveAttribute('aria-checked', 'true');
 		await expect(page.locator('[data-booking-date]')).toBeEnabled();
+	});
+
+	test('Book here also picks the first open day and the next free serial, 10 minutes each, and says so', async ({ page }) => {
+		await open(page, '/book-appointment');
+		await page.locator('[data-chamber-card="popular-clinic"] [data-chamber-choice]').click();
+		const chosen = page.locator('[data-booking-chosen]');
+		await expect(chosen).toContainText('Serial');
+		await expect(page.locator('[data-booking-auto]')).toBeVisible();
+		// The first serial is the opening time, and the form can still be changed by hand.
+		await expect(chosen).toContainText(/11:00.?AM/);
+		await page.locator('[data-booking-open]').click();
+		const next = page.locator('[data-booking-slot]:not([data-taken])').nth(1);
+		await next.click();
+		await expect(chosen).toContainText('Serial 2');
+		await expect(page.locator('[data-booking-auto]')).toHaveCount(0);
+	});
+
+	test('choosing a day by hand also gives the next free serial', async ({ page }) => {
+		await open(page, '/book-appointment');
+		await page.locator('[data-chamber-card="popular-clinic"] [data-chamber-choice]').click();
+		await page.locator('[data-booking-open]').click();
+		const dates = page.locator('[data-booking-date] option');
+		await page.locator('[data-booking-date]').selectOption({ index: 2 });
+		await expect(page.locator('[data-booking-slot][aria-checked="true"]')).toHaveCount(1);
+		await expect(page.locator('[data-booking-confirm]')).toBeEnabled();
+		void dates;
 	});
 
 	test('the online card chooses the online video consultation', async ({ page }) => {
@@ -77,7 +103,7 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').click();
 		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
-		await expect(page.locator('[data-booking-fee]')).toContainText('৳50');
+		await expect(page.locator('[data-booking-fee]')).toContainText('৳600');
 	});
 
 	test('a place can be changed again by another card', async ({ page }) => {

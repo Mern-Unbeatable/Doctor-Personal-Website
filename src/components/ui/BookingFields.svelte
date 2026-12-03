@@ -2,6 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { Building2, CalendarDays, Check, ChevronDown, Clock, MapPin, Video, X } from '@lucide/svelte';
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsByPeriod, slotsFor } from '../../lib/booking/availability';
+	import { nextFreeTime } from '../../lib/booking/selection';
 	import { BOOKING_TAKEN_EVENT, ONLINE_PLACE_ID } from '../../lib/booking/serial';
 	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
@@ -59,8 +60,34 @@
 	/** Said by the server when the time chosen was given to someone else meanwhile. */
 	let notice = $state('');
 	let lastAsk = 0;
+	/**
+	 * The system picks for the patient: "advance" finds the first day that still has a free time (after a place was chosen with
+	 * Book here on a chamber card, or by a link), "time" gives the next free serial of the day the patient chose. The patient can change it.
+	 */
+	let autoPick = $state<false | 'advance' | 'time'>(false);
+	let autoPicked = $state(false);
 	const placeId = $derived(selection.type === 'online' ? ONLINE_PLACE_ID : selection.chamberId);
 	const numbers = $derived(new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US'));
+
+	/** Gives the patient the first day with a free time, then the next free serial of the day, when the system is asked to pick. */
+	function applyAuto() {
+		if (!autoPick || selection.time) return;
+		if (dayFull) {
+			const next = autoPick === 'advance' ? dates[dates.indexOf(selection.date) + 1] : undefined;
+			if (next) {
+				selection = chooseDate(selection, next);
+				return;
+			}
+			autoPick = false;
+			return;
+		}
+		const time = nextFreeTime(slots, taken);
+		if (time) {
+			selection = chooseTime(selection, time);
+			autoPicked = true;
+		}
+		autoPick = false;
+	}
 
 	async function loadDay() {
 		const place = untrack(() => placeId);
@@ -87,9 +114,17 @@
 				dayFull = false;
 			}
 		} finally {
-			if (ask === lastAsk) checking = false;
+			if (ask === lastAsk) {
+				checking = false;
+				applyAuto();
+			}
 		}
 	}
+
+	// A place was chosen and the system picks: start with the first day the place is open.
+	$effect(() => {
+		if (autoPick === 'advance' && schedule && !selection.date && dates.length > 0) selection = chooseDate(selection, dates[0]!);
+	});
 
 	$effect(() => {
 		void placeId;
@@ -134,9 +169,17 @@
 	onMount(() => {
 		const pending = (window as unknown as Record<string, BookingChoice | undefined>)[PENDING_CHOICE_KEY];
 		const first = pending ?? choiceFromParams(new URLSearchParams(window.location.search), chambers);
-		if (first) selection = selectionFromChoice(first);
+		if (first) {
+			selection = selectionFromChoice(first);
+			autoPicked = false;
+			autoPick = 'advance';
+		}
 		delete (window as unknown as Record<string, unknown>)[PENDING_CHOICE_KEY];
-		const onChoice = (event: Event) => (selection = selectionFromChoice((event as CustomEvent<BookingChoice>).detail));
+		const onChoice = (event: Event) => {
+			selection = selectionFromChoice((event as CustomEvent<BookingChoice>).detail);
+			autoPicked = false;
+			autoPick = 'advance';
+		};
 		// The server gave the time to someone else first: say so, clear the time and show the day again.
 		const onTaken = (event: Event) => {
 			selection = chooseTime(selection, '');
@@ -165,7 +208,11 @@
 				role="radio"
 				aria-checked={selection.type === type}
 				data-booking-type={type}
-				onclick={() => (selection = chooseType(selection, type))}
+				onclick={() => {
+					selection = chooseType(selection, type);
+					autoPicked = false;
+					autoPick = false;
+				}}
 				class={[
 					'flex cursor-pointer items-center justify-center gap-2 rounded-lg border-0 px-3 py-2.5 font-body text-sm leading-snug transition',
 					selection.type === type ? 'bg-white font-medium text-ink shadow-md' : 'bg-transparent text-white hover:bg-white/10',
@@ -184,7 +231,11 @@
 				id="{idPrefix}-chamber"
 				data-booking-chamber
 				value={selection.chamberId}
-				onchange={(event) => (selection = chooseChamber(selection, event.currentTarget.value))}
+				onchange={(event) => {
+					selection = chooseChamber(selection, event.currentTarget.value);
+					autoPicked = false;
+					autoPick = false;
+				}}
 				aria-invalid={shownErrors.chamber ? 'true' : undefined}
 				class={SELECT_CLASS}
 			>
@@ -229,6 +280,9 @@
 				<span class="min-w-0 truncate"><span class="font-medium text-white">{text.location}:</span> {chamber?.address}</span>
 			</p>
 		{/if}
+		{#if autoPicked && selection.time && !problemText}
+			<p data-booking-auto role="status" class="m-0 w-full basis-full text-white/85">{text.serial.auto}</p>
+		{/if}
 		<p data-booking-fee hidden={!fee} class="m-0 ml-auto flex items-baseline gap-2 text-white/85">
 			<span class="text-xs uppercase tracking-wider">{text.fee}</span>
 			<span class="font-display text-xl font-semibold text-white">{fee}</span>
@@ -261,7 +315,11 @@
 						data-booking-date
 						value={selection.date}
 						disabled={!schedule}
-						onchange={(event) => (selection = chooseDate(selection, event.currentTarget.value))}
+						onchange={(event) => {
+							selection = chooseDate(selection, event.currentTarget.value);
+							autoPicked = false;
+							autoPick = event.currentTarget.value ? 'time' : false;
+						}}
 						class={DIALOG_SELECT}
 					>
 						<option value="">{schedule ? text.datePlaceholder : text.dateWaiting}</option>
@@ -296,6 +354,7 @@
 											data-taken={isTaken ? '' : undefined}
 											onclick={() => {
 												notice = '';
+												autoPicked = false;
 												selection = chooseTime(selection, time);
 											}}
 											class={[

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { WeeklySchedule } from '../chambers/content';
 import { dayBooking, isOpenOn, serialOf, slotProblem, slotProblemText, timeOfSerial } from './serial';
+import { nextFreeTime } from './selection';
 
 // Monday to Friday, 10:00 to 11:00: six appointments of 10 minutes.
 const SCHEDULE: WeeklySchedule = { days: [1, 2, 3, 4, 5], from: '10:00', to: '11:00', slotMinutes: 10 };
@@ -60,5 +61,18 @@ describe('a day fills up one time at a time', () => {
 		expect(slotProblemText('full', place, '10:20')).toContain('contact the compounder or the doctor');
 		expect(slotProblemText('closed', place, '10:20')).toContain('City Chamber is closed');
 		expect(slotProblemText('not-a-time', place, '10:05')).toContain('every 10 minutes from 10:00 to 11:00');
+	});
+});
+
+describe('the time the system gives on its own', () => {
+	const slots = ['11:00', '11:10', '11:20', '11:30'];
+	test('is the first free serial in order', () => {
+		expect(nextFreeTime(slots, [])).toBe('11:00');
+		expect(nextFreeTime(slots, ['11:00', '11:10'])).toBe('11:20');
+	});
+	test('skips a time that is taken in the middle and is empty when the day is full', () => {
+		expect(nextFreeTime(slots, ['11:00', '11:20'])).toBe('11:10');
+		expect(nextFreeTime(slots, slots)).toBe('');
+		expect(nextFreeTime([], [])).toBe('');
 	});
 });
