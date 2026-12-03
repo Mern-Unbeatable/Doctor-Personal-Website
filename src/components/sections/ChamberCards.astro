@@ -15,9 +15,11 @@ import { getAbout, getChambers, getOnlineConsultation } from '../../lib/store/co
 interface Props {
 	/** "dark" cards sit on the light page; "light" cards sit on a dark panel. */
 	tone?: 'dark' | 'light';
+	/** Show only this kind of place (the booking page follows the Offline / Online choice). Without it every card shows. */
+	mode?: 'offline' | 'online';
 }
 
-const { tone = 'dark' } = Astro.props;
+const { tone = 'dark', mode } = Astro.props;
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
 const text = ui.chambersSection;
@@ -94,6 +96,7 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 	<ul
 		data-carousel-track
 		data-chambers-list
+		data-filtered={mode !== undefined ? '' : undefined}
 		class="m-0 flex list-none snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-smooth p-0 pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden"
 	>
 		{
@@ -101,6 +104,8 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 				<li
 					data-carousel-card
 					data-chamber-card={card.id}
+					data-card-kind={card.kind}
+					hidden={mode !== undefined && card.kind !== mode}
 					class:list={['flex w-[86%] shrink-0 snap-start flex-col rounded-3xl p-6 xs:p-7 md:w-[calc((100%-1rem)/1.7)] laptop:w-[calc((100%-2rem)/2.5)]', skin.card]}
 				>
 					{card.photo ? (
@@ -168,10 +173,21 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 </div>
 
 <script>
-	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, type BookingChoice } from '../../lib/booking/preselect';
+	import { BOOKING_CHOICE_EVENT, BOOKING_MODE_EVENT, PENDING_CHOICE_KEY, type BookingChoice } from '../../lib/booking/preselect';
 	import { mountCarousels } from '../../lib/ui/carousel';
 
 	mountCarousels();
+
+	// The booking form's Offline / Online tab decides which places are listed: chambers for Offline, the video clinic for Online.
+	window.addEventListener(BOOKING_MODE_EVENT, (event) => {
+		const mode = (event as CustomEvent<'offline' | 'online'>).detail;
+		for (const list of document.querySelectorAll<HTMLElement>('[data-chambers-list][data-filtered]')) {
+			for (const card of list.querySelectorAll<HTMLElement>('[data-card-kind]')) card.hidden = card.dataset.cardKind !== mode;
+			list.scrollTo({ left: 0 });
+		}
+		// The arrows measure the list again.
+		window.dispatchEvent(new Event('resize'));
+	});
 
 	// On the booking page the form is right there: pick the place in it instead of opening the page again.
 	document.querySelectorAll<HTMLAnchorElement>('[data-chamber-choice]').forEach((link) => {

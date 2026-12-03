@@ -4,7 +4,7 @@
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsByPeriod, slotsFor } from '../../lib/booking/availability';
 	import { nextFreeTime } from '../../lib/booking/selection';
 	import { BOOKING_TAKEN_EVENT, ONLINE_PLACE_ID } from '../../lib/booking/serial';
-	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
+	import { BOOKING_CHOICE_EVENT, BOOKING_MODE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
 		bookingProblems,
 		chooseChamber,
@@ -120,6 +120,11 @@
 			}
 		}
 	}
+
+	// Tell the chamber cards on the page which kind of place the form is on, so they list the right ones.
+	$effect(() => {
+		window.dispatchEvent(new CustomEvent(BOOKING_MODE_EVENT, { detail: selection.type }));
+	});
 
 	// A place was chosen and the system picks: start with the first day the place is open.
 	$effect(() => {

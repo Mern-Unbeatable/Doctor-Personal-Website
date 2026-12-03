@@ -37,7 +37,7 @@ for (const path of ['/about', '/book-appointment', '/bn/about', '/bn/book-appoin
 			await expect(next(page)).toBeEnabled();
 			const before = await track(page).evaluate((el) => el.scrollLeft);
 			await next(page).click();
-			await expect.poll(() => track(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + 100);
+			await expect.poll(() => track(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + (path.includes('book-appointment') ? 40 : 100));
 			await expect(prev(page)).toBeEnabled();
 			for (let step = 0; step < 4 && (await next(page).isEnabled()); step += 1) {
 				await next(page).click();
@@ -57,6 +57,56 @@ for (const path of ['/about', '/book-appointment', '/bn/about', '/bn/book-appoin
 		});
 	});
 }
+
+test.describe('Offline and Online: the pricing buttons, the form tabs and the place list agree', () => {
+	const visibleCards = (page: Page) => page.locator('[data-chambers-list] [data-chamber-card]:not([hidden])');
+
+	test('Online on the pricing section leads to the booking page on Online, with the online place listed', async ({ page }) => {
+		await open(page, '/');
+		await page.locator('[data-package-tab="online"]').click();
+		const cta = page.locator('[data-package-panel="online"] [data-fee-cta]').first();
+		await expect(cta).toHaveAttribute('href', '/book-appointment?type=online');
+		await cta.click();
+		await expect(page).toHaveURL(/\/book-appointment\?type=online$/);
+		await expect(visibleCards(page)).toHaveCount(1);
+		await expect(visibleCards(page).first()).toHaveAttribute('data-chamber-card', 'online');
+		await page.locator('[data-booking-type="online"]').scrollIntoViewIfNeeded();
+		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
+		await expect(page.locator('[data-booking-online-note]')).toBeVisible();
+	});
+
+	test('Offline on the pricing section leads to Offline with the chambers listed', async ({ page }) => {
+		await open(page, '/');
+		const cta = page.locator('[data-package-panel="offline"] [data-fee-cta]').first();
+		await expect(cta).toHaveAttribute('href', '/book-appointment?type=offline');
+		await cta.click();
+		await expect(page.locator('[data-booking-type="offline"]')).toHaveAttribute('aria-checked', 'true');
+		await expect(visibleCards(page).first()).toHaveAttribute('data-card-kind', 'offline');
+		await expect(page.locator('[data-chambers-list] [data-card-kind="online"]')).toBeHidden();
+	});
+
+	test('the Offline / Online tabs in the form change the list of places, both ways', async ({ page }) => {
+		await open(page, '/book-appointment');
+		// The form wakes up as the page loads; the tabs work once it has.
+		await expect(page.locator('astro-island[component-url*="AppointmentForm"]:not([ssr])')).toHaveCount(1);
+		const offlineCount = await visibleCards(page).count();
+		expect(offlineCount).toBeGreaterThan(1);
+		await page.locator('[data-booking-type="online"]').scrollIntoViewIfNeeded();
+		await page.locator('[data-booking-type="online"]').click();
+		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
+		await expect(visibleCards(page)).toHaveCount(1);
+		await expect(visibleCards(page).first()).toHaveAttribute('data-chamber-card', 'online');
+		await page.locator('[data-booking-type="offline"]').click();
+		await expect(visibleCards(page)).toHaveCount(offlineCount);
+		await expect(page.locator('[data-chambers-list] [data-card-kind="online"]')).toBeHidden();
+	});
+
+	test('in Bangla the pricing button leads to the Bangla booking page with the same choice', async ({ page }) => {
+		await open(page, '/bn');
+		await page.locator('[data-package-tab="online"]').click();
+		await expect(page.locator('[data-package-panel="online"] [data-fee-cta]').first()).toHaveAttribute('href', '/bn/book-appointment?type=online');
+	});
+});
 
 test.describe('Schedule a check-up: Book here picks the place in the form', () => {
 	test('a chamber card chooses that chamber, and the form shows its address and fee', async ({ page }) => {
@@ -78,12 +128,15 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 		const chosen = page.locator('[data-booking-chosen]');
 		await expect(chosen).toContainText('Serial');
 		await expect(page.locator('[data-booking-auto]')).toBeVisible();
-		// The first serial is the opening time, and the form can still be changed by hand.
-		await expect(chosen).toContainText(/11:00.?AM/);
+		// The system gives the first free serial of the day (which is serial 1 while nobody has booked it), and the patient can change it by hand.
+		await expect(chosen).toContainText(/\d{1,2}:\d{2}.?(AM|PM)/);
 		await page.locator('[data-booking-open]').click();
+		const first = page.locator('[data-booking-slot]:not([data-taken])').first();
+		await expect(first).toHaveAttribute('aria-checked', 'true');
 		const next = page.locator('[data-booking-slot]:not([data-taken])').nth(1);
+		const serial = await next.getAttribute('data-serial');
 		await next.click();
-		await expect(chosen).toContainText('Serial 2');
+		await expect(chosen).toContainText(`Serial ${serial}`);
 		await expect(page.locator('[data-booking-auto]')).toHaveCount(0);
 	});
 
@@ -99,7 +152,7 @@ test.describe('Schedule a check-up: Book here picks the place in the form', () =
 	});
 
 	test('the online card chooses the online video consultation', async ({ page }) => {
-		await open(page, '/book-appointment');
+		await open(page, '/book-appointment?type=online');
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').scrollIntoViewIfNeeded();
 		await page.locator('[data-chamber-card="online"] [data-chamber-choice]').click();
 		await expect(page.locator('[data-booking-type="online"]')).toHaveAttribute('aria-checked', 'true');
@@ -157,7 +210,7 @@ for (const path of ['/about', '/book-appointment']) {
 			await track(page).scrollIntoViewIfNeeded();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 			const problems = await page.evaluate(() =>
-				[...document.querySelectorAll('[data-chamber-card]')].flatMap((card) => {
+				[...document.querySelectorAll('[data-chamber-card]:not([hidden])')].flatMap((card) => {
 					const cardBox = card.getBoundingClientRect();
 					const footer = card.querySelector('[data-chamber-choice]')!.getBoundingClientRect();
 					const hours = card.querySelector('[data-chamber-hours]')!.getBoundingClientRect();

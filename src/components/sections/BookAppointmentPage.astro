@@ -8,6 +8,8 @@ import { bookBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 import BookAppointmentPanel from './BookAppointmentPanel.astro';
 import ChamberCards from './ChamberCards.astro';
+// The places listed follow the Offline / Online choice: from a link (?type=online) and from the form's tabs.
+const mode = Astro.url.searchParams.get('type') === 'online' ? 'online' : 'offline';
 const { BOOK_APPOINTMENT_LAYOUT, BOOK_APPOINTMENT_SCHEDULE, BOOK_APPOINTMENT_TITLE } = content(Astro, bookBase, bookBn);
 ---
 
@@ -64,7 +66,7 @@ const { BOOK_APPOINTMENT_LAYOUT, BOOK_APPOINTMENT_SCHEDULE, BOOK_APPOINTMENT_TIT
 				{BOOK_APPOINTMENT_SCHEDULE.heading}
 			</h2>
 
-			<ChamberCards tone="light" />
+			<ChamberCards tone="light" mode={mode} />
 		</section>
 
 		<div class="mt-[clamp(4.5rem,10.5vw,6.75rem)]">

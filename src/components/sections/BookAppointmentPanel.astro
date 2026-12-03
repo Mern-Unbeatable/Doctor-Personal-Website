@@ -49,7 +49,7 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 		</header>
 
 		<AppointmentForm
-			client:visible
+			client:load
 			idPrefix="book"
 			choices={getServiceChoices(locale)}
 			labels={CONTACT_FORM}

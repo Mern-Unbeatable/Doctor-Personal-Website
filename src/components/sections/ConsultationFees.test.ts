@@ -134,7 +134,7 @@ describe('ConsultationFees: Get Started button', () => {
 	test('is a full-width outlined button linking to booking', () => {
 		cardChunks(html).forEach((chunk, index) => {
 			const cta = openingTag(chunk, 'data-fee-cta');
-			expect(cta).toContain(`href="${FEE_PLANS[index]!.cta.href}"`);
+			expect(cta).toContain(`href="${FEE_PLANS[index]!.cta.href}?type=${FEE_PLANS[index]!.category ?? 'offline'}"`);
 			expect(cta).toContain('rounded-xl');
 			expect(cta).toMatch(/\bborder\b/);
 			expect(cta).toContain('w-full');

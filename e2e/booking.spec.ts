@@ -269,8 +269,9 @@ test.describe('missing choices', () => {
 		await openPicker(form);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await closePicker(form);
-		await form.locator('button[type=submit]').click();
-		await expect(form.locator('[data-booking-error="time"]')).toBeVisible();
+		// The system gives the next free serial of the chosen day, so no time is left to choose.
+		await expect(form.locator('[data-booking-chosen]')).toContainText('Serial');
+		await expect(form.locator('input[name="time"]')).not.toHaveValue('');
 		expect(requests).toBe(0);
 	});
 });
@@ -290,7 +291,7 @@ test.describe('Bangla', () => {
 		await expect(form.locator('[data-booking-date] option').nth(1)).toHaveText(/[ঀ-৲৴-৿]/);
 		await form.locator('[data-booking-date]').selectOption({ index: 1 });
 		await expect(form.locator('[data-booking-slot]').first()).toHaveText(/[ঀ-৲৴-৿]/);
-		await form.locator('[data-booking-slot]').first().click();
+		await form.locator('[data-booking-slot]:not([data-taken])').first().click();
 		await form.locator('[data-booking-confirm]').click();
 		await expect(form.locator('[data-booking-location]')).toHaveText(/[ঀ-৲৴-৿]/);
 	});
