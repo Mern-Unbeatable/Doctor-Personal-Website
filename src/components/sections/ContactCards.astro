@@ -45,7 +45,7 @@ const cards = CONTACT_PAGE_CARDS.map((card) => {
 <section
 	id={CONTACT_PAGE_LAYOUT.cardsSectionId}
 	aria-label={ui.labels.contactDetails}
-	class:list={[embedded ? 'w-full' : 'w-full bg-surface pb-[var(--section-y)]']}
+	class:list={[embedded ? 'w-full' : 'w-full bg-surface pb-(--section-y)']}
 >
 	<div class={SITE_CONTAINER}>
 		<ul
@@ -61,8 +61,8 @@ const cards = CONTACT_PAGE_CARDS.map((card) => {
 								and can never run over the text below. From 1280px the wrapper disappears and the drawing is the
 								approved corner watermark again.
 							*/}
-							<div class="relative z-10 flex items-start justify-between gap-3 min-[80rem]:contents">
-								<div class="flex size-11 shrink-0 items-center justify-center rounded-[0.85rem] bg-white text-brand xs:size-12 xs:rounded-[0.95rem] min-[80rem]:relative min-[80rem]:z-10">
+							<div class="relative z-10 flex items-start justify-between gap-3 xl:contents">
+								<div class="flex size-11 shrink-0 items-center justify-center rounded-[0.85rem] bg-white text-brand xs:size-12 xs:rounded-[0.95rem] xl:relative xl:z-10">
 									<svg
 										class="size-5 xs:size-[1.35rem]"
 										viewBox="0 0 24 24"
@@ -80,7 +80,7 @@ const cards = CONTACT_PAGE_CARDS.map((card) => {
 									height="253"
 									decoding="async"
 									aria-hidden="true"
-									class="pointer-events-none -mt-1 -mr-1 h-28 w-auto max-w-20 shrink-0 object-contain object-top opacity-95 xs:h-32 xs:max-w-24 min-[80rem]:absolute min-[80rem]:top-8 min-[80rem]:right-0 min-[80rem]:mt-0 min-[80rem]:mr-0 min-[80rem]:h-58 min-[80rem]:max-w-48"
+									class="pointer-events-none -mt-1 -mr-1 h-28 w-auto max-w-20 shrink-0 object-contain object-top opacity-95 xs:h-32 xs:max-w-24 xl:absolute xl:top-8 xl:right-0 xl:mt-0 xl:mr-0 xl:h-58 xl:max-w-48"
 								/>
 							</div>
 

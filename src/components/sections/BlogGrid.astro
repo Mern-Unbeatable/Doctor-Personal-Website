@@ -29,7 +29,7 @@ const ui = getUi(Astro);
 <section
 	id={BLOG_LAYOUT.gridSectionId}
 	aria-label={ui.labels.blogArticles}
-	class:list={['w-full', !embedded && 'bg-surface pb-[var(--section-y)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
+	class:list={['w-full', !embedded && 'bg-surface pb-(--section-y) pt-[clamp(1.25rem,3vw,2.25rem)]']}
 >
 	<div class={SITE_CONTAINER}>
 		<ul

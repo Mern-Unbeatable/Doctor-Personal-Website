@@ -24,7 +24,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 	id={FEES_LAYOUT.sectionId}
 	data-package-root
 	aria-labelledby={FEES_LAYOUT.headingId}
-	class="w-full bg-surface py-[var(--section-y)]"
+	class="w-full bg-surface py-(--section-y)"
 >
 	<div class={SITE_CONTAINER}>
 		<header class="mx-auto mb-8 max-w-2xl text-center md:mb-9">
@@ -36,7 +36,7 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 			</h2>
 			<p
 				data-fees-subtitle
-				class="mx-auto mt-5 mb-0 max-w-[34rem] text-balance font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-relaxed text-ink laptop:mt-6"
+				class="mx-auto mt-5 mb-0 max-w-136 text-balance font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-relaxed text-ink laptop:mt-6"
 			>
 				{FEES_SUBTITLE}
 			</p>
