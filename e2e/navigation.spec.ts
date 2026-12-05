@@ -57,7 +57,8 @@ test.describe('Navigation & footer links', () => {
 
 		await page.goto('/');
 		await page.getByRole('link', { name: 'Get Started' }).first().click();
-		await expect(page).toHaveURL(/\/book-appointment\/?$/);
+		// A package button leads to the booking page with its kind and package chosen.
+		await expect(page).toHaveURL(/\/book-appointment\?type=offline&plan=basic$/);
 
 		await page.goto('/');
 		const faq = page.getByRole('region', { name: /Any Question/i });
