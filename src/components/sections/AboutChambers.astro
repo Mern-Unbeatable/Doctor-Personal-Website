@@ -19,7 +19,7 @@ const { ABOUT_CHAMBERS_HEADING, ABOUT_CHAMBERS_INTRO } = aboutContent(getAbout(l
 const text = getUi(Astro).chambersSection;
 ---
 
-<section id="about-chambers" aria-labelledby="about-chambers-heading" class="w-full bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(2.5rem,6vw,4.5rem)]">
+<section id="about-chambers" aria-labelledby="about-chambers-heading" class="w-full bg-surface pb-[var(--section-y)] pt-[var(--section-y)]">
 	<div class={SITE_CONTAINER}>
 		<div data-chambers-panel class="overflow-hidden rounded-3xl bg-feature p-4 text-surface xs:rounded-[1.75rem] xs:p-5 md:rounded-4xl md:p-6 laptop:p-10">
 			<header class="mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-10">

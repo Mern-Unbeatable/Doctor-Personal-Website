@@ -14,7 +14,7 @@ const { BLOG_LAYOUT, BLOG_PAGE_TITLE } = content(Astro, blogBase, blogBn);
 <section
 	id={BLOG_LAYOUT.heroSectionId}
 	aria-labelledby={BLOG_LAYOUT.heroHeadingId}
-	class="relative w-full bg-surface pb-[clamp(3rem,7vw,5rem)]"
+	class="relative w-full bg-surface pb-[var(--section-y)]"
 >
 	<!-- Same mist band as About (title position matched) -->
 	<div

@@ -14,9 +14,9 @@ const EXPERTISE_CARDS = getExpertise(locale).slice(0, 3);
 <section
 	id={EXPERTISE_LAYOUT.sectionId}
 	aria-labelledby={EXPERTISE_LAYOUT.headingId}
-	class="flex min-h-screen w-full flex-col justify-center bg-surface"
+	class="w-full bg-surface"
 >
-	<div class:list={[SITE_CONTAINER, 'w-full py-[clamp(2rem,4vh,3rem)]']}>
+	<div class:list={[SITE_CONTAINER, 'w-full py-[var(--section-y)]']}>
 		<header class="mb-8 flex flex-wrap items-center justify-between gap-4 md:mb-12 laptop:mb-20">
 			<h2
 				id={EXPERTISE_LAYOUT.headingId}

@@ -25,7 +25,7 @@ const ui = getUi(Astro);
 <section
 	id={SERVICES_PAGE_LAYOUT.gridSectionId}
 	aria-label={ui.labels.serviceOfferings}
-	class:list={['w-full', !embedded && 'bg-surface pb-[clamp(3rem,7vw,5rem)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
+	class:list={['w-full', !embedded && 'bg-surface pb-[var(--section-y)] pt-[clamp(1.25rem,3vw,2.25rem)]']}
 >
 	<div class={SITE_CONTAINER}>
 		<div

@@ -40,6 +40,11 @@
 	}
 }
 
+/* Half of the gap between two sections: every section has this much space above and below, so every gap on the public pages is the same (88px on a phone, 160px on a wide screen). */
+:root {
+	--section-y: clamp(2.75rem, 1.5rem + 3.9vw, 5rem);
+}
+
 @theme {
 	--breakpoint-xs: 23.4375rem; /* 375px */
 	--breakpoint-laptop: 63.75rem; /* 1020px */
