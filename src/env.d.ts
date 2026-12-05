@@ -1,5 +1,10 @@
 /// <reference types="astro/client" />
 
+interface ImportMetaEnv {
+	/** The address of a separate backend (no trailing slash), used by the server only. Leave empty to use this website's own login. */
+	readonly BACKEND_API_URL?: string;
+}
+
 declare namespace App {
 	interface Locals {
 		/** Set by middleware when the doctor is signed in. */

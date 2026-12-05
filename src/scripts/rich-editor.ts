@@ -14,6 +14,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
 import { isRichHtml, normalizeLink, textToHtml } from '../lib/rich-text/text';
+import { uploadImage } from '../lib/api/endpoints';
 
 type Variant = 'full' | 'mini';
 type Align = 'left' | 'center' | 'right' | 'justify';
@@ -87,18 +88,7 @@ function initialHtml(value: string, paragraphs: boolean): string {
 	return pieces.map((piece) => (isRichHtml(piece) ? piece : textToHtml(piece))).join('');
 }
 
-async function uploadPicture(file: File): Promise<{ src: string; width: number; height: number } | string> {
-	const body = new FormData();
-	body.append('file', file);
-	try {
-		const response = await fetch('/api/admin/upload', { method: 'POST', headers: { 'X-Requested-With': 'dashboard' }, body });
-		const data = (await response.json().catch(() => ({}))) as { src?: string; width?: number; height?: number; error?: string };
-		if (response.ok && data.src) return { src: data.src, width: data.width ?? 0, height: data.height ?? 0 };
-		return data.error ?? 'Upload failed.';
-	} catch {
-		return 'Could not reach the server.';
-	}
-}
+const uploadPicture = uploadImage;
 
 function toast(message: string, kind: 'success' | 'error' = 'error'): void {
 	window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message, kind } }));

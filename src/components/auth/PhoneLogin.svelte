@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput, validatePhone, type PhoneCheck } from '../../lib/auth-ui/phone';
-	import { checkOtp, emptyOtp, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
+	import { checkOtp, emptyOtp, isOtpComplete, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
 	import { createMockSession, saveMockSession } from '../../lib/auth-ui/session';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import type { Locale } from '../../lib/i18n/locale';
 	import type { LoginText } from '../../lib/i18n/ui';
+	import { createMutation } from '@tanstack/svelte-query';
+	import { isApiError } from '../../lib/api/client';
+	import { getQueryClient } from '../../lib/api/query-client';
+	import { phoneLogin } from '../../lib/api/endpoints';
+	import { login as backendLogin } from '../../lib/api/backend';
+	import { EMPTY_PROFILE, loadProfile, saveProfile } from '../../lib/portal/profile';
 
 	interface Props {
 		locale: Locale;
@@ -15,9 +21,11 @@
 		patientHref: string;
 		/** The patient sign-up page, already in the page's language. */
 		signupHref: string;
+		/** True when a separate backend checks the number and the code (set on the server). */
+		useBackend?: boolean;
 	}
 
-	let { locale, text, dashboardHref, patientHref, signupHref }: Props = $props();
+	let { locale, text, dashboardHref, patientHref, signupHref, useBackend = false }: Props = $props();
 
 	type Step = 'phone' | 'otp' | 'success';
 	const MS_PER_SECOND = 1000;
@@ -39,6 +47,9 @@
 	/** The number is not registered: the message then points to the sign-up page. */
 	let notRegistered = $state(false);
 	let signingIn = $state(false);
+	const login = createMutation(() => ({ mutationFn: (code: string) => phoneLogin(phone, code) }), () => getQueryClient());
+	/** With a backend: this website's server asks it to check the number and the code, then starts the session (cookies). */
+	const backendSignIn = createMutation(() => ({ mutationFn: (code: string) => backendLogin(phone, code) }), () => getQueryClient());
 	/** Where the person goes next. The server says who they are, from their number. */
 	let landing = $state(dashboardHref);
 	let secondsLeft = $state(0);
@@ -126,22 +137,15 @@
 	/** The doctor and the compounder: the server checks the number and the code and starts a real session. */
 	async function startRealSession(): Promise<{ ok: true; patient: boolean } | { ok: false }> {
 		try {
-			const response = await fetch('/api/auth/phone-login', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
-				body: JSON.stringify({ phone, code: digits.join('') }),
-			});
-			if (response.ok) {
-				const body = (await response.json()) as { role?: string; phone?: string };
-				// A demonstration number signs in as the real account, so the server says which number that is.
-				if (typeof body.phone === 'string' && body.phone !== '') phone = body.phone;
-				return { ok: true, patient: body.role === 'patient' };
-			}
-			const body = (await response.json().catch(() => ({}))) as { reason?: string };
-			serverError = refusalText(response.status, body.reason);
-			return { ok: false };
-		} catch {
-			serverError = text.otp.errorWrong;
+			const body = useBackend ? await backendSignIn.mutateAsync(digits.join('')) : await login.mutateAsync(digits.join(''));
+			// A demonstration number signs in as the real account, so the server says which number that is.
+			if (typeof body.phone === 'string' && body.phone !== '') phone = body.phone;
+			// A patient is greeted by the name the backend knows, until they write their own in the profile.
+			const name = (body as { name?: string }).name;
+			if (body.role === 'patient' && name && loadProfile(localStorage, phone).fullName === '') saveProfile(localStorage, phone, { ...EMPTY_PROFILE, fullName: name });
+			return { ok: true, patient: body.role === 'patient' };
+		} catch (error) {
+			serverError = isApiError(error) && !error.isNetworkError ? refusalText(error.status, error.reason) : text.otp.errorWrong;
 			return { ok: false };
 		}
 	}
@@ -158,7 +162,8 @@
 
 	async function verify(event: SubmitEvent) {
 		event.preventDefault();
-		otpError = checkOtp(digits);
+		// With a backend the backend judges the code (its codes are not the demonstration code): only the length is checked here.
+		otpError = useBackend ? (isOtpComplete(digits) ? null : 'incomplete') : checkOtp(digits);
 		serverError = '';
 		notRegistered = false;
 		if (otpError || signingIn) return;
@@ -254,7 +259,8 @@
 			<button type="button" data-otp-resend disabled={resendLocked} onclick={resend} class="cursor-pointer border-0 bg-transparent p-0 font-body text-base font-medium text-brand underline underline-offset-2 disabled:cursor-not-allowed disabled:text-muted disabled:no-underline">
 				{resendLocked ? fillTemplate(text.otp.resendIn, { s: formatNumber(secondsLeft, locale) }) : text.otp.resend}
 			</button>
-			<p class="m-0 text-xs text-muted">{text.otp.demoNote}</p>
+			<!-- The demonstration code only applies to this website's own sign-in, not to a backend. -->
+			{#if !useBackend}<p class="m-0 text-xs text-muted">{text.otp.demoNote}</p>{/if}
 		</div>
 	</form>
 {:else}

@@ -35,5 +35,8 @@ export default defineConfig({
 		url: 'http://localhost:4321/',
 		timeout: 120_000,
 		reuseExistingServer: !process.env.CI,
+		// The tests sign in with the demonstration numbers on this website's own server, so the separate backend is switched off
+		// for them (a real environment variable beats .env). A dev server already running with BACKEND_API_URL set is reused as it is.
+		env: { BACKEND_API_URL: '' },
 	},
 });

@@ -19,6 +19,10 @@
 	} from '../../lib/contact/appointment';
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
+	import { createMutation } from '@tanstack/svelte-query';
+	import { saveAppointment } from '../../lib/api/endpoints';
+	import { isApiError } from '../../lib/api/client';
+	import { getQueryClient } from '../../lib/api/query-client';
 
 	interface Props {
 		/** Prefix for element ids so several forms can coexist on one page. */
@@ -63,7 +67,9 @@
 	let sent = $state<'' | 'saved' | 'email'>('');
 	/** The serial number and time given to the visitor when the booking was saved. */
 	let given = $state<{ serial: number; date: string; time: string } | null>(null);
-	let sending = $state(false);
+	// Saving the request on the website is one mutation: the button is off while it runs.
+	const save = createMutation(() => ({ mutationFn: (request: Record<string, unknown>) => saveAppointment(saveUrl, request) }), () => getQueryClient());
+	const sending = $derived(save.isPending);
 	/** What the last send attempt found missing in the booking steps. */
 	let attempted = $state<BookingProblems>({});
 	/** Changing this starts the booking steps again, after a request has been saved. */
@@ -130,33 +136,22 @@
 		if (place && chamberList) request.message = [`${chamberList.label}: ${place.name}`, request.message.trim()].filter(Boolean).join('\n\n');
 
 		// 1) Save the request on the website so the doctor sees it in the dashboard.
-		sending = true;
 		try {
-			const response = await fetch(saveUrl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ ...request, website: String(data.get('website') ?? '') }),
-			});
-			if (response.ok) {
-				const saved = (await response.json().catch(() => ({}))) as { serial?: number; date?: string; time?: string };
-				given = booking && typeof saved.serial === 'number' && saved.time && saved.date ? { serial: saved.serial, date: saved.date, time: saved.time } : null;
-				sent = 'saved';
-				form.reset();
-				attempted = {};
-				resetCount += 1;
-				return;
-			}
+			const saved = await save.mutateAsync({ ...request, website: String(data.get('website') ?? '') });
+			given = booking && typeof saved.serial === 'number' && saved.time && saved.date ? { serial: saved.serial, date: saved.date, time: saved.time } : null;
+			sent = 'saved';
+			form.reset();
+			attempted = {};
+			resetCount += 1;
+			return;
+		} catch (error) {
 			// The time was given to someone else first (or the day is full or closed): say so, show the day again, and stay on the form.
-			if (booking && response.status === 409) {
-				const refused = (await response.json().catch(() => ({}))) as { error?: string };
-				window.dispatchEvent(new CustomEvent(BOOKING_TAKEN_EVENT, { detail: refused.error ?? booking.text.serial.takenNow }));
+			if (booking && isApiError(error) && error.status === 409) {
+				window.dispatchEvent(new CustomEvent(BOOKING_TAKEN_EVENT, { detail: error.code ?? booking.text.serial.takenNow }));
 				given = null;
 				return;
 			}
-		} catch {
 			/* offline or no server storage: fall through to email */
-		} finally {
-			sending = false;
 		}
 
 		// 2) Fallback: open the visitor's email app with the request ready to send.

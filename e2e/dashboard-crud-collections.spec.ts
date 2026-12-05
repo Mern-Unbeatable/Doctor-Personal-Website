@@ -121,8 +121,11 @@ test('the Compounders page assigns a hospital to a compounder, and Patient Colle
 	await expect(row.locator('[data-compounder-hospital-name]')).toContainText('none yet');
 	await row.locator('[data-compounder-edit]').click();
 	await page.locator('[data-compounder-hospital]').selectOption(CHAMBER);
+	// The name shows at once; the page is reloaded only after the server has answered the save.
+	const answered = page.waitForResponse((response) => response.url().includes('/api/admin/compounders') && response.request().method() === 'PUT');
 	await page.locator('[data-compounder-save]').click();
 	await expect(row.locator('[data-compounder-hospital-name]')).toContainText(HOSPITAL);
+	await answered;
 	// It stays after a reload (it is saved on the server).
 	await page.reload();
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);

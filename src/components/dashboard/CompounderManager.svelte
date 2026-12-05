@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
+	import { createMutation } from '@tanstack/svelte-query';
+	import { saveCompounders } from '../../lib/api/endpoints';
+	import { getQueryClient } from '../../lib/api/query-client';
 	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
 	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
@@ -61,14 +64,12 @@
 	/** Asked when the window is closed with ticks that are not saved. */
 	let leaving = $state(false);
 
+	const saveList = createMutation(() => ({ mutationFn: saveCompounders }), () => getQueryClient());
+
 	async function persist(next: Compounder[]): Promise<boolean> {
 		try {
-			const response = await fetch('/api/admin/compounders', {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
-				body: JSON.stringify({ compounders: next }),
-			});
-			return response.ok;
+			await saveList.mutateAsync(next);
+			return true;
 		} catch {
 			return false;
 		}

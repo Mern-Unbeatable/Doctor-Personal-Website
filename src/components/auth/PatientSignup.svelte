@@ -6,6 +6,10 @@
 	import { checkName } from '../../lib/auth/patient-accounts';
 	import { EMPTY_PROFILE, saveProfile } from '../../lib/portal/profile';
 	import type { Locale } from '../../lib/i18n/locale';
+	import { createMutation } from '@tanstack/svelte-query';
+	import { isApiError } from '../../lib/api/client';
+	import { getQueryClient } from '../../lib/api/query-client';
+	import { phoneCheck, phoneSignup } from '../../lib/api/endpoints';
 	import type { LoginText } from '../../lib/i18n/ui';
 
 	interface Props {
@@ -67,8 +71,8 @@
 		return () => clearTimeout(timer);
 	});
 
-	const post = (url: string, body: unknown) =>
-		fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' }, body: JSON.stringify(body) });
+	const numberCheck = createMutation(() => ({ mutationFn: phoneCheck }), () => getQueryClient());
+	const register = createMutation(() => ({ mutationFn: phoneSignup }), () => getQueryClient());
 
 	function showCodeStep() {
 		digits = emptyOtp();
@@ -94,16 +98,11 @@
 		phone = check.e164;
 		busy = true;
 		try {
-			const response = await post('/api/auth/phone-check', { phone });
-			if (response.ok) {
-				const body = (await response.json()) as { exists?: boolean };
-				if (body.exists) step = 'exists';
-				else showCodeStep();
-			} else {
-				serverError = response.status === 429 ? words.errorTooMany : words.errorFailed;
-			}
-		} catch {
-			serverError = words.errorFailed;
+			const body = await numberCheck.mutateAsync(phone);
+			if (body.exists) step = 'exists';
+			else showCodeStep();
+		} catch (error) {
+			serverError = isApiError(error) && error.status === 429 ? words.errorTooMany : words.errorFailed;
 		}
 		busy = false;
 	}
@@ -153,23 +152,18 @@
 		if (otpError || busy) return;
 		busy = true;
 		try {
-			const response = await post('/api/auth/phone-signup', { phone, name: fullName, code: digits.join('') });
-			if (response.ok) {
-				const body = (await response.json()) as { phone?: string };
-				const saved = typeof body.phone === 'string' && body.phone !== '' ? body.phone : phone;
-				// The new patient is signed in at once, and the dashboard greets them by name.
-				saveMockSession(sessionStorage, createMockSession('patient', saved, Date.now()));
-				const named = checkName(fullName);
-				saveProfile(localStorage, saved, { ...EMPTY_PROFILE, fullName: named.ok ? named.name : fullName.trim() });
-				step = 'success';
-				window.location.assign(patientHref);
-			} else {
-				const body = (await response.json().catch(() => ({}))) as { reason?: string };
-				if (body.reason === 'exists') step = 'exists';
-				else serverError = refusalText(response.status, body.reason);
-			}
-		} catch {
-			serverError = words.errorFailed;
+			const body = await register.mutateAsync({ phone, name: fullName, code: digits.join('') });
+			const saved = typeof body.phone === 'string' && body.phone !== '' ? body.phone : phone;
+			// The new patient is signed in at once, and the dashboard greets them by name.
+			saveMockSession(sessionStorage, createMockSession('patient', saved, Date.now()));
+			const named = checkName(fullName);
+			saveProfile(localStorage, saved, { ...EMPTY_PROFILE, fullName: named.ok ? named.name : fullName.trim() });
+			step = 'success';
+			window.location.assign(patientHref);
+		} catch (error) {
+			if (!isApiError(error) || error.isNetworkError) serverError = words.errorFailed;
+			else if (error.reason === 'exists') step = 'exists';
+			else serverError = refusalText(error.status, error.reason);
 		}
 		busy = false;
 	}

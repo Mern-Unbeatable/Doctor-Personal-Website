@@ -4,7 +4,7 @@
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsByPeriod, slotsFor } from '../../lib/booking/availability';
 	import { nextFreeTime } from '../../lib/booking/selection';
 	import { BOOKING_TAKEN_EVENT, ONLINE_PLACE_ID } from '../../lib/booking/serial';
-	import { BOOKING_CHOICE_EVENT, BOOKING_MODE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
+	import { BOOKING_CHOICE_EVENT, PENDING_CHOICE_KEY, choiceFromParams, selectionFromChoice, type BookingChoice } from '../../lib/booking/preselect';
 	import {
 		bookingProblems,
 		chooseChamber,
@@ -21,6 +21,10 @@
 	import type { Locale } from '../../lib/i18n/locale';
 	import type { BookingText } from '../../lib/i18n/ui';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
+	import { getSlots } from '../../lib/api/endpoints';
+	import { queryKeys } from '../../lib/api/keys';
+	import { getQueryClient } from '../../lib/api/query-client';
+	import { bookingUi } from '../../lib/state/booking-ui';
 
 	/**
 	 * The booking choices of the Schedule a check-up form, laid out as cells of the form's grid (the root has no box of
@@ -53,7 +57,6 @@
 	let dialog: HTMLDialogElement | undefined = $state();
 
 	// Which times of the chosen day are already given to a patient: asked from the server whenever the place or the day changes.
-	const SLOTS_URL = '/api/booking/slots';
 	let taken = $state<string[]>([]);
 	let dayFull = $state(false);
 	let checking = $state(false);
@@ -101,12 +104,12 @@
 		}
 		checking = true;
 		try {
-			const response = await fetch(`${SLOTS_URL}?chamber=${encodeURIComponent(place)}&date=${encodeURIComponent(date)}`);
-			const body = (await response.json()) as { taken?: string[]; full?: boolean };
+			// Always asked again (staleTime 0): a time can be given away at any moment.
+			const body = await getQueryClient().fetchQuery({ queryKey: queryKeys.slots(place, date), queryFn: () => getSlots(place, date), staleTime: 0 });
 			if (ask !== lastAsk) return;
 			// When the answer cannot be had every time is shown: the server still refuses a time that is taken.
-			taken = response.ok && Array.isArray(body.taken) ? body.taken : [];
-			dayFull = response.ok && Boolean(body.full);
+			taken = Array.isArray(body.taken) ? body.taken : [];
+			dayFull = Boolean(body.full);
 			if (selection.time && taken.includes(selection.time)) selection = chooseTime(selection, '');
 		} catch {
 			if (ask === lastAsk) {
@@ -123,7 +126,7 @@
 
 	// Tell the chamber cards on the page which kind of place the form is on, so they list the right ones.
 	$effect(() => {
-		window.dispatchEvent(new CustomEvent(BOOKING_MODE_EVENT, { detail: selection.type }));
+		bookingUi.getState().setMode(selection.type);
 	});
 
 	// A place was chosen and the system picks: start with the first day the place is open.

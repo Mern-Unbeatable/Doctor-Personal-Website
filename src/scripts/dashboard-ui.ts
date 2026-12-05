@@ -5,6 +5,8 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
+import { rawRequest } from '../lib/api/client';
+import { uploadImage as sendImage } from '../lib/api/endpoints';
 
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 
@@ -156,20 +158,9 @@ function showFlash(): void {
 // ---------------------------------------------------------------------------
 
 async function api(method: string, url: string, body?: unknown): Promise<ApiResponse> {
-	try {
-		const response = await fetch(url, {
-			method,
-			headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'dashboard' },
-			body: body === undefined ? undefined : JSON.stringify(body),
-		});
-		const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-		if (response.status === 401) {
-			window.location.href = '/login';
-		}
-		return { ok: response.ok, status: response.status, data };
-	} catch {
-		return { ok: false, status: 0, data: { error: 'Could not reach the server. Is it running?' } };
-	}
+	const answer = await rawRequest(method.toLowerCase() as 'get' | 'post' | 'put' | 'delete', url, body);
+	if (answer.status === 401) window.location.href = '/login';
+	return answer;
 }
 
 // ---------------------------------------------------------------------------
@@ -332,18 +323,7 @@ function renumber(repeater: HTMLElement): void {
 	if (empty) empty.hidden = items.length > 0;
 }
 
-async function uploadImage(file: File): Promise<{ src: string; width: number; height: number } | string> {
-	const body = new FormData();
-	body.append('file', file);
-	try {
-		const response = await fetch('/api/admin/upload', { method: 'POST', headers: { 'X-Requested-With': 'dashboard' }, body });
-		const data = (await response.json().catch(() => ({}))) as { src?: string; width?: number; height?: number; error?: string };
-		if (response.ok && data.src) return { src: data.src, width: data.width ?? 0, height: data.height ?? 0 };
-		return data.error ?? 'Upload failed.';
-	} catch {
-		return 'Could not reach the server.';
-	}
-}
+const uploadImage = sendImage;
 
 function initImageField(wrapper: HTMLElement): void {
 	const src = wrapper.querySelector<HTMLInputElement>('[data-image-src]')!;

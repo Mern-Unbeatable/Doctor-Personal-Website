@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { createMutation } from '@tanstack/svelte-query';
+	import { isApiError } from '../../lib/api/client';
+	import { askAssistant } from '../../lib/api/endpoints';
+	import { getQueryClient } from '../../lib/api/query-client';
 	import type { ChatText } from '../../lib/chat/text';
 	import { MAX_MESSAGE_CHARS } from '../../lib/chat/knowledge';
 
@@ -23,6 +27,7 @@
 	let draft = $state('');
 	let sending = $state(false);
 	let error = $state<ErrorKey | null>(null);
+	const ask = createMutation(() => ({ mutationFn: (messages: unknown) => askAssistant(endpoint, messages) }), () => getQueryClient());
 	let list: HTMLElement | undefined = $state();
 	let input: HTMLTextAreaElement | undefined = $state();
 	let opener: HTMLElement | null = null;
@@ -92,21 +97,20 @@
 		await tick();
 		scrollDown();
 		try {
-			const response = await fetch(endpoint, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'site-chat' },
-				body: JSON.stringify({ messages: turns }),
-			});
-			const body = (await response.json().catch(() => ({}))) as { reply?: string; error?: string };
-			if (response.ok && body.reply) {
+			const body = await ask.mutateAsync(turns);
+			if (body.reply) {
 				turns = [...turns, { role: 'assistant', content: body.reply }];
 				remember();
 			} else {
-				const key = body.error as ErrorKey | undefined;
-				error = key && key in text.errors ? key : 'failed';
+				error = 'failed';
 			}
-		} catch {
-			error = navigator.onLine === false ? 'offline' : 'failed';
+		} catch (failure) {
+			if (isApiError(failure) && !failure.isNetworkError) {
+				const key = failure.code as ErrorKey | undefined;
+				error = key && key in text.errors ? key : 'failed';
+			} else {
+				error = navigator.onLine === false ? 'offline' : 'failed';
+			}
 		} finally {
 			sending = false;
 			await tick();

@@ -9,8 +9,6 @@ export interface BookingChoice {
 
 /** The event a chamber card sends to the booking form on the same page. */
 export const BOOKING_CHOICE_EVENT = 'booking-choice';
-/** Sent by the booking form when its Offline / Online tab changes: the chamber cards then show that kind of place only. */
-export const BOOKING_MODE_EVENT = 'booking-mode';
 /** Kept on the window until the form has woken up (it loads when it is scrolled to). */
 export const PENDING_CHOICE_KEY = '__bookingChoice';
 

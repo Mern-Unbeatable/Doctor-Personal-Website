@@ -12,6 +12,7 @@
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
+	import { logout as backendLogout } from '../../lib/api/backend';
 	import type { Chamber } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
 	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
@@ -191,8 +192,10 @@
 		active = 'documents';
 	}
 
-	function signOut() {
+	async function signOut() {
 		clearMockSession(sessionStorage);
+		// The backend is told too (it forgets the token); signing out here never waits on it for long.
+		await Promise.race([backendLogout().catch(() => undefined), new Promise((done) => setTimeout(done, 1500))]);
 		window.location.assign(signInHref);
 	}
 
