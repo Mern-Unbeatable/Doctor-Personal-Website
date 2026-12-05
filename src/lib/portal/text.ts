@@ -54,6 +54,7 @@ export const PORTAL_EN = {
 	'profile.save': 'Save profile',
 	'profile.reset': 'Undo changes',
 	'profile.saved': 'Your profile was saved.',
+	'profile.saveFailed': 'Your profile could not be saved. Please try again.',
 	'profile.error.email': 'Write the email like name@example.com.',
 	'profile.error.birth': 'Choose a real date of birth that is not in the future.',
 	'profile.error.emergencyPhone': 'Write a mobile number with 7 to 15 digits.',

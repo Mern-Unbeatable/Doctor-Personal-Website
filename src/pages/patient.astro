@@ -1,4 +1,5 @@
 ---
+import { backendEnabled } from '../lib/auth/backend-server';
 import PatientPortal from '../components/portal/PatientPortal.svelte';
 import PatientPortalSkeleton from '../components/portal/PatientPortalSkeleton.astro';
 import PortalLayout from '../layouts/PortalLayout.astro';
@@ -29,6 +30,7 @@ const pages = { en: languagePage('en'), bn: languagePage('bn') };
 			client:only="svelte"
 			initialLocale={locale}
 			pages={pages}
+			useBackend={backendEnabled()}
 		>
 			<PatientPortalSkeleton slot="fallback" text={text} locale={locale} />
 		</PatientPortal>

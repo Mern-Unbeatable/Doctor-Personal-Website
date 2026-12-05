@@ -18,6 +18,8 @@
 	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
+	import { fetchProfile, updateProfile } from '../../lib/api/backend';
+	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
@@ -42,9 +44,11 @@
 		initialLocale: Locale;
 		/** Both languages, so the switch changes the language in place, without loading the page again. */
 		pages: Record<Locale, LanguagePage>;
+		/** True when a separate backend keeps the patient's details (set on the server). */
+		useBackend?: boolean;
 	}
 
-	let { initialLocale, pages }: Props = $props();
+	let { initialLocale, pages, useBackend = false }: Props = $props();
 	let locale = $state<Locale>(initialLocale);
 	const current = $derived(pages[locale]);
 	const text = $derived(current.text);
@@ -141,9 +145,21 @@
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
 		update(withMessages(data, withThread(data.messages, phone, next.map((message) => stored.get(message.id) ?? message)), 'patient', phone, Date.now()));
 	};
-	const saveDetails = (next: PatientProfile) => {
+	const saveDetails = async (next: PatientProfile): Promise<boolean> => {
+		// With a backend the details are kept there (it may refuse them); without one they stay in this browser.
+		if (useBackend) {
+			try {
+				const saved = fromBackendProfile(await updateProfile(toBackendChanges(next)));
+				profile = saved;
+				saveProfile(localStorage, phone, saved);
+				return true;
+			} catch {
+				return false;
+			}
+		}
 		profile = next;
 		saveProfile(localStorage, phone, next);
+		return true;
 	};
 	const remove = (id: string) => update(removeDocument(data, id));
 
@@ -171,6 +187,15 @@
 	}
 
 	onMount(() => {
+		// With a backend the saved details come from there (the browser copy is only what shows first).
+		if (useBackend) {
+			fetchProfile()
+				.then((saved) => {
+					profile = fromBackendProfile(saved);
+					saveProfile(localStorage, phone, profile);
+				})
+				.catch(() => undefined);
+		}
 		const onPop = () => {
 			if (!chatInHistory) return;
 			chatInHistory = false;

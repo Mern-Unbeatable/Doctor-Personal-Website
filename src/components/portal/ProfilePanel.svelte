@@ -15,7 +15,8 @@
 		profile: PatientProfile;
 		/** True while this page is open, so the picture is read again after it was changed in the sidebar. */
 		visible: boolean;
-		onSave: (profile: PatientProfile) => void;
+		/** False when it could not be saved (a backend that refused it). */
+		onSave: (profile: PatientProfile) => void | boolean | Promise<void | boolean>;
 	}
 
 	let { text, locale, phone, profile, visible, onSave }: Props = $props();
@@ -47,7 +48,7 @@
 	const initial = $derived(draft.fullName.trim().charAt(0).toUpperCase());
 	const completeText = $derived(fillTemplate(text['profile.complete'], { done: formatNumber(done, locale), total: formatNumber(PROFILE_FIELD_COUNT, locale) }));
 
-	function save(event: SubmitEvent) {
+	async function save(event: SubmitEvent) {
 		event.preventDefault();
 		const next = trimmed(draft);
 		const problem = profileProblem(next, new Date());
@@ -57,8 +58,8 @@
 		}
 		error = '';
 		draft = next;
-		onSave(next);
-		showToast(text['profile.saved']);
+		const saved = await onSave(next);
+		showToast(saved === false ? text['profile.saveFailed'] : text['profile.saved']);
 	}
 
 	function undo() {

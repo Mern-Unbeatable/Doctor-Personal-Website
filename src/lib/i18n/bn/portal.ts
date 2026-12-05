@@ -50,6 +50,7 @@ export const PORTAL_BN: PortalText = {
 	'profile.save': 'প্রোফাইল সংরক্ষণ করুন',
 	'profile.reset': 'পরিবর্তন বাতিল করুন',
 	'profile.saved': 'আপনার প্রোফাইল সংরক্ষণ করা হয়েছে।',
+	'profile.saveFailed': 'আপনার প্রোফাইল সংরক্ষণ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
 	'profile.error.email': 'ইমেইল এভাবে লিখুন: name@example.com।',
 	'profile.error.birth': 'ভবিষ্যতের নয়, এমন একটি সঠিক জন্ম তারিখ বেছে নিন।',
 	'profile.error.emergencyPhone': '৭ থেকে ১৫ সংখ্যার মোবাইল নম্বর লিখুন।',
