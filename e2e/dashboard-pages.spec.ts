@@ -1,15 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DASHBOARD_NAV } from '../src/lib/dashboard/content';
 import { ADMIN_CONFIGS } from '../src/lib/dashboard/admin-config';
+import { DOCTOR_PHONE as EMAIL, signInAs } from './sign-in';
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

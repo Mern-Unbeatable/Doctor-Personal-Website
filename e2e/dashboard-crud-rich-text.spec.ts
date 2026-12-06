@@ -2,14 +2,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fillRich, richBox } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { signInAs } from './sign-in';
 
 /**
  * The rich text editor of the website forms: the full editor on the blog, the small one on long fields of fixed page
  * sections, plain text boxes everywhere else. Text is cleaned on the server and drawn in the site's own styles.
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const dataDir = path.join(process.cwd(), 'data');
 const filesBefore = new Set(existsSync(dataDir) ? readdirSync(dataDir) : []);
 const MARK = `E2E ${Date.now().toString(36)}`;
@@ -21,10 +20,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

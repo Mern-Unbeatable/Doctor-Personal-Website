@@ -2,14 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { signInAs } from './sign-in';
 
 /**
  * The doctor writes the Bangla version of the website content in the dashboard (a Bangla tab next to the English
  * one) and it shows up on /bn/... while the English pages stay as they are. Every test cleans up after itself.
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 const dataDir = path.join(process.cwd(), 'data');
 const filesBefore = new Set(existsSync(dataDir) ? readdirSync(dataDir) : []);
@@ -22,10 +21,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

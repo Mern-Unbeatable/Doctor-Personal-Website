@@ -1,15 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /** The patient sidebar collapses to icons, like the sidebar of the doctor dashboard. */
-const DEMO_OTP = '123456';
 
 async function signIn(page: Page, role: 'patient', number: string) {
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, number);
 	await expect(page.locator(`[data-mock-dashboard="${role}"]`)).toBeVisible();
 }
 

@@ -48,7 +48,7 @@ describe('the shared axios instance', () => {
 
 	test('the sign-in refusal reason is read from the body', async () => {
 		const { adapter } = fakeServer(401, { reason: 'unregistered' });
-		const error = (await createHttp({ adapter }).post('/api/auth/phone-login', {}).catch((e: unknown) => e)) as ApiError;
+		const error = (await createHttp({ adapter }).post('/api/auth/login', {}).catch((e: unknown) => e)) as ApiError;
 		expect(error.reason).toBe('unregistered');
 		expect(error.code).toBeUndefined();
 	});

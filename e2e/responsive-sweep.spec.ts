@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * Every page, in both languages and for every role, at every width the brief names: no sideways scroll and nothing
@@ -45,13 +46,8 @@ async function check(page: Page, path: string, label: string) {
 	return problems;
 }
 
-async function phoneSignIn(page: Page, number: string, code = '123456') {
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...code].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+async function phoneSignIn(page: Page, number: string) {
+	await signInWithNumber(page, number);
 }
 
 test.describe('responsive sweep', () => {
@@ -80,8 +76,6 @@ test.describe('responsive sweep', () => {
 		const problems: string[] = [];
 		await page.goto('/login');
 		problems.push(...(await check(page, '/login', 'login')));
-		await page.goto('/login?method=email');
-		problems.push(...(await check(page, '/login?method=email', 'login')));
 		await page.goto('/login?lang=bn');
 		problems.push(...(await check(page, '/login?lang=bn', 'login')));
 		await page.setViewportSize({ width: 1440, height: HEIGHT });
@@ -111,12 +105,7 @@ test.describe('responsive sweep', () => {
 		const problems: string[] = [];
 		for (const lang of ['', '?lang=bn']) {
 			await page.setViewportSize({ width: 1440, height: HEIGHT });
-			await page.goto('/login' + lang);
-			await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-			await page.locator('[data-phone-input]').fill('01680092067');
-			await page.locator('[data-phone-submit]').click();
-			for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-			await page.locator('[data-otp-verify]').click();
+			await signInAs(page, 'patient', { language: lang ? 'bn' : 'en' });
 			await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 			for (const id of ['overview', 'documents', 'notifications', 'messages']) {
 				for (const width of WIDTHS) {

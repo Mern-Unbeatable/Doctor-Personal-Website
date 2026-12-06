@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 const BANGLA = /[ঀ-৲৴-৿]/;
 
@@ -63,8 +64,8 @@ test.describe('Bangla website', () => {
 		}
 	});
 
-	test('the login page has no English in Bangla: phone, email form and country list', async ({ page }) => {
-		for (const path of ['/login?lang=bn', '/login?method=email&lang=bn']) {
+	test('the login page has no English in Bangla: phone and country list', async ({ page }) => {
+		for (const path of ['/login?lang=bn']) {
 			await page.goto(path);
 			await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 			expect(await english(page), path).toEqual([]);
@@ -73,22 +74,8 @@ test.describe('Bangla website', () => {
 		}
 	});
 
-	test('a wrong email on the Bangla login page is answered in Bangla', async ({ page }) => {
-		await page.goto('/login?method=email&lang=bn');
-		await page.fill('input[name="email"]', 'nobody@example.com');
-		await page.fill('input[name="password"]', 'wrong-password');
-		await page.click('[data-login-submit]');
-		await expect(page.locator('[data-login-error]')).toHaveText(/[ঀ-৲৴-৿]/);
-		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-	});
-
 	test('the patient dashboard in Bangla has no English in any tab, including the sample data and the error messages', async ({ page }) => {
-		await page.goto('/login?lang=bn');
-		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator('[data-phone-input]').fill('01680092067');
-		await page.locator('[data-phone-submit]').click();
-		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, '01680092067', { language: 'bn' });
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 		for (const id of ['overview', 'documents', 'notifications', 'messages']) {
@@ -103,12 +90,7 @@ test.describe('Bangla website', () => {
 	});
 
 	test('the Bangla portal keeps the sample data in English storage, so switching back shows English', async ({ page }) => {
-		await page.goto('/login?lang=bn');
-		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator('[data-phone-input]').fill('01680092067');
-		await page.locator('[data-phone-submit]').click();
-		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, '01680092067', { language: 'bn' });
 		await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 		await page.locator('[data-portal-nav="documents"]').click();
 		await expect(page.locator('[data-portal-main]')).not.toContainText('Prescription, October visit');

@@ -1,9 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /** The patient and compounder sidebars use the same sizes, text and spacing as the doctor dashboard sidebar. */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
-const DEMO_OTP = '123456';
 const HEIGHTS = [800, 960, 1080];
 
 const measure = (page: Page, sidebar: string, item: string, logout: string) =>
@@ -38,10 +36,7 @@ const measure = (page: Page, sidebar: string, item: string, logout: string) =>
 for (const height of HEIGHTS) {
 	test(`at ${height}px tall the patient sidebar matches the doctor sidebar: item size, text, spacing, buttons and avatar`, async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height });
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.goto('/dashboard/appointments');
 		const admin = await measure(page, '[data-dashboard-sidebar]', '[data-dashboard-nav-item]', '[data-dashboard-sidebar] [data-logout]');
@@ -53,12 +48,7 @@ for (const height of HEIGHTS) {
 		expect(bottomGap).toBeLessThan(20);
 
 		await page.context().clearCookies();
-		await page.goto('/login');
-		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator('[data-phone-input]').fill('01680092067');
-		await page.locator('[data-phone-submit]').click();
-		for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, '01680092067');
 		await expect(page.locator('[data-portal-sidebar]')).toBeVisible();
 		const patient = await measure(page, '[data-portal-sidebar]', '[data-portal-nav]', '[data-portal-sidebar] [data-mock-sign-out]');
 

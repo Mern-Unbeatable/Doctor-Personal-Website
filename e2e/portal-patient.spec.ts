@@ -1,22 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs } from './sign-in';
 
 /**
  * The patient dashboard: overview, documents (upload, preview, download), notifications and the call and message panel.
  * Everything is a front-end demonstration; the data stays in this browser.
  */
-const DEMO_OTP = '123456';
-const NUMBER = '01680092067';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 /** A real 1x1 PNG. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 async function signInAsPatient(page: Page, path = '/login') {
-	await page.goto(path);
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInAs(page, 'patient', { language: path.includes('lang=bn') ? 'bn' : 'en' });
 	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 }
 
@@ -633,14 +627,9 @@ test.describe('fits every screen', () => {
 });
 
 test.describe('the doctor sees what the patient does (Patient Care page)', () => {
-	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 	async function doctorOpens(page: Page) {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Patient Care', exact: true }).click();
 		await expect(page).toHaveURL(/\/dashboard\/patient-care$/);
@@ -730,10 +719,7 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await page.locator('[data-upload-submit]').click();
 		await expect(page.locator('[data-upload-success]')).toBeVisible();
 
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		const badge = page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]');
 		await expect(badge).toBeVisible();
@@ -836,16 +822,11 @@ test('the photo circle shows a camera strip while the mouse is over it, and noth
 });
 
 test.describe('documents and the chat, and the number of new messages', () => {
-	const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-	const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 	const doctorBadge = (page: Page) => page.locator('[data-dashboard-sidebar] [data-nav-badge="messages"]');
 	const patientBadge = (page: Page) => tab(page, 'messages').locator('[data-badge]');
 
 	async function doctorSignsIn(page: Page) {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 	}
 

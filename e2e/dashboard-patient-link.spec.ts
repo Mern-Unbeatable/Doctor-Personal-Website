@@ -1,30 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * The doctor's dashboard and the patient dashboard share one set of sample data (kept in this browser), so what the
  * patient does must show on the doctor's side, and what the doctor does must show on the patient's side.
  */
-const DEMO_OTP = '123456';
 const PATIENT_NUMBER = '01680092067';
-const DOCTOR_EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const DOCTOR_PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 async function patientSignsIn(page: Page) {
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(PATIENT_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, PATIENT_NUMBER);
 	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 }
 
 async function doctorSignsIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', DOCTOR_EMAIL);
-	await page.fill('input[name=password]', DOCTOR_PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

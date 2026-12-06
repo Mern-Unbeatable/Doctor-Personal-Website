@@ -1,14 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs } from './sign-in';
 
 /** On the patient dashboard a refresh keeps the section that was open (it is in the address), it does not go back to the overview. */
 
 async function signIn(page: Page, path = '/login') {
-	await page.goto(path);
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill('01680092067');
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInAs(page, 'patient', { language: path.includes('lang=bn') ? 'bn' : 'en' });
 	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 }
 

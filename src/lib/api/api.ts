@@ -19,9 +19,6 @@ export const PATHS = {
 		slots: '/api/booking/slots',
 		appointments: '/api/appointments',
 		me: '/api/auth/me',
-		phoneLogin: '/api/auth/phone-login',
-		phoneCheck: '/api/auth/phone-check',
-		phoneSignup: '/api/auth/phone-signup',
 		backendSession: '/api/auth/backend-session',
 		compounders: '/api/admin/compounders',
 		upload: '/api/admin/upload',
@@ -66,21 +63,10 @@ export interface SavedAppointment {
 /** `url` is only given by a page that saves somewhere else; the website's own address is the default. */
 export const saveAppointment = (request: Record<string, unknown>, url: string = PATHS.site.appointments): Promise<SavedAppointment> => sendJson<SavedAppointment>('post', url, request);
 
-// ---- This website's own sign-in and sign-up -------------------------------------------------------------------------
+// ---- This website's own session (the dashboard's cookie) --------------------------------------------------------------
 
 /** Who is signed in to the dashboard (the doctor or a compounder), or nobody: for the navigation bar. */
 export const getMe = (): Promise<{ role?: string | null }> => getJson(PATHS.site.me);
-
-export interface PhoneLoginAnswer {
-	role?: string;
-	phone?: string;
-}
-
-export const phoneLogin = (phone: string, code: string): Promise<PhoneLoginAnswer> => sendJson<PhoneLoginAnswer>('post', PATHS.site.phoneLogin, { phone, code });
-
-export const phoneCheck = (phone: string): Promise<{ exists?: boolean }> => sendJson('post', PATHS.site.phoneCheck, { phone });
-
-export const phoneSignup = (body: { phone: string; name: string; code: string }): Promise<{ phone?: string }> => sendJson('post', PATHS.site.phoneSignup, body);
 
 /** After signing in to the backend: this website's server asks the backend who the token belongs to and opens the dashboard's own session. */
 export const startLocalSession = (token: string): Promise<{ role?: string; phone?: string; name?: string }> => sendJson('post', PATHS.site.backendSession, { token });

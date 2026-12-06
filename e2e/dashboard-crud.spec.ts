@@ -3,6 +3,7 @@ import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { signInAs } from './sign-in';
 
 /**
  * Creates, edits and deletes real content through the dashboard and checks it on the public
@@ -10,8 +11,6 @@ import sharp from 'sharp';
  * are removed at the end so the repository is left exactly as it was found.
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 const dataDir = path.join(process.cwd(), 'data');
 const uploadDir = path.join(process.cwd(), 'public', 'assets', 'uploads');
@@ -30,10 +29,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

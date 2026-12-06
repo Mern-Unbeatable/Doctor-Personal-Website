@@ -1,18 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * Public site: WhatsApp in the bottom right corner with back to top above it.
  * Doctor dashboard: a chat button in the same corner that opens the assistant (the doctor only).
  */
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 
 async function doctorSignsIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
@@ -137,12 +133,7 @@ test.describe('doctor dashboard', () => {
 	});
 
 	test('a compounder has no chat button and cannot use the chat API', async ({ page }) => {
-		await page.goto('/login');
-		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await page.locator('[data-phone-input]').fill('01771771916');
-		await page.locator('[data-phone-submit]').click();
-		for (const [index, digit] of [...'123456'].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, '01771771916');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-assistant-launcher], [data-assistant-panel]')).toHaveCount(0);
 		const status = await page.evaluate(async () => (await fetch('/api/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'site-chat' }, body: '{"messages":[{"role":"user","content":"hi"}]}' })).status);

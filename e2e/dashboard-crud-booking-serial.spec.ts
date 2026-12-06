@@ -1,14 +1,13 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { signInAs } from './sign-in';
 
 /**
  * Booking with serial numbers. Every appointment is 10 minutes and has a serial number; a time goes to one patient only,
  * so bookings never overlap; a full day sends the patient to the compounder or the doctor; a cancelled booking keeps its
  * time. The bookings are saved on the server, so these tests run one at a time and the saved file is removed at the end.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const MARK = `E2E${Date.now().toString(36)}`;
 /** The chamber with the shorter day (Saturday and Sunday, 10:00 to 14:00: 24 appointments). */
 const SHORT_DAY_CHAMBER = 'city-care';
@@ -65,10 +64,7 @@ async function sendForm(page: Page, name: string) {
 }
 
 async function doctorSignIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

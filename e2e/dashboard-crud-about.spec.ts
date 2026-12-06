@@ -3,14 +3,13 @@ import { fillRich } from './rich-text-helper';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import sharp from 'sharp';
 import path from 'node:path';
+import { signInAs } from './sign-in';
 
 /**
  * The whole About page is edited from the dashboard, section by section, in English and in Bangla, and the website
  * shows the change at once. Every test cleans up after itself (the saved file is removed at the end).
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 const dataDir = path.join(process.cwd(), 'data');
@@ -28,10 +27,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

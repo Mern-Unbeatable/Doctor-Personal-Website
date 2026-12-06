@@ -41,7 +41,7 @@ test.describe('login: digits country by country', () => {
 		await input.fill('171122');
 		await page.locator('[data-phone-submit]').click();
 		await expect(page.locator('#login-phone-error')).toBeVisible();
-		await input.fill('1111111111');
+		await input.fill('1712345678');
 		await page.locator('[data-phone-submit]').click();
 		await expect(page.locator('[data-otp-input]').first()).toBeVisible();
 	});

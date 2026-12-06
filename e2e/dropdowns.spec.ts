@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /**
  * Every dropdown on the site looks and opens the same way: a styled list (rounded white card, tick on the chosen row)
  * instead of the grey system list. Where the browser cannot style the list the page keeps the old arrows, so this only
  * checks the styled look where the browser can do it (Chromium can).
  */
-const DEMO_OTP = '123456';
 
 async function open(page: Page, path: string) {
 	await page.goto(path);
@@ -20,11 +20,7 @@ async function open(page: Page, path: string) {
 }
 
 async function phoneSignIn(page: Page, number: string) {
-	await open(page, '/login');
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, number);
 }
 
 async function styled(page: Page) {

@@ -1,5 +1,3 @@
-import { DEMO_NATIONAL_NUMBERS } from '../auth/fixed-numbers';
-
 export interface CountryCode {
 	/** Two-letter country code, unique in the list. */
 	iso: string;
@@ -56,7 +54,7 @@ export function limitPhoneInput(dial: string, raw: string): string {
 }
 
 function isPlausible(dial: string, national: string): boolean {
-	if (dial === BANGLADESH_DIAL) return BANGLADESH_MOBILE.test(national) || DEMO_NATIONAL_NUMBERS.includes(national);
+	if (dial === BANGLADESH_DIAL) return BANGLADESH_MOBILE.test(national);
 	const country = countryOf(dial);
 	return national.length >= (country?.min ?? MIN_DIGITS) && national.length <= (country?.max ?? MAX_DIGITS);
 }

@@ -1,19 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /**
  * Signed in, the website's bar shows Dashboard instead of Login, for all three dashboards: the doctor and a compounder
  * go to /dashboard, the patient to /patient. Each dashboard has a way back to the website. Uses the demonstration
  * numbers (1111111111 doctor, 2222222222 compounder, 3333333333 patient) and the code 123456.
  */
-const DEMO_OTP = '123456';
 
 async function signIn(page: Page, number: string) {
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, number);
 }
 
 const desktopLogin = (page: Page) => page.locator('[data-login-trigger]').first();

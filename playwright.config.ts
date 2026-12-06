@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { TEST_AUTH_SECRET } from './e2e/sign-in';
 
 export default defineConfig({
 	testDir: './e2e',
@@ -35,8 +36,9 @@ export default defineConfig({
 		url: 'http://localhost:4321/',
 		timeout: 120_000,
 		reuseExistingServer: !process.env.CI,
-		// The tests sign in with the demonstration numbers on this website's own server, so the separate backend is switched off
-		// for them (a real environment variable beats .env). A dev server already running with BACKEND_API_URL set is reused as it is.
-		env: { BACKEND_API_URL: '' },
+		// The backend does the signing in and the tests never call it: they start from a ready-made session signed with this secret
+		// (see e2e/sign-in.ts), so the server must use the same AUTH_SECRET. A dev server that is already running is reused as it is,
+		// so start it with the same AUTH_SECRET (and with BACKEND_API_URL empty).
+		env: { AUTH_SECRET: TEST_AUTH_SECRET, BACKEND_API_URL: '' },
 	},
 });

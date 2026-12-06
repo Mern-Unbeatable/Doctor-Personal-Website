@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs } from './sign-in';
 
 /**
  * The Finance page adds up the income entries the doctor makes. The entries are saved on the server, so these tests run
  * one at a time (the name starts with dashboard-crud) and leave no file behind.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const HEADER = { 'X-Requested-With': 'dashboard' };
 
 const dataDir = path.join(process.cwd(), 'data');
@@ -33,10 +32,7 @@ function daysAgo(count: number): string {
 const money = (text: string | null) => Number((text ?? '').replace(/[^\d.]/g, ''));
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

@@ -1,14 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { signInAs } from './sign-in';
 
 /**
  * There is no separate "Home Services" list: the "My Services" carousel on the home page (and the booking form's service
  * list) shows the services of the Services page, so the doctor keeps one list. Every test cleans up after itself.
  */
 
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const MARK = `E2E${Date.now().toString(36)}`;
 
 const dataDir = path.join(process.cwd(), 'data');
@@ -22,10 +21,7 @@ test.afterAll(() => {
 });
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

@@ -1,19 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs } from './sign-in';
 
 /**
  * Finance and Compounder management in the doctor dashboard.
  * The finance figures come from the income book. The compounder list is saved on the server, so the tests that change it
  * are in dashboard-crud-compounders.spec.ts, which runs alone.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * The compounder's day at the clinic: sign in, see the new-document count, read it on the Notifications page, open the
@@ -6,19 +7,11 @@ import { expect, test, type Page } from '@playwright/test';
  * chat, and never the Compounders page. The test compounder has every area the doctor can give (see global-setup).
  * The tests only read the saved data, so they can run in parallel.
  */
-const DEMO_OTP = '123456';
 const COMPOUNDER_NUMBER = '01771771916';
-const DOCTOR_EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const DOCTOR_PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
 async function compounderSignsIn(page: Page) {
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, COMPOUNDER_NUMBER);
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
@@ -134,10 +127,7 @@ test.describe('Patient Care for the compounder', () => {
 
 test.describe('the doctor keeps the call and chat', () => {
 	test('the doctor sees the patient lists and the documents, with no tabs; calls and chats are on Messages', async ({ page }) => {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', DOCTOR_EMAIL);
-		await page.fill('input[name=password]', DOCTOR_PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await openPage(page, 'Patient Care', /\/dashboard\/patient-care$/);
 		await expect(page.locator('[data-care-tab]')).toHaveCount(0);

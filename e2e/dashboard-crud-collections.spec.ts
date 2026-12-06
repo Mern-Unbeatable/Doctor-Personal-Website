@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { FULL_ACCESS_PERMISSIONS } from '../src/lib/staff/store';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * Hospital charge and patient collections, from the Chambers page to the Finance page:
@@ -9,9 +10,6 @@ import { FULL_ACCESS_PERMISSIONS } from '../src/lib/staff/store';
  *   the charge is taken off, and the doctor's Finance page shows it hospital by hospital.
  * Every test puts the chamber and the compounder list back, and the saved files are removed at the end.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
-const DEMO_OTP = '123456';
 const COMPOUNDER_NUMBER = '01771771916';
 const CHAMBER = 'popular-clinic';
 /** A chamber is the hospital: its name is the hospital's name. */
@@ -39,21 +37,13 @@ function saveCompounder(chamberId?: string) {
 }
 
 async function doctorSignIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 async function compounderWindow(browser: Browser): Promise<Page> {
 	const page = await (await browser.newContext()).newPage();
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, COMPOUNDER_NUMBER);
 	await expect(page).toHaveURL(/\/dashboard$/);
 	return page;
 }

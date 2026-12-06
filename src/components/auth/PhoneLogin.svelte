@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput, validatePhone, type PhoneCheck } from '../../lib/auth-ui/phone';
-	import { checkOtp, emptyOtp, isOtpComplete, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
+	import { emptyOtp, isOtpComplete, otpFromPaste, OTP_BOX_MAX_LENGTH, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, setOtpDigit, type OtpProblem } from '../../lib/auth-ui/otp';
 	import { createMockSession, saveMockSession } from '../../lib/auth-ui/session';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import type { Locale } from '../../lib/i18n/locale';
@@ -8,7 +8,7 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { login as backendLogin, phoneLogin, startLocalSession } from '../../lib/api/api';
+	import { login as backendLogin, startLocalSession } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore } from '../../lib/state/auth';
 	import { EMPTY_PROFILE, loadProfile, saveProfile } from '../../lib/portal/profile';
@@ -20,13 +20,11 @@
 		dashboardHref: string;
 		/** The patient's dashboard, already in the page's language. */
 		patientHref: string;
-		/** The patient sign-up page, already in the page's language. */
-		signupHref: string;
 		/** The separate backend that checks the number and the code (set on the server). Empty: this website checks them itself. */
 		backendUrl?: string;
 	}
 
-	let { locale, text, dashboardHref, patientHref, signupHref, backendUrl = '' }: Props = $props();
+	let { locale, text, dashboardHref, patientHref, backendUrl = '' }: Props = $props();
 	const useBackend = backendUrl !== '';
 	if (useBackend) setBackendUrl(backendUrl);
 
@@ -47,10 +45,7 @@
 	let resent = $state(false);
 	/** What the server said when it refused the sign-in (an unknown number, a switched-off account). */
 	let serverError = $state('');
-	/** The number is not registered: the message then points to the sign-up page. */
-	let notRegistered = $state(false);
 	let signingIn = $state(false);
-	const login = createMutation(() => ({ mutationFn: (code: string) => phoneLogin(phone, code) }), () => getQueryClient());
 	/** With a backend: the browser signs in to it directly, then this website opens the dashboard session from the token. */
 	const backendSignIn = createMutation(
 		() => ({
@@ -80,7 +75,7 @@
 	});
 
 	const phoneErrorText = $derived(phoneError === 'empty' ? text.phone.errorEmpty : phoneError === 'invalid' ? text.phone.errorInvalid : '');
-	const otpErrorText = $derived(otpError === 'incomplete' ? text.otp.errorIncomplete : otpError === 'wrong' ? text.otp.errorWrong : '');
+	const otpErrorText = $derived(otpError === 'incomplete' ? text.otp.errorIncomplete : '');
 	const resendLocked = $derived(secondsLeft > 0);
 
 	// One second at a time, until the Resend button unlocks.
@@ -144,7 +139,6 @@
 
 	/** The server's answer in the visitor's language: its own wording is English, so only the reason and the status are used. */
 	function refusalText(status: number, reason: string | undefined): string {
-		notRegistered = reason === 'unregistered';
 		if (reason === 'unregistered') return text.otp.errorUnregistered;
 		if (reason === 'inactive') return text.otp.errorInactive;
 		if (status === 429) return text.otp.errorTooMany;
@@ -154,9 +148,14 @@
 
 	/** The doctor and the compounder: the server checks the number and the code and starts a real session. */
 	async function startRealSession(): Promise<{ ok: true; patient: boolean } | { ok: false }> {
+		// Without a backend address there is nobody to check the number and the code.
+		if (!useBackend) {
+			serverError = text.otp.errorNotSetUp;
+			return { ok: false };
+		}
 		try {
-			const body = useBackend ? await backendSignIn.mutateAsync(digits.join('')) : await login.mutateAsync(digits.join(''));
-			// A demonstration number signs in as the real account, so the server says which number that is.
+			const body = await backendSignIn.mutateAsync(digits.join(''));
+			// The backend says which number this is (it may be written another way).
 			if (typeof body.phone === 'string' && body.phone !== '') phone = body.phone;
 			// A patient is greeted by the name the backend knows, until they write their own in the profile.
 			const name = (body as { name?: string }).name;
@@ -180,10 +179,9 @@
 
 	async function verify(event: SubmitEvent) {
 		event.preventDefault();
-		// With a backend the backend judges the code (its codes are not the demonstration code): only the length is checked here.
-		otpError = useBackend ? (isOtpComplete(digits) ? null : 'incomplete') : checkOtp(digits);
+		// The backend judges the code: only the length is checked here.
+		otpError = isOtpComplete(digits) ? null : 'incomplete';
 		serverError = '';
-		notRegistered = false;
 		if (otpError || signingIn) return;
 		signingIn = true;
 		await signIn();
@@ -262,9 +260,6 @@
 		{#if serverError}
 			<p data-otp-server-error role="alert" class="m-0 text-sm font-medium text-ink">
 				{serverError}
-				{#if notRegistered}
-					<a href={signupHref} data-login-signup-link class="ml-1 font-medium text-brand underline underline-offset-2">{text.signup.newHere} {text.signup.createLink}</a>
-				{/if}
 			</p>
 		{/if}
 		{#if resent && !otpError}
@@ -277,8 +272,6 @@
 			<button type="button" data-otp-resend disabled={resendLocked} onclick={resend} class="cursor-pointer border-0 bg-transparent p-0 font-body text-base font-medium text-brand underline underline-offset-2 disabled:cursor-not-allowed disabled:text-muted disabled:no-underline">
 				{resendLocked ? fillTemplate(text.otp.resendIn, { s: formatNumber(secondsLeft, locale) }) : text.otp.resend}
 			</button>
-			<!-- The demonstration code only applies to this website's own sign-in, not to a backend. -->
-			{#if !useBackend}<p class="m-0 text-xs text-muted">{text.otp.demoNote}</p>{/if}
 		</div>
 	</form>
 {:else}

@@ -157,15 +157,13 @@ Adding a page: write it once, take its words from `getUi(Astro)` or `content(Ast
 
 A private dashboard for the doctor lives at `/login` (it is not linked anywhere on the public site).
 
-**Set the login** (server-side only, never in the code). Put these in `.env` (see `.env.example`) or in the host's environment variables:
+**Signing in** is done by the separate backend: the doctor, the compounders and the patients all use their phone number and a code (the login page has nothing else). Set its address (server-side only) in `.env` or in the host's environment variables:
 
 ```
-DOCTOR_EMAIL=doctor@gmail.com
-DOCTOR_PASSWORD=your-password
-AUTH_SECRET=any-random-text-at-least-32-characters-long
+BACKEND_API_URL=https://doctor-api.maktechgroup.tech
 ```
 
-`AUTH_SECRET` only signs the login cookie. If you prefer not to keep the password as plain text, use `DOCTOR_PASSWORD_HASH` instead (`node scripts/hash-password.mjs "<password>"`).
+The browser calls the backend directly (axios, see `src/lib/api/api.ts`, where every address is kept) and keeps the token it gives in a cookie. In development the call goes through the dev server (`/__backend`), so any port works; a real site is called directly, so its address must be in the backend's CORS list. Optional: `AUTH_SECRET` (32+ random characters) signs the dashboard's own session cookie; without it one is made once and kept in `data/auth-secret.key`.
 
 **What it manages**
 
@@ -194,7 +192,7 @@ Website bookings from the booking and contact forms arrive in **Appointments** a
 2. **Build pack: Dockerfile** (not Railpack, not Static). **Port: 3000.**
 3. **Persistent Storage:** add a volume with destination `/app/data`.
 4. **Environment variables** (see `.env.example`):
-   - `DOCTOR_EMAIL`, `DOCTOR_PASSWORD`, `AUTH_SECRET` (any random text, 32+ characters)
+   - `BACKEND_API_URL` (the backend's address); optional `AUTH_SECRET` (random text, 32+ characters)
    - `PUBLIC_SITE_URL` (your https address; tick **Build Variable** as well)
    - optional `ALLOWED_HOSTS` (your domain), `CONTENT_EDITING=off` to lock editing
 5. **Domains:** attach a domain so Coolify issues an https certificate. The doctor logs in at `/login`.

@@ -13,7 +13,7 @@ export const prerender = false;
  */
 export const GET: APIRoute = async ({ cookies }) => {
 	const config = loadAuthConfig();
-	const session = config ? verifySession(cookies.get(SESSION_COOKIE)?.value, config.secret) : null;
+	const session = verifySession(cookies.get(SESSION_COOKIE)?.value, config.secret);
 	let role: 'admin' | 'compounder' | null = null;
 	if (session?.role === 'admin') role = 'admin';
 	else if (session?.phone && resolveStaff(await readCompounders(), session.phone).state === 'ok') role = 'compounder';

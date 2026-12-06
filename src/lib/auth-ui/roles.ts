@@ -21,9 +21,5 @@ export const SIGN_IN_PATH = '/sign-in';
 export const LOGIN_PAGE = '/login';
 export const loginPath = (locale: Locale): string => (locale === 'bn' ? `${LOGIN_PAGE}?lang=bn` : LOGIN_PAGE);
 
-/** The page where a new patient signs up. Like the login page, one address with ?lang=bn for Bangla. */
-export const SIGNUP_PAGE = '/signup';
-export const signupPath = (locale: Locale): string => (locale === 'bn' ? `${SIGNUP_PAGE}?lang=bn` : SIGNUP_PAGE);
-
 /** Kept for the old sign-in addresses, which now lead to the login page. */
 export const signInPath = (_role: LoginRole, locale: Locale): string => loginPath(locale);

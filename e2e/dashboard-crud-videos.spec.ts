@@ -1,15 +1,13 @@
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * Health Videos under the Blog page are managed in the dashboard: the doctor, and a compounder who has the Blog
  * permission, paste a YouTube link and a title and the video shows on the website. The videos and the compounder list
  * are saved on the server, so these tests run one at a time (the name starts with dashboard-crud) and leave no file behind.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
-const DEMO_OTP = '123456';
 const COMPOUNDER_NUMBER = '01771771916';
 const HEADER = { 'X-Requested-With': 'dashboard' };
 const UNIQUE = `E2E ${Date.now().toString(36)}`;
@@ -30,21 +28,13 @@ test.afterAll(() => {
 });
 
 async function doctorSignIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 async function compounderWindow(browser: Browser): Promise<Page> {
 	const page = await (await browser.newContext()).newPage();
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, COMPOUNDER_NUMBER);
 	await expect(page).toHaveURL(/\/dashboard$/);
 	return page;
 }

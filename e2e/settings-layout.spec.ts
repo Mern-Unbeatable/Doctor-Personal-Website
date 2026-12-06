@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DOCTOR_PHONE as EMAIL, signInAs } from './sign-in';
 
 /**
  * The Settings page is laid out as an account card on top, then the same section picker as the About page (a dropdown,
  * Previous and Next) with one card per kind of setting shown at a time. Nothing is saved here, so the website data is not touched.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 const SECTIONS = [
 	['contact', 'Contact details'],
@@ -16,10 +15,7 @@ const SECTIONS = [
 ] as const;
 
 async function signIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 

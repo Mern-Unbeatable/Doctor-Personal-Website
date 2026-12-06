@@ -50,54 +50,14 @@ export interface LoginRoleText {
 	hint: string;
 }
 
-/** The login page itself, including the email form and what it says when something goes wrong. */
+/** The login page itself (the phone number and code are in the other parts of LoginText). */
 export interface LoginPageText {
 	title: string;
 	intro: string;
-	useEmail: string;
-	usePhone: string;
 	backToSite: string;
-	or: string;
-	emailLabel: string;
-	emailPlaceholder: string;
-	passwordLabel: string;
-	passwordPlaceholder: string;
-	show: string;
-	hide: string;
-	submit: string;
 	/** The doctor's title under the name on the picture. */
 	doctorRole: string;
 	imageAlt: string;
-	errorNotSetUp: string;
-	errorTooMany: string;
-	errorWrong: string;
-}
-
-export interface SignupText {
-	title: string;
-	intro: string;
-	nameLabel: string;
-	namePlaceholder: string;
-	errorName: string;
-	errorNameInvalid: string;
-	/** The agreement: {terms} and {privacy} are replaced by links named by the two labels. */
-	agree: { text: string; terms: string; privacy: string };
-	errorTerms: string;
-	submit: string;
-	/** Sent to the number: the code step. */
-	verify: string;
-	errorExists: string;
-	errorTooMany: string;
-	errorFailed: string;
-	/** A number that is already registered: the person is sent to the login. */
-	exists: { title: string; body: string; login: string; another: string };
-	/** {name} is replaced by the patient's name. */
-	success: { title: string; body: string; continue: string };
-	haveAccount: string;
-	loginLink: string;
-	/** On the login page. */
-	newHere: string;
-	createLink: string;
 }
 
 export interface LoginText {
@@ -140,12 +100,8 @@ export interface LoginText {
 		/** {s} is the seconds left. */
 		resendIn: string;
 		resent: string;
-		demoNote: string;
 	};
 	success: { title: string; body: string; continue: string };
-	/** The patient sign-up page, and the way to it from the login page. */
-	signup: SignupText;
-	/** Shown on the compounder sign-in page: which numbers work in the demonstration. */
 	dashboard: { welcome: string; signedInAs: string; signOut: string; comingSoon: string };
 }
 
@@ -215,22 +171,9 @@ export const UI_EN: Ui = {
 		page: {
 			title: 'Login',
 			intro: 'Enter your mobile number to open your dashboard.',
-			useEmail: 'Use email and password instead',
-			usePhone: 'Use my phone number instead',
 			backToSite: 'Back to website',
-			or: 'or',
-			emailLabel: 'Email',
-			emailPlaceholder: 'doctor@gmail.com',
-			passwordLabel: 'Password',
-			passwordPlaceholder: 'Enter your password',
-			show: 'Show',
-			hide: 'Hide',
-			submit: 'Login',
 			doctorRole: 'Medicine Specialist',
 			imageAlt: 'Dr. Thomas smiling in a white coat with arms crossed',
-			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the doctor email and password.',
-			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
-			errorWrong: 'Incorrect email or password.',
 		},
 		phone: {
 			country: 'Country code',
@@ -252,37 +195,15 @@ export const UI_EN: Ui = {
 			errorUnregistered: 'This number is not registered yet. Please check it.',
 			errorInactive: 'This account is switched off. Please ask the doctor to turn it on.',
 			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
-			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the doctor email and password.',
+			errorNotSetUp: 'Login is not set up yet. Ask the site owner to add the backend address.',
 			resend: 'Resend code',
 			resendIn: 'Resend code in {s}s',
 			resent: 'A new code has been sent.',
-			demoNote: 'Demo only: no message is sent. Use the code 123456.',
 		},
 		success: {
 			title: 'You are signed in',
 			body: 'Your number has been verified.',
 			continue: 'Go to dashboard',
-		},
-		signup: {
-			title: 'Create your account',
-			intro: 'Sign up as a patient to book visits, chat with the doctor and keep your records in one place.',
-			nameLabel: 'Full name',
-			namePlaceholder: 'Your full name',
-			errorName: 'Please enter your full name.',
-			errorNameInvalid: 'Please use letters only in your name.',
-			agree: { text: 'I agree to the {terms} and the {privacy}.', terms: 'Terms', privacy: 'Privacy Policy' },
-			errorTerms: 'Please agree to continue.',
-			submit: 'Continue',
-			verify: 'Create account',
-			errorExists: 'This number is already registered. Please log in.',
-			errorTooMany: 'Too many attempts. Please wait a few minutes and try again.',
-			errorFailed: 'We could not create your account. Please try again.',
-			exists: { title: 'You already have an account', body: '{phone} is already registered, so there is no need to sign up again. Please log in.', login: 'Go to login', another: 'Use another number' },
-			success: { title: 'Your account is ready', body: 'Welcome, {name}. Your number has been verified.', continue: 'Go to my dashboard' },
-			haveAccount: 'Already have an account?',
-			loginLink: 'Log in',
-			newHere: 'New patient?',
-			createLink: 'Create an account',
 		},
 		dashboard: {
 			welcome: 'Welcome',
@@ -424,22 +345,9 @@ export const UI_BN: Ui = {
 		page: {
 			title: 'লগইন',
 			intro: 'আপনার ড্যাশবোর্ড খুলতে মোবাইল নম্বর দিন।',
-			useEmail: 'ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন',
-			usePhone: 'মোবাইল নম্বর দিয়ে লগইন করুন',
 			backToSite: 'ওয়েবসাইটে ফিরুন',
-			or: 'অথবা',
-			emailLabel: 'ইমেইল',
-			emailPlaceholder: 'যেমন doctor@gmail.com',
-			passwordLabel: 'পাসওয়ার্ড',
-			passwordPlaceholder: 'আপনার পাসওয়ার্ড দিন',
-			show: 'দেখুন',
-			hide: 'লুকান',
-			submit: 'লগইন',
 			doctorRole: 'মেডিসিন বিশেষজ্ঞ',
 			imageAlt: 'সাদা অ্যাপ্রনে হাত গুটিয়ে হাসিমুখে দাঁড়িয়ে ডা. টমাস',
-			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ডাক্তারের ইমেইল ও পাসওয়ার্ড বসাতে বলুন।',
-			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
-			errorWrong: 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
 		},
 		phone: {
 			country: 'দেশের কোড',
@@ -461,37 +369,15 @@ export const UI_BN: Ui = {
 			errorUnregistered: 'এই নম্বরটি এখনো নিবন্ধিত নয়। অনুগ্রহ করে নম্বরটি দেখে নিন।',
 			errorInactive: 'এই অ্যাকাউন্টটি বন্ধ আছে। অনুগ্রহ করে ডাক্তারকে চালু করতে বলুন।',
 			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
-			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ডাক্তারের ইমেইল ও পাসওয়ার্ড বসাতে বলুন।',
+			errorNotSetUp: 'লগইন এখনো চালু করা হয়নি। সাইটের মালিককে ব্যাকএন্ডের ঠিকানা যোগ করতে বলুন।',
 			resend: 'আবার কোড পাঠান',
 			resendIn: '{s} সেকেন্ড পরে আবার কোড পাঠানো যাবে',
 			resent: 'নতুন একটি কোড পাঠানো হয়েছে।',
-			demoNote: 'শুধু প্রদর্শনের জন্য: কোনো বার্তা পাঠানো হয় না। কোড ১২৩৪৫৬ দিন।',
 		},
 		success: {
 			title: 'আপনি লগইন করেছেন',
 			body: 'আপনার নম্বর যাচাই হয়েছে।',
 			continue: 'ড্যাশবোর্ডে যান',
-		},
-		signup: {
-			title: 'অ্যাকাউন্ট খুলুন',
-			intro: 'রোগী হিসেবে সাইন আপ করে অ্যাপয়েন্টমেন্ট নিন, ডাক্তারের সঙ্গে কথা বলুন এবং আপনার সব কাগজপত্র এক জায়গায় রাখুন।',
-			nameLabel: 'পূর্ণ নাম',
-			namePlaceholder: 'আপনার পূর্ণ নাম',
-			errorName: 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।',
-			errorNameInvalid: 'নামে শুধু অক্ষর ব্যবহার করুন।',
-			agree: { text: 'আমি {terms} ও {privacy} মেনে নিচ্ছি।', terms: 'শর্তাবলি', privacy: 'গোপনীয়তা নীতি' },
-			errorTerms: 'চালিয়ে যেতে অনুগ্রহ করে সম্মতি দিন।',
-			submit: 'চালিয়ে যান',
-			verify: 'অ্যাকাউন্ট খুলুন',
-			errorExists: 'এই নম্বরটি আগেই নিবন্ধিত। অনুগ্রহ করে লগইন করুন।',
-			errorTooMany: 'অনেকবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
-			errorFailed: 'অ্যাকাউন্ট খোলা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
-			exists: { title: 'আপনার অ্যাকাউন্ট আগেই আছে', body: '{phone} নম্বরটি আগেই নিবন্ধিত, তাই আবার সাইন আপ করতে হবে না। অনুগ্রহ করে লগইন করুন।', login: 'লগইনে যান', another: 'অন্য নম্বর দিন' },
-			success: { title: 'আপনার অ্যাকাউন্ট তৈরি হয়েছে', body: 'স্বাগতম, {name}। আপনার নম্বর যাচাই হয়েছে।', continue: 'আমার ড্যাশবোর্ডে যান' },
-			haveAccount: 'আগেই অ্যাকাউন্ট আছে?',
-			loginLink: 'লগইন করুন',
-			newHere: 'নতুন রোগী?',
-			createLink: 'অ্যাকাউন্ট খুলুন',
 		},
 		dashboard: {
 			welcome: 'স্বাগতম',

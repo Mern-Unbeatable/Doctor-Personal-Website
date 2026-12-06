@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /**
  * Login from the public navbar: choose a role, enter a phone number, enter the one-time code (a mock for now), and
  * land on that role's dashboard. The patient sign-in is a demonstration; the doctor and compounder sign-in is real (see compounder-login.spec.ts).
  */
-const DEMO_OTP = '123456';
 const BD_NUMBER = '01680092067';
 
 /** The sign-in steps are an interactive island: wait until it is ready before using it. */
@@ -16,13 +16,8 @@ async function fillOtp(page: Page, code: string) {
 	for (const [index, digit] of [...code].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
 }
 
-async function signInAs(page: Page, role: 'patient' | 'staff', number = BD_NUMBER) {
-	await page.goto('/login');
-	await hydrated(page);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	await fillOtp(page, DEMO_OTP);
-	await page.locator('[data-otp-verify]').click();
+async function signInAs(page: Page, _role: 'patient' | 'staff', number = BD_NUMBER) {
+	await signInWithNumber(page, number);
 }
 
 test.describe('the Login button', () => {
@@ -85,18 +80,19 @@ test.describe('phone number and code', () => {
 		await expect(page.locator('[data-phone-input]')).toBeVisible();
 	});
 
-	test('a wrong code shows an error; the right one signs in', async ({ page }) => {
+	test('a code with missing digits shows an error and is not sent', async ({ page }) => {
+		let sent = 0;
+		page.on('request', (request) => {
+			if (request.method() === 'POST') sent += 1;
+		});
 		await page.locator('[data-phone-input]').fill(BD_NUMBER);
 		await page.locator('[data-phone-submit]').click();
 		await page.locator('[data-otp-verify]').click();
 		await expect(page.locator('[data-otp-error]')).toBeVisible();
-		await fillOtp(page, '000000');
+		await fillOtp(page, '123');
 		await page.locator('[data-otp-verify]').click();
 		await expect(page.locator('[data-otp-error]')).toBeVisible();
-		await fillOtp(page, DEMO_OTP);
-		await page.locator('[data-otp-verify]').click();
-		// the right code opens the dashboard at once: no extra button to press
-		await expect(page).toHaveURL(/\/patient$/);
+		expect(sent).toBe(0);
 	});
 
 	test('typing moves to the next box, and a pasted code fills all of them', async ({ page }) => {
@@ -137,12 +133,7 @@ test.describe('after signing in', () => {
 	});
 
 	test('the doctor goes straight into the dashboard with the phone number alone', async ({ page }) => {
-		await page.goto('/login');
-		await hydrated(page);
-		await page.locator('[data-phone-input]').fill('01680092066');
-		await page.locator('[data-phone-submit]').click();
-		await fillOtp(page, DEMO_OTP);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, '01680092066');
 		await expect(page).toHaveURL(/\/dashboard$/);
 	});
 
@@ -155,7 +146,7 @@ test.describe('after signing in', () => {
 });
 
 test.describe('Bangla', () => {
-	test('the Login button, the login page and the success screen are Bangla', async ({ page }) => {
+	test('the Login button and the login page are Bangla, and the Bangla patient dashboard opens', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto('/bn');
 		await expect(page.locator('[data-login-trigger]:visible').first()).toHaveText(/লগইন/);
@@ -163,15 +154,11 @@ test.describe('Bangla', () => {
 		await expect(page).toHaveURL(/\/login\?lang=bn$/);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
 		await expect(page.locator('main h1')).toHaveText(/[ঀ-৲৴-৿]/);
-		await expect(page.locator('[data-login-use-email]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await expect(page.locator('[data-login-home]')).toHaveText(/[ঀ-৲৴-৿]/);
 		await hydrated(page);
 		await page.locator('[data-phone-submit]').click();
 		await expect(page.locator('[data-phone-error]')).toHaveText(/[ঀ-৲৴-৿]/);
-		await page.locator('[data-phone-input]').fill(BD_NUMBER);
-		await page.locator('[data-phone-submit]').click();
-		await fillOtp(page, DEMO_OTP);
-		await page.locator('[data-otp-verify]').click();
+		await signInWithNumber(page, BD_NUMBER, { language: 'bn' });
 		await expect(page).toHaveURL(/\/bn\/patient$/);
 	});
 });

@@ -26,7 +26,6 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
 	if (!backendEnabled()) return jsonError(503, 'The backend is not set up.');
 	const config = loadAuthConfig();
-	if (!config) return jsonError(503, 'Login is not set up yet. Ask the site owner to add the doctor email and password.');
 	let client = 'unknown';
 	try {
 		client = clientAddress;
@@ -44,7 +43,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 		return jsonError(401, 'Sign in again.');
 	}
 	const name = typeof profile.profile?.fullName === 'string' ? profile.profile.fullName : '';
-	const result = resolveBackendLogin({ role: profile.role, phone: profile.phone, name }, await readCompounders(), config.email);
+	const result = resolveBackendLogin({ role: profile.role, phone: profile.phone, name }, await readCompounders());
 	if (!result.ok) return json({ status: 403, body: { error: result.reason === 'inactive' ? REFUSALS.inactive : REFUSALS.unregistered, reason: result.reason } });
 	limiter.reset(client);
 	if (result.role !== 'patient') {

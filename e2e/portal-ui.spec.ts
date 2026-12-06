@@ -1,19 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /**
  * The patient and compounder dashboards look like the doctor dashboard: their own sidebar, no public website bar or
  * footer, a sign out button, and the same colours. The doctor signs in with a phone number straight to the dashboard.
  */
-const DEMO_OTP = '123456';
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
-async function signIn(page: Page, role: 'patient' | 'staff' | 'doctor', number: string, prefix = '') {
-	await page.goto(prefix === '/bn' ? '/login?lang=bn' : '/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+async function signIn(page: Page, _role: 'patient' | 'staff' | 'doctor', number: string, prefix = '') {
+	await signInWithNumber(page, number, { language: prefix === '/bn' ? 'bn' : 'en' });
 }
 
 test.describe('dashboard look for the patient and the compounder', () => {
@@ -199,14 +194,6 @@ test.describe('doctor: the phone number from the settings is enough', () => {
 		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('Fees');
 		const response = await page.request.get('/dashboard/patient-care');
 		expect(response.status()).toBe(200);
-	});
-
-	test('the sign-in request is refused without the dashboard header and for a bad number', async ({ request }) => {
-		const noHeader = await request.post('/api/auth/phone-login', { data: { phone: '+8801680092066', code: DEMO_OTP } });
-		expect(noHeader.status()).toBe(400);
-		const badNumber = await request.post('/api/auth/phone-login', { data: { phone: 'abc', code: DEMO_OTP }, headers: { 'X-Requested-With': 'dashboard' } });
-		expect(badNumber.status()).toBe(403);
-		expect((await request.get('/dashboard/finance', { maxRedirects: 0 })).status()).toBe(303);
 	});
 
 	test('the same path in Bangla', async ({ page }) => {

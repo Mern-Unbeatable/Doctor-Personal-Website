@@ -1,14 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * Everything you can press must look pressable: the hand cursor, and a visible change when the mouse is over it.
  * Disabled things show "not allowed". The navbar buttons must stay readable while hovered (text against its own
  * background), which a hover colour that matches the background would break.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
 const PATIENT_NUMBER = '01680092067';
-const DEMO_OTP = '123456';
 
 // A page can have sixty controls and each is hovered in turn.
 test.describe.configure({ timeout: 150_000 });
@@ -119,10 +117,7 @@ test.describe('dashboard: hand cursor and hover feedback', () => {
 	for (const path of DASHBOARD_PAGES) {
 		test(`${path}`, async ({ page }) => {
 			await page.setViewportSize({ width: 1440, height: 900 });
-			await page.goto('/login?method=email');
-			await page.fill('input[name=email]', EMAIL);
-			await page.fill('input[name=password]', PASSWORD);
-			await page.click('[data-login-submit]');
+			await signInAs(page, 'doctor');
 			await expect(page).toHaveURL(/\/dashboard$/);
 			await checkPage(page, path);
 		});
@@ -131,12 +126,7 @@ test.describe('dashboard: hand cursor and hover feedback', () => {
 
 test('patient dashboard: hand cursor and hover feedback', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(PATIENT_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, PATIENT_NUMBER);
 	await expect(page).toHaveURL(/\/patient$/);
 	await expect(page.locator('[data-mock-dashboard="patient"]')).toBeVisible();
 	await checkPage(page, '/patient');

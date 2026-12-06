@@ -3,15 +3,13 @@ import { fillRich, richBox } from './rich-text-helper';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { FULL_ACCESS_PERMISSIONS, PERMISSIONS_VERSION } from '../src/lib/staff/store';
+import { signInAs, signInWithNumber } from './sign-in';
 
 /**
  * The doctor manages the compounder, and the compounder works in the real dashboard with exactly what was given.
  * The compounder list is saved on the server, so these tests run one at a time (the name starts with dashboard-crud)
  * and the list goes back to the one from the server settings (.env) before each test and at the end.
  */
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
-const DEMO_OTP = '123456';
 const COMPOUNDER_NUMBER = '01771771916';
 const HEADER = { 'X-Requested-With': 'dashboard' };
 
@@ -39,10 +37,7 @@ test.afterAll(() => {
 });
 
 async function doctorSignIn(page: Page) {
-	await page.goto('/login?method=email');
-	await page.fill('input[name=email]', EMAIL);
-	await page.fill('input[name=password]', PASSWORD);
-	await page.click('[data-login-submit]');
+	await signInAs(page, 'doctor');
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
@@ -59,12 +54,7 @@ async function openProfile(page: Page) {
 /** A second browser window for the compounder, signed in with the phone number. */
 async function compounderWindow(browser: Browser): Promise<Page> {
 	const page = await (await browser.newContext()).newPage();
-	await page.goto('/login');
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
+	await signInWithNumber(page, COMPOUNDER_NUMBER);
 	await expect(page).toHaveURL(/\/dashboard$/);
 	return page;
 }
@@ -495,19 +485,16 @@ test.describe('what the doctor gives is what the compounder gets', () => {
 		expect((await staff.request.get('/api/admin/blog')).status()).toBe(401);
 	});
 
-	test('a switched-off compounder is told so at sign-in', async ({ page, browser }) => {
+	test('a switched-off compounder is shut out of the dashboard', async ({ page, browser }) => {
 		await doctorSignIn(page);
 		await openProfile(page);
 		await page.locator('[data-compounder-profile] [data-compounder-active]').click();
 		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
 
 		const other = await (await browser.newContext()).newPage();
-		await other.goto('/login');
-		await other.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		await other.locator('[data-phone-input]').fill(COMPOUNDER_NUMBER);
-		await other.locator('[data-phone-submit]').click();
-		for (const [index, digit] of [...DEMO_OTP].entries()) await other.locator('[data-otp-input]').nth(index).fill(digit);
-		await other.locator('[data-otp-verify]').click();
-		await expect(other.locator('[data-otp-server-error]')).toContainText('switched off');
+		// The backend let this compounder in (their session is valid), but the doctor switched them off here: the dashboard stays shut.
+		await signInAs(other, 'compounder', { open: false });
+		await other.goto('/dashboard');
+		await expect(other).toHaveURL(/\/login$/);
 	});
 });

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { fillTemplate, formatNumber } from './format';
 import { LOGIN_ROLES, ROLE_DASHBOARD, isLoginRole, signInPath } from './roles';
 import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput, sanitizePhoneInput, validatePhone } from './phone';
-import { MOCK_OTP, OTP_LENGTH, checkOtp, RESEND_COOLDOWN_SECONDS, isOtpComplete, otpFromPaste, setOtpDigit, verifyMockOtp } from './otp';
+import { OTP_LENGTH, RESEND_COOLDOWN_SECONDS, isOtpComplete, otpFromPaste, setOtpDigit } from './otp';
 import { MOCK_SESSION_KEY, clearMockSession, createMockSession, readMockSession, saveMockSession, type SessionStorageLike } from './session';
 
 /** A small in-memory storage, like sessionStorage. */
@@ -114,11 +114,10 @@ describe('digits of a number, country by country', () => {
 	});
 });
 
-describe('one-time code (mock)', () => {
-	test('six digits, a 30 second wait before Resend, and one fixed demo code', () => {
+describe('one-time code', () => {
+	test('six digits and a 30 second wait before Resend', () => {
 		expect(OTP_LENGTH).toBe(6);
 		expect(RESEND_COOLDOWN_SECONDS).toBe(30);
-		expect(MOCK_OTP).toHaveLength(OTP_LENGTH);
 	});
 
 	test('setOtpDigit keeps one digit per box and ignores letters', () => {
@@ -140,17 +139,6 @@ describe('one-time code (mock)', () => {
 		expect(isOtpComplete(['1', '2', '3', '4', '5', '6'])).toBe(true);
 	});
 
-	test('checkOtp says what is wrong with a code, or nothing', () => {
-		expect(checkOtp(['1', '2', '3', '', '', ''])).toBe('incomplete');
-		expect(checkOtp([...'000000'])).toBe('wrong');
-		expect(checkOtp([...MOCK_OTP])).toBeNull();
-	});
-
-	test('only the demo code is accepted', () => {
-		expect(verifyMockOtp(MOCK_OTP)).toBe(true);
-		expect(verifyMockOtp('000000')).toBe(false);
-		expect(verifyMockOtp('')).toBe(false);
-	});
 });
 
 describe('text helpers', () => {

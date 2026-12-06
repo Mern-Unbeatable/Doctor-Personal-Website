@@ -10,8 +10,8 @@ import { FULL_ACCESS_PERMISSIONS } from '../src/lib/staff/store';
  */
 const dataDir = process.env.CONTENT_DATA_DIR || path.join(process.cwd(), 'data');
 const file = path.join(dataDir, 'compounders.json');
-// The sign-up tests add patients: their accounts and the doctor's Patients list are put back as they were after the run.
-const keptFiles = ['patient-accounts.json', 'patients.json'].map((name) => path.join(dataDir, name));
+// The doctor's Patients list is put back as it was after the run.
+const keptFiles = ['patients.json'].map((name) => path.join(dataDir, name));
 
 export default function globalSetup(): () => void {
 	const before = existsSync(file) ? readFileSync(file, 'utf8') : null;

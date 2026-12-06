@@ -2,8 +2,6 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { dataDir } from '../store/paths';
-import { backendEnabled } from './backend-server';
-import { getAuthConfig, type AuthConfig } from './session';
 
 const MIN_SECRET_LENGTH = 32;
 
@@ -31,23 +29,17 @@ function generatedSecret(): string {
 	return (held.__authSecret = secret);
 }
 
-/** Server-only: reads the doctor login from the runtime environment. */
-export function loadAuthConfig(): AuthConfig | null {
-	const full = readAuthEnv();
-	if (full) return full;
-	// With a backend, no email, password or secret has to be set here.
-	if (!backendEnabled()) return null;
-	const secret = (process.env.AUTH_SECRET ?? import.meta.env.AUTH_SECRET ?? '').trim();
-	return { email: 'backend', passwordHash: 'none', secret: secret.length >= MIN_SECRET_LENGTH ? secret : generatedSecret(), backendOnly: true };
+/** What signs the dashboard's session cookie. Who is signed in is the backend's business; nothing else is set up here. */
+export interface AuthConfig {
+	/** Stands for the doctor in the session cookie (the person's own details come from the backend). */
+	email: string;
+	secret: string;
 }
 
-function readAuthEnv(): AuthConfig | null {
-	return getAuthConfig({
-		DOCTOR_EMAIL: process.env.DOCTOR_EMAIL ?? import.meta.env.DOCTOR_EMAIL,
-		DOCTOR_PASSWORD: process.env.DOCTOR_PASSWORD ?? import.meta.env.DOCTOR_PASSWORD,
-		DOCTOR_PASSWORD_HASH: process.env.DOCTOR_PASSWORD_HASH ?? import.meta.env.DOCTOR_PASSWORD_HASH,
-		AUTH_SECRET: process.env.AUTH_SECRET ?? import.meta.env.AUTH_SECRET,
-	});
+/** Server-only. AUTH_SECRET when it is set (32 characters or more); otherwise a secret made once and kept in the data folder. */
+export function loadAuthConfig(): AuthConfig {
+	const given = (process.env.AUTH_SECRET ?? import.meta.env.AUTH_SECRET ?? '').trim();
+	return { email: 'doctor', secret: given.length >= MIN_SECRET_LENGTH ? given : generatedSecret() };
 }
 
 export const PRIVATE_HEADERS = {

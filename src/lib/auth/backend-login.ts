@@ -1,6 +1,8 @@
 import type { Compounder } from '../staff/store';
 import { resolveStaff } from '../staff/access';
-import type { PhoneLoginResult } from './phone-login';
+
+/** Who the website lets in, or why not. */
+export type BackendLoginResult = { ok: true; role: 'admin' | 'compounder' | 'patient'; email: string; phone: string } | { ok: false; reason: 'unregistered' | 'inactive' };
 
 /** What the backend says about the person who signed in with it (GET /api/auth/profile). */
 export interface BackendIdentity {
@@ -18,9 +20,9 @@ export interface BackendIdentity {
  *   numbers stand for the first compounder); with no compounder at all, nothing opens;
  * - a patient opens the patient dashboard under their own number.
  */
-export function resolveBackendLogin(identity: BackendIdentity, compounders: readonly Compounder[], doctorEmail: string): PhoneLoginResult {
+export function resolveBackendLogin(identity: BackendIdentity, compounders: readonly Compounder[]): BackendLoginResult {
 	const role = identity.role.toUpperCase();
-	if (role === 'DOCTOR') return { ok: true, role: 'admin', email: doctorEmail, phone: identity.phone };
+	if (role === 'DOCTOR') return { ok: true, role: 'admin', email: identity.phone, phone: identity.phone };
 	if (role === 'PATIENT') return { ok: true, role: 'patient', email: '', phone: identity.phone };
 	if (role === 'COMPOUNDER') {
 		const own = resolveStaff(compounders, identity.phone);

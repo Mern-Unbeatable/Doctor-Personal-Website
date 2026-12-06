@@ -1,27 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signInWithNumber } from './sign-in';
 
 /**
- * One login page for the doctor and the compounder: country code and mobile number, then the code. The numbers are the
- * ones set in the server settings (.env): the doctor 01680092066 and the compounder 01771771916. The compounder list
- * is only read here; tests that change it are in dashboard-crud-compounders.spec.ts.
+ * The login page (country code and mobile number) and what the doctor and the compounder see once signed in. The backend
+ * checks the number and the code, so these tests sign in with a ready-made session (see sign-in.ts). The compounder list is
+ * only read here; tests that change it are in dashboard-crud-compounders.spec.ts.
  */
-const DEMO_OTP = '123456';
 const DOCTOR_NUMBER = '01680092066';
 const COMPOUNDER_NUMBER = '01771771916';
 const HEADER = { 'X-Requested-With': 'dashboard' };
 const WIDTHS = [1440, 1024, 768, 425, 375, 320];
 
-async function phoneSignIn(page: Page, number: string, path = '/login') {
-	await page.goto(path);
-	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-	await page.locator('[data-phone-input]').fill(number);
-	await page.locator('[data-phone-submit]').click();
-	for (const [index, digit] of [...DEMO_OTP].entries()) await page.locator('[data-otp-input]').nth(index).fill(digit);
-	await page.locator('[data-otp-verify]').click();
-}
-
-async function openDashboard(page: Page, number: string, path = '/login') {
-	await phoneSignIn(page, number, path);
+async function openDashboard(page: Page, number: string) {
+	await signInWithNumber(page, number);
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
@@ -30,28 +21,9 @@ test.describe('the login page', () => {
 		await page.goto('/login');
 		await expect(page.locator('[data-country-select]')).toHaveValue('+880');
 		await expect(page.locator('[data-phone-input]')).toBeVisible();
-		await expect(page.locator('[data-login-form]')).toBeHidden();
+		await expect(page.locator('[data-login-form], [data-login-use-email]')).toHaveCount(0);
 		await page.locator('[data-login-home]').click();
 		await expect(page).toHaveURL(/localhost:4321\/$/);
-	});
-
-	test('email and password is one click away, and phone is one click back', async ({ page }) => {
-		await page.goto('/login');
-		await page.locator('[data-login-use-email]').click();
-		await expect(page).toHaveURL(/\/login\?method=email$/);
-		await expect(page.locator('input[name=email]')).toBeVisible();
-		await expect(page.locator('[data-login-phone]')).toHaveCount(0);
-		await page.locator('[data-login-use-phone]').click();
-		await expect(page.locator('[data-phone-input]')).toBeVisible();
-	});
-
-	test('a wrong password on the email page stays on the email page', async ({ page }) => {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', 'admin@gmail.com');
-		await page.fill('input[name=password]', 'not-the-password');
-		await page.click('[data-login-submit]');
-		await expect(page.locator('[data-login-error]')).toBeVisible();
-		await expect(page.locator('input[name=email]')).toBeVisible();
 	});
 
 	test('signing out of the dashboard lands on this page, with a way back to the website', async ({ page }) => {
@@ -76,29 +48,10 @@ test.describe('who gets in', () => {
 		await expect(page.locator('[data-dashboard-sidebar]')).toContainText('Compounder dashboard');
 	});
 
-	test('the staff sign-in page and the doctor sign-in page work the same way', async ({ page }) => {
-		await openDashboard(page, COMPOUNDER_NUMBER, '/login');
-		await page.context().clearCookies();
-		await openDashboard(page, DOCTOR_NUMBER, '/login');
-	});
-
-	test('a number nobody owns is told so, and does not get in', async ({ page }) => {
-		await phoneSignIn(page, '01999999999');
-		await expect(page.locator('[data-otp-server-error]')).toContainText('not registered');
-		await expect(page.locator('[data-login-continue]')).toHaveCount(0);
-		expect((await page.request.get('/dashboard', { maxRedirects: 0 })).status()).toBe(303);
-	});
-
-	test('in Bangla the refusal is Bangla', async ({ page }) => {
-		await phoneSignIn(page, '01999999999', '/login?lang=bn');
-		await expect(page.locator('[data-otp-server-error]')).toHaveText(/[ঀ-৲৴-৿]/);
-	});
-
-	test('the sign-in request itself is checked: dashboard header, code and number', async ({ request }) => {
-		expect((await request.post('/api/auth/phone-login', { data: { phone: '+8801680092066', code: DEMO_OTP } })).status()).toBe(400);
-		expect((await request.post('/api/auth/phone-login', { data: { phone: '+8801680092066', code: '000000' }, headers: HEADER })).status()).toBe(400);
-		expect((await request.post('/api/auth/phone-login', { data: { phone: '+8801999999999', code: DEMO_OTP }, headers: HEADER })).status()).toBe(403);
+	test('the dashboard pages and the old local sign-in addresses are closed to a visitor', async ({ request }) => {
 		expect((await request.get('/dashboard/finance', { maxRedirects: 0 })).status()).toBe(303);
+		// The website no longer checks numbers or codes itself: that is the backend's job.
+		for (const gone of ['/api/auth/phone-login', '/api/auth/phone-check', '/api/auth/phone-signup']) expect((await request.post(gone, { data: {}, headers: HEADER })).status(), gone).toBe(404);
 	});
 
 	test('the old /staff address goes to the dashboard, which asks for a sign-in first', async ({ page }) => {

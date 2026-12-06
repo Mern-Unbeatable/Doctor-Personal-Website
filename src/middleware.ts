@@ -10,7 +10,7 @@ import { addResponsiveImages } from './lib/site/responsive-images';
 import { loadResponsiveManifest } from './lib/site/responsive-manifest';
 import { SECURITY_HEADERS } from './lib/site/security';
 
-const PRIVATE_PATHS = ['/dashboard', '/login', '/signup', '/logout', '/api/admin'];
+const PRIVATE_PATHS = ['/dashboard', '/login', '/logout', '/api/admin'];
 
 function withSecurityHeaders(response: Response): Response {
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
@@ -45,7 +45,7 @@ const route = defineMiddleware(async (context, next) => {
 	if (!isPrivate(pathname)) return withSecurityHeaders(await next());
 
 	const config = loadAuthConfig();
-	const session = config ? verifySession(context.cookies.get(SESSION_COOKIE)?.value, config.secret) : null;
+	const session = verifySession(context.cookies.get(SESSION_COOKIE)?.value, config.secret);
 	let user: App.Locals['user'] | null = null;
 	if (session?.role === 'admin') {
 		user = { role: 'admin', email: session.email, name: '', permissions: {} };

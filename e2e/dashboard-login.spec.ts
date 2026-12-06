@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { signInAs } from './sign-in';
 
-// Uses the local dev login from .env (see .env.example). Skipped when it is not configured.
-const EMAIL = process.env.E2E_DOCTOR_EMAIL ?? 'admin@gmail.com';
-const PASSWORD = process.env.E2E_DOCTOR_PASSWORD ?? '123456';
+// The backend does the signing in; these tests start from a ready-made doctor session (see sign-in.ts).
 
 test.describe('doctor login', () => {
 	test('the dashboard is private: visitors are sent to /login', async ({ page }) => {
@@ -17,24 +16,12 @@ test.describe('doctor login', () => {
 	});
 
 	test('login is not indexable', async ({ page }) => {
-		await page.goto('/login?method=email');
+		await page.goto('/login');
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 	});
 
-	test('a wrong password shows an error and stays on /login', async ({ page }) => {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', 'definitely-wrong-password');
-		await page.click('[data-login-submit]');
-		await expect(page.locator('[data-login-error]')).toContainText('Incorrect email or password');
-		await expect(page).toHaveURL(/\/login$/);
-	});
-
-	test('the right login opens the dashboard, and logout locks it again', async ({ page }) => {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+	test('a signed-in doctor opens the dashboard, and logout locks it again', async ({ page }) => {
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-visits-today]')).toBeVisible();
 		await expect(page.locator('[data-patient-row]:visible')).toHaveCount(await page.locator('[data-patient-row][data-day="today"]').count());
@@ -46,10 +33,7 @@ test.describe('doctor login', () => {
 	});
 
 	test('the patient list dropdown switches between Today, Tomorrow and This week without resizing', async ({ page }) => {
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.waitForLoadState('load');
 		await expect(page.locator('[data-patient-list]')).toBeVisible();
@@ -76,10 +60,7 @@ test.describe('doctor login', () => {
 
 	test('the consultation card fills its panel down to the bottom padding', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.waitForLoadState('load');
 		await expect(page.locator('[data-consultation-card]')).toBeVisible();
@@ -100,10 +81,7 @@ test.describe('doctor login', () => {
 			[1920, 1080],
 		] as const) {
 			await page.setViewportSize({ width, height });
-			await page.goto('/login?method=email');
-			await page.fill('input[name=email]', EMAIL);
-			await page.fill('input[name=password]', PASSWORD);
-			await page.click('[data-login-submit]');
+			await signInAs(page, 'doctor');
 			await expect(page).toHaveURL(/\/dashboard$/);
 			const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 			expect(overflow, `${width}x${height}`).toBeLessThanOrEqual(0);
@@ -113,10 +91,7 @@ test.describe('doctor login', () => {
 
 	test('on a phone the menu button opens the navigation', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/login?method=email');
-		await page.fill('input[name=email]', EMAIL);
-		await page.fill('input[name=password]', PASSWORD);
-		await page.click('[data-login-submit]');
+		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(page.locator('[data-dashboard-sidebar]')).toBeHidden();
 		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
