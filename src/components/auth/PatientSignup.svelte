@@ -9,7 +9,7 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { phoneCheck, phoneSignup } from '../../lib/api/endpoints';
+	import { phoneCheck, phoneSignup } from '../../lib/api/api';
 	import type { LoginText } from '../../lib/i18n/ui';
 
 	interface Props {

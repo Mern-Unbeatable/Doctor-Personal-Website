@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
-	import { askAssistant } from '../../lib/api/endpoints';
+	import { askAssistant, PATHS } from '../../lib/api/api';
 	import { getQueryClient } from '../../lib/api/query-client';
 	import type { ChatText } from '../../lib/chat/text';
 	import { MAX_MESSAGE_CHARS } from '../../lib/chat/knowledge';
@@ -16,7 +16,7 @@
 		endpoint?: string;
 	}
 
-	let { text, pathPrefix, avatar, endpoint = '/api/admin/chat' }: Props = $props();
+	let { text, pathPrefix, avatar, endpoint = PATHS.site.chat }: Props = $props();
 
 	type Turn = { role: 'user' | 'assistant'; content: string };
 	type ErrorKey = keyof ChatText['errors'];
@@ -27,7 +27,7 @@
 	let draft = $state('');
 	let sending = $state(false);
 	let error = $state<ErrorKey | null>(null);
-	const ask = createMutation(() => ({ mutationFn: (messages: unknown) => askAssistant(endpoint, messages) }), () => getQueryClient());
+	const ask = createMutation(() => ({ mutationFn: (messages: unknown) => askAssistant(messages, endpoint) }), () => getQueryClient());
 	let list: HTMLElement | undefined = $state();
 	let input: HTMLTextAreaElement | undefined = $state();
 	let opener: HTMLElement | null = null;

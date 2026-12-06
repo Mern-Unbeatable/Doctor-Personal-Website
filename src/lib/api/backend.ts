@@ -1,32 +1,43 @@
-import { queryOptions } from '@tanstack/svelte-query';
-import { createHttp, isApiError, sendJson } from './client';
+import { createHttp, isApiError } from './client';
 import { getQueryClient } from './query-client';
-import { authStore, type BackendRole } from '../state/auth';
+import { authStore, liveToken, type BackendUser } from '../state/auth';
 
 /**
- * The separate backend, reached THROUGH this website's own server (/api/backend/...). The browser never talks to the backend
- * directly and never holds its token: the server keeps the token in an httpOnly cookie and adds it to each call.
+ * The separate backend (BACKEND_API_URL, for example https://doctor-api.maktechgroup.tech): the browser calls it directly with
+ * a bearer token. Its address is given by the server when a page opens (setBackendUrl), so it can change without a rebuild.
+ * The backend must allow this website's address (CORS). The calls themselves are in ./api.ts.
  */
-export const backend = createHttp({ baseURL: '/api/backend' });
+export const backend = createHttp({ withCredentials: false, sourceHeader: false });
 
-// A refused session (ended, signed out elsewhere) means this browser is not signed in any more.
+/** Points the backend instance at its address. Called by the pages that sign in or use the backend. */
+export function setBackendUrl(url: string): void {
+	backend.defaults.baseURL = url.trim().replace(/\/+$/, '') || undefined;
+}
+
+backend.interceptors.request.use((config) => {
+	const token = liveToken();
+	if (token && !config.headers.has('Authorization')) config.headers.set('Authorization', `Bearer ${token}`);
+	return config;
+});
+
+// A refused token (ended, signed out elsewhere) means this browser is not signed in any more.
 backend.interceptors.response.use(undefined, (error: unknown) => {
-	if (isApiError(error) && error.status === 401) clearSession();
+	if (isApiError(error) && error.status === 401 && authStore.getState().token) clearSession();
 	return Promise.reject(error);
 });
 
-/** Forgets the person here, and everything that was read for them. */
-function clearSession(): void {
-	authStore.getState().clear();
+/** Forgets the person here, and everything that was read with the token. */
+export function clearSession(): void {
+	authStore.getState().signOut();
 	getQueryClient().removeQueries({ queryKey: ['backend'] });
 }
 
 // ---- Types (as the backend sends them) ---------------------------------------------------------
 
 export interface LoginAnswer {
-	role: 'admin' | 'compounder' | 'patient';
-	phone: string;
-	name: string;
+	token: string;
+	expiresAt: string;
+	user: BackendUser;
 }
 
 export interface Profile {
@@ -59,40 +70,3 @@ export interface ProfileChanges {
 	emergencyContactPhone?: string;
 	locale?: 'EN' | 'BN';
 }
-
-export const backendKeys = {
-	profile: () => ['backend', 'profile'] as const,
-};
-
-// ---- Calls -------------------------------------------------------------------------------------
-
-/**
- * Signs in with a phone number (01712345678 or +8801712345678) and the code. The website's server checks them with the
- * backend and starts the session (cookies); what comes back is only who signed in.
- */
-export async function login(phone: string, otp: string): Promise<LoginAnswer> {
-	const answer = await sendJson<LoginAnswer>('post', '/api/auth/backend-login', { phone, otp });
-	authStore.getState().setUser({ role: (answer.role === 'admin' ? 'DOCTOR' : answer.role.toUpperCase()) as BackendRole, name: answer.name, phone: answer.phone });
-	return answer;
-}
-
-export const fetchProfile = async (): Promise<Profile> => (await backend.get<Profile>('/auth/profile')).data;
-
-/** Saves changes to one's own profile and puts the answer in the cache, so every screen showing it updates. */
-export async function updateProfile(changes: ProfileChanges): Promise<Profile> {
-	const saved = (await backend.patch<Profile>('/auth/profile', changes)).data;
-	getQueryClient().setQueryData(backendKeys.profile(), saved);
-	return saved;
-}
-
-/** Signs out. The person is signed out here even when the backend cannot be reached. */
-export async function logout(): Promise<void> {
-	try {
-		await backend.post('/auth/logout');
-	} finally {
-		clearSession();
-	}
-}
-
-/** Query for the signed-in person's profile (the cookie decides who). */
-export const profileQuery = () => queryOptions({ queryKey: backendKeys.profile(), queryFn: fetchProfile });

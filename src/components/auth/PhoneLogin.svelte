@@ -8,8 +8,9 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { phoneLogin } from '../../lib/api/endpoints';
-	import { login as backendLogin } from '../../lib/api/backend';
+	import { login as backendLogin, phoneLogin, startLocalSession } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
 	import { EMPTY_PROFILE, loadProfile, saveProfile } from '../../lib/portal/profile';
 
 	interface Props {
@@ -21,11 +22,13 @@
 		patientHref: string;
 		/** The patient sign-up page, already in the page's language. */
 		signupHref: string;
-		/** True when a separate backend checks the number and the code (set on the server). */
-		useBackend?: boolean;
+		/** The separate backend that checks the number and the code (set on the server). Empty: this website checks them itself. */
+		backendUrl?: string;
 	}
 
-	let { locale, text, dashboardHref, patientHref, signupHref, useBackend = false }: Props = $props();
+	let { locale, text, dashboardHref, patientHref, signupHref, backendUrl = '' }: Props = $props();
+	const useBackend = backendUrl !== '';
+	if (useBackend) setBackendUrl(backendUrl);
 
 	type Step = 'phone' | 'otp' | 'success';
 	const MS_PER_SECOND = 1000;
@@ -48,8 +51,23 @@
 	let notRegistered = $state(false);
 	let signingIn = $state(false);
 	const login = createMutation(() => ({ mutationFn: (code: string) => phoneLogin(phone, code) }), () => getQueryClient());
-	/** With a backend: this website's server asks it to check the number and the code, then starts the session (cookies). */
-	const backendSignIn = createMutation(() => ({ mutationFn: (code: string) => backendLogin(phone, code) }), () => getQueryClient());
+	/** With a backend: the browser signs in to it directly, then this website opens the dashboard session from the token. */
+	const backendSignIn = createMutation(
+		() => ({
+			mutationFn: async (code: string): Promise<{ role?: string; phone?: string; name?: string }> => {
+				const session = await backendLogin(phone, code);
+				if (session.user.role === 'PATIENT') return { role: 'patient', phone: session.user.phone, name: session.user.name };
+				try {
+					return await startLocalSession(session.token);
+				} catch (error) {
+					// Not let in here (a switched-off compounder, say): nobody stays signed in half way.
+					authStore.getState().signOut();
+					throw error;
+				}
+			},
+		}),
+		() => getQueryClient(),
+	);
 	/** Where the person goes next. The server says who they are, from their number. */
 	let landing = $state(dashboardHref);
 	let secondsLeft = $state(0);

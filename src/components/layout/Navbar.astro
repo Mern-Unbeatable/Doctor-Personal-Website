@@ -232,6 +232,7 @@ function isActiveNav(href: string) {
 
 <script>
 	import { MOCK_SESSION_KEY } from '../../lib/auth-ui/session';
+	import { getMe } from '../../lib/api/api';
 
 	// Signed in (the doctor, a compounder, or the patient): the bar shows Dashboard instead of Login, so the visitor can
 	// go back to their dashboard. The page is the same for everyone, so this is found out in the browser.
@@ -252,10 +253,9 @@ function isActiveNav(href: string) {
 		}
 		const patientHref = document.querySelector<HTMLElement>('[data-dashboard-link]')?.dataset.patientHref ?? '/patient';
 		if (patient) return showDashboard(patientHref);
-		fetch('/api/auth/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-			.then((response) => (response.ok ? response.json() : null))
-			.then((data: { role?: string | null } | null) => {
-				if (data?.role === 'admin' || data?.role === 'compounder') showDashboard('/dashboard');
+		getMe()
+			.then((data) => {
+				if (data.role === 'admin' || data.role === 'compounder') showDashboard('/dashboard');
 			})
 			.catch(() => {
 				/* offline: Login stays */

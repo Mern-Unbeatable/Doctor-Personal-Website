@@ -1,7 +1,7 @@
 ---
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
-import { backendEnabled } from '../lib/auth/backend-server';
+import { browserBackendUrl } from '../lib/auth/backend-server';
 import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
 import { loginPath, signupPath } from '../lib/auth-ui/roles';
 import { uiFor } from '../lib/i18n/ui';
@@ -26,7 +26,9 @@ const config = loadAuthConfig();
 if (Astro.locals.user) return Astro.redirect('/dashboard', 303);
 
 // Phone number and code is the main way in. Email and password is the other, at /login?method=email.
-const emailMode = Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST';
+// With a backend there is no email and password here, only the phone and code.
+const emailLoginOn = !config?.backendOnly;
+const emailMode = emailLoginOn && (Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST');
 // Bangla when asked for (?lang=bn) or when the visitor chose it before; the page itself has one address.
 const locale = (Astro.url.searchParams.get('lang') ?? Astro.cookies.get(LANGUAGE_COOKIE)?.value) === 'bn' ? 'bn' : 'en';
 const ui = uiFor(locale);
@@ -112,7 +114,7 @@ const fieldClass =
 				{
 					emailMode ? null : (
 						<div data-login-phone class="mt-6">
-							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} signupHref={signupHref} useBackend={backendEnabled()} />
+							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} signupHref={signupHref} backendUrl={browserBackendUrl()} />
 						</div>
 					)
 				}
@@ -178,7 +180,7 @@ const fieldClass =
 				</form>
 
 				<div class="mt-6 flex flex-col gap-4">
-					<div aria-hidden="true" class="flex items-center gap-3 text-xs uppercase tracking-wider text-muted">
+					<div aria-hidden="true" hidden={!emailLoginOn} class="flex items-center gap-3 text-xs uppercase tracking-wider text-muted">
 						<span class="h-px flex-1 bg-line"></span>
 						<span>{text.or}</span>
 						<span class="h-px flex-1 bg-line"></span>
@@ -192,7 +194,7 @@ const fieldClass =
 								</svg>
 								{text.usePhone}
 							</a>
-						) : (
+						) : emailLoginOn ? (
 							<a href={emailHref} data-login-use-email class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-brand/35 bg-surface/70 px-5 py-3 font-body text-[0.95rem] font-medium text-brand no-underline transition hover:border-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
 								<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<rect x="3" y="5" width="18" height="14" rx="2.2"></rect>
@@ -200,7 +202,7 @@ const fieldClass =
 								</svg>
 								{text.useEmail}
 							</a>
-						)
+						) : null
 					}
 					{
 						emailMode ? null : (

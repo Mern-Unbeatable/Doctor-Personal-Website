@@ -20,7 +20,7 @@
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
 	import { createMutation } from '@tanstack/svelte-query';
-	import { saveAppointment } from '../../lib/api/endpoints';
+	import { PATHS, saveAppointment } from '../../lib/api/api';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
 
@@ -52,7 +52,7 @@
 		messages = undefined,
 		countries = {},
 		email = CONTACT_SUPPORT.email.value,
-		saveUrl = '/api/appointments',
+		saveUrl = PATHS.site.appointments,
 		booking = undefined,
 		chamberList = undefined,
 	}: Props = $props();
@@ -68,7 +68,7 @@
 	/** The serial number and time given to the visitor when the booking was saved. */
 	let given = $state<{ serial: number; date: string; time: string } | null>(null);
 	// Saving the request on the website is one mutation: the button is off while it runs.
-	const save = createMutation(() => ({ mutationFn: (request: Record<string, unknown>) => saveAppointment(saveUrl, request) }), () => getQueryClient());
+	const save = createMutation(() => ({ mutationFn: (request: Record<string, unknown>) => saveAppointment(request, saveUrl) }), () => getQueryClient());
 	const sending = $derived(save.isPending);
 	/** What the last send attempt found missing in the booking steps. */
 	let attempted = $state<BookingProblems>({});

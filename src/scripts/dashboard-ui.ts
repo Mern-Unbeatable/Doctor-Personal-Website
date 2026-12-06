@@ -5,8 +5,7 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
-import { rawRequest } from '../lib/api/client';
-import { uploadImage as sendImage } from '../lib/api/endpoints';
+import { adminRequest, deleteRecord, moveRecord, uploadImage as sendImage } from '../lib/api/api';
 
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 
@@ -158,7 +157,7 @@ function showFlash(): void {
 // ---------------------------------------------------------------------------
 
 async function api(method: string, url: string, body?: unknown): Promise<ApiResponse> {
-	const answer = await rawRequest(method.toLowerCase() as 'get' | 'post' | 'put' | 'delete', url, body);
+	const answer = await adminRequest(method.toLowerCase() as 'get' | 'post' | 'put' | 'delete', url, body);
 	if (answer.status === 401) window.location.href = '/login';
 	return answer;
 }
@@ -210,7 +209,7 @@ function initDeleteButtons(): void {
 		});
 		if (!confirmed) return;
 		button.disabled = true;
-		const result = await api('DELETE', `/api/admin/${collection}/${encodeURIComponent(id ?? '')}`);
+		const result = await deleteRecord(collection ?? '', id ?? '');
 		if (result.ok) {
 			flash(`Deleted "${name}".`);
 			if (button.dataset.after) goTo(button.dataset.after);
@@ -580,7 +579,7 @@ document.addEventListener('click', async (event) => {
 	if (!button || !row || button.disabled) return;
 	const direction = button.dataset.reorder === 'up' ? 'up' : 'down';
 	button.disabled = true;
-	const result = await api('POST', `/api/admin/${button.dataset.collection}/${encodeURIComponent(button.dataset.id ?? '')}`, { move: direction });
+	const result = await moveRecord(button.dataset.collection ?? '', button.dataset.id ?? '', direction);
 	if (!result.ok) {
 		toast(String(result.data.error ?? 'Could not change the order.'));
 		updateArrows(row.parentElement!);
