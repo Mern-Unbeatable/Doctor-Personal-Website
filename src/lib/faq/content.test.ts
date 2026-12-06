@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
 	FAQ_CTA,
+	FAQ_EMPTY,
 	FAQ_HEADING,
-	FAQ_ITEMS,
 	FAQ_LAYOUT,
-	FAQ_PAGE_ITEMS,
 	FAQ_PAGE_PATH,
 	FAQ_PAGE_TITLE,
 } from './content';
@@ -18,17 +17,8 @@ describe('faq content', () => {
 		expect(FAQ_PAGE_TITLE).toBe("Have Questions? We're Here to Help");
 	});
 
-	test('defines four strip items and ten page items', () => {
-		expect(FAQ_ITEMS).toHaveLength(4);
-		expect(FAQ_PAGE_ITEMS).toHaveLength(10);
-		expect(FAQ_ITEMS.map((i) => i.question)).toEqual([
-			'How do I book an appointment?',
-			'Do I need an appointment before visiting?',
-			'Does Dr. Thomas treat chronic conditions?',
-			'Are online consultations available?',
-		]);
-		expect(FAQ_PAGE_ITEMS.slice(0, 4)).toEqual(FAQ_ITEMS);
-		expect(FAQ_PAGE_ITEMS[9]?.question).toBe('Do you offer follow-up consultations?');
+	test('has no built-in questions (they come from the backend) and a sentence for when they cannot be shown', () => {
+		expect(FAQ_EMPTY.length).toBeGreaterThan(10);
 	});
 
 	test('exposes section landmarks', () => {

@@ -1,7 +1,6 @@
 import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
-import type { FaqItem } from '../../faq/content';
 import type { FeePlan } from '../../fees/content';
 import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
@@ -252,49 +251,6 @@ const reviewsBn: By<PatientReview> = {
 	},
 };
 
-const faqBn: By<FaqItem> = {
-	'book-appointment': {
-		question: 'আমি কীভাবে অ্যাপয়েন্টমেন্ট নেব?',
-		answer: 'সরাসরি ক্লিনিকে যোগাযোগ করে অথবা অনলাইন বুকিং ফর্ম পূরণ করে আপনি অ্যাপয়েন্টমেন্ট নিতে পারেন।',
-	},
-	'appointment-required': {
-		question: 'ভিজিটের আগে কি অ্যাপয়েন্টমেন্ট নেওয়া লাগবে?',
-		answer: 'হ্যাঁ, অ্যাপয়েন্টমেন্ট নেওয়ার পরামর্শ দেওয়া হয়, যাতে পরামর্শের জন্য যথেষ্ট সময় পাওয়া যায় এবং অপেক্ষা কম হয়।',
-	},
-	'chronic-conditions': {
-		question: 'ডা. টমাস কি দীর্ঘমেয়াদি রোগের চিকিৎসা করেন?',
-		answer: 'হ্যাঁ। ডায়াবেটিস, উচ্চ রক্তচাপ, হৃদরোগ ও থাইরয়েডের সমস্যা এবং অন্যান্য দীর্ঘমেয়াদি রোগের সেবা এর অন্তর্ভুক্ত।',
-	},
-	'online-consultations': {
-		question: 'অনলাইনে পরামর্শ কি পাওয়া যায়?',
-		answer: 'হ্যাঁ। সরাসরি দেখা করা জরুরি না হলে উপযুক্ত ভিজিট ও ফলোআপের জন্য অনলাইন পরামর্শ পাওয়া যায়।',
-	},
-	services: {
-		question: 'ডা. টমাস কী কী সেবা দেন?',
-		answer: 'সেবার মধ্যে আছে সাধারণ মেডিসিন পরামর্শ, দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা এবং প্রতিরোধমূলক স্বাস্থ্য পরীক্ষা।',
-	},
-	'new-patients': {
-		question: 'ডা. টমাস কি নতুন রোগী নিচ্ছেন?',
-		answer: 'হ্যাঁ, নতুন রোগীদের স্বাগত। যোগাযোগ ফর্মের মাধ্যমে বা ক্লিনিকে ফোন করে প্রথম ভিজিটের সময় নিতে পারেন।',
-	},
-	'first-visit': {
-		question: 'প্রথম অ্যাপয়েন্টমেন্টে আমি কী কী সঙ্গে আনব?',
-		answer: 'অনুগ্রহ করে একটি বৈধ পরিচয়পত্র, আগের চিকিৎসা-নথি এবং বর্তমানে খাওয়া ওষুধের একটি তালিকা সঙ্গে আনুন।',
-	},
-	'consultation-length': {
-		question: 'একটি পরামর্শে সাধারণত কত সময় লাগে?',
-		answer: 'আপনার স্বাস্থ্যের প্রয়োজন অনুযায়ী বেশিরভাগ পরামর্শে প্রায় ২০ থেকে ৩০ মিনিট সময় লাগে।',
-	},
-	'urgent-care': {
-		question: 'জরুরি চিকিৎসার প্রয়োজন হলে কী করব?',
-		answer: 'জরুরি অবস্থায় স্থানীয় জরুরি সেবায় যোগাযোগ করুন অথবা এখনই নিকটতম জরুরি বিভাগে যান।',
-	},
-	'follow-up': {
-		question: 'আপনারা কি ফলোআপ পরামর্শ দেন?',
-		answer: 'হ্যাঁ, আপনার অগ্রগতি দেখতে ও সেবার পরিকল্পনা প্রয়োজনমতো বদলাতে ফলোআপ পরামর্শ পাওয়া যায়।',
-	},
-};
-
 /** Clinic details: the opening hours and the appointment table are written out in Bangla. Phone and email stay as they are. */
 export const clinicBn: Loose<ClinicSettings> = {
 	location: ['ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র'],
@@ -320,6 +276,5 @@ export const RECORD_TRANSLATIONS = {
 	fees: { ...feesBn, ...onlineFeesBn },
 	chambers: CHAMBERS_BN,
 	reviews: reviewsBn,
-	faq: faqBn,
 	videos: videosBn,
 } as const;

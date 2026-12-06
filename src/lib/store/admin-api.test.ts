@@ -30,17 +30,19 @@ afterAll(async () => {
 	await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
 });
 
-const faq = { question: 'Is parking available?', answer: 'Yes, free parking is behind the clinic.' };
+// A short, simple collection to try the saving on (the FAQ is kept by the backend now, not here).
+const review = { quote: 'Free parking behind the clinic.', name: 'Parking Fan', role: 'Patient', rating: '5' };
 
 describe('create, update and delete a record', () => {
-	test('creating a FAQ saves it to a file and puts the built-in items first-class alongside it', async () => {
-		const before = (await listRecords('faq')).length;
-		const result = await createRecord('faq', faq);
+	test('creating a review saves it to a file and puts the built-in items first-class alongside it', async () => {
+		const before = (await listRecords('reviews')).length;
+		const result = await createRecord('reviews', review);
 		expect(result.status).toBe(201);
-		const saved = JSON.parse(await readFile(path.join(dir, 'faq.json'), 'utf8')) as { id: string; question: string }[];
+		const saved = JSON.parse(await readFile(path.join(dir, 'reviews.json'), 'utf8')) as { id: string; quote: string }[];
 		expect(saved).toHaveLength(before + 1);
-		expect(saved.at(-1)?.question).toBe(faq.question);
-		expect(saved.at(-1)?.id).toBe('is-parking-available');
+		// the newest review goes first
+		expect(saved[0]?.quote).toBe(review.quote);
+		expect(saved[0]?.id).toBe('parking-fan');
 	});
 
 	test('new blog posts are added at the top', async () => {
@@ -60,46 +62,46 @@ describe('create, update and delete a record', () => {
 	});
 
 	test('invalid input is rejected with errors and nothing is written', async () => {
-		const result = await createRecord('faq', { question: '', answer: '' });
+		const result = await createRecord('reviews', { quote: '', name: '', role: '', rating: '5' });
 		expect(result.status).toBe(422);
-		expect((result.body as { errors: Record<string, string> }).errors.question).toBeDefined();
-		await expect(readFile(path.join(dir, 'faq.json'), 'utf8')).rejects.toThrow();
+		expect((result.body as { errors: Record<string, string> }).errors.quote).toBeDefined();
+		await expect(readFile(path.join(dir, 'reviews.json'), 'utf8')).rejects.toThrow();
 	});
 
 	test('updating changes only that record', async () => {
-		const created = (await createRecord('faq', faq)).body as { id: string };
-		const result = await updateRecord('faq', created.id, { question: faq.question, answer: 'Updated answer.' });
+		const created = (await createRecord('reviews', review)).body as { id: string };
+		const result = await updateRecord('reviews', created.id, { ...review, quote: 'Updated quote.' });
 		expect(result.status).toBe(200);
-		const items = await listRecords('faq');
-		expect(items.find((i) => i.id === created.id)?.answer).toBe('Updated answer.');
-		expect(items.filter((i) => i.id !== created.id).every((i) => i.answer !== 'Updated answer.')).toBe(true);
+		const items = await listRecords('reviews');
+		expect(items.find((i) => i.id === created.id)?.quote).toBe('Updated quote.');
+		expect(items.filter((i) => i.id !== created.id).every((i) => i.quote !== 'Updated quote.')).toBe(true);
 	});
 
 	test('updating or deleting a missing record gives 404', async () => {
-		expect((await updateRecord('faq', 'nope', faq)).status).toBe(404);
-		expect((await deleteRecord('faq', 'nope')).status).toBe(404);
+		expect((await updateRecord('reviews', 'nope', review)).status).toBe(404);
+		expect((await deleteRecord('reviews', 'nope')).status).toBe(404);
 	});
 
 	test('deleting removes the record', async () => {
-		const created = (await createRecord('faq', faq)).body as { id: string };
-		const before = (await listRecords('faq')).length;
-		const result = await deleteRecord('faq', created.id);
+		const created = (await createRecord('reviews', review)).body as { id: string };
+		const before = (await listRecords('reviews')).length;
+		const result = await deleteRecord('reviews', created.id);
 		expect(result.status).toBe(200);
-		expect(await listRecords('faq')).toHaveLength(before - 1);
+		expect(await listRecords('reviews')).toHaveLength(before - 1);
 	});
 
 	test('an unknown collection is a 404', async () => {
-		expect((await createRecord('secrets', faq)).status).toBe(404);
+		expect((await createRecord('secrets', review)).status).toBe(404);
 	});
 
 	test('two quick saves in a row never lose each other', async () => {
-		const before = (await listRecords('faq')).length;
+		const before = (await listRecords('reviews')).length;
 		await Promise.all([
-			createRecord('faq', { question: 'Question one?', answer: 'Answer one.' }),
-			createRecord('faq', { question: 'Question two?', answer: 'Answer two.' }),
-			createRecord('faq', { question: 'Question three?', answer: 'Answer three.' }),
+			createRecord('reviews', { ...review, name: 'Person One' }),
+			createRecord('reviews', { ...review, name: 'Person Two' }),
+			createRecord('reviews', { ...review, name: 'Person Three' }),
 		]);
-		expect(await listRecords('faq')).toHaveLength(before + 3);
+		expect(await listRecords('reviews')).toHaveLength(before + 3);
 	});
 
 	test('only one fee plan of a type stays highlighted after saving a highlighted one', async () => {
@@ -118,7 +120,7 @@ describe('create, update and delete a record', () => {
 describe('editing is switched off on a read-only host', () => {
 	test('writes return 403 when running on Vercel', async () => {
 		vi.stubEnv('VERCEL', '1');
-		const result = await createRecord('faq', faq);
+		const result = await createRecord('reviews', review);
 		expect(result.status).toBe(403);
 		expect((result.body as { error: string }).error).toMatch(/turned off/i);
 	});
@@ -241,7 +243,7 @@ describe('display order of fee plans', () => {
 	test('an unknown plan, a wrong direction and a list without an order are refused', async () => {
 		expect((await moveRecord('fees', 'nope', 'up')).status).toBe(404);
 		expect((await moveRecord('fees', 'basic', 'sideways')).status).toBe(400);
-		expect((await moveRecord('faq', 'book-appointment', 'up')).status).toBe(400);
+		expect((await moveRecord('reviews', 'michael-r', 'up')).status).toBe(400);
 		expect((await moveRecord('nothing', 'x', 'up')).status).toBe(404);
 	});
 
@@ -383,29 +385,29 @@ describe('appointments from the website form', () => {
 
 describe('Bangla versions', () => {
 	test('saving Bangla stores it beside the English and changes nothing else', async () => {
-		const before = (await listRecords('faq'))[0]!;
-		const result = await updateRecord('faq', before.id, { question: 'নতুন প্রশ্ন?', answer: 'নতুন উত্তর।' }, 'bn');
+		const before = (await listRecords('reviews'))[0]!;
+		const result = await updateRecord('reviews', before.id, { quote: 'নতুন মতামত।', name: 'নতুন নাম', role: 'রোগী' }, 'bn');
 		expect(result.status).toBe(200);
-		const after = (await listRecords('faq')).find((item) => item.id === before.id)!;
-		expect(after.bn).toEqual({ question: 'নতুন প্রশ্ন?', answer: 'নতুন উত্তর।' });
-		expect(after.question).toBe(before.question);
-		expect(after.answer).toBe(before.answer);
+		const after = (await listRecords('reviews')).find((item) => item.id === before.id)!;
+		expect(after.bn).toEqual({ quote: 'নতুন মতামত।', name: 'নতুন নাম', role: 'রোগী' });
+		expect(after.quote).toBe(before.quote);
+		expect(after.name).toBe(before.name);
 	});
 
 	test('editing the English later keeps the saved Bangla', async () => {
-		const [first] = await listRecords('faq');
-		await updateRecord('faq', first!.id, { question: 'নাম', answer: 'উত্তর' }, 'bn');
-		await updateRecord('faq', first!.id, { question: 'Changed English question?', answer: 'Changed English answer.' });
-		const after = (await listRecords('faq')).find((item) => item.id === first!.id)!;
-		expect(after.question).toBe('Changed English question?');
-		expect(after.bn).toMatchObject({ question: 'নাম' });
+		const [first] = await listRecords('reviews');
+		await updateRecord('reviews', first!.id, { quote: 'মতামত', name: 'নাম', role: 'রোগী' }, 'bn');
+		await updateRecord('reviews', first!.id, { quote: 'Changed English quote.', name: first!.name, role: first!.role, rating: '5' });
+		const after = (await listRecords('reviews')).find((item) => item.id === first!.id)!;
+		expect(after.quote).toBe('Changed English quote.');
+		expect(after.bn).toMatchObject({ name: 'নাম' });
 	});
 
 	test('a half-empty Bangla form is saved: empty text simply stays English', async () => {
-		const [first] = await listRecords('faq');
-		const result = await updateRecord('faq', first!.id, { question: 'শুধু প্রশ্ন', answer: '' }, 'bn');
+		const [first] = await listRecords('reviews');
+		const result = await updateRecord('reviews', first!.id, { quote: 'শুধু মতামত', name: '', role: '' }, 'bn');
 		expect(result.status).toBe(200);
-		expect(((await listRecords('faq')).find((i) => i.id === first!.id)!.bn as { answer: string }).answer).toBe('');
+		expect(((await listRecords('reviews')).find((i) => i.id === first!.id)!.bn as { name: string }).name).toBe('');
 	});
 
 	test('a blog post gets its full Bangla headline from the two parts', async () => {
@@ -463,8 +465,8 @@ describe('Bangla versions', () => {
 	});
 
 	test('an unknown language is refused', async () => {
-		const [first] = await listRecords('faq');
-		expect((await updateRecord('faq', first!.id, {}, 'fr' as never)).status).toBe(400);
+		const [first] = await listRecords('reviews');
+		expect((await updateRecord('reviews', first!.id, {}, 'fr' as never)).status).toBe(400);
 	});
 
 	test('the clinic address and hours can be written in Bangla, and the English save keeps them', async () => {
@@ -479,7 +481,7 @@ describe('Bangla versions', () => {
 
 	test('on a read-only host the Bangla save is refused like every other save', async () => {
 		vi.stubEnv('VERCEL', '1');
-		const [first] = await listRecords('faq');
-		expect((await updateRecord('faq', first!.id, { question: 'x', answer: 'y' }, 'bn')).status).toBe(403);
+		const [first] = await listRecords('reviews');
+		expect((await updateRecord('reviews', first!.id, { quote: 'x', name: 'y', role: 'z' }, 'bn')).status).toBe(403);
 	});
 });

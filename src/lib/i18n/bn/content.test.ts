@@ -119,7 +119,6 @@ describe('Bangla for the items that ship with the site', () => {
 		expertise: 'expertise',
 		fees: 'fees',
 		reviews: 'reviews',
-		faq: 'faq',
 		videos: 'videos',
 	};
 

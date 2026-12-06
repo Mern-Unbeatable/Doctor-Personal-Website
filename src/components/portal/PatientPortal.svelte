@@ -155,7 +155,6 @@
 			try {
 				const saved = fromBackendProfile(await updateProfile(toBackendChanges(next)));
 				profile = saved;
-				saveProfile(localStorage, phone, saved);
 				return true;
 			} catch {
 				return false;
@@ -191,13 +190,10 @@
 	}
 
 	onMount(() => {
-		// With a backend the saved details come from there (the browser copy is only what shows first).
+		// With a backend the saved details come from there, and nothing about them is kept in this browser.
 		if (useBackend) {
 			fetchProfile()
-				.then((saved) => {
-					profile = fromBackendProfile(saved);
-					saveProfile(localStorage, phone, profile);
-				})
+				.then((saved) => (profile = fromBackendProfile(saved)))
 				.catch(() => undefined);
 		}
 		const onPop = () => {

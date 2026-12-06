@@ -2,21 +2,22 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
-import {
-	FAQ_CTA,
-	FAQ_DEFAULT_OPEN_ID,
-	FAQ_HEADING,
-	FAQ_ITEMS,
-	FAQ_LAYOUT,
-} from '../../lib/faq/content';
+import { FAQ_CTA, FAQ_EMPTY, FAQ_HEADING, FAQ_LAYOUT, type FaqItem } from '../../lib/faq/content';
 import Faq from './Faq.astro';
+
+/** The questions come from the backend; the page is given these instead (see the `items` prop). */
+const FAQ_ITEMS: FaqItem[] = [
+	{ id: 'q1', question: 'How do I book an appointment?', answer: 'Use the booking form or call the clinic.' },
+	{ id: 'q2', question: 'Do I need an appointment before visiting?', answer: 'Yes, appointments keep the waiting short.' },
+	{ id: 'q3', question: 'Are online consultations available?', answer: 'Yes, by video.' },
+];
 
 let html = '';
 
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = (await container.renderToString(Faq)).replaceAll('&#39;', "'");
+	html = (await container.renderToString(Faq, { props: { items: FAQ_ITEMS } })).replaceAll('&#39;', "'");
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */
@@ -77,11 +78,10 @@ describe('Faq: questions', () => {
 		});
 	});
 
-	test('only the Figma default item is open on load', () => {
+	test('only the first item is open on load', () => {
 		const tags = itemTags(html);
 		tags.forEach((tag, index) => {
-			const isDefault = FAQ_ITEMS[index]!.id === FAQ_DEFAULT_OPEN_ID;
-			expect(/\sopen[\s=>]/.test(tag), FAQ_ITEMS[index]!.id).toBe(isDefault);
+			expect(/\sopen[\s=>]/.test(tag), FAQ_ITEMS[index]!.id).toBe(index === 0);
 		});
 		expect(tags.filter((tag) => /\sopen[\s=>]/.test(tag))).toHaveLength(1);
 	});
@@ -130,5 +130,15 @@ describe('Faq: questions', () => {
 			expect(question).toContain('font-normal');
 			expect(question).not.toContain('font-bold');
 		}
+	});
+});
+
+describe('Faq: no questions', () => {
+	test('says so instead of showing an empty list', async () => {
+		const container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
+		const empty = await container.renderToString(Faq, { props: { items: [] } });
+		expect(empty).toContain('data-faq-empty');
+		expect(empty).toContain(FAQ_EMPTY);
+		expect(empty).not.toContain('data-faq-item');
 	});
 });

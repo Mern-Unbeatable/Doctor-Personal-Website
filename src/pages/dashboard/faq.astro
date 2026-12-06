@@ -1,0 +1,14 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import FaqManager from '../../components/dashboard/FaqManager.svelte';
+import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { SITE_BRAND } from '../../lib/site/nav';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
+
+export const prerender = false;
+---
+
+<DashboardLayout title={`FAQ | ${SITE_BRAND}`}>
+	<PageHeader title="FAQ" description="The questions and answers on the website, in English and Bangla. The ones marked for the home page also appear on the home page." />
+	<FaqManager client:only="svelte" backendUrl={browserBackendUrl()} />
+</DashboardLayout>

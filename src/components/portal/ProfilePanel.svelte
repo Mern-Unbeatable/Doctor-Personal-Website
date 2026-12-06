@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { HeartPulse, Phone, UserRound } from '@lucide/svelte';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import type { Locale } from '../../lib/i18n/locale';
@@ -35,6 +36,17 @@
 	}
 
 	let draft = $state<PatientProfile>({ ...profile });
+	/** The saved details can arrive late (from the backend): the form takes them, unless the patient has already started typing. */
+	let lastSaved = JSON.stringify(profile);
+	$effect(() => {
+		const now = JSON.stringify(profile);
+		untrack(() => {
+			if (now === lastSaved) return;
+			const edited = JSON.stringify(trimmed(draft)) !== lastSaved;
+			lastSaved = now;
+			if (!edited) draft = { ...profile };
+		});
+	});
 	let error = $state('');
 	let photo = $state<string | null>(null);
 

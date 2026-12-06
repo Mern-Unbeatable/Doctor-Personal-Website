@@ -144,16 +144,8 @@ test.describe('blog: create, edit, delete', () => {
 });
 
 test.describe('other content shows up on the website', () => {
-	test('a new FAQ and a new review appear on the website, then are deleted from the edit page', async ({ page }) => {
+	test('a new review appears on the website, then is deleted from the edit page', async ({ page }) => {
 		await signIn(page);
-
-		await page.goto('/dashboard/faq/new');
-		await page.fill('[data-field][data-key="question"] [data-input]', `${UNIQUE} parking question?`);
-		await fillRich(page.locator('[data-field][data-key="answer"]'), 'Yes, there is free parking.');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		await page.goto('/faq');
-		await expect(page.getByText(`${UNIQUE} parking question?`)).toBeVisible();
 
 		await page.goto('/dashboard/reviews/new');
 		await page.fill('[data-field][data-key="quote"] [data-input]', `${UNIQUE} wonderful care and clear advice.`);
@@ -185,12 +177,6 @@ test.describe('other content shows up on the website', () => {
 		await page.locator('[data-delete]').click();
 		await page.locator('[data-confirm-yes]').click();
 		await expect(page).toHaveURL(/\/dashboard\/reviews$/);
-		await page.goto('/dashboard/faq');
-		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
-		await page.fill('[data-filter-search]', UNIQUE);
-		await page.locator('[data-record-row]', { hasText: UNIQUE }).locator('[data-delete]').click();
-		await page.locator('[data-confirm-yes]').click();
-		await expect(page.locator('[data-record-row]', { hasText: UNIQUE })).toHaveCount(0);
 	});
 
 	test('only one fee plan of a type can be highlighted', async ({ page }) => {
@@ -343,14 +329,14 @@ test.describe('sidebar', () => {
 
 test.describe('API safety', () => {
 	test('writes need a signed-in doctor and the dashboard header', async ({ request, page }) => {
-		const anonymous = await request.post('/api/admin/faq', {
-			data: { question: 'x', answer: 'y' },
+		const anonymous = await request.post('/api/admin/reviews', {
+			data: { quote: 'x', name: 'y' },
 			headers: { 'X-Requested-With': 'dashboard' },
 		});
 		expect(anonymous.status()).toBe(401);
 
 		await signIn(page);
-		const noHeader = await page.request.post('/api/admin/faq', { data: { question: 'x', answer: 'y' } });
+		const noHeader = await page.request.post('/api/admin/reviews', { data: { quote: 'x', name: 'y' } });
 		expect(noHeader.status()).toBe(400);
 	});
 });

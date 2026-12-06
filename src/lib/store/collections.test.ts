@@ -1,13 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { BLOG_POSTS } from '../blog/content';
-import { FAQ_PAGE_ITEMS } from '../faq/content';
 import {
 	COLLECTIONS,
 	getBlogPosts,
 	getClinic,
 	getExpertise,
-	getFaqItems,
 	getFeePlans,
 	getReviews,
 	getServices,
@@ -33,7 +31,7 @@ describe('collection registry', () => {
 		const byName = Object.fromEntries(COLLECTIONS.map((c) => [c.name, c.visibility]));
 		expect(byName.appointments).toBe('private');
 		expect(byName.patients).toBe('private');
-		for (const name of ['blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews', 'faq', 'clinic']) {
+		for (const name of ['blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews', 'clinic']) {
 			expect(byName[name], name).toBe('public');
 		}
 	});
@@ -70,7 +68,7 @@ describe('chambers and the online video consultation', () => {
 });
 
 describe('getters fall back to the built-in content when no data file exists', () => {
-	test('blog, case studies, services, expertise, fees, reviews and faq', () => {
+	test('blog, case studies, services, expertise, fees and reviews', () => {
 		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
 		expect(getBlogPosts().some((p) => 'bn' in p)).toBe(false);
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
@@ -78,7 +76,6 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
 		expect(getFeePlans().length).toBe(6);
 		expect(getReviews().length).toBeGreaterThanOrEqual(3);
-		expect(getFaqItems().map((f) => f.question)).toEqual(FAQ_PAGE_ITEMS.map((f) => f.question));
 	});
 
 	test('the booking dropdown is built from the services of the Services page', () => {
@@ -103,10 +100,9 @@ describe('getters fall back to the built-in content when no data file exists', (
 });
 
 describe('Bangla', () => {
-	test('every built-in blog post, FAQ, fee plan, review, service and area has Bangla text', () => {
+	test('every built-in blog post, fee plan, review, service and area has Bangla text', () => {
 		for (const [name, list] of Object.entries({
 			blog: getBlogPosts('bn'),
-			faq: getFaqItems('bn'),
 			fees: getFeePlans('bn'),
 			reviews: getReviews('bn'),
 			services: getServices('bn'),

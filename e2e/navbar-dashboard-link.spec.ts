@@ -42,7 +42,7 @@ test.describe('the website bar for a signed-in visitor', () => {
 			await expect(page).toHaveURL(/\/dashboard$/);
 
 			// After signing out, Login is back.
-			await page.locator('[data-logout]:visible').first().click();
+			await Promise.all([page.waitForURL(/\/login$/), page.locator('[data-logout]:visible').first().click()]);
 			await page.goto('/');
 			await expect(desktopLogin(page)).toBeVisible();
 			await expect(desktopDashboard(page)).toBeHidden();

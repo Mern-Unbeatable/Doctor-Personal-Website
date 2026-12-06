@@ -4,11 +4,11 @@ import {
 	getCaseStudies,
 	getChambers,
 	getExpertise,
-	getFaqItems,
 	getFeePlans,
 	getReviews,
 	getServices,
 	getServiceOptions,
+	getVideos,
 } from '../store/collections';
 import {
 	ADMIN_CONFIGS,
@@ -38,7 +38,7 @@ const seeds: Record<string, readonly { id: string }[]> = {
 	fees: getFeePlans(),
 	chambers: getChambers(),
 	reviews: getReviews(),
-	faq: getFaqItems(),
+	videos: getVideos(),
 };
 
 /** Treat missing and empty optional lists the same when comparing. */
@@ -57,7 +57,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'chambers', 'reviews', 'faq', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'chambers', 'reviews', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -112,11 +112,11 @@ describe('creating records', () => {
 	});
 
 	test('a duplicate title gets a numbered slug instead of overwriting', () => {
-		const config = getAdminConfig('faq') as AdminConfig;
-		const existing = seeds.faq![0] as unknown as { question: string };
-		const { value } = cleanValue(config.fields(ctx), { question: existing.question, answer: 'Another answer.' });
-		const created = config.fromForm(value, undefined, seeds.faq!);
-		expect(seeds.faq!.map((f) => f.id)).not.toContain(created.id);
+		const config = getAdminConfig('videos') as AdminConfig;
+		const existing = seeds.videos![0] as unknown as { title: string };
+		const { value } = cleanValue(config.fields(ctx), { title: existing.title, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+		const created = config.fromForm(value, undefined, seeds.videos!);
+		expect(seeds.videos!.map((v) => v.id)).not.toContain(created.id);
 	});
 
 	test('editing keeps the slug so public links never break', () => {
@@ -147,7 +147,7 @@ describe('creating records', () => {
 		expect(config.filter?.of(getFeePlans().at(-1) as never)).toBe('online');
 		expect(config.reorder?.groupOf(getFeePlans().at(-1) as never)).toBe('online');
 		expect(getAdminConfig('chambers')?.reorder).toBeDefined();
-		expect(getAdminConfig('faq')?.reorder).toBeUndefined();
+		expect(getAdminConfig('reviews')?.reorder).toBeUndefined();
 	});
 
 	test('a chamber has a name, address, fee and weekly hours', () => {

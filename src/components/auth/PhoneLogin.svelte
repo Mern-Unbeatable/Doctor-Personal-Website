@@ -11,7 +11,6 @@
 	import { login as backendLogin, startLocalSession } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore } from '../../lib/state/auth';
-	import { EMPTY_PROFILE, loadProfile, saveProfile } from '../../lib/portal/profile';
 
 	interface Props {
 		locale: Locale;
@@ -157,9 +156,6 @@
 			const body = await backendSignIn.mutateAsync(digits.join(''));
 			// The backend says which number this is (it may be written another way).
 			if (typeof body.phone === 'string' && body.phone !== '') phone = body.phone;
-			// A patient is greeted by the name the backend knows, until they write their own in the profile.
-			const name = (body as { name?: string }).name;
-			if (body.role === 'patient' && name && loadProfile(localStorage, phone).fullName === '') saveProfile(localStorage, phone, { ...EMPTY_PROFILE, fullName: name });
 			return { ok: true, patient: body.role === 'patient' };
 		} catch (error) {
 			serverError = isApiError(error) && !error.isNetworkError ? refusalText(error.status, error.reason) : text.otp.errorWrong;

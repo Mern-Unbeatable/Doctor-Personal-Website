@@ -19,6 +19,12 @@ export const DOCTOR_PHONE = '+8801712345678';
 
 export type TestRole = 'doctor' | 'compounder' | 'patient';
 
+/** The cookie the website keeps the backend's token in (see src/lib/state/auth.ts). The mock backend accepts any token but the forbidden one. */
+function backendTokenCookie(token: string, phone: string, role: string) {
+	const state = { token, expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(), user: { id: 'u', role, name: 'Test', phone, countryCode: '+880' } };
+	return { name: 'doctor-backend-session', value: encodeURIComponent(JSON.stringify({ state, version: 0 })), domain: 'localhost', path: '/', sameSite: 'Strict' as const };
+}
+
 const digits = (value: string) => value.replace(/\D/g, '');
 
 /** Who a number stands for in the tests: the doctor's, the compounder's, or the patient's. */
@@ -30,11 +36,14 @@ export function roleOfNumber(number: string): TestRole {
 }
 
 /** Opens the page as that role is signed in. `language` decides which patient dashboard address is opened. */
-export async function signInAs(page: Page, role: TestRole, options: { language?: 'en' | 'bn'; open?: boolean } = {}): Promise<void> {
-	const { language = 'en', open = true } = options;
+export async function signInAs(page: Page, role: TestRole, options: { language?: 'en' | 'bn'; open?: boolean; backendToken?: string } = {}): Promise<void> {
+	// A token of its own for every sign-in: the stand-in backend keeps a profile per token (see mock-backend.ts).
+	const { language = 'en', open = true, backendToken = `e2e-token-${Math.random().toString(36).slice(2)}` } = options;
 	if (role === 'patient') {
 		const session = JSON.stringify(createMockSession('patient', PATIENT_PHONE, Date.now()));
 		await page.addInitScript(([key, value]) => sessionStorage.setItem(key!, value!), [MOCK_SESSION_KEY, session]);
+		// The patient's details are kept by the backend, so the patient has its token too.
+		await page.context().addCookies([backendTokenCookie(backendToken, PATIENT_PHONE, 'PATIENT')]);
 		if (open) await page.goto(language === 'bn' ? '/bn/patient' : '/patient');
 		return;
 	}
@@ -42,10 +51,13 @@ export async function signInAs(page: Page, role: TestRole, options: { language?:
 		role === 'doctor'
 			? signSession(DOCTOR_PHONE, TEST_AUTH_SECRET, Date.now(), 60 * 60, { role: 'admin' })
 			: signSession('compounder@example.com', TEST_AUTH_SECRET, Date.now(), 60 * 60, { role: 'compounder', phone: COMPOUNDER_PHONE });
-	await page.context().addCookies([{ name: SESSION_COOKIE, value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' }]);
+	await page.context().addCookies([
+		{ name: SESSION_COOKIE, value: token, domain: 'localhost', path: '/', httpOnly: true, sameSite: 'Lax' },
+		backendTokenCookie(backendToken, role === 'doctor' ? DOCTOR_PHONE : COMPOUNDER_PHONE, role === 'doctor' ? 'DOCTOR' : 'COMPOUNDER'),
+	]);
 	if (open) await page.goto('/dashboard');
 }
 
 /** The sign-in for a phone number the old tests typed in. */
-export const signInWithNumber = (page: Page, number: string, options: { language?: 'en' | 'bn'; open?: boolean } = {}) => signInAs(page, roleOfNumber(number), options);
+export const signInWithNumber = (page: Page, number: string, options: { language?: 'en' | 'bn'; open?: boolean; backendToken?: string } = {}) => signInAs(page, roleOfNumber(number), options);
 

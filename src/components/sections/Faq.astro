@@ -7,10 +7,14 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as faqBase from '../../lib/faq/content';
 import { faqBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getFaqItems } from '../../lib/store/collections';
-const { FAQ_CTA, FAQ_DEFAULT_OPEN_ID, FAQ_HEADING, FAQ_LAYOUT } = content(Astro, faqBase, faqBn);
+import { getFaqItems } from '../../lib/faq/backend';
+interface Props {
+	/** Given only by tests; the page reads the questions marked for the home page from the backend. */
+	items?: readonly faqBase.FaqItem[];
+}
+const { FAQ_CTA, FAQ_EMPTY, FAQ_HEADING, FAQ_LAYOUT } = content(Astro, faqBase, faqBn);
 const locale = getLocale(Astro);
-const FAQ_ITEMS = getFaqItems(locale).slice(0, 4);
+const FAQ_ITEMS = Astro.props.items ?? (await getFaqItems(locale, { homeOnly: true, max: 4 }));
 ---
 
 <section
@@ -42,15 +46,16 @@ const FAQ_ITEMS = getFaqItems(locale).slice(0, 4);
 				</a>
 			</div>
 
-			<ul class="m-0 flex min-w-0 list-none flex-col gap-4 p-0">
+			{FAQ_ITEMS.length === 0 && <p data-faq-empty class="m-0 font-body text-base text-muted">{FAQ_EMPTY}</p>}
+			<ul class="m-0 flex min-w-0 list-none flex-col gap-4 p-0" hidden={FAQ_ITEMS.length === 0}>
 				{
-					FAQ_ITEMS.map((item) => (
+					FAQ_ITEMS.map((item, index) => (
 						<li>
 							<!-- Closed: thin rail + marker pill on the left. Open: filled slate card (Figma). -->
 							<details
 								data-faq-item
 								id={`faq-item-${item.id}`}
-								open={item.id === FAQ_DEFAULT_OPEN_ID}
+								open={index === 0}
 								class="group rounded-none border-l border-brand-soft text-ink transition open:rounded-[1.75rem] open:border-transparent open:bg-feature open:text-surface open:shadow-[0_20px_40px_rgb(20_20_20/0.12)]"
 							>
 								<summary

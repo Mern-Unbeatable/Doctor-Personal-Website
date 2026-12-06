@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { MOCK_BACKEND_URL } from './e2e/mock-backend';
 import { TEST_AUTH_SECRET } from './e2e/sign-in';
 
 export default defineConfig({
@@ -37,8 +38,9 @@ export default defineConfig({
 		timeout: 120_000,
 		reuseExistingServer: !process.env.CI,
 		// The backend does the signing in and the tests never call it: they start from a ready-made session signed with this secret
-		// (see e2e/sign-in.ts), so the server must use the same AUTH_SECRET. A dev server that is already running is reused as it is,
-		// so start it with the same AUTH_SECRET (and with BACKEND_API_URL empty).
-		env: { AUTH_SECRET: TEST_AUTH_SECRET, BACKEND_API_URL: '' },
+		// (see e2e/sign-in.ts), so the server must use the same AUTH_SECRET. The FAQ is read from the backend, so the server is
+		// pointed at a small stand-in for it (e2e/mock-backend.ts, started by global-setup.ts). A dev server that is already running is
+		// reused as it is, so start it with the same AUTH_SECRET and BACKEND_API_URL.
+		env: { AUTH_SECRET: TEST_AUTH_SECRET, BACKEND_API_URL: MOCK_BACKEND_URL },
 	},
 });

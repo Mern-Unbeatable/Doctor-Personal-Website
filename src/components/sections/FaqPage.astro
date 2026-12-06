@@ -6,10 +6,14 @@ import { ChevronDown } from '@lucide/svelte';
 import * as faqBase from '../../lib/faq/content';
 import { faqBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-import { getFaqItems } from '../../lib/store/collections';
-const { FAQ_LAYOUT, FAQ_PAGE_TITLE } = content(Astro, faqBase, faqBn);
+import { getFaqItems } from '../../lib/faq/backend';
+interface Props {
+	/** Given only by tests; the page reads the questions from the backend. */
+	items?: readonly faqBase.FaqItem[];
+}
+const { FAQ_EMPTY, FAQ_LAYOUT, FAQ_PAGE_TITLE } = content(Astro, faqBase, faqBn);
 const locale = getLocale(Astro);
-const FAQ_PAGE_ITEMS = getFaqItems(locale);
+const FAQ_PAGE_ITEMS = Astro.props.items ?? (await getFaqItems(locale));
 ---
 
 <article
@@ -48,7 +52,8 @@ const FAQ_PAGE_ITEMS = getFaqItems(locale);
 	</div>
 
 	<div class={`${SITE_CONTAINER} relative z-10 -mt-[clamp(1.5rem,3.5vw,3rem)]`}>
-		<ul class="m-0 mx-auto flex max-w-208 list-none flex-col gap-3 p-0 xs:gap-3.5 md:gap-4">
+		{FAQ_PAGE_ITEMS.length === 0 && <p data-faq-empty class="m-0 mx-auto max-w-208 rounded-[1.15rem] bg-feature p-6 text-center font-body text-base text-white">{FAQ_EMPTY}</p>}
+		<ul class="m-0 mx-auto flex max-w-208 list-none flex-col gap-3 p-0 xs:gap-3.5 md:gap-4" hidden={FAQ_PAGE_ITEMS.length === 0}>
 			{FAQ_PAGE_ITEMS.map((item) => (
 				<li>
 					<details

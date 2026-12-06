@@ -1,4 +1,4 @@
-/** Figma “Any Question?” strip + dedicated FAQ page. */
+/** Figma “Any Question?” strip + dedicated FAQ page. The questions themselves come from the backend (see ./backend.ts). */
 
 export const FAQ_HEADING = 'Any Question?';
 
@@ -17,77 +17,8 @@ export type FaqItem = {
 	answer: string;
 };
 
-/** Home / shared strip shows the first four. */
-export const FAQ_ITEMS: readonly FaqItem[] = [
-	{
-		id: 'book-appointment',
-		question: 'How do I book an appointment?',
-		answer:
-			'You can book an appointment by contacting the clinic directly or by filling out the online booking form.',
-	},
-	{
-		id: 'appointment-required',
-		question: 'Do I need an appointment before visiting?',
-		answer:
-			'Yes, appointments are recommended to ensure proper consultation time and minimal waiting.',
-	},
-	{
-		id: 'chronic-conditions',
-		question: 'Does Dr. Thomas treat chronic conditions?',
-		answer:
-			'Yes. Care includes diabetes, hypertension, heart and thyroid concerns, and other long-term conditions.',
-	},
-	{
-		id: 'online-consultations',
-		question: 'Are online consultations available?',
-		answer:
-			'Yes. Online consultations are available for suitable visits and follow-ups when an in-person appointment is not required.',
-	},
-] as const;
-
-/** Full listing on the dedicated FAQ page (Figma). */
-export const FAQ_PAGE_ITEMS: readonly FaqItem[] = [
-	...FAQ_ITEMS,
-	{
-		id: 'services',
-		question: 'What services does Dr. Thomas provide?',
-		answer:
-			'Care includes general medicine consultations, chronic disease management, and preventive health checkups.',
-	},
-	{
-		id: 'new-patients',
-		question: 'Is Dr. Thomas accepting new patients?',
-		answer:
-			'Yes, new patients are welcome. You can book a first visit through the contact form or by calling the clinic.',
-	},
-	{
-		id: 'first-visit',
-		question: 'What should I bring to my first appointment?',
-		answer:
-			'Please bring a valid ID, any previous medical records, and a list of your current medications.',
-	},
-	{
-		id: 'consultation-length',
-		question: 'How long does a consultation usually take?',
-		answer:
-			'Most consultations take about 20 to 30 minutes, depending on your health needs.',
-	},
-	{
-		id: 'urgent-care',
-		question: 'What if I need urgent medical care?',
-		answer:
-			'For emergencies, contact local emergency services or go to the nearest emergency department right away.',
-	},
-	{
-		id: 'follow-up',
-		question: 'Do you offer follow-up consultations?',
-		answer:
-			'Yes, follow-up consultations are available to review your progress and adjust your care plan.',
-	},
-] as const;
-
-/** Figma shows this question expanded when the home strip first loads. */
-export const FAQ_DEFAULT_OPEN_ID = 'appointment-required';
+/** Shown instead of the questions when the backend cannot be reached (or has none yet). */
+export const FAQ_EMPTY = 'The questions cannot be shown right now. Please try again in a little while.';
 
 export const FAQ_LAYOUT = {
 	sectionId: 'faq',

@@ -85,7 +85,7 @@ test.describe('doctor login', () => {
 			await expect(page).toHaveURL(/\/dashboard$/);
 			const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 			expect(overflow, `${width}x${height}`).toBeLessThanOrEqual(0);
-			await page.click('[data-logout]');
+			await Promise.all([page.waitForURL(/\/login$/), page.click('[data-logout]')]);
 		}
 	});
 

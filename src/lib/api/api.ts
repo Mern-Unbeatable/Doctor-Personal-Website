@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -32,6 +32,9 @@ export const PATHS = {
 		login: '/api/auth/login',
 		profile: '/api/auth/profile',
 		logout: '/api/auth/logout',
+		/** The FAQ: GET (public), POST, PATCH and DELETE (signed in). */
+		faq: '/api/faq',
+		faqItem: (id: string) => `/api/faq/${encodeURIComponent(id)}`,
 	},
 } as const;
 
@@ -40,7 +43,11 @@ export const queryKeys = {
 	slots: (chamber: string, date: string) => ['booking', 'slots', chamber, date] as const,
 	compounders: () => ['admin', 'compounders'] as const,
 	profile: () => ['backend', 'profile'] as const,
+	faqs: (page: number) => ['backend', 'faq', 'list', page] as const,
 } as const;
+
+/** Everything read for the FAQ screens: refreshed after a save. */
+export const FAQ_KEY = ['backend', 'faq'] as const;
 
 const CHAT_TIMEOUT_MS = 90_000;
 const UPLOAD_TIMEOUT_MS = 60_000;
@@ -100,6 +107,31 @@ export async function logout(): Promise<void> {
 
 /** Query for the signed-in person's profile: it only runs while there is a live token. */
 export const profileQuery = () => queryOptions({ queryKey: queryKeys.profile(), queryFn: fetchProfile, enabled: liveToken() !== null });
+
+// ---- FAQ (the separate backend) -------------------------------------------------------------------------------------
+
+export const FAQ_PAGE_SIZE = 50;
+
+/** One page of the FAQ list, in the order the doctor chose (sortOrder). Anyone may read it. */
+export const listFaqs = async (page = 1, limit = FAQ_PAGE_SIZE): Promise<FaqList> => (await backend.get<FaqList>(PATHS.backend.faq, { params: { page, limit } })).data;
+
+export const getFaq = async (id: string): Promise<FaqRecord> => (await backend.get<FaqRecord>(PATHS.backend.faqItem(id))).data;
+
+/** Adds a question (both languages). The doctor's token is sent. */
+export const createFaq = async (body: FaqBody): Promise<FaqRecord> => (await backend.post<FaqRecord>(PATHS.backend.faq, body)).data;
+
+/** Changes only the fields given. */
+export const updateFaq = async (id: string, changes: FaqChanges): Promise<FaqRecord> => (await backend.patch<FaqRecord>(PATHS.backend.faqItem(id), changes)).data;
+
+export const deleteFaq = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.faqItem(id));
+};
+
+/** Swaps the places of two questions: each takes the other's sortOrder. */
+export async function swapFaqOrder(a: FaqRecord, b: FaqRecord): Promise<void> {
+	await updateFaq(a.id, { sortOrder: b.sortOrder });
+	await updateFaq(b.id, { sortOrder: a.sortOrder });
+}
 
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 

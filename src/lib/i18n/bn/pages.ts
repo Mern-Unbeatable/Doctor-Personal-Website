@@ -105,6 +105,7 @@ export const faqBn: Loose<typeof Faq> = {
 	FAQ_HEADING: 'কোনো প্রশ্ন আছে?',
 	FAQ_PAGE_TITLE: 'প্রশ্ন আছে? আমরা সাহায্য করতে প্রস্তুত',
 	FAQ_CTA: { label: 'আরও দেখুন' },
+	FAQ_EMPTY: 'এই মুহূর্তে প্রশ্নগুলো দেখানো যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
 };
 
 export const articlesBn: Loose<typeof Articles> = {

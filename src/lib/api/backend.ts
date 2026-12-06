@@ -70,3 +70,43 @@ export interface ProfileChanges {
 	emergencyContactPhone?: string;
 	locale?: 'EN' | 'BN';
 }
+
+// ---- FAQ ---------------------------------------------------------------------------------------------------------
+
+/** A text in both languages, as the backend keeps it. */
+export interface Bilingual {
+	en: string;
+	bn: string;
+}
+
+export interface FaqRecord {
+	id: string;
+	doctorId: string;
+	question: Bilingual;
+	answer: Bilingual;
+	sortOrder: number;
+	/** Shown in the FAQ strip on the home page. */
+	onHomePage: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface FaqList {
+	items: FaqRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** What is sent to add a question. */
+export interface FaqBody {
+	question: Bilingual;
+	answer: Bilingual;
+	onHomePage?: boolean;
+	sortOrder?: number;
+}
+
+/** What is sent to change one: only the fields that change. */
+export type FaqChanges = Partial<FaqBody>;

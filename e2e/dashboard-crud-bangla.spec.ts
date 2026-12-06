@@ -33,12 +33,12 @@ const MARK = `ব্যাঙ্গালা${Date.now().toString(36)}`.replace(
 test.describe('Bangla tab', () => {
 	test('records that can be translated show the tab; records that cannot, do not', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/faq/book-appointment');
+		await page.goto('/dashboard/reviews/michael-r');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
 
 		// A new record has the same two tabs, English open.
-		await page.goto('/dashboard/faq/new');
+		await page.goto('/dashboard/reviews/new');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
 		await page.goto('/dashboard/appointments/new');
@@ -49,123 +49,13 @@ test.describe('Bangla tab', () => {
 
 	test('the Bangla tab shows the saved Bangla, with the English text to translate from', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/faq/book-appointment');
+		await page.goto('/dashboard/reviews/michael-r');
 		await page.locator('[data-language-tab="bn"]').click();
 		await expect(page).toHaveURL(/\?lang=bn$/);
-		await expect(field(page, 'question')).toHaveValue(/অ্যাপয়েন্টমেন্ট/);
-		await expect(page.locator('[data-field][data-key="question"] [data-reference]')).toContainText('English: How do I book an appointment?');
+		await expect(field(page, 'quote')).toHaveValue(/[ঀ-৲৴-৿]/);
+		await expect(page.locator('[data-field][data-key="quote"] [data-reference]')).toContainText('English: Dr. Thomas took the time to listen');
 		await expect(page.locator('[data-bangla-note]')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Save Bangla version' })).toBeVisible();
-	});
-
-	test('saving Bangla changes the Bangla page only, and survives an English edit', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/faq/book-appointment?lang=bn');
-		await fillRich(richField(page, 'answer'), `${MARK} নতুন বাংলা উত্তর।`);
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-		await expect(page).toHaveURL(/\?lang=bn$/);
-
-		await page.goto('/bn/faq');
-		await expect(page.getByText(`${MARK} নতুন বাংলা উত্তর।`)).toBeVisible();
-		await page.goto('/faq');
-		await expect(page.getByText(MARK)).toHaveCount(0);
-		await expect(page.getByText('You can book an appointment by contacting the clinic directly')).toBeVisible();
-
-		// An English edit leaves the Bangla alone.
-		await page.goto('/dashboard/faq/book-appointment');
-		await fillRich(richField(page, 'answer'), 'You can book by phone or on the website.');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		await page.goto('/faq');
-		await expect(page.getByText('You can book by phone or on the website.')).toBeVisible();
-		await page.goto('/bn/faq');
-		await expect(page.getByText(`${MARK} নতুন বাংলা উত্তর।`)).toBeVisible();
-	});
-
-	test('a new question starts English-only, shows in English on the Bangla page, and can be translated afterwards', async ({ page }) => {
-		const question = `E2E ${Date.now().toString(36)} question about parking?`;
-		await signIn(page);
-		await page.goto('/dashboard/faq/new');
-		await field(page, 'question').fill(question);
-		await fillRich(richField(page, 'answer'), 'Yes, there is free parking.');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		// The list is paginated: search for the new question so its row is on screen.
-		await page.fill('[data-filter-search]', question);
-		const row = page.locator('[data-record-row]', { hasText: question });
-		await expect(row).toBeVisible();
-		await expect(row.locator('[data-bangla-badge]')).toHaveCount(0);
-
-		await page.goto('/bn/faq');
-		await expect(page.getByText(question)).toBeVisible();
-
-		await page.goto('/dashboard/faq');
-		await page.fill('[data-filter-search]', question);
-		await row.locator('[data-edit]').click();
-		await page.locator('[data-language-tab="bn"]').click();
-		await field(page, 'question').fill('গাড়ি রাখার জায়গা আছে কি?');
-		await fillRich(richField(page, 'answer'), 'হ্যাঁ, বিনামূল্যে গাড়ি রাখার ব্যবস্থা আছে।');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-
-		await page.goto('/bn/faq');
-		await expect(page.getByText('গাড়ি রাখার জায়গা আছে কি?')).toBeVisible();
-		await page.goto('/dashboard/faq');
-		await page.fill('[data-filter-search]', question);
-		await expect(page.locator('[data-record-row]', { hasText: question }).locator('[data-bangla-badge]')).toBeVisible();
-
-		await page.locator('[data-record-row]', { hasText: question }).locator('[data-delete]').click();
-		await page.locator('[data-confirm-yes]').click();
-		await expect(page.locator('[data-record-row]', { hasText: question })).toHaveCount(0);
-	});
-
-	test('a new question can be written in English, in Bangla or both: the tabs switch, and one Add saves both', async ({ page }) => {
-		const question = `E2E ${Date.now().toString(36)} question about Wi-Fi?`;
-		const english = page.locator('[data-en-panel]');
-		const bangla = page.locator('[data-bn-panel]');
-		await signIn(page);
-
-		// Both languages: the tabs only switch what is shown, the address stays.
-		await page.goto('/dashboard/faq/new');
-		await english.locator('[data-field][data-key="question"] [data-input]').fill(question);
-		await fillRich(english.locator('[data-field][data-key="answer"]').first(), 'Yes, there is free Wi-Fi.');
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page).toHaveURL(/\/dashboard\/faq\/new$/);
-		await expect(page.locator('[data-language-tab="bn"]')).toHaveAttribute('aria-selected', 'true');
-		await expect(bangla).toBeVisible();
-		await expect(english).toBeHidden();
-		await bangla.locator('[data-field][data-key="question"] [data-input]').fill('ওয়াই-ফাই আছে কি?');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		// The list has loaded (it shows the saved message), so no redirect is still pending.
-		await expect(page.locator('[data-toast]').last()).toContainText('Added the question');
-		await page.goto('/faq');
-		await expect(page.getByText(question)).toBeVisible();
-		await page.goto('/bn/faq');
-		await expect(page.getByText('ওয়াই-ফাই আছে কি?')).toBeVisible();
-
-		// Only Bangla: the English is filled from it, so the question is added and shows on both sites.
-		await page.goto('/dashboard/faq/new');
-		await page.locator('[data-language-tab="bn"]').click();
-		await bangla.locator('[data-field][data-key="question"] [data-input]').fill('পার্কিং আছে কি?');
-		await fillRich(bangla.locator('[data-field][data-key="answer"]').first(), 'হ্যাঁ, আছে।');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		// The list has loaded (it shows the saved message), so no redirect is still pending.
-		await expect(page.locator('[data-toast]').last()).toContainText('Added the question');
-		await page.goto('/faq');
-		await expect(page.getByText('পার্কিং আছে কি?')).toBeVisible();
-		await page.goto('/bn/faq');
-		await expect(page.getByText('পার্কিং আছে কি?')).toBeVisible();
-
-		for (const text of [question, 'পার্কিং আছে কি?']) {
-			await page.goto('/dashboard/faq');
-			await page.fill('[data-filter-search]', text);
-			await page.locator('[data-record-row]', { hasText: text }).locator('[data-delete]').click();
-			await page.locator('[data-confirm-yes]').click();
-			await expect(page.locator('[data-record-row]', { hasText: text })).toHaveCount(0);
-		}
 	});
 
 	test('a new blog post has one Bangla section per English section, without add or remove', async ({ page }) => {
@@ -375,16 +265,16 @@ test.describe('Bangla tab', () => {
 	});
 
 	test('the Bangla save needs the signed-in doctor and the dashboard header like every other save', async ({ request, page }) => {
-		const anonymous = await request.put('/api/admin/faq/book-appointment?lang=bn', {
-			data: { question: 'x', answer: 'y' },
+		const anonymous = await request.put('/api/admin/reviews/michael-r?lang=bn', {
+			data: { quote: 'x', name: 'y', role: 'z' },
 			headers: { 'X-Requested-With': 'dashboard' },
 		});
 		expect(anonymous.status()).toBe(401);
 		await signIn(page);
-		const noHeader = await page.request.put('/api/admin/faq/book-appointment?lang=bn', { data: { question: 'x', answer: 'y' } });
+		const noHeader = await page.request.put('/api/admin/reviews/michael-r?lang=bn', { data: { quote: 'x', name: 'y', role: 'z' } });
 		expect(noHeader.status()).toBe(400);
-		const unknown = await page.request.put('/api/admin/faq/book-appointment?lang=fr', {
-			data: { question: 'x', answer: 'y' },
+		const unknown = await page.request.put('/api/admin/reviews/michael-r?lang=fr', {
+			data: { quote: 'x', name: 'y', role: 'z' },
 			headers: { 'X-Requested-With': 'dashboard' },
 		});
 		expect(unknown.status()).toBe(400);

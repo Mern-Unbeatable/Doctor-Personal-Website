@@ -1,7 +1,6 @@
 import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
-import type { FaqItem } from '../faq/content';
 import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
 import type { Chamber } from '../chambers/content';
 import { ONLINE_PLACE_ID, serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
@@ -250,7 +249,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 		}),
 	},
 	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
-	faq: { fields: [text('question', 'Question'), mini('answer', 'Answer')] },
 	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', hidden: true, fields: [text('alt', 'Description')] }] },
 };
 
@@ -603,7 +601,7 @@ const expertise: AdminConfig<ExpertiseCard> = {
 };
 
 // ---------------------------------------------------------------------------
-// Fees, reviews, FAQ
+// Fees and reviews (the FAQ is kept by the backend: see components/dashboard/FaqManager.svelte)
 // ---------------------------------------------------------------------------
 
 const fees: AdminConfig<FeePlan> = {
@@ -766,34 +764,6 @@ const videos: AdminConfig<VideoItem> = {
 	],
 	searchText: (video) => `${video.title} ${video.url}`,
 	publicPath: () => '/blog',
-};
-
-const faq: AdminConfig<FaqItem> = {
-	name: 'faq',
-	label: 'FAQ',
-	singular: 'question',
-	description: 'Questions and answers. The first four also appear on the home page.',
-	group: 'website',
-	icon: 'mail',
-	fields: () => [text('question', 'Question', { required: true }), mini('answer', 'Answer', { required: true })],
-	toForm: (f) => ({ question: f.question, answer: f.answer }),
-	fromForm: (v, existing, all) => {
-		const question = asString(v.question);
-		return {
-			id: existing?.id ?? uniqueSlug(slugify(question).slice(0, 48), all.map((f) => f.id)),
-			question,
-			answer: asString(v.answer),
-		};
-	},
-	columns: [
-		{ label: 'Question', kind: 'strong', value: (f) => f.question },
-		{ label: 'Answer', value: (f) => {
-			const answer = plainText(f.answer);
-			return answer.length > 100 ? `${answer.slice(0, 100)}...` : answer;
-		} },
-	],
-	searchText: (f) => `${f.question} ${f.answer}`,
-	publicPath: () => '/faq',
 };
 
 // ---------------------------------------------------------------------------
@@ -1321,7 +1291,6 @@ export const ADMIN_CONFIGS = [
 	fees,
 	chambers,
 	reviews,
-	faq,
 	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 

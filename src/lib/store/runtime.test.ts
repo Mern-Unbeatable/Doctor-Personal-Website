@@ -22,12 +22,12 @@ afterAll(async () => {
 
 describe('readSavedCollection (the website reads saved content at request time)', () => {
 	test('is undefined until a file has been saved', () => {
-		expect(readSavedCollection('faq')).toBeUndefined();
+		expect(readSavedCollection('reviews')).toBeUndefined();
 	});
 
 	test('returns what the dashboard saved', async () => {
-		await writeFile(path.join(dir, 'faq.json'), JSON.stringify([{ id: 'a', question: 'Q?', answer: 'A.' }]));
-		expect(readSavedCollection('faq')).toEqual([{ id: 'a', question: 'Q?', answer: 'A.' }]);
+		await writeFile(path.join(dir, 'reviews.json'), JSON.stringify([{ id: 'a', quote: 'Q?', name: 'A.' }]));
+		expect(readSavedCollection('reviews')).toEqual([{ id: 'a', quote: 'Q?', name: 'A.' }]);
 	});
 
 	test('picks up a newer save without restarting the server', async () => {

@@ -32,14 +32,6 @@ async function labelsIn(scope: Locator): Promise<(string | null)[]> {
 }
 const toolbarLabels = (page: Page, key: string) => labelsIn(field(page, key));
 
-async function deleteFaq(page: Page, question: string) {
-	await page.goto('/dashboard/faq');
-	await page.fill('[data-filter-search]', question);
-	await page.locator('[data-record-row]', { hasText: question }).locator('[data-delete]').click();
-	await page.locator('[data-confirm-yes]').click();
-	await expect(page.locator('[data-record-row]', { hasText: question })).toHaveCount(0);
-}
-
 test.describe('which editor each form gets', () => {
 	test('the blog has the full editor, with no way to change fonts, colours or sizes', async ({ page }) => {
 		await signIn(page);
@@ -85,7 +77,7 @@ test.describe('which editor each form gets', () => {
 		await expect(sections.locator('[data-field][data-key="heading"] input[data-input]')).toBeVisible();
 		await expect(plan.locator('[data-lines-editor] [data-line]').first()).toBeVisible();
 
-		for (const [url, key] of [['/dashboard/faq/new', 'answer'], ['/dashboard/services/general-medicine', 'paragraphs'], ['/dashboard/services/general-medicine', 'approach'], ['/dashboard/expertise/hypertension', 'intro']] as const) {
+		for (const [url, key] of [['/dashboard/services/general-medicine', 'paragraphs'], ['/dashboard/services/general-medicine', 'approach'], ['/dashboard/expertise/hypertension', 'intro']] as const) {
 			const response = await page.goto(url);
 			if (response?.status() === 404) continue;
 			expect(await toolbarLabels(page, key), `${url} ${key}`).toEqual(mini);
@@ -101,110 +93,6 @@ test.describe('which editor each form gets', () => {
 test.describe('saving and showing rich text', () => {
 	const question = `${MARK} can I come by bus?`;
 
-	test('"required" treats an empty editor as empty', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/faq/new');
-		await field(page, 'question').locator('[data-input]').fill(question);
-		await richBox(field(page, 'answer')).click();
-		await page.click('[data-save]');
-		await expect(field(page, 'answer').locator('[data-error]')).toHaveText('Answer is required.');
-		await expect(page).toHaveURL(/\/dashboard\/faq\/new$/);
-	});
-
-	test('bold, a list and a link are saved and drawn in the site styles', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/faq/new');
-		await field(page, 'question').locator('[data-input]').fill(question);
-		const answer = field(page, 'answer');
-		await fillRich(answer, 'Yes, bus 12 stops outside.');
-		const box = richBox(answer);
-		// bold the word "Yes"
-		await box.press('ControlOrMeta+Home');
-		await box.press('Shift+ArrowRight');
-		await box.press('Shift+ArrowRight');
-		await box.press('Shift+ArrowRight');
-		await answer.getByRole('button', { name: 'Bold' }).click();
-		await expect(box.locator('strong')).toHaveText('Yes');
-		// a bulleted list of two stops
-		await box.press('ControlOrMeta+End');
-		await box.press('Enter');
-		await answer.getByRole('button', { name: 'Bulleted list' }).click();
-		await page.keyboard.insertText('Main road');
-		await box.press('Enter');
-		await page.keyboard.insertText('Station');
-		// a link on the word "Station"
-		await box.press('Shift+Home');
-		await answer.getByRole('button', { name: 'Link' }).click();
-		await answer.getByRole('textbox', { name: 'Link address' }).fill('example.com/bus');
-		await answer.locator('[data-apply]').click();
-		await expect(box.locator('a')).toHaveAttribute('href', 'https://example.com/bus');
-
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/faq$/);
-		// the list column shows words, not tags
-		await page.fill('[data-filter-search]', question);
-		const row = page.locator('[data-record-row]', { hasText: question });
-		await expect(row).toContainText('Yes, bus 12 stops outside. Main road Station');
-		await expect(row).not.toContainText('<');
-
-		await page.goto('/faq');
-		const item = page.locator('details', { hasText: question });
-		await item.evaluate((details: HTMLDetailsElement) => (details.open = true));
-		const shown = item.locator('.rich-text');
-		await expect(shown.locator('strong')).toHaveText('Yes');
-		await expect(shown.locator('ul > li')).toHaveText(['Main road', 'Station']);
-		await expect(shown.locator('a')).toHaveAttribute('rel', 'noopener');
-		// the answer keeps the FAQ's own font
-		const fonts = await shown.evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el.querySelector('li')!).fontFamily]);
-		expect(fonts[1]).toBe(fonts[0]);
-	});
-
-	test('Bangla is typed and shown in its own tab', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/faq');
-		await page.fill('[data-filter-search]', question);
-		await page.locator('[data-record-row]', { hasText: question }).locator('[data-edit]').click();
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page).toHaveURL(/lang=bn/);
-		await field(page, 'question').locator('[data-input]').fill('বাসে আসা যায় কি?');
-		await fillRich(field(page, 'answer'), 'হ্যাঁ, ১২ নম্বর বাস সামনে থামে।');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-		await page.goto('/bn/faq');
-		const item = page.locator('details', { hasText: 'বাসে আসা যায় কি?' });
-		await item.evaluate((details: HTMLDetailsElement) => (details.open = true));
-		await expect(item.getByText('হ্যাঁ, ১২ নম্বর বাস সামনে থামে।')).toBeVisible();
-		await deleteFaq(page, question);
-	});
-
-	test('pasted Word or Google Docs text arrives as plain text', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/faq/new');
-		const box = richBox(field(page, 'answer'));
-		await box.click();
-		await box.evaluate((el) => {
-			const data = new DataTransfer();
-			data.setData('text/html', '<p class="MsoNormal" style="font-family:Comic Sans MS;color:red"><span style="font-size:30px">Pasted words</span></p>');
-			data.setData('text/plain', 'Pasted words');
-			el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-		});
-		await expect(box).toHaveText('Pasted words');
-		const saved = await field(page, 'answer').locator('textarea[data-input]').inputValue();
-		expect(saved).toBe('<p>Pasted words</p>');
-	});
-
-	test('the server removes scripts, styles and unsafe links, whatever is sent', async ({ page }) => {
-		await signIn(page);
-		const sneaky = `${MARK} sneaky?`;
-		const response = await page.request.post('/api/admin/faq', {
-			headers: { 'X-Requested-With': 'dashboard' },
-			data: { question: sneaky, answer: '<p style="color:red" onmouseover="x()">Hi<script>alert(1)</script> <a href="javascript:alert(1)">there</a> <span style="font-size:40px">big</span></p>' },
-		});
-		expect(response.status()).toBe(201);
-		const { item } = (await response.json()) as { item: { answer: string } };
-		expect(item.answer).toBe('<p>Hi there big</p>');
-		await deleteFaq(page, sneaky);
-	});
 });
 
 test.describe('old records', () => {
