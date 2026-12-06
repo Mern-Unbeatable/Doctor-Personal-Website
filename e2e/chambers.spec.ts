@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { FORBIDDEN_TOKEN, MOCK_BACKEND_URL } from './mock-backend';
 import { signInAs } from './sign-in';
 
@@ -98,7 +99,13 @@ test.describe('the chambers in the dashboard', () => {
 		await open(page, '/dashboard/chambers/popular-clinic');
 		await expect(page.locator('[data-chamber-name]')).toHaveValue('Popular Clinic');
 		await page.locator('[data-chamber-fee]').fill('৳950');
-		await page.locator('[data-chamber-file]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
+		// A big picture is made smaller in the browser first: at most 2000 pixels wide, as WebP.
+		const big = await sharp({ create: { width: 3000, height: 1500, channels: 3, background: '#36565f' } }).png().toBuffer();
+		await page.locator('[data-chamber-file]').setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: big });
+		await expect(page.locator('[data-chamber-photo-name]')).toHaveText('front.webp');
+		await expect(page.locator('[data-chamber-photo]')).toBeVisible();
+		const size = await page.locator('[data-chamber-photo]').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0 ? [img.naturalWidth, img.naturalHeight] : new Promise((resolve) => img.addEventListener('load', () => resolve([img.naturalWidth, img.naturalHeight]))));
+		expect(size).toEqual([2000, 1000]);
 		await page.locator('[data-save]').click();
 		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 		const saved = (await stored(request)).find((chamber) => chamber.id === 'popular-clinic')!;

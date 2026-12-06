@@ -8,6 +8,7 @@
 	import { CHARGE_TYPE_OPTIONS, takaPrice } from '../../lib/finance/charge';
 	import { bodyFromForm, chargeChanged, changesFromForm, emptyChamberForm, formFromChamber, validateChamberForm, type ChamberForm, type ChamberFormErrors } from '../../lib/chambers/form';
 	import { problemText } from '../../lib/chambers/problems';
+	import { pictureProblem, resizePicture } from '../../lib/images/resize';
 
 	/**
 	 * Add or change a chamber. The chamber (names and addresses in both languages, the fee, the days and hours, the picture) is kept
@@ -61,16 +62,23 @@
 
 	const shownPicture = $derived(preview ?? loaded?.imageUrl ?? null);
 
-	function choosePicture(file: File | undefined) {
+	/** The picture is made smaller here (at most 2000 pixels wide, WebP) and only then kept to be sent to the backend. */
+	async function choosePicture(file: File | undefined) {
 		if (!file) return;
-		if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-			notice = 'Please choose a JPG, PNG or WebP picture.';
+		const problem = pictureProblem(file);
+		if (problem) {
+			notice = problem === 'size' ? 'That picture is too large (12 MB at most).' : 'Please choose a JPG, PNG or WebP picture.';
 			return;
 		}
-		notice = '';
-		if (preview) URL.revokeObjectURL(preview);
-		picture = file;
-		preview = URL.createObjectURL(file);
+		try {
+			const smaller = await resizePicture(file);
+			notice = '';
+			if (preview) URL.revokeObjectURL(preview);
+			picture = smaller;
+			preview = URL.createObjectURL(smaller);
+		} catch {
+			notice = 'This picture could not be read. Please choose another one.';
+		}
 	}
 
 	const save = createMutation(
