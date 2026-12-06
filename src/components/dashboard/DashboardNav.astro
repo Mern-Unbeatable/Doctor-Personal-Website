@@ -2,6 +2,7 @@
 import DashboardIcon from './DashboardIcon.astro';
 import { DASHBOARD_DOCTOR, DASHBOARD_NAV, NAV_GROUPS } from '../../lib/dashboard/content';
 import { mayOpenDashboardPath } from '../../lib/staff/dashboard-access';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
 
 interface Props {
 	currentPath: string;
@@ -142,7 +143,7 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 		})();
 	</script>
 
-	<form method="post" action="/logout">
+	<form method="post" action="/logout" data-backend-url={browserBackendUrl()}>
 		<button
 			type="submit"
 			data-logout
@@ -156,7 +157,22 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 </div>
 
 <script>
+	import { logout as backendLogout } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
 	import { unreadCount } from '../../lib/portal/notifications';
+
+	// Logging out also ends the backend's token (it forgets it) before the page's own logout goes ahead.
+	for (const form of document.querySelectorAll<HTMLFormElement>('form[action="/logout"]')) {
+		form.addEventListener('submit', async (event) => {
+			if (!authStore.getState().token) return;
+			event.preventDefault();
+			if (form.dataset.backendUrl) setBackendUrl(form.dataset.backendUrl);
+			await Promise.race([backendLogout().catch(() => undefined), new Promise((done) => setTimeout(done, 1500))]);
+			form.submit();
+		});
+	}
+
 	import { loadPortal, PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY } from '../../lib/portal/store';
 	import { unreadForDoctor } from '../../lib/portal/threads';
 

@@ -14,7 +14,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
 import { isRichHtml, normalizeLink, textToHtml } from '../lib/rich-text/text';
-import { uploadImage } from '../lib/api/endpoints';
+import { uploadImage } from '../lib/api/api';
 
 type Variant = 'full' | 'mini';
 type Align = 'left' | 'center' | 'right' | 'justify';

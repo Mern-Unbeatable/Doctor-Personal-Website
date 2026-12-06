@@ -22,6 +22,8 @@ export interface AuthConfig {
 	password?: string;
 	passwordHash?: string;
 	secret: string;
+	/** True when a separate backend does all the signing in: there is no email and password here, only the cookie secret. */
+	backendOnly?: boolean;
 }
 
 type Env = Record<string, string | undefined>;

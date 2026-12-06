@@ -2,7 +2,7 @@
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
 	import { createMutation } from '@tanstack/svelte-query';
-	import { saveCompounders } from '../../lib/api/endpoints';
+	import { saveCompounders } from '../../lib/api/api';
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
 	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';

@@ -12,13 +12,15 @@
 	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
-	import { logout as backendLogout } from '../../lib/api/backend';
+	import { logout as backendLogout } from '../../lib/api/api';
 	import type { Chamber } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
 	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
-	import { fetchProfile, updateProfile } from '../../lib/api/backend';
+	import { fetchProfile, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
@@ -44,11 +46,13 @@
 		initialLocale: Locale;
 		/** Both languages, so the switch changes the language in place, without loading the page again. */
 		pages: Record<Locale, LanguagePage>;
-		/** True when a separate backend keeps the patient's details (set on the server). */
-		useBackend?: boolean;
+		/** The separate backend that keeps the patient's details (set on the server). Empty: they stay in this browser. */
+		backendUrl?: string;
 	}
 
-	let { initialLocale, pages, useBackend = false }: Props = $props();
+	let { initialLocale, pages, backendUrl = '' }: Props = $props();
+	const useBackend = backendUrl !== '';
+	if (useBackend) setBackendUrl(backendUrl);
 	let locale = $state<Locale>(initialLocale);
 	const current = $derived(pages[locale]);
 	const text = $derived(current.text);
@@ -220,7 +224,7 @@
 	async function signOut() {
 		clearMockSession(sessionStorage);
 		// The backend is told too (it forgets the token); signing out here never waits on it for long.
-		await Promise.race([backendLogout().catch(() => undefined), new Promise((done) => setTimeout(done, 1500))]);
+		if (authStore.getState().token) await Promise.race([backendLogout().catch(() => undefined), new Promise((done) => setTimeout(done, 1500))]);
 		window.location.assign(signInHref);
 	}
 

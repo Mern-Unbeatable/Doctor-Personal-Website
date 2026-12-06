@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Talks to the real separate backend (BACKEND_API_URL in .env, with its demonstration numbers and code), so it only runs when asked:
-//   BACKEND_E2E=1 npx playwright test backend-login   (with a dev server started with BACKEND_API_URL set)
+// Talks to the real separate backend (BACKEND_API_URL in .env, with its demonstration numbers and code), so it only runs when asked.
+// Start a dev server with BACKEND_API_URL set (any port: in development the browser reaches the backend through the dev server), then:
+//   BACKEND_E2E=1 npx playwright test backend-login
 test.skip(!process.env.BACKEND_E2E, 'needs the real backend');
 
 async function signIn(page: Page, number: string, code: string) {
@@ -14,58 +15,70 @@ async function signIn(page: Page, number: string, code: string) {
 	await page.locator('[data-otp-verify]').click();
 }
 
-test('doctor: cookies are httpOnly, no token is in the browser, the backend is never called from the page', async ({ page, context }) => {
-	const urls: string[] = [];
-	page.on('request', (r) => urls.push(r.url()));
+/** The backend's token, as kept in this website's cookie (null when there is none). */
+const keptToken = (page: Page) =>
+	page.evaluate(() => {
+		const piece = document.cookie.split('; ').find((item) => item.startsWith('doctor-backend-session='));
+		return piece ? (JSON.parse(decodeURIComponent(piece.slice(piece.indexOf('=') + 1))).state?.token ?? null) : null;
+	});
+
+test('doctor: the browser signs in to the backend itself, and the dashboard opens', async ({ page, context }) => {
+	const calls: string[] = [];
+	page.on('request', (r) => { if (/doctor-api|__backend/.test(r.url())) calls.push(`${r.method()} ${new URL(r.url()).pathname}`); });
 	await signIn(page, '01712345678', '111111');
 	await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
-	const cookies = await context.cookies();
-	const backendCookie = cookies.find((c) => c.name === 'doctor_backend_token');
-	expect(backendCookie?.httpOnly).toBe(true);
-	expect(backendCookie?.sameSite).toBe('Lax');
-	expect(cookies.find((c) => c.name.includes('session') || c.httpOnly && c.name !== 'doctor_backend_token')).toBeTruthy();
-	expect(await page.evaluate(() => document.cookie)).not.toContain('doctor_backend_token');
-	expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)) + JSON.stringify(Object.entries(sessionStorage)))).not.toContain(backendCookie!.value);
-	expect(urls.filter((url) => url.includes('doctor-api'))).toEqual([]);
+	expect(calls.some((call) => call.startsWith('POST') && call.endsWith('/api/auth/login'))).toBe(true);
+	// The token is kept in a cookie of this website: site-only (SameSite=Strict), not in localStorage or sessionStorage.
+	expect(await keptToken(page)).toBeTruthy();
+	const kept = (await context.cookies()).find((c) => c.name === 'doctor-backend-session');
+	expect(kept?.sameSite).toBe('Strict');
+	expect(kept?.path).toBe('/');
+	expect(kept?.expires).toBeGreaterThan(Date.now() / 1000);
+	expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)) + JSON.stringify(Object.entries(sessionStorage)))).not.toContain('doctor-backend-session');
+	// The dashboard's own session cookie is the httpOnly one.
+	expect((await context.cookies()).find((c) => c.name === 'dr_session')?.httpOnly).toBe(true);
 });
 
-test('the profile comes through this site, and the proxy refuses what it should', async ({ page }) => {
+test('the backend profile is read with the token', async ({ page }) => {
 	await signIn(page, '01712345678', '111111');
 	await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
-	const own = await page.evaluate(async () => (await fetch('/api/backend/auth/profile')).json());
-	expect(own.role).toBe('DOCTOR');
-	const other = await page.evaluate(async () => (await fetch('/api/backend/admin/users')).status);
-	expect(other).toBe(404);
-	const noHeader = await page.evaluate(async () => (await fetch('/api/backend/auth/profile', { method: 'PATCH', body: '{}' })).status);
-	expect(noHeader).toBe(400);
+	const role = await page.evaluate(async () => {
+		const piece = document.cookie.split('; ').find((item) => item.startsWith('doctor-backend-session='))!;
+		const token = JSON.parse(decodeURIComponent(piece.slice(piece.indexOf('=') + 1))).state.token;
+		const base = (document.querySelector('form[action="/logout"]') as HTMLElement).dataset.backendUrl;
+		return (await (await fetch(`${base}/api/auth/profile`, { headers: { Authorization: `Bearer ${token}` } })).json()).role;
+	});
+	expect(role).toBe('DOCTOR');
 });
 
-test('without signing in the proxy gives nothing', async ({ request }) => {
-	expect((await request.get('/api/backend/auth/profile')).status()).toBe(401);
-	expect((await request.post('/api/auth/backend-login', { data: { phone: '01712345678', otp: '111111' } })).status()).toBe(400);
+test('a token the backend does not know opens nothing here', async ({ request }) => {
+	const response = await request.post('/api/auth/backend-session', { data: { token: 'not-a-real-token' }, headers: { 'X-Requested-With': 'dashboard' } });
+	expect(response.status()).toBe(401);
 });
 
-test('compounder and patient sign in', async ({ page }) => {
+test('compounder signs in', async ({ page }) => {
 	await signIn(page, '01722222222', '111111');
 	await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
 });
-test('patient sign in', async ({ page }) => {
+
+test('patient signs in and lands on the patient dashboard', async ({ page }) => {
 	await signIn(page, '01733333333', '111111');
 	await expect(page).toHaveURL(/\/patient$/, { timeout: 15000 });
+	expect(await keptToken(page)).toBeTruthy();
 });
 
-test('a wrong code is refused and sets no cookie', async ({ page, context }) => {
+test('a wrong code is refused and keeps no token', async ({ page }) => {
 	await signIn(page, '01712345678', '000000');
 	await expect(page.getByRole('alert')).toContainText('not correct', { timeout: 15000 });
-	expect((await context.cookies()).filter((c) => c.name === 'doctor_backend_token')).toEqual([]);
+	expect(await keptToken(page)).toBeNull();
 });
 
-test('logout clears the cookies, and the dashboard is closed again', async ({ page, context }) => {
+test('logout ends the token and closes the dashboard', async ({ page }) => {
 	await signIn(page, '01712345678', '111111');
 	await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
 	await page.locator('[data-logout]:visible').first().click();
 	await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
-	expect((await context.cookies()).filter((c) => c.name === 'doctor_backend_token')).toEqual([]);
+	expect(await keptToken(page)).toBeNull();
 	await page.goto('/dashboard');
 	await expect(page).toHaveURL(/\/login/);
 });
