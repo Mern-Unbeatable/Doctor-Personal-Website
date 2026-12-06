@@ -21,8 +21,7 @@
 	import type { Locale } from '../../lib/i18n/locale';
 	import type { BookingText } from '../../lib/i18n/ui';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
-	import { getSlots } from '../../lib/api/endpoints';
-	import { queryKeys } from '../../lib/api/keys';
+	import { getSlots, queryKeys } from '../../lib/api/api';
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { bookingUi } from '../../lib/state/booking-ui';
 
