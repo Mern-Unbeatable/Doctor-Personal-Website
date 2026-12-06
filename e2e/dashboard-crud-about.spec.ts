@@ -179,7 +179,8 @@ test.describe('the chamber cards are changed and uploaded from the dashboard', (
 		await page.goto('/dashboard/chambers/popular-clinic');
 		const image = page.locator('[data-field][data-key="image"]');
 		await image.locator('[data-image-file]').setInputFiles({ name: 'clinic front.png', mimeType: 'image/png', buffer: await photo() });
-		await expect(image.locator('[data-image-src]')).toHaveValue(/^\/assets\/uploads\/clinic-front-[a-z0-9]+\.webp$/);
+		// the picture goes to the backend with the save (it is chosen here, kept there)
+		await expect(page.locator('[data-chamber-photo-name]')).toHaveText('clinic front.png');
 		await page.click('[data-save]');
 		await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 		for (const path of ['/about', '/book-appointment', '/bn/about']) {

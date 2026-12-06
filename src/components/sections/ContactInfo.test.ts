@@ -11,11 +11,13 @@ import {
 	CONTACT_SUBTITLE,
 	CONTACT_SUPPORT,
 } from '../../lib/contact/content';
+import { stubBackendChambers } from '../../lib/chambers/test-support';
 import ContactInfo from './ContactInfo.astro';
 
 let html = '';
 
 beforeAll(async () => {
+	stubBackendChambers();
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
 	html = await container.renderToString(ContactInfo);

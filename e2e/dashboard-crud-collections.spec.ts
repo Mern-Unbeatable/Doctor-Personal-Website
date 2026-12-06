@@ -54,8 +54,8 @@ const field = (page: Page, key: string) => page.locator(`[data-en-panel] [data-f
 async function setChamberRule(page: Page, type: '' | 'fixed' | 'percent', amount: string) {
 	await page.goto(`/dashboard/chambers/${CHAMBER}`);
 	await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
-	await field(page, 'chargeType').selectOption(type);
-	await field(page, 'hospitalCharge').fill(amount);
+	await field(page, 'chargeType').selectOption(type || 'none');
+	if (type) await field(page, 'hospitalCharge').fill(amount);
 	await page.click('[data-save]');
 	await expect(page).toHaveURL(/\/dashboard\/chambers$/);
 }

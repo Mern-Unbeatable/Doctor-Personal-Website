@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { CHAMBERS, ONLINE_SCHEDULE, SLOT_MINUTES } from './content';
+import { ONLINE_SCHEDULE, SLOT_MINUTES } from './content';
+import { CHAMBERS } from './sample';
 import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from './schedule';
 
 describe('schedule as the dashboard form holds it', () => {

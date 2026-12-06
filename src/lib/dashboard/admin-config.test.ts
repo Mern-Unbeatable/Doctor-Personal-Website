@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
 	getBlogPosts,
 	getCaseStudies,
-	getChambers,
 	getExpertise,
 	getFeePlans,
 	getReviews,
@@ -36,7 +35,6 @@ const seeds: Record<string, readonly { id: string }[]> = {
 	services: getServices(),
 	expertise: getExpertise(),
 	fees: getFeePlans(),
-	chambers: getChambers(),
 	reviews: getReviews(),
 	videos: getVideos(),
 };
@@ -57,7 +55,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'chambers', 'reviews', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -146,16 +144,7 @@ describe('creating records', () => {
 		expect(config.filter?.of(getFeePlans()[0] as never)).toBe('offline');
 		expect(config.filter?.of(getFeePlans().at(-1) as never)).toBe('online');
 		expect(config.reorder?.groupOf(getFeePlans().at(-1) as never)).toBe('online');
-		expect(getAdminConfig('chambers')?.reorder).toBeDefined();
 		expect(getAdminConfig('reviews')?.reorder).toBeUndefined();
-	});
-
-	test('a chamber has a name, address, fee and weekly hours', () => {
-		const config = getAdminConfig('chambers') as AdminConfig;
-		const keys = config.fields(ctx).map((field) => field.key);
-		expect(keys).toEqual(['name', 'address', 'offlineFee', 'chargeType', 'hospitalCharge', 'schedule', 'image']);
-		const schedule = config.fields(ctx).find((field) => field.key === 'schedule') as unknown as { fields: { key: string }[] };
-		expect(schedule.fields.map((field) => field.key)).toEqual(['days', 'from', 'to']);
 	});
 
 	test('a fee plan button asks only for its text; the link is kept automatically', () => {

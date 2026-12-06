@@ -4,7 +4,9 @@ import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createRecord, createWebsiteAppointment, listRecords, slotAvailability, updateRecord } from './admin-api';
 import { slotsFor } from '../booking/availability';
-import { getChambers, getServiceOptions, type Appointment } from './collections';
+import { SAMPLE_CHAMBERS, stubBackendChambers } from '../chambers/test-support';
+import { toChamber } from '../chambers/backend';
+import { getServiceOptions, type Appointment } from './collections';
 
 /**
  * Booking with serial numbers: every appointment is 10 minutes, a time goes to one patient only, the serial number follows
@@ -19,6 +21,7 @@ beforeEach(async () => {
 	dirs.push(dir);
 	vi.stubEnv('CONTENT_DATA_DIR', dir);
 	vi.stubEnv('VERCEL', '');
+	stubBackendChambers();
 });
 
 afterAll(async () => {
@@ -26,7 +29,7 @@ afterAll(async () => {
 	await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
 });
 
-const [popular, weekend] = getChambers();
+const [popular, weekend] = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
 const SERVICE = getServiceOptions()[0]!;
 
 /** The next date (after today) that falls on this weekday: 0 is Sunday. */

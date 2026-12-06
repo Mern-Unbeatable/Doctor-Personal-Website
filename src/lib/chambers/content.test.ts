@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { splitPrice } from '../fees/content';
-import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, getChamber } from './content';
+import { ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE } from './content';
+import { CHAMBERS } from './sample';
 
-describe('chambers (sample data)', () => {
+describe('chambers (test data, as the backend gives them)', () => {
 	test('there are at least two, each with an id, a name, an address and a fee', () => {
 		expect(CHAMBERS.length).toBeGreaterThanOrEqual(2);
 		expect(new Set(CHAMBERS.map((chamber) => chamber.id)).size).toBe(CHAMBERS.length);
@@ -11,11 +12,6 @@ describe('chambers (sample data)', () => {
 			expect(chamber.address.trim()).not.toBe('');
 			expect(splitPrice(chamber.offlineFee).amount, chamber.id).toMatch(/^\d+$/);
 		}
-	});
-
-	test('getChamber finds a chamber by id and gives undefined for an unknown one', () => {
-		expect(getChamber(CHAMBERS[0]!.id)).toBe(CHAMBERS[0]);
-		expect(getChamber('nowhere')).toBeUndefined();
 	});
 
 	test('the online video fee is one price with the same currency sign as the chambers', () => {

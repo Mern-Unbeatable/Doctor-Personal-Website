@@ -3,12 +3,18 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { BOOK_APPOINTMENT_SCHEDULE } from '../../lib/book-appointment/content';
-import { CHAMBERS, ONLINE_CONSULTATION_FEE } from '../../lib/chambers/content';
+import { toChamber } from '../../lib/chambers/backend';
+import { ONLINE_CONSULTATION_FEE } from '../../lib/chambers/content';
+import { SAMPLE_CHAMBERS, stubBackendChambers } from '../../lib/chambers/test-support';
+
+/** The chambers come from the backend: the tests get these two. */
+const CHAMBERS = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
 import BookAppointmentPage from './BookAppointmentPage.astro';
 
 let html = '';
 
 beforeAll(async () => {
+	stubBackendChambers();
 	const container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 	html = await container.renderToString(BookAppointmentPage);
 });

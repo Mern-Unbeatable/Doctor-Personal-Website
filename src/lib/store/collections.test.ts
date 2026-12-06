@@ -10,7 +10,6 @@ import {
 	getReviews,
 	getServices,
 	getCaseStudies,
-	getChambers,
 	getOnlineConsultation,
 	getServiceChoices,
 	getServiceOptions,
@@ -44,21 +43,7 @@ describe('private data stays out of the website', () => {
 	});
 });
 
-describe('chambers and the online video consultation', () => {
-	test('chambers are a public collection and fall back to the built-in ones', () => {
-		expect(COLLECTIONS.find((c) => c.name === 'chambers')?.visibility).toBe('public');
-		expect(getChambers().map((c) => c.id)).toEqual(['popular-clinic', 'city-care']);
-		expect(getChambers().some((c) => 'bn' in c)).toBe(false);
-	});
-
-	test('in Bangla a chamber has its Bangla name and address and keeps its fee and hours', () => {
-		const [first] = getChambers('bn');
-		expect(first?.name).toMatch(/[ঀ-৲৴-৿]/);
-		expect(first?.address).toMatch(/[ঀ-৲৴-৿]/);
-		expect(first?.offlineFee).toBe(getChambers()[0]!.offlineFee);
-		expect(first?.schedule).toEqual(getChambers()[0]!.schedule);
-	});
-
+describe('the online video consultation', () => {
 	test('the online consultation has a fee and hours of its own', () => {
 		const online = getOnlineConsultation();
 		expect(online.fee).toBe('৳600');

@@ -2,7 +2,6 @@
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { browserBackendUrl } from '../lib/auth/backend-server';
-import { loginPath } from '../lib/auth-ui/roles';
 import { uiFor } from '../lib/i18n/ui';
 import { LANGUAGE_COOKIE } from '../lib/i18n/preference';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
@@ -19,7 +18,6 @@ const ui = uiFor(locale);
 const text = ui.login.page;
 const brand = ui.siteName;
 const homeHref = locale === 'bn' ? '/bn' : '/';
-const phoneHref = loginPath(locale);
 ---
 
 <PrivateLayout title={`${text.title} | ${brand}`} lang={locale}>

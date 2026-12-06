@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE } from '../chambers/content';
+import { ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE } from '../chambers/content';
+import { CHAMBERS } from '../chambers/sample';
 import { BOOKING_WINDOW_DAYS, datesFor, formatDateLabel, formatTimeLabel, periodOf, slotsByPeriod, slotsFor, weekdayOf } from './availability';
 import { bookingProblems, chooseChamber, chooseDate, chooseTime, chooseType, describeBooking, emptySelection, feeFor, scheduleFor } from './selection';
 

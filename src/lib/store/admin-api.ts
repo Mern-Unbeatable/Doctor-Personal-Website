@@ -4,7 +4,7 @@ import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_B
 import { cleanValue as cleanSchemaValue, mergeHeld, mergeShared, splitShared, type Field } from '../dashboard/schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
-import type { Chamber } from '../chambers/content';
+import { readChambers } from '../chambers/backend';
 import { ONLINE_PLACE_ID, dayBooking, isOpenOn, serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
 import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../finance/charge';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
@@ -29,7 +29,7 @@ const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or C
 
 /** The places a time can be booked in: every chamber and the online clinic, with their opening hours. */
 export async function bookablePlaces(): Promise<BookablePlace[]> {
-	const chambers = await readFresh<Chamber[]>('chambers');
+	const chambers = await readChambers();
 	const { fee: _fee, ...online } = onlineOf(await readFresh<ClinicSettings>('clinic'));
 	return [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name, schedule: chamber.schedule })), { id: ONLINE_PLACE_ID, name: ONLINE_SOURCE_NAME, schedule: online }];
 }
@@ -89,7 +89,7 @@ function checkedForm(config: AdminConfig, ctx: AdminContext, body: unknown) {
  */
 export async function contextFor(actor?: Actor): Promise<AdminContext> {
 	const services = await readFresh<{ title: string }[]>('services');
-	const chambers = await readFresh<Chamber[]>('chambers');
+	const chambers = await readChambers();
 	const everyHospital: HospitalInfo[] = chambers.map((chamber) => ({ id: chamber.id, name: hospitalNameOf(chamber), currency: CURRENCY_SIGN, rule: ruleOf(chamber) }));
 	const me = await whoIs(actor);
 	return {

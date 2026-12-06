@@ -1,5 +1,6 @@
 import { createHttp, isApiError } from './client';
 import { getQueryClient } from './query-client';
+import type { ChamberDay } from '../chambers/convert';
 import { authStore, liveToken, type BackendUser } from '../state/auth';
 
 /**
@@ -109,3 +110,50 @@ export interface FaqBody {
 
 /** What is sent to change one: only the fields that change. */
 export type FaqChanges = Partial<FaqBody>;
+
+// ---- Chambers ----------------------------------------------------------------------------------------------------
+
+export type { ChamberDay } from '../chambers/convert';
+
+export interface ChamberRecord {
+	id: string;
+	doctorId: string;
+	name: Bilingual;
+	address: Bilingual;
+	/** The fee as a number in text ("800"), without a currency sign. */
+	offlineFeeText: string;
+	openDays: ChamberDay[];
+	openDaysText: string;
+	/** "HH:mm", 24 hours. */
+	opensAt: string;
+	closesAt: string;
+	opensAtText: string;
+	closesAtText: string;
+	imageUrl: string | null;
+	imageAlt: Bilingual | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface ChamberList {
+	items: ChamberRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** What is sent to add or change a chamber. The picture goes as a file, in the same request (see api.ts). */
+export interface ChamberBody {
+	name: Bilingual;
+	address: Bilingual;
+	offlineFeeText: string;
+	openDays: ChamberDay[];
+	opensAt: string;
+	closesAt: string;
+}
+
+export type ChamberChanges = Partial<ChamberBody>;

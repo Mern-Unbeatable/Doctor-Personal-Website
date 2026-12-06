@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
 import { createRateLimiter } from '../../../lib/auth/session';
+import { getChambers } from '../../../lib/chambers/backend';
 import { getFaqItems } from '../../../lib/faq/backend';
 import { buildSystemPrompt, cleanConversation, PUBLIC_COLLECTIONS, type PublicCollection } from '../../../lib/chat/knowledge';
 import { readFresh } from '../../../lib/store/server';
@@ -31,7 +32,7 @@ async function systemPrompt(): Promise<string> {
 	for (const name of PUBLIC_COLLECTIONS) {
 		try {
 			// The FAQ is kept by the backend, the rest on this website.
-			content[name] = name === 'faq' ? await getFaqItems('en') : await readFresh(name);
+			content[name] = name === 'faq' ? await getFaqItems('en') : name === 'chambers' ? await getChambers('en') : await readFresh(name);
 		} catch {
 			/* a collection that cannot be read is simply left out */
 		}

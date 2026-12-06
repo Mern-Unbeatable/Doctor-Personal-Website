@@ -10,7 +10,8 @@ import { describeDays, describeOpening } from '../../lib/chambers/format';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
 import { aboutContent } from '../../lib/about/page';
-import { getAbout, getChambers, getOnlineConsultation } from '../../lib/store/collections';
+import { getChambers } from '../../lib/chambers/backend';
+import { getAbout, getOnlineConsultation } from '../../lib/store/collections';
 
 interface Props {
 	/** "dark" cards sit on the light page; "light" cards sit on a dark panel. */
@@ -25,7 +26,7 @@ const { tone = 'dark', mode, plan = null } = Astro.props;
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
 const text = ui.chambersSection;
-const chambers = getChambers(locale);
+const chambers = await getChambers(locale);
 const online = getOnlineConsultation(locale);
 const { ABOUT_CHAMBERS_ONLINE } = aboutContent(getAbout(locale));
 

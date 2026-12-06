@@ -5,7 +5,7 @@ import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte
 import { ONLINE_SOURCE_NAME, paymentIncome, sourcesFor, type PaymentRecord } from '../../lib/finance/finance';
 import { CURRENCY_SIGN } from '../../lib/finance/charge';
 import { SITE_BRAND } from '../../lib/site/nav';
-import { getChambers } from '../../lib/store/collections';
+import { readChambers } from '../../lib/chambers/backend';
 import { editingEnabled, readIncome, readPayments } from '../../lib/store/server';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
@@ -14,7 +14,7 @@ export const prerender = false;
 const entries = await readIncome();
 const collected = await readPayments();
 // A hospital that is no longer a chamber still keeps its name, so its money is never left out.
-const sources = sourcesFor(getChambers(), ONLINE_SOURCE_NAME, [...entries, ...collected.map((payment) => ({ source: payment.source, sourceName: payment.hospital }))]);
+const sources = sourcesFor(await readChambers(), ONLINE_SOURCE_NAME, [...entries, ...collected.map((payment) => ({ source: payment.source, sourceName: payment.hospital }))]);
 const payments: PaymentRecord[] = collected.map(({ id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt }) => ({
 	id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt,
 }));

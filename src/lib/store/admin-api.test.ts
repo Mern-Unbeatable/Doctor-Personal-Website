@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { stubBackendChambers } from '../chambers/test-support';
 import {
 	createRecord,
 	createWebsiteAppointment,
@@ -23,6 +24,8 @@ beforeEach(async () => {
 	dirs.push(dir);
 	vi.stubEnv('CONTENT_DATA_DIR', dir);
 	vi.stubEnv('VERCEL', '');
+	// The chambers are kept by the backend: these tests get two of them (see chambers/test-support.ts).
+	stubBackendChambers();
 });
 
 afterAll(async () => {
@@ -175,47 +178,6 @@ describe('clinic settings', () => {
 	});
 });
 
-const chamber = (overrides: Record<string, unknown> = {}) => ({
-	name: 'Lake Side Chamber',
-	address: '9 Lake Road, Fremont, CA',
-	offlineFee: '৳90',
-	schedule: {
-		days: { sunday: false, monday: true, tuesday: false, wednesday: true, thursday: false, friday: false, saturday: false },
-		from: '10:00',
-		to: '16:00',
-	},
-	...overrides,
-});
-
-describe('chambers', () => {
-	test('a new chamber is saved with its days as numbers', async () => {
-		const result = await createRecord('chambers', chamber());
-		expect(result.status).toBe(201);
-		const saved = (await listRecords('chambers')).at(-1)!;
-		expect(saved).toMatchObject({ name: 'Lake Side Chamber', offlineFee: '৳90' });
-		expect(saved.schedule).toEqual({ days: [1, 3], from: '10:00', to: '16:00', slotMinutes: 10 });
-	});
-
-	test('a chamber that is open on no day, or closes before it opens, is refused and nothing is written', async () => {
-		const before = (await listRecords('chambers')).length;
-		const noDays = chamber({ schedule: { ...chamber().schedule, days: { monday: false } } });
-		const result = await createRecord('chambers', noDays);
-		expect(result.status).toBe(422);
-		expect(result.body.errors).toHaveProperty(['schedule.days']);
-		const backwards = await createRecord('chambers', chamber({ schedule: { ...chamber().schedule, from: '16:00', to: '10:00' } }));
-		expect(backwards.status).toBe(422);
-		expect(backwards.body.errors).toHaveProperty(['schedule.to']);
-		expect((await listRecords('chambers')).length).toBe(before);
-	});
-
-	test('the fee of a chamber can be changed', async () => {
-		const first = (await listRecords('chambers'))[0]!;
-		const form = { name: first.name, address: first.address, offlineFee: '$75', schedule: chamber().schedule };
-		expect((await updateRecord('chambers', first.id, form)).status).toBe(200);
-		expect((await listRecords('chambers'))[0]!.offlineFee).toBe('৳75');
-	});
-});
-
 describe('display order of fee plans', () => {
 	const order = async () => (await listRecords('fees')).map((plan) => plan.id);
 
@@ -253,35 +215,8 @@ describe('display order of fee plans', () => {
 	});
 });
 
-describe('chamber photos and the online card', () => {
+describe('the online card', () => {
 	const PHOTO = { src: '/assets/uploads/clinic-front.webp', alt: 'The front of the clinic', width: 1200, height: 800 };
-
-	test('a chamber can be given a photo, and keeps it when its other details are edited', async () => {
-		const [first] = await listRecords('chambers');
-		const config = getAdminConfig('chambers')!;
-		const form = config.toForm(first as never);
-		expect((await updateRecord('chambers', first!.id, { ...form, image: PHOTO })).status).toBe(200);
-		const saved = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
-		expect(saved.image).toEqual(PHOTO);
-		await updateRecord('chambers', first!.id, { ...config.toForm(saved as never), address: '1 New Road, Oakland, CA' });
-		const edited = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
-		expect(edited.address).toBe('1 New Road, Oakland, CA');
-		expect(edited.image).toEqual(PHOTO);
-	});
-
-	test('a chamber without a photo has none saved at all', async () => {
-		const [first] = await listRecords('chambers');
-		const form = getAdminConfig('chambers')!.toForm(first as never);
-		expect((await updateRecord('chambers', first!.id, form)).status).toBe(200);
-		const saved = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
-		expect('image' in saved).toBe(false);
-	});
-
-	test('a photo link that is not an uploaded image or an https link is refused', async () => {
-		const [first] = await listRecords('chambers');
-		const form = getAdminConfig('chambers')!.toForm(first as never);
-		expect((await updateRecord('chambers', first!.id, { ...form, image: { ...PHOTO, src: 'javascript:alert(1)' } })).status).toBe(422);
-	});
 
 	test('the About page can name the online card and give it a photo', async () => {
 		const about = await readFresh<{ chambers: Record<string, unknown> }>('about');
@@ -446,16 +381,6 @@ describe('Bangla versions', () => {
 		await updateRecord('reviews', review!.id, { quote: 'শুধু লেখা' }, 'bn');
 		const saved = (await listRecords('reviews')).find((i) => i.id === review!.id)! as unknown as { rating: string };
 		expect(saved.rating).toBe((review as unknown as { rating: string }).rating);
-	});
-
-	test('the Bangla tab does not repeat the fields that are the same in both languages: a schedule sent with it changes nothing', async () => {
-		const [chamber] = await listRecords('chambers');
-		const days = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((day) => [day, false]));
-		const result = await updateRecord('chambers', chamber!.id, { name: 'চেম্বার', schedule: { days, from: '10:00', to: '17:00' } }, 'bn');
-		expect(result.status).toBe(200);
-		const saved = (await listRecords('chambers')).find((item) => item.id === chamber!.id)! as unknown as { schedule: unknown; bn: { name: string } };
-		expect(saved.schedule).toEqual((chamber as unknown as { schedule: unknown }).schedule);
-		expect(saved.bn.name).toBe('চেম্বার');
 	});
 
 	test('private records have no Bangla version', async () => {

@@ -6,7 +6,7 @@ import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
 import { CONTACT_HOURS, CONTACT_LOCATION, CONTACT_SOCIALS, CONTACT_SUPPORT } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
 import { ALL_FEE_PLANS, type FeePlan } from '../fees/content';
-import { CHAMBERS, ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type Chamber, type WeeklySchedule } from '../chambers/content';
+import { ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type WeeklySchedule } from '../chambers/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { PATIENT_REVIEWS, type PatientReview } from '../reviews/content';
 import { VIDEOS, type VideoItem } from '../videos/content';
@@ -46,7 +46,6 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('services', 'Services', 'public'),
 	info('expertise', 'Areas of expertise', 'public'),
 	info('fees', 'Consultation fees', 'public'),
-	info('chambers', 'Chambers', 'public'),
 	info('reviews', 'Patient reviews', 'public'),
 	info('videos', 'Health videos', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
@@ -103,7 +102,6 @@ const SEEDED = {
 	services: withBangla(SERVICES_PAGE_CARDS, RECORD_TRANSLATIONS.services),
 	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
 	fees: withBangla(ALL_FEE_PLANS, RECORD_TRANSLATIONS.fees),
-	chambers: withBangla(CHAMBERS, RECORD_TRANSLATIONS.chambers),
 	reviews: withBangla(PATIENT_REVIEWS, RECORD_TRANSLATIONS.reviews),
 	videos: withBangla(VIDEOS, RECORD_TRANSLATIONS.videos),
 };
@@ -119,12 +117,6 @@ export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
 export const getServices = (locale: Locale = DEFAULT_LOCALE): readonly ServicesPageCard[] => records('services', SEEDED.services, locale);
 export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
-/**
- * The chambers for the public website. The hospital charge is a private agreement between the doctor and the hospital:
- * it is left out here, so it is never part of a page or of the data a page sends to the browser.
- */
-export const getChambers = (locale: Locale = DEFAULT_LOCALE): readonly Chamber[] =>
-	records('chambers', SEEDED.chambers, locale).map(({ chargeType: _type, hospitalCharge: _charge, ...chamber }) => chamber);
 export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
 export const getReviews = (locale: Locale = DEFAULT_LOCALE): readonly PatientReview[] => records('reviews', SEEDED.reviews, locale);
 /** The health videos under the Blog list: what the doctor or a compounder saved, or the sample videos. */

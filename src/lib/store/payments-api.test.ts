@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createRecord, deleteRecord, listRecords, updateRecord, type Actor } from './admin-api';
-import { getAdminConfig } from '../dashboard/admin-config';
-import { getChambers } from './collections';
+import { getChambers, readChambers, toChamber } from '../chambers/backend';
+import { saveCharge } from '../chambers/charges';
+import { SAMPLE_CHAMBERS, stubBackendChambers } from '../chambers/test-support';
 import { writeCompounders } from '../staff/server-store';
 import type { Compounder } from '../staff/store';
 import type { PaymentEntry } from './collections';
@@ -22,6 +23,7 @@ beforeEach(async () => {
 	dirs.push(dir);
 	vi.stubEnv('CONTENT_DATA_DIR', dir);
 	vi.stubEnv('VERCEL', '');
+	stubBackendChambers();
 });
 
 afterAll(async () => {
@@ -36,14 +38,12 @@ const nadia: Compounder = { id: 'cmp-nadia', name: 'Nadia Rahman', phone: '+8801
 const asCompounder = (item: Compounder): Actor => ({ role: 'compounder', name: item.name, phone: item.phone });
 
 /** The chambers the site starts with: the first is the hospital we use, the second another one. */
-const [first, second] = getChambers();
+const [first, second] = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
 
 /** Gives a chamber a charge rule, saved the way the Chambers form saves it. */
 async function setRule(chamberId: string, chargeType: string, hospitalCharge: string) {
-	const config = getAdminConfig('chambers')!;
-	const chamber = (await listRecords('chambers')).find((item) => item.id === chamberId)!;
-	const result = await updateRecord('chambers', chamberId, { ...config.toForm(chamber), chargeType, hospitalCharge });
-	expect(result.status, JSON.stringify(result.body)).toBe(200);
+	const problems = await saveCharge(chamberId, { chargeType, hospitalCharge });
+	expect(problems, JSON.stringify(problems)).toEqual({});
 }
 
 const body = (over: Record<string, unknown> = {}) => ({ date: TODAY, source: first!.id, patientName: 'Stacy Mitchell', patientPhone: '+8801680092067', amount: '1000', note: '', ...over });
@@ -52,22 +52,20 @@ const paymentsList = async () => (await listRecords('payments')) as unknown as P
 describe('the hospital charge on the Chambers page', () => {
 	test('a chamber keeps its charge, and the public site never gets the charge', async () => {
 		await setRule(first!.id, 'fixed', '200');
-		const saved = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
+		const saved = (await readChambers()).find((item) => item.id === first!.id)!;
 		expect(saved).toMatchObject({ chargeType: 'fixed', hospitalCharge: '200' });
 		expect(saved).not.toHaveProperty('hospital');
-		const publicChamber = getChambers().find((item) => item.id === first!.id)!;
+		const publicChamber = (await getChambers()).find((item) => item.id === first!.id)!;
 		expect(publicChamber).not.toHaveProperty('hospitalCharge');
 		expect(publicChamber).not.toHaveProperty('chargeType');
 	});
 
 	test('no charge needs no amount; a charge needs one, and a percentage cannot pass 100', async () => {
-		const config = getAdminConfig('chambers')!;
-		const chamber = (await listRecords('chambers')).find((item) => item.id === first!.id)!;
-		const form = config.toForm(chamber);
-		expect((await updateRecord('chambers', first!.id, { ...form, chargeType: '', hospitalCharge: '' })).status).toBe(200);
-		expect((await updateRecord('chambers', first!.id, { ...form, chargeType: 'fixed', hospitalCharge: '' })).status).toBe(422);
-		expect((await updateRecord('chambers', first!.id, { ...form, chargeType: 'percent', hospitalCharge: '120' })).status).toBe(422);
-		expect((await updateRecord('chambers', first!.id, { ...form, chargeType: 'percent', hospitalCharge: '20' })).status).toBe(200);
+		expect(await saveCharge(first!.id, { chargeType: 'none', hospitalCharge: '' })).toEqual({});
+		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'fixed', hospitalCharge: '' }))).toEqual(['hospitalCharge']);
+		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'percent', hospitalCharge: '120' }))).toEqual(['hospitalCharge']);
+		expect(await saveCharge(first!.id, { chargeType: 'percent', hospitalCharge: '20' })).toEqual({});
+		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'sometimes', hospitalCharge: '1' }))).toEqual(['chargeType']);
 	});
 });
 
@@ -95,7 +93,7 @@ describe('the doctor records a collection', () => {
 	test('a percentage follows the amount, to the cent, and a hospital with no charge takes nothing', async () => {
 		await setRule(first!.id, 'percent', '12.5');
 		await createRecord('payments', body({ amount: '333' }), DOCTOR);
-		await setRule(second!.id, '', '');
+		await setRule(second!.id, 'none', '');
 		await createRecord('payments', body({ source: second!.id, amount: '500' }), DOCTOR);
 		const list = await paymentsList();
 		const byHospital = (id: string) => list.find((item) => item.source === id)!;

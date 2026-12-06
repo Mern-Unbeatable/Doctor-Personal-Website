@@ -4,14 +4,13 @@ import CompounderManager from '../../components/dashboard/CompounderManager.svel
 import PageHeader from '../../components/dashboard/PageHeader.astro';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { readCompounders } from '../../lib/staff/server-store';
-import { readFresh } from '../../lib/store/server';
-import type { Chamber } from '../../lib/chambers/content';
+import { readChambers } from '../../lib/chambers/backend';
 
 export const prerender = false;
 
 const compounders = await readCompounders();
 // A compounder is assigned to one chamber (the chamber is the hospital).
-const hospitals = (await readFresh<Chamber[]>('chambers')).map((chamber) => ({ id: chamber.id, label: chamber.name }));
+const hospitals = (await readChambers()).map((chamber) => ({ id: chamber.id, label: chamber.name }));
 ---
 
 <DashboardLayout title={`Compounders | ${SITE_BRAND}`}>

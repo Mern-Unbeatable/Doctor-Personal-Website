@@ -1,7 +1,6 @@
 /**
  * The doctor's chambers (places where patients are seen in person) and the online video service.
- * SAMPLE DATA kept in the front end until the backend exists. Every page that needs a chamber reads it from here,
- * so the names, addresses, fees and opening times are never written twice.
+ * The chambers themselves are kept by the backend (see ./backend.ts); this file has their shape and the online clinic's sample data.
  */
 
 /** When appointments can be booked. Times are 24-hour "HH:MM"; days are 0 (Sunday) to 6 (Saturday). */
@@ -44,23 +43,6 @@ const WEEKDAYS = [MONDAY, 2, 3, 4, FRIDAY];
 /** Every patient gets 10 minutes: the default length of an appointment, the same in every chamber and online. */
 export const SLOT_MINUTES = 10;
 
-export const CHAMBERS: readonly Chamber[] = [
-	{
-		id: 'popular-clinic',
-		name: 'Popular Clinic',
-		address: '120 Market Street, San Francisco, CA',
-		offlineFee: '৳800',
-		schedule: { days: WEEKDAYS, from: '11:00', to: '19:00', slotMinutes: SLOT_MINUTES },
-	},
-	{
-		id: 'city-care',
-		name: 'City Care Chamber',
-		address: '45 Mission Road, Oakland, CA',
-		offlineFee: '৳1000',
-		schedule: { days: [SUNDAY, SATURDAY], from: '10:00', to: '14:00', slotMinutes: SLOT_MINUTES },
-	},
-];
-
 /** One fee for every online video consultation. */
 export const ONLINE_CONSULTATION_FEE = '৳600';
 
@@ -72,4 +54,3 @@ export const ONLINE_SCHEDULE: WeeklySchedule = {
 	slotMinutes: SLOT_MINUTES,
 };
 
-export const getChamber = (id: string): Chamber | undefined => CHAMBERS.find((chamber) => chamber.id === id);

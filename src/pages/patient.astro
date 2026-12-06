@@ -6,7 +6,7 @@ import PortalLayout from '../layouts/PortalLayout.astro';
 import { signInPath } from '../lib/auth-ui/roles';
 import { alternatePath, getLocale, localePath, type Locale } from '../lib/i18n/locale';
 import { portalText } from '../lib/portal/text';
-import { getChambers } from '../lib/store/collections';
+import { getChambers } from '../lib/chambers/backend';
 
 export const prerender = false;
 
@@ -14,15 +14,15 @@ const locale = getLocale(Astro);
 const text = portalText(locale);
 const page = Astro.locals.pathname ?? '/patient';
 // Both languages go to the dashboard, so its language switch works in place, without loading the page again.
-const languagePage = (language: Locale) => ({
+const languagePage = async (language: Locale) => ({
 	text: portalText(language),
-	chambers: getChambers(language),
+	chambers: await getChambers(language),
 	bookHref: localePath('/book-appointment', language),
 	signInHref: signInPath('patient', language),
 	homeHref: localePath('/', language),
 	href: alternatePath(page, language),
 });
-const pages = { en: languagePage('en'), bn: languagePage('bn') };
+const pages = { en: await languagePage('en'), bn: await languagePage('bn') };
 ---
 
 <PortalLayout title={text['patient.title']}>

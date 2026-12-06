@@ -2,12 +2,18 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { CHAMBERS, ONLINE_CONSULTATION_FEE } from '../../lib/chambers/content';
+import { toChamber } from '../../lib/chambers/backend';
+import { ONLINE_CONSULTATION_FEE } from '../../lib/chambers/content';
+import { SAMPLE_CHAMBERS, stubBackendChambers } from '../../lib/chambers/test-support';
+
+/** The chambers come from the backend: the tests get these two. */
+const CHAMBERS = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
 import AboutChambers from './AboutChambers.astro';
 
 let container: Awaited<ReturnType<typeof AstroContainer.create>>;
 
 beforeAll(async () => {
+	stubBackendChambers();
 	container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 });
 

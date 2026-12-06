@@ -4,7 +4,8 @@ import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
-import { getChambers, getClinic, getFeePlans, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
+import { getChambers } from '../../lib/chambers/backend';
+import { getClinic, getFeePlans, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
 import { chosenPlan } from '../../lib/fees/selected';
 import { getLocale } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
@@ -61,7 +62,7 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 			email={getClinic().email}
 			booking={{
 				// The package chosen on the pricing section sets the fee shown for every place of that kind.
-				chambers: getChambers(locale).map((chamber) => (plan?.type === 'offline' ? { ...chamber, offlineFee: plan.fee } : chamber)),
+				chambers: (await getChambers(locale)).map((chamber) => (plan?.type === 'offline' ? { ...chamber, offlineFee: plan.fee } : chamber)),
 				onlineFee: plan?.type === 'online' ? plan.fee : getOnlineConsultation(locale).fee,
 				onlineSchedule: getOnlineConsultation(locale).schedule,
 				text: getUi(Astro).booking,

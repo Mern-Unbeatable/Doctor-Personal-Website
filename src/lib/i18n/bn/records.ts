@@ -8,7 +8,6 @@ import type { ClinicSettings } from '../../store/collections';
 import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
 import { VIDEOS_BN } from './videos';
-import { CHAMBERS_BN } from './chambers';
 import { blogLongBn } from './long-blog';
 import { caseStudiesLongBn } from './long-cases';
 import { expertiseLongBn } from './long-expertise';
@@ -274,7 +273,6 @@ export const RECORD_TRANSLATIONS = {
 	services: servicesBn,
 	expertise: expertiseBn,
 	fees: { ...feesBn, ...onlineFeesBn },
-	chambers: CHAMBERS_BN,
 	reviews: reviewsBn,
 	videos: videosBn,
 } as const;

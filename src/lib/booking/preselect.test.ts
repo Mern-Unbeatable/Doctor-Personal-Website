@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CHAMBERS } from '../chambers/content';
+import { CHAMBERS } from '../chambers/sample';
 import { edgeState } from '../ui/carousel';
 import { choiceFromParams, selectionFromChoice } from './preselect';
 

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -21,6 +21,8 @@ export const PATHS = {
 		me: '/api/auth/me',
 		backendSession: '/api/auth/backend-session',
 		compounders: '/api/admin/compounders',
+		/** A chamber's hospital charge: private, so it is kept on this website (the backend has no place for it). */
+		chamberCharge: (id: string) => `/api/admin/chamber-charges/${encodeURIComponent(id)}`,
 		upload: '/api/admin/upload',
 		chat: '/api/admin/chat',
 		/** The dashboard's lists: /api/admin/appointments, /api/admin/appointments/<id>, and so on. */
@@ -35,6 +37,10 @@ export const PATHS = {
 		/** The FAQ: GET (public), POST, PATCH and DELETE (signed in). */
 		faq: '/api/faq',
 		faqItem: (id: string) => `/api/faq/${encodeURIComponent(id)}`,
+		/** The chambers: GET (public), POST, PATCH, DELETE and PATCH .../move (signed in). The picture goes as a file in a PATCH. */
+		chambers: '/api/chambers',
+		chamber: (id: string) => `/api/chambers/${encodeURIComponent(id)}`,
+		chamberMove: (id: string) => `/api/chambers/${encodeURIComponent(id)}/move`,
 	},
 } as const;
 
@@ -44,7 +50,12 @@ export const queryKeys = {
 	compounders: () => ['admin', 'compounders'] as const,
 	profile: () => ['backend', 'profile'] as const,
 	faqs: (page: number) => ['backend', 'faq', 'list', page] as const,
+	chambers: () => ['backend', 'chambers', 'list'] as const,
+	chamber: (id: string) => ['backend', 'chambers', 'one', id] as const,
 } as const;
+
+/** Everything read for the chamber screens: refreshed after a save. */
+export const CHAMBER_KEY = ['backend', 'chambers'] as const;
 
 /** Everything read for the FAQ screens: refreshed after a save. */
 export const FAQ_KEY = ['backend', 'faq'] as const;
@@ -132,6 +143,43 @@ export async function swapFaqOrder(a: FaqRecord, b: FaqRecord): Promise<void> {
 	await updateFaq(a.id, { sortOrder: b.sortOrder });
 	await updateFaq(b.id, { sortOrder: a.sortOrder });
 }
+
+// ---- Chambers (the separate backend) --------------------------------------------------------------------------------
+
+export const listChambers = async (): Promise<ChamberList> => (await backend.get<ChamberList>(PATHS.backend.chambers, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getChamber = async (id: string): Promise<ChamberRecord> => (await backend.get<ChamberRecord>(PATHS.backend.chamber(id))).data;
+
+/** The picture is a file: it goes in its own request, field `image`, once the chamber exists. */
+async function sendPicture(id: string, picture: File): Promise<ChamberRecord> {
+	const body = new FormData();
+	body.append('image', picture);
+	return (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), body, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+export async function createChamber(body: ChamberBody, picture?: File | null): Promise<ChamberRecord> {
+	const created = (await backend.post<ChamberRecord>(PATHS.backend.chambers, body)).data;
+	return picture ? sendPicture(created.id, picture) : created;
+}
+
+export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null): Promise<ChamberRecord> {
+	let saved: ChamberRecord | undefined;
+	if (Object.keys(changes).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), changes)).data;
+	if (picture) saved = await sendPicture(id, picture);
+	return saved ?? (await getChamber(id));
+}
+
+export const deleteChamber = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.chamber(id));
+};
+
+/** One place up or down in the doctor's order. */
+export const moveChamber = async (id: string, direction: 'up' | 'down'): Promise<ChamberRecord> => (await backend.patch<ChamberRecord>(PATHS.backend.chamberMove(id), { direction })).data;
+
+/** The hospital charge of a chamber, kept on this website. Rejects with the field problems (status 422) when it is not valid. */
+export const saveChamberCharge = (id: string, charge: { chargeType: string; hospitalCharge: string }): Promise<unknown> => sendJson('put', PATHS.site.chamberCharge(id), charge);
+
+export const removeChamberCharge = (id: string): Promise<unknown> => sendJson('delete', PATHS.site.chamberCharge(id));
 
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 

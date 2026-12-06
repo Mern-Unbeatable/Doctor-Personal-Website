@@ -2,9 +2,8 @@ import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
-import type { Chamber } from '../chambers/content';
-import { ONLINE_PLACE_ID, serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
-import { CHARGE_TYPE_OPTIONS, CURRENCY_SIGN, NO_CHARGE, chargeFor, chargeNumber, chargeProblems, describeRule, hospitalNameOf, isChargeType, netOf, ruleOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
+import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
+import { NO_CHARGE, chargeFor, describeRule, netOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { PatientReview } from '../reviews/content';
@@ -13,7 +12,6 @@ import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/c
 import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type PaymentEntry, type Patient } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
-import { plainText } from '../rich-text/text';
 
 /** Everything the dashboard needs to list, edit, create and delete one kind of record. */
 
@@ -222,7 +220,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
 		],
 	},
-	chambers: { fields: [text('name', 'Chamber name'), text('address', 'Address')] },
 	expertise: {
 		fields: [
 			text('title', 'Title'),
@@ -466,7 +463,7 @@ const services: AdminConfig<ServicesPageCard> = {
 };
 
 // ---------------------------------------------------------------------------
-// Chambers (places for in-person visits) and their weekly hours
+// Weekly hours (the chambers are kept by the backend; the online clinic's hours are set in Settings)
 // ---------------------------------------------------------------------------
 
 const capitalize = (word: string) => word[0]!.toUpperCase() + word.slice(1);
@@ -484,62 +481,11 @@ function scheduleProblems(prefix: string, form: unknown): Record<string, string>
 	return Object.fromEntries(Object.entries(problems).map(([field, message]) => [`${prefix}.${field}`, message]));
 }
 
-const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
 /** The uploaded photo of a form, or undefined when none was chosen. */
-const photoOf = (value: unknown): Chamber['image'] => {
+const photoOf = (value: unknown): { src: string; alt: string; width: number; height: number } | undefined => {
 	const image = (typeof value === 'object' && value !== null ? value : {}) as Values;
 	const src = asString(image.src);
 	return src ? { src, alt: asString(image.alt), width: Number(image.width) || 0, height: Number(image.height) || 0 } : undefined;
-};
-
-/** The hospital charge fields of the chamber form, kept as the chamber stores them (no amount when there is no charge). */
-function chargeFromForm(v: Values): Pick<Chamber, 'chargeType' | 'hospitalCharge'> | Record<string, never> {
-	const type = asString(v.chargeType);
-	if (!isChargeType(type) || type === 'none') return {};
-	const value = chargeNumber(asString(v.hospitalCharge));
-	return Number.isFinite(value) ? { chargeType: type, hospitalCharge: String(value) } : {};
-}
-
-const chambers: AdminConfig<Chamber> = {
-	name: 'chambers',
-	label: 'Chambers',
-	singular: 'chamber',
-	description: 'Where patients are seen in person: address, fee and weekly hours. They fill the booking form and the fees on the home page.',
-	group: 'website',
-	icon: 'grid',
-	fields: () => [
-		text('name', 'Chamber name', { required: true }),
-		text('address', 'Address', { required: true }),
-		text('offlineFee', 'Offline consultation fee', { required: true, placeholder: '৳800', hint: 'In taka, for example ৳800. A dollar sign is changed to ৳.' }),
-		{ key: 'chargeType', label: 'Hospital charge', type: 'select', options: CHARGE_TYPE_OPTIONS.map(({ value, label }) => ({ value: value === 'none' ? '' : value, label })), hint: 'What the hospital takes from each payment a compounder records. It is taken off automatically and never shown on the website.' },
-		text('hospitalCharge', 'Hospital charge amount', { placeholder: '200', hint: 'Fixed amount: the money for each patient, for example 200. Percentage: a number from 0 to 100, for example 20. Not used when there is no charge.' }),
-		{ key: 'schedule', label: 'Weekly hours', type: 'group', fields: SCHEDULE_FIELDS },
-		{ ...imageField('image', 'Photo of the chamber', false), hint: 'Optional. Shown on the chamber card on the About and booking pages.' },
-	],
-	toForm: (c) => ({ name: c.name, address: c.address, offlineFee: c.offlineFee, chargeType: c.chargeType && c.chargeType !== 'none' ? c.chargeType : '', hospitalCharge: c.hospitalCharge ?? '', schedule: scheduleToForm(c.schedule), image: c.image ?? { src: '', alt: '', width: 0, height: 0 } }),
-	fromForm: (v, existing, all) => {
-		const name = asString(v.name);
-		return {
-			id: existing?.id ?? uniqueSlug(slugify(name), all.map((c) => c.id)),
-			name,
-			address: asString(v.address),
-			offlineFee: takaPrice(asString(v.offlineFee)),
-			schedule: scheduleFromForm((v.schedule ?? {}) as Values),
-			...(photoOf(v.image) ? { image: photoOf(v.image) } : {}),
-			...chargeFromForm(v),
-		};
-	},
-	validate: (v) => ({ ...scheduleProblems('schedule', v.schedule), ...chargeProblems(v.chargeType, v.hospitalCharge) }),
-	reorder: { groupOf: () => 'all' },
-	columns: [
-		{ label: 'Chamber', kind: 'strong', value: (c) => c.name },
-		{ label: 'Address', value: (c) => c.address },
-		{ label: 'Hospital charge', value: (c) => describeRule(ruleOf(c), CURRENCY_SIGN) },
-		{ label: 'Fee', value: (c) => c.offlineFee },
-		{ label: 'Open on', value: (c) => c.schedule.days.map((day) => SHORT_DAYS[day]).join(', ') },
-	],
-	searchText: (c) => `${c.name} ${c.address}`,
 };
 
 // ---------------------------------------------------------------------------
@@ -1289,7 +1235,6 @@ export const ADMIN_CONFIGS = [
 	services,
 	expertise,
 	fees,
-	chambers,
 	reviews,
 	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
@@ -1302,7 +1247,6 @@ export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	const blank = emptyValue(config.fields(ctx));
 	if (config.name === 'appointments') return { ...blank, status: 'pending' };
 	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, cta: { label: 'Book Appointment', href: '/book-appointment' } };
-	if (config.name === 'chambers') return { ...blank, schedule: scheduleToForm({ days: [1, 2, 3, 4, 5], from: '10:00', to: '17:00', slotMinutes: 30 }) };
 	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
 	if (config.name === 'income') return { ...blank, consultations: 1, income: 0, source: ctx.sources?.[0]?.id ?? '' };

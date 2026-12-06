@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { CHAMBERS } from '../src/lib/chambers/content';
+import { CHAMBERS } from '../src/lib/chambers/sample';
 
 /**
  * The booking form on /book-appointment: consultation type, chamber, location, date, time slot and fee.
