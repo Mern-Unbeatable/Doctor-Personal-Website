@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { backendEnabled } from '../../../lib/auth/backend-server';
 import { loadLoginSettings } from '../../../lib/auth/login-settings';
 import { resolvePhoneLogin } from '../../../lib/auth/phone-login';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
@@ -24,6 +25,8 @@ const REFUSALS = {
  */
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	if (!isDashboardRequest(request)) return jsonError(400, 'Bad request.');
+	// With a backend, it checks every phone sign-in (see backend-login): the demonstration numbers must not open a second door.
+	if (backendEnabled()) return jsonError(404, 'Not found.');
 	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { phone?: unknown; code?: unknown } | undefined;
 	const phone = typeof body?.phone === 'string' ? body.phone : '';
 	const code = typeof body?.code === 'string' ? body.code : '';
