@@ -100,11 +100,10 @@ export interface FaqList {
 	showingTo: number;
 }
 
-/** What is sent to add a question. */
+/** What is sent to add a question. (`onHomePage` cannot be sent: the backend sets it and refuses it in a body.) */
 export interface FaqBody {
 	question: Bilingual;
 	answer: Bilingual;
-	onHomePage?: boolean;
 	sortOrder?: number;
 }
 

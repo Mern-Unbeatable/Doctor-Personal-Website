@@ -131,6 +131,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 	if (url.pathname === '/api/faq' && method === 'POST') {
 		if (refuseWrite(request, response)) return;
 		const body = await readBody(request);
+		if (body.onHomePage !== undefined) return send(response, 400, { message: 'onHomePage is not valid.' });
 		if (!bilingual(body.question)) return send(response, 400, { message: 'question is required in both languages.' });
 		if (!bilingual(body.answer)) return send(response, 400, { message: 'answer is required in both languages.' });
 		counter += 1;
@@ -140,7 +141,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			question: body.question,
 			answer: body.answer,
 			sortOrder: items.length ? Math.max(...items.map((item) => item.sortOrder)) + 1 : 0,
-			onHomePage: typeof body.onHomePage === 'boolean' ? body.onHomePage : true,
+			onHomePage: true,
 			createdAt: NOW,
 			updatedAt: NOW,
 		};
@@ -160,12 +161,13 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 				return send(response, 200, { message: 'FAQ deleted.' });
 			}
 			const body = await readBody(request);
+			// like the real backend: the home page flag cannot be written
+			if (body.onHomePage !== undefined) return send(response, 400, { message: 'onHomePage is not valid.' });
 			if (body.question !== undefined && !bilingual(body.question)) return send(response, 400, { message: 'question is not valid.' });
 			if (body.answer !== undefined && !bilingual(body.answer)) return send(response, 400, { message: 'answer is not valid.' });
 			if (body.question) found.question = body.question as Bilingual;
 			if (body.answer) found.answer = body.answer as Bilingual;
 			if (typeof body.sortOrder === 'number') found.sortOrder = body.sortOrder;
-			if (typeof body.onHomePage === 'boolean') found.onHomePage = body.onHomePage;
 			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}

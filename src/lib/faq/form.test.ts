@@ -15,23 +15,24 @@ const record = (id: string, sortOrder: number, extra: Partial<FaqRecord> = {}): 
 });
 
 describe('the FAQ form', () => {
-	test('a new question starts empty and on the home page', () => {
-		expect(emptyFaqForm()).toEqual({ questionEn: '', questionBn: '', answerEn: '', answerBn: '', onHomePage: true });
+	test('a new question starts empty', () => {
+		expect(emptyFaqForm()).toEqual({ questionEn: '', questionBn: '', answerEn: '', answerBn: '' });
 	});
 
 	test('all four texts are needed, and each missing one says which', () => {
 		expect(Object.keys(validateFaqForm(emptyFaqForm())).sort()).toEqual(['answerBn', 'answerEn', 'questionBn', 'questionEn']);
 		expect(validateFaqForm({ ...emptyFaqForm(), questionEn: 'a', questionBn: 'b', answerEn: 'c', answerBn: '  ' })).toEqual({ answerBn: 'Please write the answer in Bangla.' });
-		expect(validateFaqForm({ questionEn: 'a', questionBn: 'b', answerEn: 'c', answerBn: 'd', onHomePage: false })).toEqual({});
+		expect(validateFaqForm({ questionEn: 'a', questionBn: 'b', answerEn: 'c', answerBn: 'd' })).toEqual({});
 	});
 
 	test('the body sent to add a question is the backend shape, with the texts trimmed', () => {
-		const body = bodyFromForm({ questionEn: ' How? ', questionBn: ' কীভাবে? ', answerEn: ' Like this. ', answerBn: ' এভাবে। ', onHomePage: false });
-		expect(body).toEqual({ question: { en: 'How?', bn: 'কীভাবে?' }, answer: { en: 'Like this.', bn: 'এভাবে।' }, onHomePage: false });
+		const body = bodyFromForm({ questionEn: ' How? ', questionBn: ' কীভাবে? ', answerEn: ' Like this. ', answerBn: ' এভাবে। ' });
+		// no onHomePage: the backend refuses it in a body and decides that itself
+		expect(body).toEqual({ question: { en: 'How?', bn: 'কীভাবে?' }, answer: { en: 'Like this.', bn: 'এভাবে।' } });
 	});
 
 	test('editing starts from the saved question', () => {
-		expect(formFromFaq(record('a', 0, { onHomePage: false }))).toEqual({ questionEn: 'Question a?', questionBn: 'প্রশ্ন a?', answerEn: 'Answer a.', answerBn: 'উত্তর a।', onHomePage: false });
+		expect(formFromFaq(record('a', 0))).toEqual({ questionEn: 'Question a?', questionBn: 'প্রশ্ন a?', answerEn: 'Answer a.', answerBn: 'উত্তর a।' });
 	});
 
 	test('only what changed is sent, and nothing when nothing changed', () => {
@@ -39,7 +40,6 @@ describe('the FAQ form', () => {
 		const form = formFromFaq(saved);
 		expect(changesFromForm(saved, form)).toEqual({});
 		expect(changesFromForm(saved, { ...form, answerBn: 'নতুন উত্তর।' })).toEqual({ answer: { en: 'Answer a.', bn: 'নতুন উত্তর।' } });
-		expect(changesFromForm(saved, { ...form, onHomePage: false })).toEqual({ onHomePage: false });
 		expect(changesFromForm(saved, { ...form, questionEn: ' Question a?  ' })).toEqual({});
 	});
 });

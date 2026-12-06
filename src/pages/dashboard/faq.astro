@@ -9,6 +9,6 @@ export const prerender = false;
 ---
 
 <DashboardLayout title={`FAQ | ${SITE_BRAND}`}>
-	<PageHeader title="FAQ" description="The questions and answers on the website, in English and Bangla. The ones marked for the home page also appear on the home page." />
+	<PageHeader title="FAQ" description="The questions and answers on the website, in English and Bangla. A new question goes to the end of the list; the arrows change the order." />
 	<FaqManager client:only="svelte" backendUrl={browserBackendUrl()} />
 </DashboardLayout>

@@ -46,10 +46,10 @@ describe('the FAQ calls (axios, to the backend)', () => {
 
 	test('adding sends both languages and the signed-in token', async () => {
 		answer = () => ({ status: 201, data: faq('new', 1) });
-		await createFaq({ question: { en: 'Q?', bn: 'প্র?' }, answer: { en: 'A.', bn: 'উ।' }, onHomePage: true });
+		await createFaq({ question: { en: 'Q?', bn: 'প্র?' }, answer: { en: 'A.', bn: 'উ।' } });
 		expect(seen[0]!.method).toBe('post');
 		expect(seen[0]!.url).toBe('/api/faq');
-		expect(JSON.parse(seen[0]!.data)).toEqual({ question: { en: 'Q?', bn: 'প্র?' }, answer: { en: 'A.', bn: 'উ।' }, onHomePage: true });
+		expect(JSON.parse(seen[0]!.data)).toEqual({ question: { en: 'Q?', bn: 'প্র?' }, answer: { en: 'A.', bn: 'উ।' } });
 		expect(seen[0]!.headers.get('Authorization')).toBe('Bearer tok');
 	});
 

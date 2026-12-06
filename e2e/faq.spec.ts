@@ -100,6 +100,7 @@ test.describe('the FAQ in the dashboard', () => {
 		const added = (await stored(request)).at(-1)!;
 		expect(added.question).toEqual({ en: 'Is parking available?', bn: 'গাড়ি রাখার জায়গা আছে কি?' });
 		expect(added.answer).toEqual({ en: 'Yes, behind the clinic.', bn: 'হ্যাঁ, ক্লিনিকের পেছনে।' });
+		// the backend decides about the home page: a new question is on it, and the body never carries the flag
 		expect(added.onHomePage).toBe(true);
 		await page.goto('/faq');
 		await expect(page.getByText('Is parking available?')).toBeVisible();
@@ -107,20 +108,18 @@ test.describe('the FAQ in the dashboard', () => {
 		await expect(page.getByText('গাড়ি রাখার জায়গা আছে কি?')).toBeVisible();
 	});
 
-	test('editing sends only what changed, and "Show on the home page" moves it on and off the home page', async ({ page, request }) => {
+	test('editing sends only what changed', async ({ page, request }) => {
 		await openDashboard(page);
 		await rows(page).nth(2).locator('[data-faq-edit]').click();
 		await expect(page.locator('[data-faq-question-en]')).toHaveValue('Are online consultations available?');
+		await expect(page.locator('[data-faq-home]')).toHaveCount(0);
 		await page.locator('[data-faq-answer-en]').fill('Yes, by video, every weekday.');
-		await page.locator('[data-faq-home]').check();
 		await page.locator('[data-faq-save]').click();
 		await expect(page.locator('[data-toast]')).toContainText('Question saved');
 		const changed = (await stored(request)).find((item) => item.id === 'faq-3')!;
 		expect(changed.answer).toEqual({ en: 'Yes, by video, every weekday.', bn: 'হ্যাঁ, ভিডিওতে।' });
 		expect(changed.question.en).toBe('Are online consultations available?');
-		expect(changed.onHomePage).toBe(true);
-		await page.goto('/');
-		await expect(page.locator('#faq [data-faq-item]')).toHaveCount(3);
+		expect(changed.onHomePage).toBe(false);
 	});
 
 	test('saving without a change closes the form and sends nothing', async ({ page, request }) => {

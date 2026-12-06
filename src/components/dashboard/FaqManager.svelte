@@ -26,8 +26,6 @@
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-3.5 py-2 font-body text-sm font-medium text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-60';
 	const ICON_BUTTON = 'grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35';
-	const SWITCH =
-		'relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-card-border transition-colors before:absolute before:left-0.5 before:top-0.5 before:size-5 before:rounded-full before:bg-surface before:shadow before:transition-transform checked:bg-brand checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand';
 
 	const client = () => getQueryClient();
 	let page = $state(1);
@@ -161,10 +159,6 @@
 					{#if errors.answerBn}<span data-faq-error="answerBn" role="alert" class="text-sm font-medium text-ink">{errors.answerBn}</span>{/if}
 				</label>
 			</div>
-			<label class="inline-flex w-fit cursor-pointer items-center gap-3 font-body text-sm font-medium text-ink">
-				<input type="checkbox" role="switch" data-faq-home bind:checked={editing.form.onHomePage} class={SWITCH} />
-				Show on the home page
-			</label>
 			<div class="flex flex-wrap gap-2">
 				<button type="submit" data-faq-save disabled={busy} class={PRIMARY}>{busy ? 'Saving...' : editing.id ? 'Save changes' : 'Add question'}</button>
 				<button type="button" data-faq-cancel onclick={() => (editing = null)} disabled={busy} class={BUTTON}>Cancel</button>

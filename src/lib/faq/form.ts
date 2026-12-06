@@ -6,19 +6,17 @@ export interface FaqForm {
 	questionBn: string;
 	answerEn: string;
 	answerBn: string;
-	onHomePage: boolean;
 }
 
 export type FaqFormErrors = Partial<Record<'questionEn' | 'questionBn' | 'answerEn' | 'answerBn', string>>;
 
-export const emptyFaqForm = (): FaqForm => ({ questionEn: '', questionBn: '', answerEn: '', answerBn: '', onHomePage: true });
+export const emptyFaqForm = (): FaqForm => ({ questionEn: '', questionBn: '', answerEn: '', answerBn: '' });
 
 export const formFromFaq = (record: FaqRecord): FaqForm => ({
 	questionEn: record.question.en ?? '',
 	questionBn: record.question.bn ?? '',
 	answerEn: record.answer.en ?? '',
 	answerBn: record.answer.bn ?? '',
-	onHomePage: record.onHomePage,
 });
 
 /** Every one of the four texts is needed: the website shows the question in the visitor's language. */
@@ -33,10 +31,13 @@ export function validateFaqForm(form: FaqForm): FaqFormErrors {
 
 const trimmed = (form: FaqForm): FaqForm => ({ ...form, questionEn: form.questionEn.trim(), questionBn: form.questionBn.trim(), answerEn: form.answerEn.trim(), answerBn: form.answerBn.trim() });
 
-/** What is sent to add a question. */
+/**
+ * What is sent to add a question. The backend decides by itself whether a question is on the home page (it refuses
+ * `onHomePage` in a body: "onHomePage is not valid"), and where it goes in the order (the end).
+ */
 export function bodyFromForm(form: FaqForm): FaqBody {
 	const clean = trimmed(form);
-	return { question: { en: clean.questionEn, bn: clean.questionBn }, answer: { en: clean.answerEn, bn: clean.answerBn }, onHomePage: clean.onHomePage };
+	return { question: { en: clean.questionEn, bn: clean.questionBn }, answer: { en: clean.answerEn, bn: clean.answerBn } };
 }
 
 /** What is sent to change a question: only what differs from the saved one (nothing at all when nothing changed). */
@@ -45,7 +46,6 @@ export function changesFromForm(record: FaqRecord, form: FaqForm): FaqChanges {
 	const changes: FaqChanges = {};
 	if (clean.questionEn !== record.question.en || clean.questionBn !== record.question.bn) changes.question = { en: clean.questionEn, bn: clean.questionBn };
 	if (clean.answerEn !== record.answer.en || clean.answerBn !== record.answer.bn) changes.answer = { en: clean.answerEn, bn: clean.answerBn };
-	if (clean.onHomePage !== record.onHomePage) changes.onHomePage = clean.onHomePage;
 	return changes;
 }
 
