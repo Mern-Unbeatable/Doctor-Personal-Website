@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import {
-	getBlogPosts,
 	getCaseStudies,
 	getExpertise,
 	getVideos,
@@ -26,7 +25,6 @@ import { SERVICES_PAGE_CARDS } from '../services-page/sample';
 const ctx = { services: SERVICES_PAGE_CARDS.map((card) => card.title) };
 
 const seeds: Record<string, readonly { id: string }[]> = {
-	blog: getBlogPosts(),
 	'case-studies': getCaseStudies(),
 	expertise: getExpertise(),
 	videos: getVideos(),
@@ -48,8 +46,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'expertise', 'videos']);
-		expect(getAdminConfig('blog')?.singular).toBe('blog post');
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'case-studies', 'expertise', 'videos']);
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
 
@@ -79,43 +76,12 @@ describe('every existing website item passes through its own edit form without l
 });
 
 describe('creating records', () => {
-	test('a new blog post gets a slug, href, title and meta from the form', () => {
-		const config = getAdminConfig('blog') as AdminConfig;
-		const form = {
-			...blankForm(config, ctx),
-			titleLead: 'Sleep Matters:',
-			titleRest: 'A Doctor\'s Guide',
-			date: 'March 1, 2026',
-			image: { src: '/assets/dr.webp', alt: 'x', width: 10, height: 10 },
-			intro: 'Good sleep protects your heart.',
-			sections: [{ heading: 'Why', body: 'Because.' }],
-		};
-		const { value, errors } = cleanValue(config.fields(ctx), form);
-		expect(errors).toEqual({});
-		const post = config.fromForm(value, undefined, seeds.blog!) as unknown as { slug: string; href: string; title: string; meta: string; id: string };
-		expect(post.slug).toBe('sleep-matters-a-doctor-s-guide');
-		expect(post.href).toBe('/blog/sleep-matters-a-doctor-s-guide');
-		expect(post.title).toBe("Sleep Matters: A Doctor's Guide");
-		expect(post.meta).toBe('March 1, 2026');
-		expect(post.id).toBe(post.slug);
-	});
-
 	test('a duplicate title gets a numbered slug instead of overwriting', () => {
 		const config = getAdminConfig('videos') as AdminConfig;
 		const existing = seeds.videos![0] as unknown as { title: string };
 		const { value } = cleanValue(config.fields(ctx), { title: existing.title, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
 		const created = config.fromForm(value, undefined, seeds.videos!);
 		expect(seeds.videos!.map((v) => v.id)).not.toContain(created.id);
-	});
-
-	test('editing keeps the slug so public links never break', () => {
-		const config = getAdminConfig('blog') as AdminConfig;
-		const post = seeds.blog![0] as unknown as { id: string; slug: string; titleLead: string };
-		const form = { ...config.toForm(post), titleLead: 'A Completely New Headline' };
-		const { value } = cleanValue(config.fields(ctx), form);
-		const updated = config.fromForm(value, post, seeds.blog!) as unknown as { slug: string; href: string };
-		expect(updated.slug).toBe(post.slug);
-		expect(updated.href).toBe(`/blog/${post.slug}`);
 	});
 
 });

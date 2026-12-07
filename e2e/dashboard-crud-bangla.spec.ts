@@ -43,24 +43,6 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 	});
 
-	test('a new blog post has one Bangla section per English section, without add or remove', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/new');
-		const add = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]');
-		await add.click();
-		await add.click();
-		await page.locator('[data-language-tab="bn"]').click();
-		const sections = page.locator('[data-bn-panel] [data-field][data-key="sections"] [data-item]');
-		await expect(sections).toHaveCount(2);
-		// On a new record the Bangla list has its own Add and Remove buttons: the two tabs keep their rows together.
-		await expect(page.locator('[data-bn-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]')).toHaveCount(1);
-		await expect(sections.first().locator('[data-remove]').first()).toBeVisible();
-		// A missing picture or date is on the English side: the form switches back to it.
-		await page.click('[data-save]');
-		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
-		await expect(page.locator('[data-en-panel]')).toBeVisible();
-	});
-
 	test('on a new record a section can be added, removed and moved from either tab, and the other tab follows', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/case-studies/new');
@@ -141,26 +123,6 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-bn-panel] [data-field][data-type="image"]')).toHaveCount(0);
 	});
 
-	test('a new blog post has the picture only in the English tab, and the Bangla fields follow the English order', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/new');
-		// The fields a person can see, top level, in the order they are on the page (the Bangla date is called "meta").
-		const order = (panel: string) =>
-			page.locator(`${panel} [data-field]`).evaluateAll((els) =>
-				els
-					.filter((el) => !el.parentElement?.closest('[data-field]') && (el as HTMLElement).offsetParent !== null)
-					.map((el) => ((el as HTMLElement).dataset.key === 'meta' ? 'date' : (el as HTMLElement).dataset.key ?? '')),
-			);
-		const english = await order('[data-en-panel]');
-		expect(english).toContain('image');
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page.locator('[data-bn-panel]')).toBeVisible();
-		const bangla = await order('[data-bn-panel]');
-		expect(bangla).not.toContain('image');
-		// The same order as English, leaving out what is not repeated (the picture).
-		expect(bangla).toEqual(english.filter((key) => bangla.includes(key)));
-	});
-
 	test('a video written only in Bangla (the link in the English tab) is added, and its Bangla title shows on the Bangla Blog page', async ({ page }) => {
 		const title = `ভিডিও ${MARK}`;
 		await signIn(page);
@@ -178,32 +140,6 @@ test.describe('Bangla tab', () => {
 		await row.locator('[data-delete]').click();
 		await page.locator('[data-confirm-dialog] [data-confirm-yes]').click();
 		await expect(page.locator('[data-record-row]', { hasText: title })).toHaveCount(0);
-	});
-
-	test('a blog post is translated row by row: the rows follow the English ones and cannot be added or removed', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/diabetes-prevention');
-		const englishRows = await page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').count();
-		expect(englishRows).toBeGreaterThan(0);
-
-		await page.goto('/dashboard/blog/diabetes-prevention?lang=bn');
-		const rows = page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]');
-		await expect(rows).toHaveCount(englishRows);
-		await expect(page.locator('[data-field][data-key="sections"] [data-add]')).toHaveCount(0);
-		await expect(page.locator('[data-field][data-key="sections"] [data-remove]')).toHaveCount(0);
-		await expect(page.locator('[data-field][data-key="sections"] [data-move]')).toHaveCount(0);
-
-		await rows.first().locator('[data-field][data-key="heading"] [data-input]').first().fill('ডায়াবেটিস কী?');
-		await fillRich(rows.first().locator('[data-field][data-key="body"]'), 'ডায়াবেটিস এমন এক অবস্থা, যাতে শরীর ইনসুলিন ঠিকমতো তৈরি বা ব্যবহার করতে পারে না।');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-
-		// The full Bangla headline is built from its two parts, and the page no longer says the text is English.
-		await page.goto('/bn/blog/understanding-diabetes-early-signs-and-prevention');
-		await expect(page.getByText('ডায়াবেটিস কী?')).toBeVisible();
-		await expect(page.locator('[data-untranslated-notice]')).toHaveCount(0);
-		await page.goto('/blog/understanding-diabetes-early-signs-and-prevention');
-		await expect(page.getByText('What Is Diabetes?')).toBeVisible();
 	});
 
 });

@@ -46,22 +46,6 @@ describe('create, update and delete a record', () => {
 		expect(saved[0]?.id).toBe('parking-at-the-clinic');
 	});
 
-	test('new blog posts are added at the top', async () => {
-		const result = await createRecord('blog', {
-			titleLead: 'Winter Health:',
-			titleRest: 'Staying Well',
-			date: 'December 1, 2026',
-			image: { src: '/assets/article-diabetes.webp', alt: 'x', width: 100, height: 100 },
-			intro: 'Tips for the cold months.',
-			sections: [{ heading: 'Layers', body: 'Dress warmly.' }],
-			splitSections: [],
-			listSections: [],
-		});
-		expect(result.status).toBe(201);
-		const posts = await listRecords('blog');
-		expect(posts[0]?.slug).toBe('winter-health-staying-well');
-	});
-
 	test('invalid input is rejected with errors and nothing is written', async () => {
 		const result = await createRecord('videos', { title: '', url: '' });
 		expect(result.status).toBe(422);
@@ -123,7 +107,7 @@ describe('on a read-only host', () => {
 		expect(await listRecords('appointments')).toEqual([]);
 		expect(await listRecords('patients')).toEqual([]);
 		// website content is still listed, from what was built into the site
-		expect((await listRecords('blog')).length).toBeGreaterThan(0);
+		expect((await listRecords('videos')).length).toBeGreaterThan(0);
 	});
 });
 
@@ -200,13 +184,6 @@ describe('Bangla versions', () => {
 		const result = await updateRecord('videos', first!.id, { title: '' }, 'bn');
 		expect(result.status).toBe(200);
 		expect(((await listRecords('videos')).find((i) => i.id === first!.id)!.bn as { title: string }).title).toBe('');
-	});
-
-	test('a blog post gets its full Bangla headline from the two parts', async () => {
-		const [post] = await listRecords('blog');
-		await updateRecord('blog', post!.id, { titleLead: 'শিরোনাম:', titleRest: 'বাকি অংশ', intro: 'ভূমিকা' }, 'bn');
-		const saved = (await listRecords('blog')).find((i) => i.id === post!.id)!;
-		expect((saved.bn as { title: string }).title).toBe('শিরোনাম: বাকি অংশ');
 	});
 
 	test('private records have no Bangla version', async () => {

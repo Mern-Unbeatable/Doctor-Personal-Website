@@ -33,36 +33,6 @@ async function labelsIn(scope: Locator): Promise<(string | null)[]> {
 const toolbarLabels = (page: Page, key: string) => labelsIn(field(page, key));
 
 test.describe('which editor each form gets', () => {
-	test('the blog has the full editor, with no way to change fonts, colours or sizes', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/new');
-		expect(await toolbarLabels(page, 'intro')).toEqual([
-			'Bold', 'Italic', 'Underline', 'Strikethrough', 'Quote', 'Bulleted list', 'Numbered list',
-			'Align left', 'Align center', 'Align right', 'Align justify', 'Link', 'Picture', 'Preview',
-		]);
-		await expect(field(page, 'intro').locator('select[aria-label="Paragraph or heading"] option')).toHaveText(['Paragraph', 'Heading', 'Subheading']);
-		// Headings and preview: the preview shows the words the way the site will.
-		const box = richBox(field(page, 'intro'));
-		await box.click();
-		await page.keyboard.insertText('Warning signs');
-		await field(page, 'intro').locator('select[aria-label="Paragraph or heading"]').selectOption('h2');
-		await expect(box.locator('h2')).toHaveText('Warning signs');
-		await field(page, 'intro').getByRole('button', { name: 'Preview' }).click();
-		await expect(field(page, 'intro').locator('[data-rich-preview] h2')).toHaveText('Warning signs');
-		await expect(box).toBeHidden();
-		await expect(field(page, 'intro').getByRole('button', { name: 'Bold' })).toBeDisabled();
-		// The picture is uploaded, never pasted as an address, and there is no description box.
-		await field(page, 'intro').getByRole('button', { name: 'Preview' }).click();
-		await field(page, 'intro').getByRole('button', { name: 'Picture' }).click();
-		await expect(field(page, 'intro').getByText('Upload picture')).toBeVisible();
-		await expect(field(page, 'intro').getByRole('textbox')).toHaveCount(1); // only the editor itself
-		// The blog's image + list sections keep their plain inputs.
-		await page.locator('[data-en-panel] [data-field][data-key="splitSections"] > [data-repeater] > [data-add]').click();
-		const split = page.locator('[data-en-panel] [data-field][data-key="splitSections"] [data-item]').first();
-		await expect(split.locator('[data-field][data-key="lead"] input[data-input]')).toBeVisible();
-		await expect(split.locator('.rich-editor')).toHaveCount(0);
-	});
-
 	test('long fields of fixed sections get the small editor; short fields stay plain inputs', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/case-studies/diabetes-management');
@@ -128,7 +98,7 @@ test.describe('one editor for two paragraphs that the page shows apart', () => {
 test.describe('no picture description boxes', () => {
 	test('no form shows a box for the picture description, and the saved one is kept', async ({ page }) => {
 		await signIn(page);
-		for (const url of ['/dashboard/blog/diabetes-prevention', '/dashboard/blog/diabetes-prevention?lang=bn', '/dashboard/videos/new']) {
+		for (const url of ['/dashboard/case-studies/diabetes-management', '/dashboard/case-studies/diabetes-management?lang=bn', '/dashboard/videos/new']) {
 			await page.goto(url);
 			await expect(page.getByText(/description/i).filter({ visible: true }), url).toHaveCount(0);
 			await expect(page.locator('input[data-image-alt]:not([type="hidden"])'), url).toHaveCount(0);

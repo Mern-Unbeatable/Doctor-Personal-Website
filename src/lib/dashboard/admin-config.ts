@@ -1,4 +1,3 @@
-import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
@@ -178,18 +177,6 @@ const rows = (key: string, label: string, itemLabel: string, fields: Field[], la
 const SAME_LINES = 'To add or remove an item, use the English tab.';
 
 const BANGLA_FORMS: Record<string, BanglaForm> = {
-	blog: {
-		fields: [
-			twoLines('titleLead', 'titleRest', 'Title', TITLE_HINT),
-			text('meta', 'Date', { hint: 'Example: ২৭ জানুয়ারি, ২০২৫' }),
-			full('intro', 'Introduction'),
-			altGroup(),
-			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), full('body', 'Text')]),
-			rows('splitSections', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
-			rows('listSections', 'List sections', 'List section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence')]),
-		],
-		normalize: (value) => ({ ...value, title: [value.titleLead, value.titleRest].filter((part) => typeof part === 'string' && part !== '').join(' ') }),
-	},
 	'case-studies': {
 		fields: [
 			text('title', 'Title'),
@@ -215,95 +202,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 function ensureSlug(title: string, existing: { slug: string } | undefined, all: readonly { slug: string; id: string }[]): string {
 	return existing?.slug ?? uniqueSlug(slugify(title), slugsOf(all));
 }
-
-// ---------------------------------------------------------------------------
-// Blog
-// ---------------------------------------------------------------------------
-
-const blog: AdminConfig<BlogPost> = {
-	name: 'blog',
-	label: 'Blog',
-	singular: 'blog post',
-	description: 'Articles shown on the Blog page. New posts appear first.',
-	group: 'website',
-	icon: 'file',
-	newestFirst: true,
-	fields: () => [
-		twoLines('titleLead', 'titleRest', 'Title', TITLE_HINT, { required: true }),
-		text('date', 'Date', { required: true, placeholder: 'February 10, 2025' }),
-		imageField(),
-		full('intro', 'Introduction', { required: true, rows: 4 }),
-		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: BLOG_SECTION_FIELDS },
-		{
-			key: 'splitSections',
-			label: 'Image + list sections',
-			type: 'repeater',
-			itemLabel: 'Image section',
-			fields: [{ key: 'afterSectionIndex', label: 'Show after text section number (1 = first)', type: 'number', min: 1, max: 20 }, ...SPLIT_FIELDS],
-		},
-		{
-			key: 'listSections',
-			label: 'List sections',
-			type: 'repeater',
-			itemLabel: 'List section',
-			fields: [
-				{ key: 'afterSectionIndex', label: 'Show after text section number (1 = first)', type: 'number', min: 1, max: 20 },
-				text('heading', 'Heading', { required: true }),
-				text('lead', 'Lead-in sentence'),
-				lines('items', 'List items'),
-				text('closing', 'Closing sentence'),
-			],
-		},
-	],
-	toForm: (post) => {
-		const [date = ''] = post.meta.split(' | ');
-		return {
-			titleLead: post.titleLead,
-			titleRest: post.titleRest,
-			date,
-			image: post.image,
-			intro: post.intro,
-			sections: post.sections,
-			splitSections: (post.splitSections ?? []).map((s) => ({ ...s, afterSectionIndex: s.afterSectionIndex + 1, imageSide: s.imageSide ?? 'right' })),
-			listSections: (post.listSections ?? []).map((s) => ({ ...s, afterSectionIndex: s.afterSectionIndex + 1 })),
-		};
-	},
-	fromForm: (v, existing, all) => {
-		const titleLead = asString(v.titleLead);
-		const titleRest = asString(v.titleRest);
-		const base = [titleLead, titleRest].filter(Boolean).join(' ');
-		// The Figma posts end their detail-page headline with a full stop; keep it when editing.
-		const title = existing?.title.endsWith('.') && !base.endsWith('.') ? `${base}.` : base;
-		const slug = ensureSlug(base, existing, all);
-		return {
-			id: existing?.id ?? slug,
-			slug,
-			titleLead,
-			titleRest,
-			title,
-			href: `/blog/${slug}`,
-			meta: asString(v.date),
-			image: v.image as BlogPost['image'],
-			intro: asString(v.intro),
-			sections: asArray(v.sections),
-			splitSections: asArray<Record<string, unknown>>(v.splitSections).map((s) => ({
-				...(s as object),
-				afterSectionIndex: Math.max(0, Number(s.afterSectionIndex) - 1),
-			})) as unknown as BlogPost['splitSections'],
-			listSections: asArray<Record<string, unknown>>(v.listSections).map((s) => ({
-				...(s as object),
-				afterSectionIndex: Math.max(0, Number(s.afterSectionIndex) - 1),
-			})) as unknown as BlogPost['listSections'],
-		};
-	},
-	columns: [
-		{ label: 'Title', kind: 'strong', value: (p) => p.title },
-		{ label: 'Date', value: (p) => p.meta.split(' | ')[0] ?? '' },
-		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
-	],
-	searchText: (p) => `${p.title} ${p.intro}`,
-	publicPath: (p) => p.href,
-};
 
 // ---------------------------------------------------------------------------
 // Case studies
@@ -861,7 +759,6 @@ export const ADMIN_CONFIGS = [
 	patients,
 	income,
 	payments,
-	blog,
 	caseStudies,
 	expertise,
 	videos,

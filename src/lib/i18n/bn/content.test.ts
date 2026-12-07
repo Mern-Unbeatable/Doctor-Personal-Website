@@ -113,7 +113,6 @@ describe('Bangla for the static pages', () => {
 
 describe('Bangla for the items that ship with the site', () => {
 	const COLLECTION_OF: Record<string, keyof typeof RECORD_TRANSLATIONS> = {
-		blog: 'blog',
 		'case-studies': 'case-studies',
 		expertise: 'expertise',
 		videos: 'videos',

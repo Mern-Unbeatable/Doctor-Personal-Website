@@ -93,7 +93,7 @@ test.describe('every dropdown is the same', () => {
 	test('the doctor dashboard: forms, filters and the compounder phone code', async ({ page }) => {
 		await phoneSignIn(page, '01680092066');
 		await expect(page).toHaveURL(/\/dashboard$/);
-		for (const path of ['/dashboard/patients', '/dashboard/finance', '/dashboard/compounders', '/dashboard/appointments', '/dashboard/blog/new']) {
+		for (const path of ['/dashboard/patients', '/dashboard/finance', '/dashboard/compounders', '/dashboard/appointments', '/dashboard/case-studies/new']) {
 			await open(page, path);
 			const result = await styled(page);
 			expect(result.plain, path).toEqual([]);

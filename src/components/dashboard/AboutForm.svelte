@@ -158,7 +158,7 @@
 					{#if pictures[slot]}<span data-about-photo-name={slot} class={HINT}>{pictures[slot]?.name}</span>{/if}
 				</div>
 				{#if !readOnly}
-					<input bind:this={inputs[slot]} type="file" data-image-file data-about-file={slot} accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choose(slot, event.currentTarget.files?.[0])} />
+					<input bind:this={inputs[slot]} type="file" aria-label={PICTURE_LABEL[slot]} data-image-file data-about-file={slot} accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choose(slot, event.currentTarget.files?.[0])} />
 					<button type="button" data-about-upload={slot} onclick={() => inputs[slot]?.click()} class={PRIMARY}>Upload picture</button>
 					{#if slot === 'onlineImage' && saved?.onlineImageUrl && !previews.onlineImage && !removeOnline}<button type="button" data-about-remove-picture onclick={() => (removeOnline = true)} class={BUTTON}>Remove picture</button>{/if}
 				{/if}

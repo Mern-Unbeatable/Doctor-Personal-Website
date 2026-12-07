@@ -6,8 +6,8 @@ import SidePanel from '../../components/dashboard/SidePanel.astro';
 import { buildOverview } from '../../lib/dashboard/overview';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { can } from '../../lib/staff/permissions';
-import type { BlogPost } from '../../lib/blog/content';
-import { readAppointments, readFresh, readPatients } from '../../lib/store/server';
+import { getBlogPosts } from '../../lib/blog/backend';
+import { readAppointments, readPatients } from '../../lib/store/server';
 
 export const prerender = false;
 
@@ -17,7 +17,7 @@ const sees = (area: 'appointments' | 'patients') => user?.role !== 'compounder' 
 const [appointments, patients, posts] = await Promise.all([
 	sees('appointments') ? readAppointments() : [],
 	sees('patients') ? readPatients() : [],
-	readFresh<BlogPost[]>('blog'),
+	getBlogPosts('en'),
 ]);
 const overview = buildOverview({ appointments, patients, posts, now: new Date() });
 ---

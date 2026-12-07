@@ -140,7 +140,7 @@
 				<span class={HINT}>{hint} JPG, PNG or WebP.</span>
 				{#if pictures[slot]}<span data-service-photo-name={slot} class={HINT}>{pictures[slot]?.name}</span>{/if}
 			</div>
-			<input bind:this={inputs[slot]} type="file" data-image-file data-service-file={slot} accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choose(slot, event.currentTarget.files?.[0])} />
+			<input bind:this={inputs[slot]} type="file" aria-label={label} data-image-file data-service-file={slot} accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choose(slot, event.currentTarget.files?.[0])} />
 			<button type="button" data-service-upload={slot} onclick={() => inputs[slot]?.click()} class={PRIMARY}>Upload picture</button>
 		</div>
 	</div>

@@ -1,12 +1,13 @@
 import { LOCALES, localePath } from '../i18n/locale';
 import { getServices } from '../services-page/backend';
-import { getBlogPosts, getCaseStudies, getExpertise } from '../store/collections';
+import { getBlogPosts } from '../blog/backend';
+import { getCaseStudies, getExpertise } from '../store/collections';
 
 const STATIC_PATHS = ['/', '/about', '/services', '/blog', '/case-study', '/areas-of-expertise', '/faq', '/contact', '/book-appointment', '/privacy', '/terms'];
 
 /** Every public address: the fixed pages plus a page for each saved post, study, service and area. */
 export async function getSitemapPaths(): Promise<string[]> {
-	const detail = [...getBlogPosts(), ...getCaseStudies(), ...(await getServices()), ...getExpertise()].map((item) => item.href);
+	const detail = [...(await getBlogPosts()), ...getCaseStudies(), ...(await getServices()), ...getExpertise()].map((item) => item.href);
 	return [...new Set([...STATIC_PATHS, ...detail])];
 }
 

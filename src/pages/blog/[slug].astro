@@ -4,15 +4,16 @@ import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import BlogDetail from '../../components/sections/BlogDetail.astro';
-import { getBlogPosts, hasBanglaBody } from '../../lib/store/collections';
+import { getBlogPostBySlug, hasBanglaBody } from '../../lib/blog/backend';
 
 export const prerender = false;
 
 const ui = getUi(Astro);
 
 const locale = getLocale(Astro);
-const post = getBlogPosts(locale).find((entry) => entry.slug === Astro.params.slug);
-if (!post) return Astro.rewrite('/404');
+const found = await getBlogPostBySlug(Astro.params.slug ?? '', locale);
+if (!found) return Astro.rewrite('/404');
+const { post, record } = found;
 ---
 
 <Layout
@@ -20,5 +21,5 @@ if (!post) return Astro.rewrite('/404');
 	description={plainText(post.intro)}
 	navbarPlacement="overlay"
 >
-	<BlogDetail post={post} untranslated={locale === 'bn' && !hasBanglaBody('blog', post.id)} />
+	<BlogDetail post={post} untranslated={locale === 'bn' && !hasBanglaBody(record)} />
 </Layout>

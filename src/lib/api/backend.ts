@@ -412,3 +412,84 @@ export interface AboutPictures {
 	expertiseImage?: File | null;
 	onlineImage?: File | null;
 }
+
+// ---- Blog ---------------------------------------------------------------------------------------------------------------
+
+/** What the list gives for a post (the sections come with the single post). */
+export interface BlogListItem {
+	id: string;
+	doctorId: string;
+	slug: string;
+	/** Two lines: the bold lead, then the rest. */
+	title: Bilingual;
+	/** "2027-02-10" and the same date as the doctor wrote it. */
+	publishedOn: string;
+	publishedOnText: string;
+	imageUrl: string | null;
+	imageAlt: string | null;
+	hasBangla: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface BlogTextBlock {
+	heading: Bilingual;
+	body: Bilingual;
+}
+
+/** A list block: shown after text section number `after` (1 = the first). */
+export interface BlogListBlock {
+	after: number;
+	heading: Bilingual;
+	body: Bilingual;
+	items: Bilingual[];
+	closingText: Bilingual;
+}
+
+export type BlogImageSide = 'Left' | 'Right';
+
+export interface BlogImageBlock extends BlogListBlock {
+	imageSide: BlogImageSide;
+}
+
+export interface BlogRecord extends BlogListItem {
+	introduction: Bilingual;
+	textSections: (BlogTextBlock & { id: string; sortOrder: number })[];
+	imageSections: (BlogListBlock & { id: string; sortOrder: number; imageUrl: string | null; imageSide: 'LEFT' | 'RIGHT' })[];
+	listSections: (BlogListBlock & { id: string; sortOrder: number })[];
+}
+
+export interface BlogList {
+	items: BlogListItem[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** The text of a post. Every text needs both languages (the Bangla may be empty). */
+export interface BlogText {
+	title: Bilingual;
+	/** "2027-02-10" or "February 10, 2027". */
+	publishedOn: string;
+	introduction: Bilingual;
+}
+
+/**
+ * The sections. The backend replaces ALL sections whenever any of the three lists is sent, so they are always sent together,
+ * and every image section needs its picture (a file) in the same request, in the same order.
+ */
+export interface BlogSections {
+	textSections: BlogTextBlock[];
+	imageSections: BlogImageBlock[];
+	listSections: BlogListBlock[];
+}
+
+export type BlogChanges = Partial<BlogText>;
+
+/** A picture for each image section, in order (a file the person chose, or the saved picture read again). */
+export interface BlogPictures {
+	image?: File | null;
+	sectionImages?: Blob[];
+}

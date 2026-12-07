@@ -12,7 +12,7 @@ const PATIENT_NUMBER = '01680092067';
 test.describe.configure({ timeout: 150_000 });
 
 const PUBLIC_PAGES = ['/', '/about', '/blog', '/services', '/case-study', '/areas-of-expertise', '/faq', '/contact', '/book-appointment', '/privacy', '/terms', '/login', '/login?method=email', '/bn', '/bn/blog'];
-const DASHBOARD_PAGES = ['/dashboard', '/dashboard/appointments', '/dashboard/patients', '/dashboard/patient-care', '/dashboard/finance', '/dashboard/compounders', '/dashboard/blog', '/dashboard/blog/new', '/dashboard/services', '/dashboard/fees', '/dashboard/chambers', '/dashboard/reviews', '/dashboard/faq', '/dashboard/settings'];
+const DASHBOARD_PAGES = ['/dashboard', '/dashboard/appointments', '/dashboard/patients', '/dashboard/patient-care', '/dashboard/finance', '/dashboard/compounders', '/dashboard/blog', '/dashboard/case-studies/new', '/dashboard/services', '/dashboard/fees', '/dashboard/chambers', '/dashboard/reviews', '/dashboard/faq', '/dashboard/settings'];
 
 const CONTROLS = 'a[href], button, summary, select, [role=tab], [role=switch], input[type=checkbox], input[type=radio]';
 /** A control that shows the state it is in (the current page, the chosen filter) does not have to react to the mouse. */

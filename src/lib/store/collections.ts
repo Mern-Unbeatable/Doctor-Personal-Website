@@ -1,6 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { BLOG_POSTS, type BlogPost } from '../blog/content';
 import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
 import { CONTACT_SOCIALS } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
@@ -34,7 +33,6 @@ const info = (name: string, label: string, visibility: Visibility): CollectionIn
 });
 
 export const COLLECTIONS: readonly CollectionInfo[] = [
-	info('blog', 'Blog posts', 'public'),
 	info('case-studies', 'Case studies', 'public'),
 	info('expertise', 'Areas of expertise', 'public'),
 	info('videos', 'Health videos', 'public'),
@@ -86,7 +84,6 @@ function withBangla<T extends { id: string }>(items: readonly T[], translations:
 }
 
 const SEEDED = {
-	blog: withBangla(BLOG_POSTS, RECORD_TRANSLATIONS.blog),
 	'case-studies': withBangla(CASE_STUDIES_PAGE, RECORD_TRANSLATIONS['case-studies']),
 	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
 	videos: withBangla(VIDEOS, RECORD_TRANSLATIONS.videos),
@@ -99,13 +96,12 @@ export const SEEDS: Record<string, unknown> = { ...SEEDED };
 const records = <T extends { id: string }>(name: string, seed: readonly T[], locale: Locale): readonly T[] =>
 	localizeRecords(loadCollection<readonly T[]>(name, seed), locale);
 
-export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost[] => records('blog', SEEDED.blog, locale);
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
 export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
 /** The health videos under the Blog list: what the doctor or a compounder saved, or the sample videos. */
 export const getVideos = (locale: Locale = DEFAULT_LOCALE): readonly VideoItem[] => records('videos', SEEDED.videos, locale);
 
-type TranslatedCollection = 'blog' | 'case-studies' | 'expertise';
+type TranslatedCollection = 'case-studies' | 'expertise';
 
 /** The body fields that hold an item's long text; if none has Bangla, the page is shown in English with a notice. */
 const LONG_TEXT_FIELDS = ['sections', 'paragraphs', 'includes', 'closing'];

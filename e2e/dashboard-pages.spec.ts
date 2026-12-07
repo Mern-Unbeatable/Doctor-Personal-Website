@@ -69,7 +69,7 @@ test.describe('dashboard pages', () => {
 		await page.goto('/dashboard');
 		const baseline = await geometry();
 		expect(baseline.length).toBeGreaterThan(12);
-		for (const href of ['/dashboard/appointments', '/dashboard/blog', '/dashboard/services', '/dashboard/settings', '/dashboard/blog/new']) {
+		for (const href of ['/dashboard/appointments', '/dashboard/blog', '/dashboard/services', '/dashboard/settings', '/dashboard/case-studies/new']) {
 			await page.goto(href);
 			expect(await geometry(), href).toEqual(baseline);
 		}
@@ -93,7 +93,7 @@ test.describe('dashboard pages', () => {
 	test('every control has a name for screen readers, ids are unique, and there is one main heading', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
-		const pages = [...DASHBOARD_NAV.map((item) => item.href), '/dashboard/blog/new', '/dashboard/blog/diabetes-prevention', '/dashboard/appointments/new', '/dashboard/services'];
+		const pages = [...DASHBOARD_NAV.map((item) => item.href), '/dashboard/case-studies/diabetes-management', '/dashboard/appointments/new', '/dashboard/services', '/dashboard/blog', '/dashboard/blog/diabetes-prevention'];
 		for (const href of pages) {
 			await page.goto(href);
 			const problems = await page.evaluate(() => {
@@ -129,7 +129,7 @@ test.describe('dashboard pages', () => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
 		const widths = new Set<number>();
-		for (const href of ['/dashboard', '/dashboard/appointments', '/dashboard/blog/new', '/dashboard/settings']) {
+		for (const href of ['/dashboard', '/dashboard/appointments', '/dashboard/case-studies/new', '/dashboard/settings']) {
 			await page.goto(href);
 			widths.add(await page.evaluate(() => document.documentElement.clientWidth));
 		}
@@ -148,7 +148,7 @@ test.describe('dashboard pages', () => {
 			await page.goto(item.href);
 			await expect(page).toHaveURL(/\/login$/);
 		}
-		await page.goto('/dashboard/blog/new');
+		await page.goto('/dashboard/case-studies/new');
 		await expect(page).toHaveURL(/\/login$/);
 		expect((await request.get('/api/admin/blog')).status()).not.toBe(200);
 	});
@@ -176,17 +176,17 @@ test.describe('dashboard pages', () => {
 
 	test('lists have a New button, Edit, Delete and a link to the live page', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/blog');
-		await expect(page.locator('[data-new-record]')).toHaveText(/New blog post/);
+		await page.goto('/dashboard/case-studies');
+		await expect(page.locator('[data-new-record]')).toHaveText(/New case study/);
 		const first = page.locator('[data-record-row]').first();
 		await expect(first.locator('[data-edit]')).toBeVisible();
 		await expect(first.locator('[data-delete]')).toBeVisible();
-		await expect(first.locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', /^\/blog\//);
+		await expect(first.locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', /^\/case-study\//);
 	});
 
 	test('a missing record shows a friendly not-found page', async ({ page }) => {
 		await signIn(page);
-		const response = await page.goto('/dashboard/blog/does-not-exist');
+		const response = await page.goto('/dashboard/case-studies/does-not-exist');
 		expect(response?.status()).toBe(404);
 		await expect(page.getByText('no longer exists')).toBeVisible();
 		const unknown = await page.goto('/dashboard/not-a-section');
@@ -203,7 +203,7 @@ test.describe('dashboard pages', () => {
 
 	test('the edit form lets you add, reorder and remove repeating sections', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/blog/new');
+		await page.goto('/dashboard/case-studies/new');
 		const add = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]');
 		const items = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]');
 		await add.click();
@@ -229,7 +229,7 @@ test.describe('dashboard pages', () => {
 	test('the Cancel and Save buttons are a compact pair at the end of the form, with no backdrop, never floating', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
-		await page.goto('/dashboard/blog/new');
+		await page.goto('/dashboard/case-studies/new');
 		const inner = page.locator('[data-form-actions-inner]');
 
 		// Mid-form the buttons are not on screen: they wait at the end of the form.
@@ -241,7 +241,7 @@ test.describe('dashboard pages', () => {
 		expect(await inner.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
 		expect((await inner.boundingBox())!.width).toBeLessThan(400);
 		await expect(inner.getByRole('link', { name: 'Cancel' })).toBeVisible();
-		await expect(inner.getByRole('button', { name: 'Add blog post' })).toBeVisible();
+		await expect(inner.getByRole('button', { name: 'Add case study' })).toBeVisible();
 	});
 
 	test('long pages scroll normally (nothing is clipped) and never overflow sideways', async ({ page }) => {
@@ -265,7 +265,7 @@ test.describe('dashboard pages', () => {
 	test('on a phone the pages stack, forms fit, and nothing overflows sideways', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await signIn(page);
-		for (const href of [...DASHBOARD_NAV.slice(1).map((i) => i.href), '/dashboard/blog/new', '/dashboard/appointments/new']) {
+		for (const href of [...DASHBOARD_NAV.slice(1).map((i) => i.href), '/dashboard/case-studies/new', '/dashboard/appointments/new']) {
 			await page.goto(href);
 			const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
 			expect(sideways, href).toBe(false);
@@ -337,7 +337,7 @@ test.describe('dashboard pages', () => {
 	test('while the phone menu is open the page behind it does not scroll, and scrolls again once it closes', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 600 });
 		await signIn(page);
-		await page.goto('/dashboard/blog/new'); // a long page
+		await page.goto('/dashboard/case-studies/new'); // a long page
 		const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
 		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(1200);
 

@@ -4,16 +4,16 @@ import {
 	BLOG_CARD_CTA,
 	BLOG_INITIAL_COUNT,
 	BLOG_LAYOUT,
-	BLOG_POSTS,
 	BLOG_SHOW_MORE,
 } from '../../lib/blog/content';
+import { BLOG_POSTS } from '../../lib/blog/sample';
 import BlogGrid from './BlogGrid.astro';
 
 let html = '';
 
 beforeAll(async () => {
 	const container = await AstroContainer.create();
-	html = (await container.renderToString(BlogGrid)).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+	html = (await container.renderToString(BlogGrid, { props: { items: BLOG_POSTS } })).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

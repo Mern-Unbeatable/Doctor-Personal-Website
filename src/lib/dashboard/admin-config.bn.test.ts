@@ -8,7 +8,7 @@ import { sanitizeRich } from '../rich-text/sanitize';
 /** Cleaned as the server cleans a form (rich text included). */
 const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 
-const TRANSLATED = ['blog', 'case-studies', 'expertise', 'videos'] as const;
+const TRANSLATED = ['case-studies', 'expertise', 'videos'] as const;
 
 type Seed = { id: string; bn?: unknown } & Record<string, unknown>;
 
@@ -113,12 +113,4 @@ describe('the built-in Bangla passes through its own form without losing a word'
 			for (const key of keysOf(config.bn!.fields)) expect(key in item || key in config.toForm(item as never), `${name}.${key}`).toBe(true);
 		});
 	}
-});
-
-describe('what the Bangla form adds on save', () => {
-	test('a blog post gets its full Bangla headline from the two parts', () => {
-		const normalize = getAdminConfig('blog')!.bn!.normalize!;
-		expect(normalize({ titleLead: 'ঘুম:', titleRest: 'ভালো ঘুমের গুরুত্ব' }).title).toBe('ঘুম: ভালো ঘুমের গুরুত্ব');
-		expect(normalize({ titleLead: '', titleRest: '' }).title).toBe('');
-	});
 });

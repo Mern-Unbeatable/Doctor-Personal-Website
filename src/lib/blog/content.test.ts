@@ -4,10 +4,9 @@ import {
 	BLOG_INITIAL_COUNT,
 	BLOG_LAYOUT,
 	BLOG_PAGE_TITLE,
-	BLOG_POSTS,
 	BLOG_SHOW_MORE,
-	getBlogPostBySlug,
 } from './content';
+import { BLOG_POSTS } from './sample';
 
 describe('blog page content', () => {
 	test('exposes Figma page title', () => {
@@ -34,22 +33,6 @@ describe('blog page content', () => {
 		}
 	});
 
-
-	test('resolves posts by slug', () => {
-		const post = getBlogPostBySlug('understanding-diabetes-early-signs-and-prevention');
-		expect(post?.title).toContain('Diabetes');
-		expect(post?.sections[0]?.heading).toBe('What Is Diabetes?');
-		expect(post?.sections[1]?.heading).toBe('Why Early Detection Matters');
-		expect(post?.splitSections?.[0]?.heading).toBe('Common Early Signs of Diabetes');
-		expect(post?.splitSections?.[0]?.items).toHaveLength(6);
-		expect(post?.splitSections?.[1]?.heading).toBe('Risk Factors for Diabetes');
-		expect(post?.splitSections?.[1]?.imageSide).toBe('left');
-		expect(post?.listSections?.[0]?.heading).toBe(
-			'Preventing Diabetes Through Lifestyle Choices',
-		);
-		expect(post?.sections[2]?.heading).toBe('When to See a Doctor');
-		expect(getBlogPostBySlug('missing')).toBeUndefined();
-	});
 
 
 	test('the thyroid post uses a thyroid photo, not an unrelated blood-sugar meter', () => {

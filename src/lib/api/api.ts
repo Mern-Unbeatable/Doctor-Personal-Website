@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
-import { asSource, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
+import { backend, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
@@ -49,6 +49,9 @@ export const PATHS = {
 		settings: '/api/settings',
 		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
 		about: '/api/about',
+		/** The blog: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for pictures and sections), DELETE. */
+		blog: '/api/blog',
+		blogPost: (id: string) => `/api/blog/${encodeURIComponent(id)}`,
 		services: '/api/services',
 		service: (id: string) => `/api/services/${encodeURIComponent(id)}`,
 		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
@@ -68,6 +71,8 @@ export const queryKeys = {
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
 	about: () => ['backend', 'about'] as const,
+	blog: () => ['backend', 'blog', 'list'] as const,
+	blogPost: (id: string) => ['backend', 'blog', 'one', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
@@ -82,6 +87,7 @@ export const FEE_KEY = ['backend', 'fees'] as const;
 export const SETTINGS_KEY = ['backend', 'settings'] as const;
 export const SERVICE_KEY = ['backend', 'services'] as const;
 export const ABOUT_KEY = ['backend', 'about'] as const;
+export const BLOG_KEY = ['backend', 'blog'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -365,3 +371,54 @@ export async function updateAboutPage(changes: AboutChanges, pictures: AboutPict
 	if (!saved) throw new Error('The About page is not saved yet.');
 	return saved;
 }
+
+// ---- Blog (the separate backend) ------------------------------------------------------------------------------------
+
+export const listBlogPosts = async (): Promise<BlogList> => (await backend.get<BlogList>(PATHS.backend.blog, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getBlogPost = async (id: string): Promise<BlogRecord> => (await backend.get<BlogRecord>(PATHS.backend.blogPost(id))).data;
+
+/** The sections go in a form as JSON, and the image sections' pictures as the field `sectionImage`, once for each, in order. */
+function addSections(form: FormData, sections: BlogSections, pictures: Blob[]): void {
+	form.append('textSections', JSON.stringify(sections.textSections));
+	form.append('imageSections', JSON.stringify(sections.imageSections));
+	form.append('listSections', JSON.stringify(sections.listSections));
+	pictures.forEach((picture, index) => form.append('sectionImage', picture, `section-${index + 1}.webp`));
+}
+
+/** A new post: the text, the main picture, the sections and their pictures go in one multipart request. */
+export async function createBlogPost(text: BlogText, sections: BlogSections, pictures: BlogPictures): Promise<BlogRecord> {
+	const form = new FormData();
+	for (const [key, value] of Object.entries(text)) form.append(key, typeof value === 'string' ? value : JSON.stringify(value));
+	if (pictures.image) form.append('image', pictures.image);
+	addSections(form, sections, pictures.sectionImages ?? []);
+	return (await backend.post<BlogRecord>(PATHS.backend.blog, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/**
+ * A change. The text as JSON (only what changed); the main picture in its own multipart request; the sections, when any of them
+ * changed, all together with their pictures (the backend replaces every section whenever one list is sent).
+ */
+export async function updateBlogPost(id: string, changes: BlogChanges, pictures: BlogPictures = {}, sections?: BlogSections): Promise<BlogRecord> {
+	let saved: BlogRecord | undefined;
+	if (Object.keys(changes).length > 0) saved = (await backend.patch<BlogRecord>(PATHS.backend.blogPost(id), changes)).data;
+	if (pictures.image) {
+		const form = new FormData();
+		form.append('image', pictures.image);
+		saved = (await backend.patch<BlogRecord>(PATHS.backend.blogPost(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	if (sections) {
+		const form = new FormData();
+		addSections(form, sections, pictures.sectionImages ?? []);
+		saved = (await backend.patch<BlogRecord>(PATHS.backend.blogPost(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	return saved ?? (await getBlogPost(id));
+}
+
+export const deleteBlogPost = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.blogPost(id));
+};
+
+/** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */
+const pictureFiles = createHttp({ withCredentials: false, sourceHeader: false });
+export const readSavedPicture = async (url: string): Promise<Blob> => (await pictureFiles.get<Blob>(url, { responseType: 'blob', timeout: UPLOAD_TIMEOUT_MS })).data;

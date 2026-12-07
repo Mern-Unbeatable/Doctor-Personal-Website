@@ -1,5 +1,6 @@
 import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
-import type { AboutRecord, ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import type { AboutRecord, BlogRecord, ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import { SAMPLE_BLOG_RECORDS } from '../src/lib/blog/sample';
 import { SAMPLE_ABOUT_RECORD } from '../src/lib/about/sample';
 import { SAMPLE_SERVICE_RECORDS } from '../src/lib/services-page/sample';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -165,6 +166,44 @@ const seedFees = (): Fee[] => [
 	feeOf('online-comprehensive', 6, 'ONLINE', 'Online Comprehensive Care', 'অনলাইন সমন্বিত সেবা', '1000', ['In-depth video health evaluation', 'Chronic disease management', 'Follow-up consultation support', 'Message support between visits']),
 ];
 let fees: Fee[] = seedFees();
+
+/** The blog posts (the website's six samples; a new post goes first). */
+/** The sample pictures are made addresses of the stand-in itself, so the dashboard can read a saved picture again like it does from the real backend. */
+const seedBlog = (): BlogRecord[] =>
+	structuredClone(SAMPLE_BLOG_RECORDS).map((post) => ({ ...post, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png`, imageSections: post.imageSections.map((section) => ({ ...section, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png` })) }));
+let blog: BlogRecord[] = seedBlog();
+const blogDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const parseDay = (text: unknown): string => {
+	const date = new Date(`${String(text)} UTC`);
+	return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+};
+
+/** The message of the first problem with a post's text (or ''). `creating` needs every part. */
+function blogProblem(body: Record<string, unknown>, creating: boolean): string {
+	for (const key of ['title', 'introduction']) if (body[key] !== undefined ? !pairOk(body[key]) : creating) return `${key}.bn is not valid.`;
+	if (body.publishedOn !== undefined ? !parseDay(body.publishedOn) : creating) return 'publishedOn is not valid.';
+	for (const key of ['textSections', 'imageSections', 'listSections']) {
+		const list = body[key];
+		if (list === undefined) continue;
+		if (!Array.isArray(list)) return `${key} is not valid.`;
+		for (const [index, section] of (list as Record<string, unknown>[]).entries()) {
+			if (!pairOk(section.heading) || !(key === 'textSections' ? pairOk(section.body) : true)) return `${key}.${index} is not valid.`;
+			if (key !== 'textSections' && !(Number.isInteger(section.after) && (section.after as number) >= 1)) return `${key}.${index}.after is not valid.`;
+		}
+	}
+	return '';
+}
+
+/** Replaces all sections with what was sent (a group that is not sent becomes empty, like the real backend). */
+function applySections(target: BlogRecord, body: Record<string, unknown>, files: string[]): string {
+	const images = (body.imageSections as Record<string, unknown>[] | undefined) ?? [];
+	if (files.filter((name) => name === 'sectionImage').length !== images.length) return 'sectionImage is not valid.';
+	const stamp = Date.now();
+	target.textSections = ((body.textSections as BlogRecord['textSections'] | undefined) ?? []).map((section, index) => ({ ...section, id: `t${index}-${stamp}`, sortOrder: index }));
+	target.imageSections = images.map((section, index) => ({ ...(section as unknown as BlogRecord['imageSections'][number]), id: `i${index}-${stamp}`, sortOrder: index, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png?s${index}=${stamp}`, imageSide: String(section.imageSide).toUpperCase() === 'LEFT' ? 'LEFT' : 'RIGHT' }));
+	target.listSections = ((body.listSections as BlogRecord['listSections'] | undefined) ?? []).map((section, index) => ({ ...section, id: `l${index}-${stamp}`, sortOrder: index }));
+	return '';
+}
 
 /** The About page: one record, or none (before the first save). */
 const seedAbout = (): AboutRecord | null => structuredClone(SAMPLE_ABOUT_RECORD);
@@ -359,14 +398,15 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		reviews = seedReviews();
 		fees = seedFees();
 		settings = url.searchParams.get('nosettings') ? null : seedSettings();
+		blog = url.searchParams.get('noblog') ? [] : seedBlog();
 		about = url.searchParams.get('noabout') ? null : seedAbout();
 		services = url.searchParams.get('noservices') ? [] : seedServices();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about, blog });
 
 	if (url.pathname === '/uploads/mock.png') {
-		response.writeHead(200, { 'Content-Type': 'image/png' });
+		response.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' });
 		return void response.end(PICTURE);
 	}
 
@@ -424,6 +464,67 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/blog' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 10);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const slice = blog.slice((page - 1) * limit, page * limit).map((post) => ({ id: post.id, doctorId: post.doctorId, slug: post.slug, title: post.title, publishedOn: post.publishedOn, publishedOnText: post.publishedOnText, imageUrl: post.imageUrl, imageAlt: post.imageAlt, hasBangla: post.hasBangla, createdAt: post.createdAt, updatedAt: post.updatedAt }));
+		return send(response, 200, { items: slice, page, limit, total: blog.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/blog' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const { fields, files } = await readMultipart(request);
+		const body = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, key === 'publishedOn' ? value : parsed(value)]));
+		if (!files.includes('image')) return send(response, 400, { message: 'image is not valid.' });
+		const problem = blogProblem(body, true);
+		if (problem) return send(response, 400, { message: problem });
+		const base = slugOf(String((body.title as Bilingual).en).split('\n').join(' '));
+		let slug = base;
+		for (let n = 2; blog.some((post) => post.slug === slug); n += 1) slug = `${base}-${n}`;
+		counter += 1;
+		const iso = parseDay(body.publishedOn);
+		const created = { id: `post-${counter}`, doctorId: 'doctor-1', slug, title: body.title as Bilingual, publishedOn: iso, publishedOnText: blogDate(iso), imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png`, imageAlt: null, hasBangla: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), introduction: body.introduction as Bilingual, textSections: [], imageSections: [], listSections: [] } as BlogRecord;
+		const bad = applySections(created, body, files);
+		if (bad) return send(response, 400, { message: bad });
+		created.hasBangla = [created.title, created.introduction, ...created.textSections.map((section) => section.heading)].some((item) => item.bn.trim() !== '');
+		blog.unshift(created);
+		return send(response, 201, created);
+	}
+	const blogRoute = /^\/api\/blog\/([^/]+)$/.exec(url.pathname);
+	if (blogRoute) {
+		const key = decodeURIComponent(blogRoute[1]!);
+		const found = blog.find((post) => post.id === key || post.slug === key);
+		if (method === 'GET') return found ? send(response, 200, found) : send(response, 404, { message: 'Blog post not found.' });
+		if (method === 'DELETE' || method === 'PATCH') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Blog post not found.' });
+			if (method === 'DELETE') {
+				blog = blog.filter((post) => post !== found);
+				return send(response, 200, { message: 'Blog post deleted.' });
+			}
+			const multipart = (request.headers['content-type'] ?? '').startsWith('multipart/form-data');
+			const { fields, files } = multipart ? await readMultipart(request) : { fields: {} as Record<string, string>, files: [] as string[] };
+			const body = multipart ? Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, parsed(v)])) : await readBody(request);
+			const problem = blogProblem(body, false);
+			if (problem) return send(response, 400, { message: problem });
+			if (body.title !== undefined) found.title = body.title as Bilingual;
+			if (body.introduction !== undefined) found.introduction = body.introduction as Bilingual;
+			if (body.publishedOn !== undefined) {
+				found.publishedOn = parseDay(body.publishedOn);
+				found.publishedOnText = blogDate(found.publishedOn);
+			}
+			if (body.imageUrl === null) found.imageUrl = null;
+			if (files.includes('image')) found.imageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?m=${Date.now()}`;
+			if (['textSections', 'imageSections', 'listSections'].some((k) => body[k] !== undefined)) {
+				const bad = applySections(found, body, files);
+				if (bad) return send(response, 400, { message: bad });
+			}
+			found.hasBangla = [found.title, found.introduction].some((item) => item.bn.trim() !== '');
+			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}
 	}

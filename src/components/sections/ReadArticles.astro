@@ -5,11 +5,16 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as articlesBase from '../../lib/articles/content';
 import { articlesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getBlogPosts } from '../../lib/store/collections';
+import { getBlogPosts } from '../../lib/blog/backend';
+import type { BlogSummary } from '../../lib/blog/convert';
 const { ARTICLES_COUNT, ARTICLES_CARD_CTA, ARTICLES_CTA, ARTICLES_HEADING, ARTICLES_LAYOUT } = content(Astro, articlesBase, articlesBn);
 
 const locale = getLocale(Astro);
-const ARTICLES = getBlogPosts(locale).slice(0, ARTICLES_COUNT);
+interface Props {
+	/** The posts to show (tests). Without it they are read from the backend. */
+	items?: readonly BlogSummary[];
+}
+const ARTICLES = (Astro.props.items ?? (await getBlogPosts(locale))).slice(0, ARTICLES_COUNT);
 
 /** Older saved posts still have "January 27, 2025 | 4 min read": only the date is shown. */
 const META_SEPARATOR = ' | ';

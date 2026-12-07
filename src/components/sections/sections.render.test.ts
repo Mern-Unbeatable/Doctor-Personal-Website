@@ -4,7 +4,7 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { stubBackendChambers } from '../../lib/chambers/test-support';
-import { BLOG_POSTS } from '../../lib/blog/content';
+import { BLOG_POSTS } from '../../lib/blog/sample';
 import { CASE_STUDIES_PAGE } from '../../lib/case-studies/content';
 import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
 import { SERVICES_PAGE_CARDS } from '../../lib/services-page/sample';

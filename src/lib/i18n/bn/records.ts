@@ -1,10 +1,8 @@
-import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
 import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
 import { VIDEOS_BN } from './videos';
-import { blogLongBn } from './long-blog';
 import { caseStudiesLongBn } from './long-cases';
 import { expertiseLongBn } from './long-expertise';
 
@@ -64,63 +62,11 @@ const caseStudiesShortBn: By<CaseStudy> = {
 		image: { alt: 'থাইরয়েড পরীক্ষার সময় রোগীর গলা পরীক্ষা করছেন চিকিৎসক' }, title: 'থাইরয়েডের সেবায় শক্তি ফিরে পাওয়া' },
 };
 
-const blogIntroBn: By<BlogPost> = {
-	'diabetes-prevention': {
-		image: { alt: 'ক্লিনিকের স্ক্রিনে ডায়াবেটিস সেবার দিকনির্দেশনা তুলে ধরছেন চিকিৎসক' },
-		titleLead: 'ডায়াবেটিস বোঝা:',
-		titleRest: 'প্রাথমিক লক্ষণ ও প্রতিরোধ',
-		title: 'ডায়াবেটিস বোঝা: প্রাথমিক লক্ষণ ও প্রতিরোধ',
-		meta: '২৭ জানুয়ারি, ২০২৫',
-		intro: 'ডায়াবেটিস একটি দীর্ঘমেয়াদি রোগ, যা শরীর কীভাবে রক্তের শর্করা (গ্লুকোজ) নিয়ন্ত্রণ করে, তাকে প্রভাবিত করে। নির্ণয় না হলে বা নিয়ন্ত্রণে না থাকলে এটি গুরুতর স্বাস্থ্যজটিলতা ডেকে আনতে পারে। প্রাথমিক সতর্ক লক্ষণ বোঝা এবং প্রতিরোধে মনোযোগ দেওয়াই দীর্ঘমেয়াদি সুস্থতার মূল ধাপ।',
-	},
-	'blood-pressure': {
-		image: { alt: 'রোগীদের সঙ্গে রক্তচাপ ব্যবস্থাপনা নিয়ে আলোচনা করছেন চিকিৎসক' },
-		titleLead: 'উচ্চ রক্তচাপ নিয়ন্ত্রণ:',
-		titleRest: 'দীর্ঘমেয়াদি হৃৎপিণ্ডের স্বাস্থ্য',
-		title: 'উচ্চ রক্তচাপ নিয়ন্ত্রণ: দীর্ঘমেয়াদি হৃৎপিণ্ডের স্বাস্থ্য',
-		meta: '২৭ জানুয়ারি, ২০২৫',
-		intro: 'উচ্চ রক্তচাপ প্রায়ই নীরবে গড়ে ওঠে, তবু হৃদরোগ ও স্ট্রোকের অন্যতম প্রধান ঝুঁকির কারণ এটি। নিয়মিত পর্যবেক্ষণ ও সহজ দৈনন্দিন অভ্যাস দীর্ঘমেয়াদে হৃৎপিণ্ডের স্বাস্থ্য রক্ষা করতে এবং আপনার রিডিং নিয়ন্ত্রণে রাখতে সাহায্য করে।',
-	},
-	'chronic-disease': {
-		image: { alt: 'ক্লিনিকে চার্ট দেখিয়ে রোগীর সঙ্গে পরামর্শ করছেন চিকিৎসক' },
-		titleLead: 'দীর্ঘমেয়াদি রোগের',
-		titleRest: 'ব্যবস্থাপনা বোঝা',
-		title: 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা বোঝা',
-		meta: '২৭ জানুয়ারি, ২০২৫',
-		intro: 'ডায়াবেটিস, উচ্চ রক্তচাপ ও হৃদরোগের মতো দীর্ঘমেয়াদি রোগে দরকার চলমান সেবা, একবারের চিকিৎসা নয়। কাঠামোবদ্ধ ব্যবস্থাপনা-পরিকল্পনা রোগীকে স্থিতিশীল রাখে, হঠাৎ বাড়াবাড়ি ঠেকায় এবং প্রতিদিনের জীবনের মান উন্নত করে।',
-	},
-	'preventive-care': {
-		image: { alt: 'ট্যাবলেটে প্রতিরোধমূলক সেবার তথ্য রোগীকে দেখাচ্ছেন চিকিৎসক' },
-		titleLead: 'প্রাপ্তবয়স্কদের জন্য',
-		titleRest: 'প্রতিরোধমূলক সেবার গুরুত্ব',
-		title: 'প্রাপ্তবয়স্কদের জন্য প্রতিরোধমূলক সেবার গুরুত্ব',
-		meta: '২৭ জানুয়ারি, ২০২৫',
-		intro: 'প্রতিরোধমূলক সেবা স্বাস্থ্য সমস্যা আগেভাগে, প্রায়ই লক্ষণ দেখা দেওয়ার আগেই, ধরতে সাহায্য করে। প্রাপ্তবয়স্কদের জন্য নিয়মিত স্ক্রিনিং, টিকা ও জীবনযাপনবিষয়ক পরামর্শ দীর্ঘমেয়াদি সুস্থতা রক্ষা এবং ভবিষ্যতের চিকিৎসার বোঝা কমানোর সবচেয়ে কার্যকর উপায়গুলোর অন্যতম।',
-	},
-	'cholesterol-care': {
-		image: { alt: 'রোগীকে হৃৎপিণ্ডের স্বাস্থ্য ও কোলেস্টেরল পরীক্ষার ফল বুঝিয়ে বলছেন চিকিৎসক' },
-		titleLead: 'উচ্চ কোলেস্টেরল নিয়ে সুস্থ থাকা:',
-		titleRest: 'খাদ্যাভ্যাস, শারীরিক পরিশ্রম ও ওষুধ',
-		title: 'উচ্চ কোলেস্টেরল নিয়ে সুস্থ থাকা: খাদ্যাভ্যাস, শারীরিক পরিশ্রম ও ওষুধ',
-		meta: '১০ ফেব্রুয়ারি, ২০২৫',
-		intro: 'উচ্চ কোলেস্টেরল সাধারণত কোনো লক্ষণ দেখায় না, কিন্তু বছরের পর বছর ধরে এটি ধমনি সরু করে দিতে পারে এবং হার্ট অ্যাটাক ও স্ট্রোকের ঝুঁকি বাড়ায়। সুখবর হলো, প্রতিদিনের কিছু পরিবর্তনে এবং প্রয়োজনে সহজ ওষুধে এটি ভালোভাবে নিয়ন্ত্রণে আসে।',
-	},
-	'thyroid-health': {
-		image: { alt: 'ক্লিনিকে রোগীর থাইরয়েডের আল্ট্রাসাউন্ড পরীক্ষা করছেন চিকিৎসক' },
-		titleLead: 'থাইরয়েডের স্বাস্থ্য:',
-		titleRest: 'সমস্যা আগেভাগে চেনা',
-		title: 'থাইরয়েডের স্বাস্থ্য: সমস্যা আগেভাগে চেনা',
-		meta: '২৪ ফেব্রুয়ারি, ২০২৫',
-		intro: 'থাইরয়েড গলার ছোট একটি গ্রন্থি, যা শক্তি, ওজন, দেহের তাপমাত্রা ও মেজাজ নিয়ন্ত্রণে সাহায্য করে। এটি খুব ধীরে বা খুব দ্রুত কাজ করলে লক্ষণগুলো সাধারণ ক্লান্তি বা মানসিক চাপের মতো দেখাতে পারে, আর সে কারণেই থাইরয়েডের সমস্যা প্রায়ই চোখ এড়িয়ে যায়।',
-	},
-};
-
 /** Title, date and introduction from this file, the full article text from long-blog.ts. */
 function withLong<T>(short: By<T>, long: By<T>): By<T> {
 	return Object.fromEntries(Object.entries(short).map(([id, item]) => [id, { ...item, ...long[id] }]));
 }
 
-const blogBn = withLong(blogIntroBn, blogLongBn);
 const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
 const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
 
@@ -129,7 +75,6 @@ const videosBn: By<VideoItem> = Object.fromEntries(Object.entries(VIDEOS_BN).map
 
 /** All built-in translations of saved records, keyed by collection name. */
 export const RECORD_TRANSLATIONS = {
-	blog: blogBn,
 	'case-studies': caseStudiesBn,
 	expertise: expertiseBn,
 	videos: videosBn,

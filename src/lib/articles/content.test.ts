@@ -6,7 +6,7 @@ import {
 	ARTICLES_HEADING,
 	ARTICLES_LAYOUT,
 } from './content';
-import { BLOG_POSTS } from '../blog/content';
+import { BLOG_POSTS } from '../blog/sample';
 
 describe('articles content', () => {
 	test('exposes Figma heading and CTAs', () => {

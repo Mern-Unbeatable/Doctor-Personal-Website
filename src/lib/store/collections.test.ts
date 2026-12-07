@@ -1,9 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { BLOG_POSTS } from '../blog/content';
 import {
 	COLLECTIONS,
-	getBlogPosts,
 	getSocials,
 	getExpertise,
 	getCaseStudies,
@@ -24,7 +22,7 @@ describe('collection registry', () => {
 		const byName = Object.fromEntries(COLLECTIONS.map((c) => [c.name, c.visibility]));
 		expect(byName.appointments).toBe('private');
 		expect(byName.patients).toBe('private');
-		for (const name of ['blog', 'case-studies', 'expertise', 'clinic']) {
+		for (const name of ['case-studies', 'expertise', 'clinic']) {
 			expect(byName[name], name).toBe('public');
 		}
 	});
@@ -39,8 +37,6 @@ describe('private data stays out of the website', () => {
 
 describe('getters fall back to the built-in content when no data file exists', () => {
 	test('blog, case studies, services and expertise', () => {
-		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
-		expect(getBlogPosts().some((p) => 'bn' in p)).toBe(false);
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
 	});
@@ -60,18 +56,12 @@ describe('getters fall back to the built-in content when no data file exists', (
 describe('Bangla', () => {
 	test('every built-in blog post, fee plan, review, service and area has Bangla text', () => {
 		for (const [name, list] of Object.entries({
-			blog: getBlogPosts('bn'),
 			expertise: getExpertise('bn'),
 			cases: getCaseStudies('bn'),
 		})) {
 			expect(list.length, name).toBeGreaterThan(0);
 			for (const item of list) expect(JSON.stringify(item).match(/[ঀ-৲৴-৿]/), `${name}:${item.id}`).not.toBeNull();
 		}
-	});
-
-	test('Bangla links point at /bn and the English links are untouched', () => {
-		expect(getBlogPosts('bn')[0]!.href.startsWith('/bn/blog/')).toBe(true);
-		expect(getBlogPosts('en')[0]!.href.startsWith('/blog/')).toBe(true);
 	});
 
 });

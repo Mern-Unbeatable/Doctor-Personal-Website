@@ -35,130 +35,16 @@ async function signIn(page: Page) {
 
 const UNIQUE = `E2E ${Date.now().toString(36)}`;
 
-test.describe('blog: create, edit, delete', () => {
-	const slug = `e2e-${UNIQUE.split(' ')[1]}-sleep-guide-rest-well`;
-	const lead = `${UNIQUE} Sleep Guide:`;
-
-	test('an empty form shows what is missing and saves nothing', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/new');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-error]:not([hidden])').first()).toBeVisible();
-		await expect(page.locator('[data-en-panel] [data-field][data-key="titleLead"] [data-error]')).toContainText('required');
-		await expect(page).toHaveURL(/\/dashboard\/blog\/new$/);
-	});
-
-	test('a new post is saved, listed, and appears on the public blog', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog/new');
-		// One box for the headline: the bold part on line 1, the light part on line 2.
-		await page.fill('[data-field][data-key="titleLead"] [data-input]', `${lead}\nRest Well`);
-		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		const image = page.locator('[data-en-panel] [data-field][data-key="image"]').first();
-		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does
-		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
-			el.value = '/assets/article-diabetes.webp';
-			el.dispatchEvent(new Event('input', { bubbles: true }));
-		});
-		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Good sleep protects your heart and your mood.');
-
-		// Add one text section with the "Add section" button.
-		await page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-add]').click();
-		const section = page.locator('[data-en-panel] [data-field][data-key="sections"] > [data-repeater] > [data-items] > [data-item]').first();
-		await section.locator('[data-field][data-key="heading"] [data-input]').fill('Why it matters');
-		await fillRich(section.locator('[data-field][data-key="body"]'), 'Seven hours a night keeps blood pressure steady.');
-
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/blog$/);
-		await expect(page.locator('[data-toast]')).toContainText('Added the blog post');
-		await expect(page.locator('[data-record-row]').first()).toContainText(lead);
-
-		// The public website shows it: on the list (newest first) and on its own page.
-		await page.goto('/blog');
-		await expect(page.locator('[data-blog-card]').first()).toContainText('Sleep Guide');
-		await page.goto(`/blog/${slug}`);
-		await expect(page.locator('#main h1')).toContainText('Sleep Guide');
-		await expect(page.getByText('Seven hours a night keeps blood pressure steady.')).toBeVisible();
-	});
-
-	test('editing changes the public page and keeps the same address', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog');
-		await page.locator('[data-record-row]', { hasText: lead }).locator('[data-edit]').click();
-		await expect(page.locator('[data-dashboard-page-header] h1')).toContainText('Edit blog post');
-		await fillRich(page.locator('[data-field][data-key="intro"]'), 'Updated introduction about better sleep.');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/blog$/);
-		await expect(page.locator('[data-toast]')).toContainText('Saved your changes');
-
-		await page.goto(`/blog/${slug}`);
-		await expect(page.getByText('Updated introduction about better sleep.').first()).toBeVisible();
-	});
-
-	test('delete asks first: Cancel keeps it, confirming removes it from the website', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/blog');
-		const row = page.locator('[data-record-row]', { hasText: lead });
-
-		await row.locator('[data-delete]').click();
-		const dialog = page.locator('[data-confirm-dialog]');
-		await expect(dialog).toBeVisible();
-		await expect(dialog.locator('[data-confirm-message]')).toContainText(lead);
-		await expect(dialog.locator('[data-confirm-message]')).toContainText('cannot be undone');
-		// The delete icon is red so it reads as a warning.
-		// Browsers report modern colours as oklch(), so read the real RGB by painting one pixel.
-		const [r, g, b] = await dialog.locator('[data-confirm-icon]').evaluate((el) => {
-			const canvas = document.createElement('canvas');
-			canvas.width = canvas.height = 1;
-			const context = canvas.getContext('2d')!;
-			context.fillStyle = getComputedStyle(el).color;
-			context.fillRect(0, 0, 1, 1);
-			return [...context.getImageData(0, 0, 1, 1).data];
-		});
-		expect(r!).toBeGreaterThan(150);
-		expect(r!).toBeGreaterThan(g! + 80);
-		expect(r!).toBeGreaterThan(b! + 80);
-		await dialog.locator('[data-confirm-no]').click();
-		await expect(dialog).toBeHidden();
-		await expect(row).toBeVisible();
-
-		await row.locator('[data-delete]').click();
-		await dialog.locator('[data-confirm-yes]').click();
-		await expect(page.locator('[data-record-row]', { hasText: lead })).toHaveCount(0);
-		await expect(page.locator('[data-toast]')).toContainText('Deleted');
-
-		const response = await page.goto(`/blog/${slug}`);
-		expect(response?.status()).toBe(404);
-	});
-
+test.describe('delete confirmation', () => {
 	test('pressing Escape closes the delete dialog without deleting', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/blog');
+		await page.goto('/dashboard/videos');
 		const count = await page.locator('[data-record-row]').count();
 		await page.locator('[data-record-row] [data-delete]').first().click();
 		await expect(page.locator('[data-confirm-dialog]')).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(page.locator('[data-confirm-dialog]')).toBeHidden();
 		await expect(page.locator('[data-record-row]')).toHaveCount(count);
-	});
-});
-
-test.describe('other content shows up on the website', () => {
-	test('only one fee plan of a type can be highlighted', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/fees');
-		const featuredBefore = page.locator('[data-status-badge="confirmed"]');
-		// one highlighted plan in the offline type and one in the online type
-		await expect(featuredBefore).toHaveCount(2);
-		const other = page.locator('[data-record-row]').filter({ hasNot: page.locator('[data-status-badge="confirmed"]') }).first();
-		const name = (await other.locator('[data-record-title]').innerText()).trim();
-		await other.locator('[data-edit]').click();
-		const toggle = page.locator('[data-field][data-key="featured"] [data-input]');
-		await toggle.check();
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/fees$/);
-		await expect(page.locator('[data-status-badge="confirmed"]')).toHaveCount(2);
-		await expect(page.locator('[data-record-row]', { hasText: name }).locator('[data-status-badge="confirmed"]')).toHaveCount(1);
 	});
 });
 

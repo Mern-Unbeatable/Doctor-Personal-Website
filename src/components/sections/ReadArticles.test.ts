@@ -10,7 +10,7 @@ import {
 	ARTICLES_HEADING,
 	ARTICLES_LAYOUT,
 } from '../../lib/articles/content';
-import { BLOG_POSTS } from '../../lib/blog/content';
+import { BLOG_POSTS } from '../../lib/blog/sample';
 import ReadArticles from './ReadArticles.astro';
 
 /** The home cards are the newest blog posts. */
@@ -21,7 +21,7 @@ let html = '';
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = (await container.renderToString(ReadArticles)).replaceAll('&#39;', "'");
+	html = (await container.renderToString(ReadArticles, { props: { items: BLOG_POSTS } })).replaceAll('&#39;', "'");
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */
