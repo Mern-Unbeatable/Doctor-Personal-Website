@@ -5,7 +5,6 @@ import { BOOK_APPOINTMENT_SCHEDULE } from '../book-appointment/content';
 import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
 import { CONTACT_HOURS, CONTACT_LOCATION, CONTACT_SOCIALS, CONTACT_SUPPORT } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
-import { ALL_FEE_PLANS, type FeePlan } from '../fees/content';
 import { ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type WeeklySchedule } from '../chambers/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { VIDEOS, type VideoItem } from '../videos/content';
@@ -44,7 +43,6 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('case-studies', 'Case studies', 'public'),
 	info('services', 'Services', 'public'),
 	info('expertise', 'Areas of expertise', 'public'),
-	info('fees', 'Consultation fees', 'public'),
 	info('videos', 'Health videos', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
 	info('about', 'About page', 'public'),
@@ -99,7 +97,6 @@ const SEEDED = {
 	'case-studies': withBangla(CASE_STUDIES_PAGE, RECORD_TRANSLATIONS['case-studies']),
 	services: withBangla(SERVICES_PAGE_CARDS, RECORD_TRANSLATIONS.services),
 	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
-	fees: withBangla(ALL_FEE_PLANS, RECORD_TRANSLATIONS.fees),
 	videos: withBangla(VIDEOS, RECORD_TRANSLATIONS.videos),
 };
 
@@ -114,7 +111,6 @@ export const getBlogPosts = (locale: Locale = DEFAULT_LOCALE): readonly BlogPost
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
 export const getServices = (locale: Locale = DEFAULT_LOCALE): readonly ServicesPageCard[] => records('services', SEEDED.services, locale);
 export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
-export const getFeePlans = (locale: Locale = DEFAULT_LOCALE): readonly FeePlan[] => records('fees', SEEDED.fees, locale);
 /** The health videos under the Blog list: what the doctor or a compounder saved, or the sample videos. */
 export const getVideos = (locale: Locale = DEFAULT_LOCALE): readonly VideoItem[] => records('videos', SEEDED.videos, locale);
 

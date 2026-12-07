@@ -5,7 +5,8 @@ import AppointmentForm from '../ui/AppointmentForm.svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
 import { getChambers } from '../../lib/chambers/backend';
-import { getClinic, getFeePlans, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
+import { getFeePlans } from '../../lib/fees/backend';
+import { getClinic, getOnlineConsultation, getServiceChoices } from '../../lib/store/collections';
 import { chosenPlan } from '../../lib/fees/selected';
 import { getLocale } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
@@ -13,7 +14,7 @@ import * as bookBase from '../../lib/book-appointment/content';
 import { bookBn } from '../../lib/i18n/bn/pages';
 const { CONTACT_FORM, CONTACT_HEADING, CONTACT_SUBTITLE } = content(Astro, contactBase, contactBn);
 const locale = getLocale(Astro);
-const plan = chosenPlan(Astro.url.searchParams, getFeePlans(locale));
+const plan = chosenPlan(Astro.url.searchParams, await getFeePlans(locale));
 const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookBase, bookBn);
 ---
 

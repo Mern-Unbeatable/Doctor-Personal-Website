@@ -61,16 +61,6 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-en-panel]')).toBeVisible();
 	});
 
-	test('the Bangla tab asks only for what needs translating: the price, the choices and the yes/no stay in the English tab', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/fees/basic?lang=bn');
-		for (const key of ['price', 'category', 'featured', 'active']) await expect(page.locator(`[data-field][data-key="${key}"]`), key).toHaveCount(0);
-		for (const key of ['description', 'duration']) await expect(page.locator(`[data-field][data-key="${key}"]`).first(), key).toBeVisible();
-		// They are in the English tab, once.
-		await page.goto('/dashboard/fees/basic');
-		for (const key of ['price', 'category', 'featured', 'active']) await expect(page.locator(`[data-field][data-key="${key}"]`).first(), key).toBeVisible();
-	});
-
 	test('on a new record a section can be added, removed and moved from either tab, and the other tab follows', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/case-studies/new');

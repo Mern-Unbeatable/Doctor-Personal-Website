@@ -1,7 +1,6 @@
 import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
-import type { FeePlan } from '../../fees/content';
 import type { ServicesPageCard } from '../../services-page/content';
 import type { ClinicSettings } from '../../store/collections';
 import type { VideoItem } from '../../videos/content';
@@ -162,55 +161,6 @@ const servicesBn = withLong(servicesShortBn, servicesLongBn);
 const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
 const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
 
-const feesBn: By<FeePlan> = {
-	basic: {
-		name: 'সাধারণ পরামর্শ',
-		period: '/ভিজিট',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['সাধারণ চিকিৎসা পরামর্শ', 'প্রাথমিক স্বাস্থ্য মূল্যায়ন', 'রোগনির্ণয় ও চিকিৎসা-পরামর্শ', 'প্রেসক্রিপশন (প্রয়োজন হলে)'],
-		cta: { label: 'শুরু করুন' },
-	},
-	standard: {
-		name: 'স্ট্যান্ডার্ড কেয়ার প্ল্যান',
-		period: '/ভিজিট',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['বিস্তারিত চিকিৎসা পরামর্শ', 'দীর্ঘমেয়াদি রোগের মূল্যায়ন', 'ব্যক্তিগত চিকিৎসা-পরিকল্পনা', 'জীবনযাপন ও প্রতিরোধের দিকনির্দেশনা'],
-		cta: { label: 'শুরু করুন' },
-	},
-	comprehensive: {
-		name: 'সমন্বিত সেবা',
-		period: '/ভিজিট',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['গভীর স্বাস্থ্য মূল্যায়ন', 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা', 'প্রতিরোধমূলক স্ক্রিনিংয়ের দিকনির্দেশনা', 'ফলোআপ পরামর্শে সহায়তা'],
-		cta: { label: 'শুরু করুন' },
-	},
-};
-
-/** Bangla of the built-in online packages (the offline ones are above). */
-const onlineFeesBn: By<FeePlan> = {
-	'online-basic': {
-		name: 'অনলাইন সাধারণ পরামর্শ',
-		period: '/সেশন',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['চিকিৎসকের সঙ্গে ভিডিও পরামর্শ', 'আপনার লক্ষণ ও রিপোর্টের পর্যালোচনা', 'রোগনির্ণয় ও চিকিৎসা-পরামর্শ', 'ই-প্রেসক্রিপশন (প্রয়োজন হলে)'],
-		cta: { label: 'শুরু করুন' },
-	},
-	'online-care': {
-		name: 'অনলাইন কেয়ার প্ল্যান',
-		period: '/সেশন',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['বিস্তারিত ভিডিও পরামর্শ', 'দীর্ঘমেয়াদি রোগের মূল্যায়ন', 'ব্যক্তিগত চিকিৎসা-পরিকল্পনা', 'জীবনযাপন ও প্রতিরোধের দিকনির্দেশনা'],
-		cta: { label: 'শুরু করুন' },
-	},
-	'online-comprehensive': {
-		name: 'অনলাইন সমন্বিত সেবা',
-		period: '/সেশন',
-		includesLabel: 'যা যা থাকছে:',
-		features: ['গভীর ভিডিও স্বাস্থ্য মূল্যায়ন', 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা', 'ফলোআপ পরামর্শে সহায়তা', 'দুই ভিজিটের মাঝে বার্তায় সহায়তা'],
-		cta: { label: 'শুরু করুন' },
-	},
-};
-
 /** Clinic details: the opening hours and the appointment table are written out in Bangla. Phone and email stay as they are. */
 export const clinicBn: Loose<ClinicSettings> = {
 	location: ['ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র'],
@@ -233,6 +183,5 @@ export const RECORD_TRANSLATIONS = {
 	'case-studies': caseStudiesBn,
 	services: servicesBn,
 	expertise: expertiseBn,
-	fees: { ...feesBn, ...onlineFeesBn },
 	videos: videosBn,
 } as const;

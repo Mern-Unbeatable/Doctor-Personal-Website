@@ -194,3 +194,57 @@ export interface ReviewBody {
 }
 
 export type ReviewChanges = Partial<ReviewBody>;
+
+// ---- Fees ---------------------------------------------------------------------------------------------------------
+
+export type FeeType = 'OFFLINE' | 'ONLINE';
+
+export interface FeeRecord {
+	id: string;
+	doctorId: string;
+	name: Bilingual;
+	type: FeeType;
+	/** The price as text without a currency sign ("80"). */
+	priceText: string;
+	/** "per visit" and the like. */
+	perLabel: Bilingual;
+	shortDescription: Bilingual | null;
+	duration: Bilingual | null;
+	/** One plan in each type is highlighted: the backend moves it when another is chosen. */
+	highlighted: boolean;
+	/** False: only the doctor sees it (the public list leaves it out). */
+	showOnWebsite: boolean;
+	listHeading: Bilingual | null;
+	includedItems: Bilingual[];
+	buttonText: Bilingual | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface FeeList {
+	items: FeeRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** What is sent to add a plan. Name and per-label need both languages (the Bangla may be empty). */
+export interface FeeBody {
+	name: Bilingual;
+	type: FeeType;
+	priceText: string;
+	perLabel: Bilingual;
+	shortDescription?: Bilingual | null;
+	duration?: Bilingual | null;
+	highlighted?: boolean;
+	showOnWebsite?: boolean;
+	listHeading?: Bilingual | null;
+	includedItems?: Bilingual[];
+	buttonText?: Bilingual;
+}
+
+export type FeeChanges = Partial<FeeBody>;

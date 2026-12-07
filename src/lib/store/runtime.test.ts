@@ -41,8 +41,8 @@ describe('readSavedCollection (the website reads saved content at request time)'
 	});
 
 	test('a damaged file falls back to the built-in content instead of crashing the page', async () => {
-		await writeFile(path.join(dir, 'fees.json'), '{ not json');
-		expect(readSavedCollection('fees')).toBeUndefined();
+		await writeFile(path.join(dir, 'videos.json'), '{ not json');
+		expect(readSavedCollection('videos')).toBeUndefined();
 	});
 
 	test('never serves private records or unknown names, even if such a file exists', async () => {

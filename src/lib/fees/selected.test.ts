@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ALL_FEE_PLANS } from './content';
+import { ALL_FEE_PLANS } from './sample';
 import { chosenPlan } from './selected';
 
 const params = (query: string) => new URLSearchParams(query);

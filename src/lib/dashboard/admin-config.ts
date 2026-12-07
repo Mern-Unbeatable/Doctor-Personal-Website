@@ -1,7 +1,6 @@
 import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
-import { categoryOf, isActivePlan, type FeePlan } from '../fees/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
 import { NO_CHARGE, chargeFor, describeRule, netOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
@@ -223,21 +222,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			rows('splits', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
 			{ key: 'note', label: 'Closing note', type: 'group', fields: [text('heading', 'Heading'), mini('body', 'Text')] },
 		],
-	},
-	fees: {
-		fields: [
-			text('name', 'Plan name'),
-			text('description', 'Short description'),
-			text('duration', 'Duration'),
-			lines('features', 'What is included', SAME_LINES),
-			{ key: 'cta', label: 'Button', type: 'group', fields: [text('label', 'Button text')] },
-		],
-		// The "/visit" after the price and the list heading are fixed text now: a plan keeps its saved Bangla, a new plan gets these.
-		normalize: (value) => ({
-			...value,
-			period: typeof value.period === 'string' && value.period !== '' ? value.period : '/ভিজিট',
-			includesLabel: typeof value.includesLabel === 'string' && value.includesLabel !== '' ? value.includesLabel : 'যা যা থাকছে:',
-		}),
 	},
 	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', hidden: true, fields: [text('alt', 'Description')] }] },
 };
@@ -540,93 +524,8 @@ const expertise: AdminConfig<ExpertiseCard> = {
 };
 
 // ---------------------------------------------------------------------------
-// Fees (the FAQ, the chambers and the reviews are kept by the backend: see FaqManager, ChamberList and ReviewList)
+// Health videos (the FAQ, the chambers, the reviews and the fees are kept by the backend: see FaqManager, ChamberList, ReviewList and FeeList)
 // ---------------------------------------------------------------------------
-
-const fees: AdminConfig<FeePlan> = {
-	name: 'fees',
-	label: 'Fees',
-	singular: 'fee plan',
-	description: 'Offline and online packages with their prices, shown on the home page.',
-	group: 'website',
-	icon: 'stethoscope',
-	fields: () => [
-		text('name', 'Plan name', { required: true }),
-		{
-			key: 'category',
-			label: 'Type',
-			type: 'select',
-			required: true,
-			options: [
-				{ value: 'offline', label: 'Offline (at the chamber)' },
-				{ value: 'online', label: 'Online (video)' },
-			],
-		},
-		text('price', 'Price', { required: true, placeholder: '৳800', hint: 'In taka, for example ৳800. A dollar sign is changed to ৳.' }),
-		text('description', 'Short description', { placeholder: 'One line under the plan name (optional)' }),
-		text('duration', 'Duration', { placeholder: 'For example 30 minutes (optional)' }),
-		{ key: 'featured', label: 'Highlight this plan', type: 'boolean', hint: 'One plan can be highlighted in each type.' },
-		{ key: 'active', label: 'Show on the website', type: 'boolean', hint: 'Turn off to hide this plan without deleting it.' },
-		{ ...lines('features', 'What is included (the + list on the card)', 'One item per line. Each line becomes one + item on this plan card on the home page.'), required: true },
-		{
-			key: 'cta',
-			label: 'Button',
-			type: 'group',
-			// The button always opens the booking form, so the doctor only writes its text; the link is kept automatically.
-			fields: [text('label', 'Button text', { required: true, placeholder: 'Book Appointment' })],
-		},
-	],
-	toForm: (p) => ({
-		name: p.name,
-		category: categoryOf(p),
-		price: p.price,
-		description: p.description ?? '',
-		duration: p.duration ?? '',
-		featured: p.featured,
-		active: isActivePlan(p),
-		features: p.features,
-		cta: { label: p.cta.label },
-	}),
-	fromForm: (v, existing, all) => {
-		const name = asString(v.name);
-		return {
-			id: existing?.id ?? uniqueSlug(slugify(name), all.map((p) => p.id)),
-			category: v.category === 'online' ? 'online' : 'offline',
-			name,
-			price: takaPrice(asString(v.price)),
-			// The "/visit" after the price is no longer a form field: a plan keeps its own, a new one says /visit.
-			period: existing?.period ?? '/visit',
-			// optional parts are left out when empty, so a plan without them stays exactly as it was
-			...(asString(v.description) ? { description: asString(v.description) } : {}),
-			...(asString(v.duration) ? { duration: asString(v.duration) } : {}),
-			featured: v.featured === true,
-			...(v.active === false ? { active: false } : {}),
-			// The list heading is fixed text now (not in the form): a plan keeps its own, a new one says What's included:.
-			includesLabel: existing?.includesLabel ?? "What's included:",
-			features: asArray(v.features),
-			cta: { label: asString((v.cta as { label?: unknown } | undefined)?.label), href: existing?.cta.href || '/book-appointment' },
-		};
-	},
-	// one highlighted plan in each type: highlighting an offline plan does not change the online ones
-	filter: {
-		options: [
-			{ value: 'offline', label: 'Offline' },
-			{ value: 'online', label: 'Online' },
-		],
-		of: (p) => categoryOf(p),
-	},
-	reorder: { groupOf: (p) => categoryOf(p) },
-	afterSave: (items, saved) =>
-		saved.featured ? items.map((p) => (p.id === saved.id || categoryOf(p) !== categoryOf(saved) ? p : { ...p, featured: false })) : items,
-	columns: [
-		{ label: 'Plan', kind: 'strong', value: (p) => p.name },
-		{ label: 'Type', value: (p) => (categoryOf(p) === 'online' ? 'Online' : 'Offline') },
-		{ label: 'Price', value: (p) => `${p.price}${p.period}` },
-		{ label: 'What is included', value: (p) => p.features.join(', ') },
-		{ label: 'Highlight', kind: 'badge', value: (p) => (p.featured ? 'Featured' : '-'), tone: (p) => (p.featured ? 'confirmed' : 'cancelled') },
-	],
-	searchText: (p) => `${p.name} ${p.price} ${categoryOf(p)}`,
-};
 
 /** The picture YouTube itself shows for a video. It is filled in when no picture is uploaded, so the form shows it as empty. */
 const YOUTUBE_PICTURE_PREFIX = 'https://i.ytimg.com/';
@@ -1194,7 +1093,6 @@ export const ADMIN_CONFIGS = [
 	caseStudies,
 	services,
 	expertise,
-	fees,
 	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 
@@ -1205,7 +1103,6 @@ export function getAdminConfig(name: string): AdminConfig | undefined {
 export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	const blank = emptyValue(config.fields(ctx));
 	if (config.name === 'appointments') return { ...blank, status: 'pending' };
-	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, cta: { label: 'Book Appointment', href: '/book-appointment' } };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
 	if (config.name === 'income') return { ...blank, consultations: 1, income: 0, source: ctx.sources?.[0]?.id ?? '' };
 	if (config.name === 'payments') return { ...blank, date: clinicToday(new Date()), source: ctx.hospitals?.[0]?.id ?? '', amount: '' };

@@ -112,6 +112,56 @@ const seedReviews = (): Review[] => [
 ];
 let reviews: Review[] = seedReviews();
 
+interface Fee {
+	id: string;
+	doctorId: string;
+	name: Bilingual;
+	type: 'OFFLINE' | 'ONLINE';
+	priceText: string;
+	perLabel: Bilingual;
+	shortDescription: Bilingual | null;
+	duration: Bilingual | null;
+	highlighted: boolean;
+	showOnWebsite: boolean;
+	listHeading: Bilingual | null;
+	includedItems: Bilingual[];
+	buttonText: Bilingual | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+const feeOf = (id: string, sortOrder: number, type: 'OFFLINE' | 'ONLINE', en: string, bn: string, price: string, items: string[], extra: Partial<Fee> = {}): Fee => ({
+	id,
+	doctorId: 'doctor-1',
+	name: { en, bn },
+	type,
+	priceText: price,
+	perLabel: type === 'ONLINE' ? { en: 'per session', bn: 'প্রতি সেশন' } : { en: 'per visit', bn: 'প্রতি ভিজিট' },
+	shortDescription: null,
+	duration: null,
+	highlighted: false,
+	showOnWebsite: true,
+	listHeading: null,
+	includedItems: items.map((item) => ({ en: item, bn: '' })),
+	buttonText: { en: 'Get Started', bn: 'শুরু করুন' },
+	hasBangla: true,
+	sortOrder,
+	createdAt: NOW,
+	updatedAt: NOW,
+	...extra,
+});
+const seedFees = (): Fee[] => [
+	feeOf('basic', 0, 'OFFLINE', 'Basic Consultation', 'সাধারণ পরামর্শ', '800', ['General medical consultation', 'Basic health assessment', 'Diagnosis & medical advice', 'Prescription (if required)']),
+	feeOf('standard', 1, 'OFFLINE', 'Standard Care Plan', 'স্ট্যান্ডার্ড কেয়ার প্ল্যান', '1000', ['Detailed medical consultation', 'Chronic condition evaluation', 'Personalized treatment plan', 'Lifestyle & preventive guidance'], { highlighted: true, duration: { en: '30 minutes', bn: '' } }),
+	feeOf('comprehensive', 2, 'OFFLINE', 'Comprehensive Care', 'সমন্বিত সেবা', '1200', ['In-depth health evaluation', 'Chronic disease management', 'Preventive care planning', 'Follow-up support']),
+	feeOf('private-plan', 3, 'OFFLINE', 'Private Plan', '', '1500', ['Only the doctor sees this'], { showOnWebsite: false }),
+	feeOf('online-basic', 4, 'ONLINE', 'Online Basic Consultation', 'অনলাইন সাধারণ পরামর্শ', '600', ['Video consultation with the doctor', 'Review of your symptoms', 'Medical advice', 'e-Prescription (if required)']),
+	feeOf('online-care', 5, 'ONLINE', 'Online Care Plan', 'অনলাইন কেয়ার প্ল্যান', '800', ['Extended video consultation', 'Chronic condition review', 'Personalized treatment plan', 'Lifestyle & preventive guidance'], { highlighted: true }),
+	feeOf('online-comprehensive', 6, 'ONLINE', 'Online Comprehensive Care', 'অনলাইন সমন্বিত সেবা', '1000', ['In-depth video health evaluation', 'Chronic disease management', 'Follow-up consultation support', 'Message support between visits']),
+];
+let fees: Fee[] = seedFees();
+
 const emptyProfile = () => ({ fullName: '', email: '', dateOfBirth: '', gender: '', bloodGroup: '', address: '', emergencyContactName: '', emergencyContactPhone: '', photoUrl: null as string | null });
 /** One profile per token, so tests that run side by side (each signs in with its own token) never see each other's details. */
 const profiles = new Map<string, ReturnType<typeof emptyProfile>>();
@@ -162,9 +212,10 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		items = url.searchParams.get('empty') ? [] : seed();
 		chambers = seedChambers();
 		reviews = seedReviews();
+		fees = seedFees();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png' });
@@ -225,6 +276,70 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/fees' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 10);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const type = url.searchParams.get('type');
+		// like the real backend: without a token only the plans shown on the website
+		const list = [...fees].sort((a, b) => a.sortOrder - b.sortOrder).filter((fee) => (tokenOf(request) || fee.showOnWebsite) && (!type || fee.type === type));
+		const slice = list.slice((page - 1) * limit, page * limit);
+		return send(response, 200, { items: slice, page, limit, total: list.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/fees' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const body = await readBody(request);
+		const n = body.name as Partial<Bilingual> | undefined;
+		const per = body.perLabel as Partial<Bilingual> | undefined;
+		if (!text(n?.en) || typeof n?.bn !== 'string') return send(response, 400, { message: 'name.bn is not valid.' });
+		if (body.type !== 'OFFLINE' && body.type !== 'ONLINE') return send(response, 400, { message: 'type is not valid.' });
+		if (!text(body.priceText)) return send(response, 400, { message: 'priceText is not valid.' });
+		if (!text(per?.en) || typeof per?.bn !== 'string') return send(response, 400, { message: 'perLabel is not valid.' });
+		counter += 1;
+		const highlighted = body.highlighted === true;
+		if (highlighted) for (const other of fees) if (other.type === body.type) other.highlighted = false;
+		const created = feeOf(`fee-${counter}`, fees.length ? Math.max(...fees.map((f) => f.sortOrder)) + 1 : 0, body.type, n!.en!, n!.bn, body.priceText as string, [], {
+			perLabel: per as Bilingual,
+			shortDescription: (body.shortDescription as Bilingual | undefined) ?? null,
+			duration: (body.duration as Bilingual | undefined) ?? null,
+			highlighted,
+			showOnWebsite: body.showOnWebsite !== false,
+			listHeading: (body.listHeading as Bilingual | undefined) ?? null,
+			includedItems: (body.includedItems as Bilingual[] | undefined) ?? [],
+			buttonText: (body.buttonText as Bilingual | undefined) ?? null,
+		});
+		fees.push(created);
+		return send(response, 201, created);
+	}
+	const feeRoute = /^\/api\/fees\/([^/]+)$/.exec(url.pathname);
+	if (feeRoute) {
+		const id = decodeURIComponent(feeRoute[1]!);
+		const found = fees.find((fee) => fee.id === id);
+		if (method === 'GET') return found ? send(response, 200, found) : send(response, 404, { message: 'Fee not found.' });
+		if (method === 'PATCH' || method === 'DELETE') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Fee not found.' });
+			if (method === 'DELETE') {
+				fees = fees.filter((fee) => fee.id !== id);
+				return send(response, 200, { message: 'Fee deleted.' });
+			}
+			const body = await readBody(request);
+			if (body.type !== undefined && body.type !== 'OFFLINE' && body.type !== 'ONLINE') return send(response, 400, { message: 'type is not valid.' });
+			if (body.buttonText === null) return send(response, 400, { message: 'buttonText is not valid.' });
+			if (body.name !== undefined && (!text((body.name as Bilingual).en) || typeof (body.name as Bilingual).bn !== 'string')) return send(response, 400, { message: 'name.bn is not valid.' });
+			if (body.priceText !== undefined && !text(body.priceText)) return send(response, 400, { message: 'priceText is not valid.' });
+			for (const key of ['name', 'perLabel', 'shortDescription', 'duration', 'listHeading', 'includedItems', 'buttonText', 'priceText', 'type', 'showOnWebsite'] as const) {
+				if (body[key] !== undefined) (found as unknown as Record<string, unknown>)[key] = body[key];
+			}
+			if (body.highlighted !== undefined) {
+				found.highlighted = body.highlighted === true;
+				if (found.highlighted) for (const other of fees) if (other !== found && other.type === found.type) other.highlighted = false;
+			}
+			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}
 	}

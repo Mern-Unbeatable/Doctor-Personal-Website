@@ -11,7 +11,7 @@ async function signIn(page: Page) {
 	await expect(page).toHaveURL(/\/dashboard$/);
 }
 
-const editor = (page: Page) => page.locator('[data-field][data-key="features"] [data-lines-editor]');
+const editor = (page: Page) => page.locator('[data-field][data-key="includes"] [data-lines-editor]');
 const rows = (page: Page) => editor(page).locator('[data-line-row]');
 /** What would be saved: the hidden value the form reads. */
 const saved = (page: Page) => editor(page).locator(':scope > textarea[data-input]').inputValue();
@@ -19,11 +19,11 @@ const saved = (page: Page) => editor(page).locator(':scope > textarea[data-input
 test.describe('list editor', () => {
 	test('each item has its own box; add and remove keep the saved value in step', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/fees/basic');
+		await page.goto('/dashboard/services/general-medicine');
 		await expect(page.locator('html')).toHaveAttribute('data-dashboard-ready', '');
 
 		const start = await rows(page).count();
-		expect(start).toBeGreaterThanOrEqual(4);
+		expect(start).toBeGreaterThanOrEqual(1);
 		const first = (await saved(page)).split('\n');
 		expect(first).toHaveLength(start);
 
@@ -38,7 +38,7 @@ test.describe('list editor', () => {
 		// Enter starts the next item and does not submit the form
 		await added.press('Enter');
 		await expect(rows(page)).toHaveCount(start + 2);
-		await expect(page).toHaveURL(/\/dashboard\/fees\/basic$/);
+		await expect(page).toHaveURL(/\/dashboard\/services\/general-medicine$/);
 		// an empty box is not saved
 		expect((await saved(page)).split('\n')).toEqual([...first, 'Free follow-up call']);
 
@@ -65,9 +65,9 @@ test.describe('list editor', () => {
 
 	test('the Bangla tab keeps one box per English item, without add or remove', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/fees/basic');
+		await page.goto('/dashboard/services/general-medicine');
 		const englishCount = await rows(page).count();
-		await page.goto('/dashboard/fees/basic?lang=bn');
+		await page.goto('/dashboard/services/general-medicine?lang=bn');
 		await expect(rows(page)).toHaveCount(englishCount);
 		await expect(editor(page).locator('[data-lines-add]')).toHaveCount(0);
 		await expect(editor(page).locator('[data-line-remove]')).toHaveCount(0);
@@ -76,7 +76,7 @@ test.describe('list editor', () => {
 	test('works on a phone width too', async ({ page }) => {
 		await page.setViewportSize({ width: 375, height: 800 });
 		await signIn(page);
-		await page.goto('/dashboard/fees/basic');
+		await page.goto('/dashboard/services/general-medicine');
 		await expect(rows(page).first()).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 	});

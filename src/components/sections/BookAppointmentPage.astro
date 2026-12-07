@@ -2,7 +2,7 @@
 import { content } from '../../lib/i18n/use';
 import { getLocale } from '../../lib/i18n/locale';
 import { chosenPlan } from '../../lib/fees/selected';
-import { getFeePlans } from '../../lib/store/collections';
+import { getFeePlans } from '../../lib/fees/backend';
 /**
  * Book Appointment page - mist title, timing carousel, image + Contact Info form.
  */
@@ -14,7 +14,7 @@ import ChamberCards from './ChamberCards.astro';
 // The places listed follow the Offline / Online choice: from a link (?type=online) and from the form's tabs.
 const mode = Astro.url.searchParams.get('type') === 'online' ? 'online' : 'offline';
 // The package chosen on the pricing section sets the fee of every place of that kind.
-const plan = chosenPlan(Astro.url.searchParams, getFeePlans(getLocale(Astro)));
+const plan = chosenPlan(Astro.url.searchParams, await getFeePlans(getLocale(Astro)));
 const { BOOK_APPOINTMENT_LAYOUT, BOOK_APPOINTMENT_SCHEDULE, BOOK_APPOINTMENT_TITLE } = content(Astro, bookBase, bookBn);
 ---
 

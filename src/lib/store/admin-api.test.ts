@@ -107,17 +107,6 @@ describe('create, update and delete a record', () => {
 		expect(await listRecords('videos')).toHaveLength(before + 3);
 	});
 
-	test('only one fee plan of a type stays highlighted after saving a highlighted one', async () => {
-		const typeOf = (p: unknown) => (p as { category?: string }).category ?? 'offline';
-		const plans = await listRecords('fees');
-		const other = plans.find((p) => !p.featured && typeOf(p) === 'offline')!;
-		const full = (await readFresh<Record<string, unknown>[]>('fees')).find((p) => p.id === other.id)!;
-		await updateRecord('fees', other.id, { ...full, featured: true, features: full.features });
-		const after = await listRecords('fees');
-		// one highlight left in each type: the online one is untouched
-		expect(after.filter((p) => p.featured && typeOf(p) === 'offline')).toHaveLength(1);
-		expect(after.filter((p) => p.featured && typeOf(p) === 'online')).toHaveLength(1);
-	});
 });
 
 describe('editing is switched off on a read-only host', () => {
@@ -175,43 +164,6 @@ describe('clinic settings', () => {
 		const backwards = await saveClinicSettings({ ...form, online: { ...form.online, from: '18:00', to: '09:00' } });
 		expect(backwards.status).toBe(422);
 		expect(backwards.body.errors).toHaveProperty(['online.to']);
-	});
-});
-
-describe('display order of fee plans', () => {
-	const order = async () => (await listRecords('fees')).map((plan) => plan.id);
-
-	test('moving a plan up swaps it with the one before it of the same type', async () => {
-		const before = await order();
-		expect((await moveRecord('fees', 'standard', 'up')).status).toBe(200);
-		const after = await order();
-		expect(after.slice(0, 3)).toEqual(['standard', 'basic', 'comprehensive']);
-		expect(after.slice(3)).toEqual(before.slice(3));
-	});
-
-	test('moving a plan down swaps it with the next one of the same type', async () => {
-		await moveRecord('fees', 'basic', 'down');
-		expect((await order()).slice(0, 3)).toEqual(['standard', 'basic', 'comprehensive']);
-	});
-
-	test('the first plan of a type cannot go up and the last cannot go down, and offline never swaps with online', async () => {
-		const before = await order();
-		expect((await moveRecord('fees', 'basic', 'up')).status).toBe(200);
-		expect((await moveRecord('fees', 'comprehensive', 'down')).status).toBe(200);
-		expect((await moveRecord('fees', 'online-basic', 'up')).status).toBe(200);
-		expect(await order()).toEqual(before);
-	});
-
-	test('an unknown plan, a wrong direction and a list without an order are refused', async () => {
-		expect((await moveRecord('fees', 'nope', 'up')).status).toBe(404);
-		expect((await moveRecord('fees', 'basic', 'sideways')).status).toBe(400);
-		expect((await moveRecord('videos', 'nope', 'up')).status).toBe(400);
-		expect((await moveRecord('nothing', 'x', 'up')).status).toBe(404);
-	});
-
-	test('on a read-only host it is refused like every other change', async () => {
-		vi.stubEnv('VERCEL', '1');
-		expect((await moveRecord('fees', 'standard', 'up')).status).toBe(403);
 	});
 });
 
@@ -349,17 +301,6 @@ describe('Bangla versions', () => {
 		await updateRecord('blog', post!.id, { titleLead: 'শিরোনাম:', titleRest: 'বাকি অংশ', intro: 'ভূমিকা' }, 'bn');
 		const saved = (await listRecords('blog')).find((i) => i.id === post!.id)!;
 		expect((saved.bn as { title: string }).title).toBe('শিরোনাম: বাকি অংশ');
-	});
-
-	test('a fee plan keeps its "/visit" and "/ভিজিট" now that the form no longer shows them', async () => {
-		const plans = await listRecords('fees');
-		const plan = plans.find((item) => item.id === 'basic')! as unknown as { id: string; period: string; bn?: { period?: string } };
-		await updateRecord('fees', plan.id, { name: 'সাধারণ পরামর্শ' }, 'bn');
-		const saved = (await listRecords('fees')).find((item) => item.id === plan.id)! as unknown as { period: string; bn: { period: string; name: string; includesLabel: string } };
-		expect(saved.period).toBe(plan.period);
-		expect(saved.bn.period).toBe(plan.bn?.period ?? '/ভিজিট');
-		expect(saved.bn.name).toBe('সাধারণ পরামর্শ');
-		expect(saved.bn.includesLabel).toBe('যা যা থাকছে:');
 	});
 
 	test('private records have no Bangla version', async () => {

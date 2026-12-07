@@ -3,7 +3,6 @@ import {
 	getBlogPosts,
 	getCaseStudies,
 	getExpertise,
-	getFeePlans,
 	getServices,
 	getServiceOptions,
 	getVideos,
@@ -33,7 +32,6 @@ const seeds: Record<string, readonly { id: string }[]> = {
 	'case-studies': getCaseStudies(),
 	services: getServices(),
 	expertise: getExpertise(),
-	fees: getFeePlans(),
 	videos: getVideos(),
 };
 
@@ -53,7 +51,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
@@ -121,45 +119,6 @@ describe('creating records', () => {
 		const updated = config.fromForm(value, post, seeds.blog!) as unknown as { slug: string; href: string };
 		expect(updated.slug).toBe(post.slug);
 		expect(updated.href).toBe(`/blog/${post.slug}`);
-	});
-
-	test('only one fee plan can be highlighted', () => {
-		const config = getAdminConfig('fees') as AdminConfig & { afterSave: NonNullable<AdminConfig['afterSave']> };
-		const plans = getFeePlans().map((p) => ({ ...p }));
-		const target = { ...plans[0]!, featured: true };
-		const next = config.afterSave(plans.map((p) => (p.id === target.id ? target : p)), target) as unknown as { featured: boolean; category?: string }[];
-		const featured = (category: string) => next.filter((p) => p.featured && (p.category ?? 'offline') === category);
-		// highlighting an offline plan leaves exactly one offline highlight and keeps the online one
-		expect(featured('offline')).toHaveLength(1);
-		expect(featured('online')).toHaveLength(1);
-	});
-
-	test('fee plans are listed under Offline and Online tabs and can be put in order', () => {
-		const config = getAdminConfig('fees') as AdminConfig;
-		expect(config.filter?.options.map((option) => option.value)).toEqual(['offline', 'online']);
-		expect(config.filter?.of(getFeePlans()[0] as never)).toBe('offline');
-		expect(config.filter?.of(getFeePlans().at(-1) as never)).toBe('online');
-		expect(config.reorder?.groupOf(getFeePlans().at(-1) as never)).toBe('online');
-		expect(getAdminConfig('videos')?.reorder).toBeUndefined();
-	});
-
-	test('a fee plan button asks only for its text; the link is kept automatically', () => {
-		const config = getAdminConfig('fees') as AdminConfig;
-		const cta = config.fields(ctx).find((f) => f.key === 'cta') as unknown as { fields: { key: string }[] };
-		expect(cta.fields.map((f) => f.key)).toEqual(['label']);
-
-		// a new plan opens the booking form
-		const created = config.fromForm({ name: 'Plan', price: '$10', period: '/visit', features: ['A'], cta: { label: 'Start' } }, undefined, []) as unknown as { cta: { label: string; href: string } };
-		expect(created.cta).toEqual({ label: 'Start', href: '/book-appointment' });
-		// "/visit" and the list heading are fixed text, not form fields.
-		expect(config.fields(ctx).map((f) => f.key)).not.toContain('period');
-		expect(config.fields(ctx).map((f) => f.key)).not.toContain('includesLabel');
-		expect(created).toMatchObject({ period: '/visit', includesLabel: "What's included:" });
-
-		// an existing plan keeps whatever link it already has
-		const plan = { ...getFeePlans()[0]!, cta: { label: 'Old', href: '/contact' } };
-		const updated = config.fromForm({ ...config.toForm(plan), cta: { label: 'New' } }, plan, [plan]) as unknown as { cta: { label: string; href: string } };
-		expect(updated.cta).toEqual({ label: 'New', href: '/contact' });
 	});
 
 });

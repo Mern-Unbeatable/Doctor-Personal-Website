@@ -3,13 +3,12 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-	FEE_PLANS,
-	ONLINE_FEE_PLANS,
 	FEES_HEADING,
 	FEES_LAYOUT,
 	FEES_SUBTITLE,
 	splitPrice,
 } from '../../lib/fees/content';
+import { ALL_FEE_PLANS, FEE_PLANS, ONLINE_FEE_PLANS } from '../../lib/fees/sample';
 import ConsultationFees from './ConsultationFees.astro';
 
 let html = '';
@@ -17,7 +16,7 @@ let html = '';
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = await container.renderToString(ConsultationFees);
+	html = await container.renderToString(ConsultationFees, { props: { items: ALL_FEE_PLANS } });
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

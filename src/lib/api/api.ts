@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -43,6 +43,9 @@ export const PATHS = {
 		chamberMove: (id: string) => `/api/chambers/${encodeURIComponent(id)}/move`,
 		/** The patient reviews: GET (public), POST, PATCH and DELETE (signed in). There is no way to reorder them. */
 		reviews: '/api/reviews',
+		/** The consultation fees: GET (public: only what is shown on the website; with the doctor's token: all), POST, PATCH and DELETE. No reordering. */
+		fees: '/api/fees',
+		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
 		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
 	},
 } as const;
@@ -57,10 +60,15 @@ export const queryKeys = {
 	chamber: (id: string) => ['backend', 'chambers', 'one', id] as const,
 	reviews: () => ['backend', 'reviews', 'list'] as const,
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
+	fees: () => ['backend', 'fees', 'list'] as const,
+	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
 } as const;
 
 /** Everything read for the review screens: refreshed after a save. */
 export const REVIEW_KEY = ['backend', 'reviews'] as const;
+
+/** Everything read for the fee screens: refreshed after a save (the backend may move the highlight). */
+export const FEE_KEY = ['backend', 'fees'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -237,3 +245,17 @@ export async function uploadImage(file: File): Promise<UploadedImage | string> {
 	if (answer.status === 0) return 'Could not reach the server.';
 	return typeof error === 'string' ? error : 'Upload failed.';
 }
+
+// ---- Fees (the separate backend) ------------------------------------------------------------------------------------
+
+export const listFees = async (): Promise<FeeList> => (await backend.get<FeeList>(PATHS.backend.fees, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getFee = async (id: string): Promise<FeeRecord> => (await backend.get<FeeRecord>(PATHS.backend.fee(id))).data;
+
+export const createFee = async (body: FeeBody): Promise<FeeRecord> => (await backend.post<FeeRecord>(PATHS.backend.fees, body)).data;
+
+export const updateFee = async (id: string, changes: FeeChanges): Promise<FeeRecord> => (await backend.patch<FeeRecord>(PATHS.backend.fee(id), changes)).data;
+
+export const deleteFee = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.fee(id));
+};

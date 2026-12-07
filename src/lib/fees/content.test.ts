@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { FEE_PLANS, FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, ONLINE_FEE_PLANS, PACKAGE_CATEGORIES, categoryOf, plansByCategory, splitPrice } from './content';
+import { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, PACKAGE_CATEGORIES, categoryOf, plansByCategory, splitPrice } from './content';
+import { FEE_PLANS, ONLINE_FEE_PLANS } from './sample';
 
 describe('splitPrice', () => {
 	test('separates the currency symbol from the amount', () => {

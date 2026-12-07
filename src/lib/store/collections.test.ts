@@ -6,7 +6,6 @@ import {
 	getBlogPosts,
 	getClinic,
 	getExpertise,
-	getFeePlans,
 	getServices,
 	getCaseStudies,
 	getOnlineConsultation,
@@ -29,7 +28,7 @@ describe('collection registry', () => {
 		const byName = Object.fromEntries(COLLECTIONS.map((c) => [c.name, c.visibility]));
 		expect(byName.appointments).toBe('private');
 		expect(byName.patients).toBe('private');
-		for (const name of ['blog', 'case-studies', 'services', 'expertise', 'fees', 'clinic']) {
+		for (const name of ['blog', 'case-studies', 'services', 'expertise', 'clinic']) {
 			expect(byName[name], name).toBe('public');
 		}
 	});
@@ -52,13 +51,12 @@ describe('the online video consultation', () => {
 });
 
 describe('getters fall back to the built-in content when no data file exists', () => {
-	test('blog, case studies, services, expertise and fees', () => {
+	test('blog, case studies, services and expertise', () => {
 		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
 		expect(getBlogPosts().some((p) => 'bn' in p)).toBe(false);
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
 		expect(getServices().length).toBe(6);
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
-		expect(getFeePlans().length).toBe(6);
 	});
 
 	test('the booking dropdown is built from the services of the Services page', () => {
@@ -86,7 +84,6 @@ describe('Bangla', () => {
 	test('every built-in blog post, fee plan, review, service and area has Bangla text', () => {
 		for (const [name, list] of Object.entries({
 			blog: getBlogPosts('bn'),
-			fees: getFeePlans('bn'),
 			services: getServices('bn'),
 			expertise: getExpertise('bn'),
 			cases: getCaseStudies('bn'),

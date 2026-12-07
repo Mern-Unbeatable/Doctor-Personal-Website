@@ -5,13 +5,17 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as feesBase from '../../lib/fees/content';
 import { feesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getFeePlans } from '../../lib/store/collections';
+import { getFeePlans } from '../../lib/fees/backend';
 import { getUi } from '../../lib/i18n/ui';
-import { PACKAGE_CATEGORIES, plansByCategory, type PackageCategory } from '../../lib/fees/content';
+import { PACKAGE_CATEGORIES, plansByCategory, type FeePlan, type PackageCategory } from '../../lib/fees/content';
 import PackageToggle from '../ui/PackageToggle.svelte';
+interface Props {
+	/** Given only by tests; the page reads the plans from the backend. */
+	items?: readonly FeePlan[];
+}
 const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, splitPrice } = content(Astro, feesBase, feesBn);
 const locale = getLocale(Astro);
-const ALL_PLANS = getFeePlans(locale);
+const ALL_PLANS = Astro.props.items ?? (await getFeePlans(locale));
 const ui = getUi(Astro);
 const text = ui.sections;
 const PANEL_ID_PREFIX = 'fees-panel-';
