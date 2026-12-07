@@ -74,13 +74,13 @@ test.describe('the blog in the dashboard', () => {
 		await expect(page).toHaveURL(/\/login/);
 	});
 
-	test('lists the posts in a table with a picture, title, date and address, and searches', async ({ page }) => {
+	test('lists the posts in a table with title, date and status, and searches', async ({ page }) => {
 		await open(page);
 		await expect(rows(page)).toHaveCount(6);
-		await expect(rows(page).first().locator('[data-blog-thumb]')).toBeVisible();
 		await expect(rows(page).first()).toContainText('Understanding Diabetes: Early Signs and Prevention');
 		await expect(rows(page).first()).toContainText('January 27, 2025');
-		await expect(rows(page).first()).toContainText('/blog/understanding-diabetes-early-signs-and-prevention');
+		await expect(rows(page).first().locator('[data-status-badge="published"]')).toHaveText('Published');
+		await expect(rows(page).first().locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', '/blog/understanding-diabetes-early-signs-and-prevention');
 		await page.locator('[data-blog-search]').fill('thyroid');
 		await expect(rows(page)).toHaveCount(1);
 		await page.locator('[data-blog-search]').fill('zzzz');

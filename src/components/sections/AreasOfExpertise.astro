@@ -5,10 +5,15 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as expertiseBase from '../../lib/expertise/content';
 import { expertiseBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getExpertise } from '../../lib/store/collections';
+import { getExpertise } from '../../lib/expertise/backend';
+import type { ExpertiseSummary } from '../../lib/expertise/convert';
 const { EXPERTISE_CTA, EXPERTISE_HEADING, EXPERTISE_LAYOUT } = content(Astro, expertiseBase, expertiseBn);
 const locale = getLocale(Astro);
-const EXPERTISE_CARDS = getExpertise(locale).slice(0, 3);
+interface Props {
+	/** The areas to show (tests). Without it they are read from the backend. */
+	items?: readonly ExpertiseSummary[];
+}
+const EXPERTISE_CARDS = (Astro.props.items ?? (await getExpertise(locale))).slice(0, 3);
 ---
 
 <section

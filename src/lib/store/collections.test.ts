@@ -3,7 +3,6 @@ import { describe, expect, test } from 'vitest';
 import {
 	COLLECTIONS,
 	getSocials,
-	getExpertise,
 	getCaseStudies,
 	loadCollection,
 } from './collections';
@@ -22,7 +21,7 @@ describe('collection registry', () => {
 		const byName = Object.fromEntries(COLLECTIONS.map((c) => [c.name, c.visibility]));
 		expect(byName.appointments).toBe('private');
 		expect(byName.patients).toBe('private');
-		for (const name of ['case-studies', 'expertise', 'clinic']) {
+		for (const name of ['case-studies', 'clinic']) {
 			expect(byName[name], name).toBe('public');
 		}
 	});
@@ -36,9 +35,8 @@ describe('private data stays out of the website', () => {
 });
 
 describe('getters fall back to the built-in content when no data file exists', () => {
-	test('blog, case studies, services and expertise', () => {
+	test('case studies', () => {
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
-		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
 	});
 
 	test('there is no separate list of home page services: the home page shows the Services page list', () => {
@@ -56,7 +54,6 @@ describe('getters fall back to the built-in content when no data file exists', (
 describe('Bangla', () => {
 	test('every built-in blog post, fee plan, review, service and area has Bangla text', () => {
 		for (const [name, list] of Object.entries({
-			expertise: getExpertise('bn'),
 			cases: getCaseStudies('bn'),
 		})) {
 			expect(list.length, name).toBeGreaterThan(0);

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BLOG_POSTS } from '../src/lib/blog/sample';
 import { CASE_STUDIES_PAGE } from '../src/lib/case-studies/content';
-import { EXPERTISE_PAGE_CARDS } from '../src/lib/expertise/content';
+import { EXPERTISE_PAGE_CARDS } from '../src/lib/expertise/sample';
 import { SERVICES_PAGE_CARDS } from '../src/lib/services-page/sample';
 
 /**

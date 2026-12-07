@@ -6,6 +6,7 @@
 	import { setBackendUrl, type VideoRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
+	import { youtubeThumbnailUrl } from '../../lib/videos/content';
 	import { videoProblemText } from '../../lib/videos/form';
 
 	/** The health videos. They are kept by the backend: this list reads them there and the bin deletes there. */
@@ -30,7 +31,7 @@
 
 	const videos = createQuery(() => ({ queryKey: queryKeys.videos(), queryFn: listVideos }), client);
 	const all = $derived(videos.data?.items ?? []);
-	const shown = $derived(all.filter((item) => `${titleOf(item)} ${item.title.bn} ${item.slug}`.toLowerCase().includes(search.trim().toLowerCase())));
+	const shown = $derived(all.filter((item) => `${titleOf(item)} ${item.title.bn} ${item.youtubeUrl}`.toLowerCase().includes(search.trim().toLowerCase())));
 
 	const move = createMutation(() => ({ mutationFn: (input: { id: string; direction: 'up' | 'down' }) => moveVideo(input.id, input.direction) }), client);
 	const remove = createMutation(() => ({ mutationFn: (record: VideoRecord) => deleteVideo(record.id) }), client);
@@ -88,24 +89,28 @@
 			<table role="table" class="block w-full tbl:table tbl:border-collapse tbl:text-left tbl:text-sm">
 				<thead role="rowgroup" class="sr-only tbl:not-sr-only tbl:table-header-group">
 					<tr role="row">
-						{#each ['Picture', 'Title', 'YouTube link'] as heading (heading)}
-							<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">{heading}</th>
-						{/each}
+						<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">Video</th>
+						<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted">Link</th>
+						<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-xs font-medium uppercase tracking-wide text-muted"><span class="sr-only">Picture</span></th>
 						<th role="columnheader" scope="col" class="border-b border-line px-3 py-3 text-right text-xs font-medium uppercase tracking-wide text-muted">Actions</th>
 					</tr>
 				</thead>
 				<tbody role="rowgroup" data-record-list class="grid gap-4 sm:grid-cols-2 tbl:table-row-group">
 					{#each shown as item, index (item.id)}
 						<tr role="row" data-record-row data-record-id={item.id} class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 rounded-2xl border border-card-border/40 bg-mist-light/30 p-4 xs:p-5 tbl:table-row tbl:rounded-none tbl:border-0 tbl:bg-transparent tbl:p-0">
-							<td role="cell" class="order-1 col-span-2 {CELL}">
-								{#if item.imageUrl}<img data-video-thumb src={item.imageUrl} alt="" class="h-14 w-20 rounded-lg object-cover" loading="lazy" />{:else}<span class="inline-block h-14 w-20 rounded-lg bg-mist"></span>{/if}
-							</td>
-							<td role="cell" class="order-1 col-span-2 min-w-0 {CELL}">
+							<td role="cell" class="col-start-2 row-start-1 self-center min-w-0 {CELL}">
 								<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink tbl:font-body tbl:text-sm tbl:leading-normal">{titleOf(item)}</span>
-								{#if item.hasBangla && item.title.bn.trim()}<span data-bangla-badge lang="bn" title="This video has a Bangla version" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-brand">বাংলা</span>{/if}
+								{#if item.hasBangla && item.title.bn.trim()}<span data-bangla-badge lang="bn" title="This record has a Bangla version" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-brand">বাংলা</span>{/if}
 							</td>
-							<td role="cell" data-label="YouTube link" class={LABELLED}><a href={item.youtubeUrl} target="_blank" rel="noopener noreferrer" class="min-w-0 wrap-break-word text-brand">{item.youtubeUrl}</a></td>
+							<td role="cell" data-label="Link" class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:before:content-none {CELL}"><span class="line-clamp-3 min-w-0 wrap-break-word text-ink">{item.youtubeUrl}</span></td>
+							<td role="cell" class="col-start-1 row-start-1 {CELL}">
+								{#if item.imageUrl ?? youtubeThumbnailUrl(item.youtubeId)}<img data-video-thumb src={item.imageUrl ?? youtubeThumbnailUrl(item.youtubeId)} alt="" width="56" height="56" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover tbl:size-10 tbl:rounded-lg" />{:else}<span class="inline-block size-14 rounded-xl bg-mist tbl:size-10 tbl:rounded-lg"></span>{/if}
+							</td>
 							<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 tbl:mt-0 tbl:table-cell tbl:whitespace-nowrap tbl:border-t-0 tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:text-right tbl:align-middle">
+								<a href={'/blog'} target="_blank" rel="noopener" aria-label={`View ${titleOf(item)} on the website`} class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 tbl:mr-1 tbl:size-8 tbl:justify-center tbl:p-0">
+									<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+									<span class="tbl:sr-only">View</span>
+								</a>
 								<span class="inline-flex items-center gap-1">
 									{#if can.change}
 										<button type="button" data-video-up aria-label={`Move ${titleOf(item)} up`} title="Move up" disabled={busy || search.trim() !== '' || index === 0} onclick={() => go(item, 'up')} class={ICON}>
@@ -114,6 +119,8 @@
 										<button type="button" data-video-down aria-label={`Move ${titleOf(item)} down`} title="Move down" disabled={busy || search.trim() !== '' || index === all.length - 1} onclick={() => go(item, 'down')} class={ICON}>
 											<svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"></path></svg>
 										</button>
+									{/if}
+									{#if can.change}
 										<a href={`/dashboard/videos/${encodeURIComponent(item.id)}`} data-edit aria-label={`Edit ${titleOf(item)}`} title="Edit" class="{ICON} no-underline">
 											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
 										</a>

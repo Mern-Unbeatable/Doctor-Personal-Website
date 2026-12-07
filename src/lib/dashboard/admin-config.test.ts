@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
 	getCaseStudies,
-	getExpertise,
 } from '../store/collections';
 import {
 	ADMIN_CONFIGS,
@@ -25,7 +24,6 @@ const ctx = { services: SERVICES_PAGE_CARDS.map((card) => card.title) };
 
 const seeds: Record<string, readonly { id: string }[]> = {
 	'case-studies': getCaseStudies(),
-	expertise: getExpertise(),
 };
 
 /** Treat missing and empty optional lists the same when comparing. */
@@ -44,7 +42,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'case-studies', 'expertise']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'case-studies']);
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
 

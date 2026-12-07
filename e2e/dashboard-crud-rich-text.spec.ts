@@ -47,13 +47,8 @@ test.describe('which editor each form gets', () => {
 		await expect(sections.locator('[data-field][data-key="heading"] input[data-input]')).toBeVisible();
 		await expect(plan.locator('[data-lines-editor] [data-line]').first()).toBeVisible();
 
-		for (const [url, key] of [['/dashboard/expertise/hypertension', 'intro']] as const) {
-			const response = await page.goto(url);
-			if (response?.status() === 404) continue;
-			expect(await toolbarLabels(page, key), `${url} ${key}`).toEqual(mini);
-		}
 		// Plain forms have no editor at all.
-		for (const url of ['/dashboard/fees/new', '/dashboard/chambers/new', '/dashboard/videos/new']) {
+		for (const url of ['/dashboard/fees/new', '/dashboard/chambers/new', '/dashboard/videos/new', '/dashboard/expertise/new']) {
 			await page.goto(url);
 			await expect(page.locator('[data-rich-editor]'), url).toHaveCount(0);
 		}

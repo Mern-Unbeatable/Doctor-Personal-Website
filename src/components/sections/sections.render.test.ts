@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { stubBackendChambers } from '../../lib/chambers/test-support';
 import { BLOG_POSTS } from '../../lib/blog/sample';
 import { CASE_STUDIES_PAGE } from '../../lib/case-studies/content';
-import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
+import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/sample';
 import { SERVICES_PAGE_CARDS } from '../../lib/services-page/sample';
 
 import About from './About.astro';

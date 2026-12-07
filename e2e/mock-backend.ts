@@ -1,5 +1,6 @@
 import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
-import type { AboutRecord, BlogRecord, ServiceRecord, SettingsRecord, VideoRecord } from '../src/lib/api/backend';
+import type { AboutRecord, BlogRecord, ExpertiseRecord, ServiceRecord, SettingsRecord, VideoRecord } from '../src/lib/api/backend';
+import { SAMPLE_EXPERTISE_RECORDS } from '../src/lib/expertise/sample';
 import { SAMPLE_VIDEO_RECORDS } from '../src/lib/videos/sample';
 import { parseYoutubeId } from '../src/lib/videos/content';
 import { SAMPLE_BLOG_RECORDS } from '../src/lib/blog/sample';
@@ -168,6 +169,35 @@ const seedFees = (): Fee[] => [
 	feeOf('online-comprehensive', 6, 'ONLINE', 'Online Comprehensive Care', 'অনলাইন সমন্বিত সেবা', '1000', ['In-depth video health evaluation', 'Chronic disease management', 'Follow-up consultation support', 'Message support between visits']),
 ];
 let fees: Fee[] = seedFees();
+
+/** The areas of expertise (the website's six samples). A new area goes to the end, like the real backend. */
+const seedExpertise = (): ExpertiseRecord[] =>
+	structuredClone(SAMPLE_EXPERTISE_RECORDS).map((area) => ({ ...area, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png`, sections: area.sections.map((section) => (section.kind === 'IMAGE_LIST' ? { ...section, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png` } : section)) }));
+let expertise: ExpertiseRecord[] = seedExpertise();
+
+/** The message of the first problem with an area's text (or ''). */
+function expertiseProblem(body: Record<string, unknown>, creating: boolean): string {
+	for (const key of ['title', 'introduction']) if (body[key] !== undefined ? !pairOk(body[key]) : creating) return `${key}.bn is not valid.`;
+	for (const key of ['closingHeading', 'closingText']) if (body[key] !== undefined && !pairOk(body[key])) return `${key}.bn is not valid.`;
+	if (body.sections !== undefined) {
+		if (!Array.isArray(body.sections)) return 'sections is not valid.';
+		for (const [index, section] of (body.sections as Record<string, unknown>[]).entries()) {
+			if (!['TEXT', 'IMAGE_LIST'].includes(String(section.kind)) || !pairOk(section.heading)) return `sections.${index} is not valid.`;
+			// like the real backend: a text section needs its text, an image section's lead-in may be empty
+			if (section.kind === 'TEXT' && !pairOk(section.body)) return `sections.${index}.body is not valid.`;
+			if (section.kind === 'IMAGE_LIST' && !(Array.isArray(section.items) && section.items.every((item) => pairOk(item)))) return `sections.${index}.items is not valid.`;
+		}
+	}
+	return '';
+}
+
+/** Replaces the sections with what was sent; every image section needs its own picture (a file, in order). */
+function applyExpertiseSections(target: ExpertiseRecord, sections: Record<string, unknown>[], files: string[]): string {
+	if (files.filter((name) => name === 'sectionImage').length !== sections.filter((section) => section.kind === 'IMAGE_LIST').length) return 'sectionImage is not valid.';
+	const stamp = Date.now();
+	target.sections = sections.map((section, index) => ({ ...(section as unknown as ExpertiseRecord['sections'][number]), id: `s${index}-${stamp}`, sortOrder: index, ...(section.kind === 'IMAGE_LIST' ? { imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png?s${index}=${stamp}` } : {}) })) as ExpertiseRecord['sections'];
+	return '';
+}
 
 /** The health videos (the website's three samples). A new video goes to the end, like the real backend. */
 const seedVideos = (): VideoRecord[] => structuredClone(SAMPLE_VIDEO_RECORDS).map((video) => ({ ...video, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png` }));
@@ -408,13 +438,14 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		reviews = seedReviews();
 		fees = seedFees();
 		settings = url.searchParams.get('nosettings') ? null : seedSettings();
+		expertise = url.searchParams.get('noexpertise') ? [] : seedExpertise();
 		videos = url.searchParams.get('novideos') ? [] : seedVideos();
 		blog = url.searchParams.get('noblog') ? [] : seedBlog();
 		about = url.searchParams.get('noabout') ? null : seedAbout();
 		services = url.searchParams.get('noservices') ? [] : seedServices();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about, blog, videos });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about, blog, videos, expertise });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' });
@@ -475,6 +506,64 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/expertise' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 10);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const list = [...expertise].sort((a, b) => a.sortOrder - b.sortOrder);
+		const slice = list.slice((page - 1) * limit, page * limit).map((area) => ({ id: area.id, doctorId: area.doctorId, slug: area.slug, title: area.title, imageUrl: area.imageUrl, imageAlt: area.imageAlt, hasBangla: area.hasBangla, sortOrder: area.sortOrder, createdAt: area.createdAt, updatedAt: area.updatedAt }));
+		return send(response, 200, { items: slice, page, limit, total: list.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/expertise' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const { fields, files } = await readMultipart(request);
+		const body = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, parsed(value)]));
+		if (!files.includes('image')) return send(response, 400, { message: 'image is not valid.' });
+		const problem = expertiseProblem(body, true);
+		if (problem) return send(response, 400, { message: problem });
+		const base = slugOf((body.title as Bilingual).en);
+		let slug = base;
+		for (let n = 2; expertise.some((area) => area.slug === slug); n += 1) slug = `${base}-${n}`;
+		counter += 1;
+		const created = { id: `area-${counter}`, doctorId: 'doctor-1', slug, title: body.title as Bilingual, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png`, imageAlt: null, hasBangla: (body.title as Bilingual).bn.trim() !== '', sortOrder: expertise.length ? Math.max(...expertise.map((a) => a.sortOrder)) + 1 : 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), introduction: body.introduction as Bilingual, closingHeading: (body.closingHeading as Bilingual) ?? null, closingText: (body.closingText as Bilingual) ?? null, sections: [] } as ExpertiseRecord;
+		const bad = applyExpertiseSections(created, (body.sections as Record<string, unknown>[] | undefined) ?? [], files);
+		if (bad) return send(response, 400, { message: bad });
+		expertise.push(created);
+		return send(response, 201, created);
+	}
+	const expertiseRoute = /^\/api\/expertise\/([^/]+)$/.exec(url.pathname);
+	if (expertiseRoute) {
+		const key = decodeURIComponent(expertiseRoute[1]!);
+		const found = expertise.find((area) => area.id === key || area.slug === key);
+		if (method === 'GET') return found ? send(response, 200, found) : send(response, 404, { message: 'Expertise not found.' });
+		if (method === 'DELETE' || method === 'PATCH') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Expertise not found.' });
+			if (method === 'DELETE') {
+				expertise = expertise.filter((area) => area !== found);
+				return send(response, 200, { message: 'Expertise deleted.' });
+			}
+			const multipart = (request.headers['content-type'] ?? '').startsWith('multipart/form-data');
+			const { fields, files } = multipart ? await readMultipart(request) : { fields: {} as Record<string, string>, files: [] as string[] };
+			const body = multipart ? Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, parsed(v)])) : await readBody(request);
+			const problem = expertiseProblem(body, false);
+			if (problem) return send(response, 400, { message: problem });
+			if (body.title !== undefined) found.title = body.title as Bilingual;
+			if (body.introduction !== undefined) found.introduction = body.introduction as Bilingual;
+			if (body.closingHeading !== undefined) found.closingHeading = body.closingHeading as Bilingual;
+			if (body.closingText !== undefined) found.closingText = body.closingText as Bilingual;
+			if (body.imageUrl === null) found.imageUrl = null;
+			if (files.includes('image')) found.imageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?m=${Date.now()}`;
+			if (body.sections !== undefined) {
+				const bad = applyExpertiseSections(found, body.sections as Record<string, unknown>[], files);
+				if (bad) return send(response, 400, { message: bad });
+			}
+			found.hasBangla = [found.title, found.introduction].some((item) => item.bn.trim() !== '');
+			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}
 	}

@@ -2,14 +2,15 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { EXPERTISE_LAYOUT, EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
+import { EXPERTISE_LAYOUT } from '../../lib/expertise/content';
+import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/sample';
 import ExpertisePage from './ExpertisePage.astro';
 
 let html = '';
 
 beforeAll(async () => {
 	const container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
-	html = (await container.renderToString(ExpertisePage)).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+	html = (await container.renderToString(ExpertisePage, { props: { items: EXPERTISE_PAGE_CARDS } })).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

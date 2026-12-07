@@ -91,12 +91,14 @@ test.describe('the services in the dashboard', () => {
 		await expect(page).toHaveURL(/\/login/);
 	});
 
-	test('lists the services in a table with a picture, name, address and date, and searches by name', async ({ page }) => {
+	test('lists the services in a table with a picture, name, number of items and status, and searches by name', async ({ page }) => {
 		await open(page);
 		await expect(rows(page)).toHaveCount(6);
 		await expect(rows(page).first().locator('[data-service-thumb]')).toBeVisible();
 		await expect(rows(page).first()).toContainText('General Medicine Consultation');
-		await expect(rows(page).first()).toContainText('/services/general-medicine-consultation');
+		await expect(rows(page).first().locator('td[data-label="Includes"]')).toHaveText(/^\d+ items$/);
+		await expect(rows(page).first().locator('[data-status-badge="published"]')).toHaveText('Published');
+		await expect(rows(page).first().locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', '/services/general-medicine-consultation');
 		await page.locator('[data-service-search]').fill('diabetes');
 		await expect(rows(page)).toHaveCount(1);
 		await page.locator('[data-service-search]').fill('zzzz');

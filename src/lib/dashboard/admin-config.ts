@@ -1,5 +1,4 @@
 import type { CaseStudy } from '../case-studies/content';
-import type { ExpertiseCard } from '../expertise/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
 import { NO_CHARGE, chargeFor, describeRule, netOf, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { visitTypeOf, type Appointment, type IncomeEntry, type PaymentEntry, type Patient, type SocialLinks } from '../store/collections';
@@ -185,16 +184,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), miniPair('body', 'more', 'Text')]),
 		],
 	},
-	expertise: {
-		fields: [
-			text('title', 'Title'),
-			altGroup(),
-			mini('intro', 'Introduction'),
-			rows('sections', 'Text sections', 'Section', [text('heading', 'Heading'), mini('body', 'Text')]),
-			rows('splits', 'Image + list sections', 'Image section', [text('heading', 'Heading'), text('lead', 'Lead-in sentence'), lines('items', 'List items', SAME_LINES), text('closing', 'Closing sentence'), altGroup()]),
-			{ key: 'note', label: 'Closing note', type: 'group', fields: [text('heading', 'Heading'), mini('body', 'Text')] },
-		],
-	},
 };
 
 function ensureSlug(title: string, existing: { slug: string } | undefined, all: readonly { slug: string; id: string }[]): string {
@@ -259,64 +248,6 @@ const photoOf = (value: unknown): { src: string; alt: string; width: number; hei
 	const image = (typeof value === 'object' && value !== null ? value : {}) as Values;
 	const src = asString(image.src);
 	return src ? { src, alt: asString(image.alt), width: Number(image.width) || 0, height: Number(image.height) || 0 } : undefined;
-};
-
-// ---------------------------------------------------------------------------
-// Expertise
-// ---------------------------------------------------------------------------
-
-const expertise: AdminConfig<ExpertiseCard> = {
-	name: 'expertise',
-	label: 'Expertise',
-	singular: 'area of expertise',
-	description: 'Areas of Expertise shown on the home page and on their own pages.',
-	group: 'website',
-	icon: 'star',
-	fields: () => [
-		text('title', 'Title', { required: true }),
-		imageField(),
-		mini('intro', 'Introduction', { required: true }),
-		{ key: 'sections', label: 'Text sections', type: 'repeater', itemLabel: 'Section', min: 1, fields: SECTION_FIELDS },
-		{ key: 'splits', label: 'Image + list sections', type: 'repeater', itemLabel: 'Image section', fields: SPLIT_FIELDS },
-		{
-			key: 'note',
-			label: 'Closing note (optional)',
-			type: 'group',
-			fields: [text('heading', 'Heading'), mini('body', 'Text', { rows: 3 })],
-		},
-	],
-	toForm: (e) => ({
-		title: e.title,
-		image: e.image,
-		intro: e.intro,
-		sections: e.sections,
-		splits: e.splits,
-		note: e.note ?? { heading: '', body: '' },
-	}),
-	fromForm: (v, existing, all) => {
-		const title = asString(v.title);
-		const slug = ensureSlug(title, existing, all);
-		const note = v.note as { heading: string; body: string };
-		return {
-			id: existing?.id ?? slug,
-			slug,
-			title,
-			href: `/areas-of-expertise/${slug}`,
-			image: v.image as ExpertiseCard['image'],
-			intro: asString(v.intro),
-			sections: asArray(v.sections),
-			splits: asArray(v.splits),
-			note: note.heading || note.body ? note : undefined,
-		};
-	},
-	columns: [
-		{ label: 'Area', kind: 'thumb', value: (e) => e.image.src },
-		{ label: 'Title', kind: 'strong', value: (e) => e.title },
-		{ label: 'Sections', value: (e) => String(e.sections.length + e.splits.length) },
-		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
-	],
-	searchText: (e) => `${e.title} ${e.intro}`,
-	publicPath: (e) => e.href,
 };
 
 // ---------------------------------------------------------------------------
@@ -710,7 +641,6 @@ export const ADMIN_CONFIGS = [
 	income,
 	payments,
 	caseStudies,
-	expertise,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 
 export function getAdminConfig(name: string): AdminConfig | undefined {

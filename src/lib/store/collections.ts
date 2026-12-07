@@ -2,7 +2,6 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
 import { CONTACT_SOCIALS } from '../contact/content';
-import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
 import { RECORD_TRANSLATIONS } from '../i18n/bn/records';
@@ -33,7 +32,6 @@ const info = (name: string, label: string, visibility: Visibility): CollectionIn
 
 export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('case-studies', 'Case studies', 'public'),
-	info('expertise', 'Areas of expertise', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
 	info('appointments', 'Appointments', 'private'),
 	info('patients', 'Patients', 'private'),
@@ -83,7 +81,6 @@ function withBangla<T extends { id: string }>(items: readonly T[], translations:
 
 const SEEDED = {
 	'case-studies': withBangla(CASE_STUDIES_PAGE, RECORD_TRANSLATIONS['case-studies']),
-	expertise: withBangla(EXPERTISE_PAGE_CARDS, RECORD_TRANSLATIONS.expertise),
 };
 
 /** The built-in content, used until a collection is first saved from the dashboard. */
@@ -94,9 +91,8 @@ const records = <T extends { id: string }>(name: string, seed: readonly T[], loc
 	localizeRecords(loadCollection<readonly T[]>(name, seed), locale);
 
 export const getCaseStudies = (locale: Locale = DEFAULT_LOCALE): readonly CaseStudy[] => records('case-studies', SEEDED['case-studies'], locale);
-export const getExpertise = (locale: Locale = DEFAULT_LOCALE): readonly ExpertiseCard[] => records('expertise', SEEDED.expertise, locale);
 
-type TranslatedCollection = 'case-studies' | 'expertise';
+type TranslatedCollection = 'case-studies';
 
 /** The body fields that hold an item's long text; if none has Bangla, the page is shown in English with a notice. */
 const LONG_TEXT_FIELDS = ['sections', 'paragraphs', 'includes', 'closing'];

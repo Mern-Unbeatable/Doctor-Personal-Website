@@ -3,11 +3,11 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-	EXPERTISE_CARDS,
 	EXPERTISE_CTA,
 	EXPERTISE_HEADING,
 	EXPERTISE_LAYOUT,
 } from '../../lib/expertise/content';
+import { EXPERTISE_CARDS } from '../../lib/expertise/sample';
 import AreasOfExpertise from './AreasOfExpertise.astro';
 
 let html = '';
@@ -15,7 +15,7 @@ let html = '';
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = await container.renderToString(AreasOfExpertise);
+	html = await container.renderToString(AreasOfExpertise, { props: { items: EXPERTISE_CARDS } });
 });
 
 /** Returns the opening tag of the first element carrying the given data attribute. */

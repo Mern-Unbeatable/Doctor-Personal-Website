@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
-	EXPERTISE_CARDS,
 	EXPERTISE_CTA,
 	EXPERTISE_HEADING,
 	EXPERTISE_LAYOUT,
-	EXPERTISE_PAGE_CARDS,
 	EXPERTISE_PAGE_PATH,
 } from './content';
+import { EXPERTISE_CARDS, EXPERTISE_PAGE_CARDS } from './sample';
 
 describe('expertise content', () => {
 	test('exposes Figma heading and See More CTA', () => {

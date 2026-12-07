@@ -529,3 +529,67 @@ export interface VideoBody {
 }
 
 export type VideoChanges = Partial<VideoBody>;
+
+// ---- Expertise ---------------------------------------------------------------------------------------------------------
+
+/** What the list gives for an area (the sections come with the single area). */
+export interface ExpertiseListItem {
+	id: string;
+	doctorId: string;
+	slug: string;
+	title: Bilingual;
+	imageUrl: string | null;
+	imageAlt: string | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+/** A text section, or an image section (a heading, a lead-in, a list and a picture). */
+export interface ExpertiseTextBlock {
+	kind: 'TEXT';
+	heading: Bilingual;
+	body: Bilingual;
+}
+
+export interface ExpertiseImageBlock {
+	kind: 'IMAGE_LIST';
+	heading: Bilingual;
+	body: Bilingual;
+	items: Bilingual[];
+}
+
+export type ExpertiseBlock = ExpertiseTextBlock | ExpertiseImageBlock;
+
+export interface ExpertiseRecord extends ExpertiseListItem {
+	introduction: Bilingual;
+	closingHeading: Bilingual | null;
+	closingText: Bilingual | null;
+	sections: ((ExpertiseTextBlock | (ExpertiseImageBlock & { imageUrl: string | null })) & { id: string; sortOrder: number })[];
+}
+
+export interface ExpertiseList {
+	items: ExpertiseListItem[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** The text of an area. Every text needs both languages (the Bangla may be empty). */
+export interface ExpertiseText {
+	title: Bilingual;
+	introduction: Bilingual;
+	closingHeading?: Bilingual;
+	closingText?: Bilingual;
+}
+
+export type ExpertiseChanges = Partial<ExpertiseText>;
+
+/** The main picture, and a picture for each image section in order (a file the person chose, or the saved picture read again). */
+export interface ExpertisePictures {
+	image?: File | null;
+	sectionImages?: Blob[];
+}

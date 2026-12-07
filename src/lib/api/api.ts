@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -49,6 +49,9 @@ export const PATHS = {
 		settings: '/api/settings',
 		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
 		about: '/api/about',
+		/** The areas of expertise: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for the picture and the sections), DELETE. No reordering. */
+		expertise: '/api/expertise',
+		expertiseItem: (id: string) => `/api/expertise/${encodeURIComponent(id)}`,
 		/** The health videos: GET list/one (public), POST (multipart, the picture is optional), PATCH (JSON, or multipart for the picture), PATCH .../move, DELETE. */
 		videos: '/api/health-videos',
 		video: (id: string) => `/api/health-videos/${encodeURIComponent(id)}`,
@@ -75,6 +78,8 @@ export const queryKeys = {
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
 	about: () => ['backend', 'about'] as const,
+	expertise: () => ['backend', 'expertise', 'list'] as const,
+	expertiseItem: (id: string) => ['backend', 'expertise', 'one', id] as const,
 	videos: () => ['backend', 'videos', 'list'] as const,
 	video: (id: string) => ['backend', 'videos', 'one', id] as const,
 	blog: () => ['backend', 'blog', 'list'] as const,
@@ -93,6 +98,7 @@ export const FEE_KEY = ['backend', 'fees'] as const;
 export const SETTINGS_KEY = ['backend', 'settings'] as const;
 export const SERVICE_KEY = ['backend', 'services'] as const;
 export const ABOUT_KEY = ['backend', 'about'] as const;
+export const EXPERTISE_KEY = ['backend', 'expertise'] as const;
 export const VIDEO_KEY = ['backend', 'videos'] as const;
 export const BLOG_KEY = ['backend', 'blog'] as const;
 
@@ -462,4 +468,49 @@ export const moveVideo = async (id: string, direction: 'up' | 'down'): Promise<V
 
 export const deleteVideo = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.video(id));
+};
+
+// ---- Expertise (the separate backend) -------------------------------------------------------------------------------
+
+export const listExpertise = async (): Promise<ExpertiseList> => (await backend.get<ExpertiseList>(PATHS.backend.expertise, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getExpertiseItem = async (id: string): Promise<ExpertiseRecord> => (await backend.get<ExpertiseRecord>(PATHS.backend.expertiseItem(id))).data;
+
+/** The sections go as JSON, and the image sections' pictures as the field `sectionImage`, once for each, in order. */
+function addExpertiseSections(form: FormData, sections: ExpertiseBlock[], pictures: Blob[]): void {
+	form.append('sections', JSON.stringify(sections));
+	pictures.forEach((picture, index) => form.append('sectionImage', picture, `section-${index + 1}.webp`));
+}
+
+/** A new area: the text, the main picture, the sections and their pictures go in one multipart request. */
+export async function createExpertise(text: ExpertiseText, sections: ExpertiseBlock[], pictures: ExpertisePictures): Promise<ExpertiseRecord> {
+	const form = new FormData();
+	for (const [key, value] of Object.entries(text)) form.append(key, JSON.stringify(value));
+	if (pictures.image) form.append('image', pictures.image);
+	addExpertiseSections(form, sections, pictures.sectionImages ?? []);
+	return (await backend.post<ExpertiseRecord>(PATHS.backend.expertise, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/**
+ * A change. The text as JSON (only what changed); the main picture in its own multipart request; the sections, when they changed,
+ * all together with their pictures (the backend needs a picture for every image section each time the sections are sent).
+ */
+export async function updateExpertise(id: string, changes: ExpertiseChanges, pictures: ExpertisePictures = {}, sections?: ExpertiseBlock[]): Promise<ExpertiseRecord> {
+	let saved: ExpertiseRecord | undefined;
+	if (Object.keys(changes).length > 0) saved = (await backend.patch<ExpertiseRecord>(PATHS.backend.expertiseItem(id), changes)).data;
+	if (pictures.image) {
+		const form = new FormData();
+		form.append('image', pictures.image);
+		saved = (await backend.patch<ExpertiseRecord>(PATHS.backend.expertiseItem(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	if (sections) {
+		const form = new FormData();
+		addExpertiseSections(form, sections, pictures.sectionImages ?? []);
+		saved = (await backend.patch<ExpertiseRecord>(PATHS.backend.expertiseItem(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	return saved ?? (await getExpertiseItem(id));
+}
+
+export const deleteExpertise = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.expertiseItem(id));
 };

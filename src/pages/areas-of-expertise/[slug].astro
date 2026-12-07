@@ -4,15 +4,16 @@ import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import ExpertiseDetail from '../../components/sections/ExpertiseDetail.astro';
-import { getExpertise, hasBanglaBody } from '../../lib/store/collections';
+import { getExpertiseBySlug, hasBanglaBody } from '../../lib/expertise/backend';
 
 export const prerender = false;
 
 const ui = getUi(Astro);
 
 const locale = getLocale(Astro);
-const item = getExpertise(locale).find((entry) => entry.slug === Astro.params.slug);
-if (!item) return Astro.rewrite('/404');
+const found = await getExpertiseBySlug(Astro.params.slug ?? '', locale);
+if (!found) return Astro.rewrite('/404');
+const { item, record } = found;
 ---
 
 <Layout
@@ -20,5 +21,5 @@ if (!item) return Astro.rewrite('/404');
 	description={plainText(item.intro)}
 	navbarPlacement="overlay"
 >
-	<ExpertiseDetail item={item} untranslated={locale === 'bn' && !hasBanglaBody('expertise', item.id)} />
+	<ExpertiseDetail item={item} untranslated={locale === 'bn' && !hasBanglaBody(record)} />
 </Layout>
