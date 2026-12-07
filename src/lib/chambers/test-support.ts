@@ -3,6 +3,7 @@ import { forgetChambers } from './backend';
 import type { ChamberRecord, FeeRecord } from '../api/backend';
 import { SAMPLE_ABOUT_RECORD } from '../about/sample';
 import { SAMPLE_BLOG_RECORDS } from '../blog/sample';
+import { SAMPLE_VIDEO_RECORDS } from '../videos/sample';
 import { SAMPLE_SERVICE_RECORDS } from '../services-page/sample';
 import { WEBSITE_SETTINGS_RECORD } from '../settings/sample';
 import { SAMPLE_CHAMBERS } from './sample';
@@ -41,6 +42,7 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 		'fetch',
 		vi.fn(async (url: string) => {
 			if (String(url).includes('/api/chambers')) return new Response(JSON.stringify({ items: records, page: 1, limit: 50, total: records.length, showingFrom: 1, showingTo: records.length }), { status: 200 });
+			if (String(url).includes('/api/health-videos')) return new Response(JSON.stringify({ items: SAMPLE_VIDEO_RECORDS, page: 1, limit: 50, total: SAMPLE_VIDEO_RECORDS.length, showingFrom: 1, showingTo: SAMPLE_VIDEO_RECORDS.length }), { status: 200 });
 			const post = /\/api\/blog\/([^/?]+)/.exec(String(url));
 			if (post) {
 				const found = SAMPLE_BLOG_RECORDS.find((record) => record.id === post[1] || record.slug === post[1]);

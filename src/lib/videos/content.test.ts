@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { VIDEOS, parseYoutubeId, youtubeThumbnailUrl, youtubeWatchUrl } from './content';
+import { parseYoutubeId, youtubeThumbnailUrl, youtubeWatchUrl } from './content';
+import { VIDEOS } from './sample';
 
 const ID = 'jNQXAC9IVRw';
 

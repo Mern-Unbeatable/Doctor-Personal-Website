@@ -38,7 +38,7 @@ const UNIQUE = `E2E ${Date.now().toString(36)}`;
 test.describe('delete confirmation', () => {
 	test('pressing Escape closes the delete dialog without deleting', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/videos');
+		await page.goto('/dashboard/case-studies');
 		const count = await page.locator('[data-record-row]').count();
 		await page.locator('[data-record-row] [data-delete]').first().click();
 		await expect(page.locator('[data-confirm-dialog]')).toBeVisible();

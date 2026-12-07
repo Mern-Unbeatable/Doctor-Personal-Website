@@ -13,6 +13,11 @@ test.beforeEach(async ({ request }) => {
 	await request.post(`${MOCK_BACKEND_URL}/__reset`);
 });
 
+// Leave the shared stand-in as it was found for the specs that run after this one.
+test.afterAll(async ({ request }) => {
+	await request.post(`${MOCK_BACKEND_URL}/__reset`);
+});
+
 const rows = (page: Page) => page.locator('[data-record-row]');
 const stored = async (request: { get: (url: string) => Promise<{ json: () => Promise<unknown> }> }) => ((await (await request.get(`${MOCK_BACKEND_URL}/__state`)).json()) as { chambers: { id: string; name: { en: string; bn: string }; address: { en: string; bn: string }; offlineFeeText: string; openDays: string[]; sortOrder: number; imageUrl: string | null }[] }).chambers;
 

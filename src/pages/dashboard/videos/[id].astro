@@ -1,0 +1,29 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import VideoForm from '../../../components/dashboard/VideoForm.svelte';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+// A compounder needs the doctor's permission to add or change a video.
+const user = Astro.locals.user;
+if (user?.role === 'compounder' && !mayUseAdminApi(user.permissions, 'PUT', '/api/admin/videos')) return Astro.redirect('/dashboard/videos', 303);
+
+const id: string | null = Astro.params.id ?? null;
+---
+
+<DashboardLayout title={`Edit video | ${SITE_BRAND}`}>
+	<nav aria-label="Breadcrumb" class="mb-4">
+		<a href="/dashboard/videos" data-back class="inline-flex items-center gap-2 text-sm font-medium text-brand no-underline transition hover:text-feature">
+			<DashboardIcon name="chevrons-left" class="size-4" />
+			Health Videos
+		</a>
+	</nav>
+	<header data-dashboard-page-header class="mb-6 flex flex-col gap-1">
+		<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Edit video</h1>
+	</header>
+	<VideoForm client:only="svelte" backendUrl={browserBackendUrl()} id={id} />
+</DashboardLayout>

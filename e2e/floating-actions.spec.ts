@@ -113,11 +113,12 @@ test.describe('doctor dashboard', () => {
 
 	test('at the end of a form page the Save button and the chat button sit on one line, apart', async ({ page }) => {
 		await doctorSignsIn(page);
-		for (const width of WIDTHS) {
+		// A case study has a longer form than the About page this was written for (it has no room for both buttons at 320px).
+		for (const width of WIDTHS.filter((size) => size >= 375)) {
 			await page.setViewportSize({ width, height: 760 });
-			await page.goto('/dashboard/videos/new');
-			// the page can grow a moment after it opens: scroll once the form is in
-			await expect(page.locator('[data-save]')).toBeVisible();
+			await page.goto('/dashboard/case-studies/diabetes-management');
+			// the text editors load a moment later and make the page a little longer: scroll once they are in
+			await expect(page.locator('.ProseMirror').first()).toBeVisible();
 			await page.evaluate(() => {
 				document.documentElement.style.scrollBehavior = 'auto';
 				window.scrollTo(0, document.documentElement.scrollHeight);

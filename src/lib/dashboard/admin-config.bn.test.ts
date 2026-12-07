@@ -8,7 +8,7 @@ import { sanitizeRich } from '../rich-text/sanitize';
 /** Cleaned as the server cleans a form (rich text included). */
 const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 
-const TRANSLATED = ['case-studies', 'expertise', 'videos'] as const;
+const TRANSLATED = ['case-studies', 'expertise'] as const;
 
 type Seed = { id: string; bn?: unknown } & Record<string, unknown>;
 

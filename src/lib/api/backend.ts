@@ -493,3 +493,39 @@ export interface BlogPictures {
 	image?: File | null;
 	sectionImages?: Blob[];
 }
+
+// ---- Health videos ----------------------------------------------------------------------------------------------------
+
+export interface VideoRecord {
+	id: string;
+	doctorId: string;
+	title: Bilingual;
+	youtubeUrl: string;
+	/** Worked out by the backend from the link. */
+	youtubeId: string;
+	embedUrl: string;
+	/** The picture the doctor uploaded; without one the website shows the picture YouTube has for the video. */
+	imageUrl: string | null;
+	imageAlt: string | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface VideoList {
+	items: VideoRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** What is sent to add a video. The title needs both languages (the Bangla may be empty). */
+export interface VideoBody {
+	title: Bilingual;
+	youtubeUrl: string;
+}
+
+export type VideoChanges = Partial<VideoBody>;

@@ -34,24 +34,3 @@ export function parseYoutubeId(address: string): string | null {
 export const youtubeWatchUrl = (id: string): string => `https://www.youtube.com/watch?v=${id}`;
 
 export const youtubeThumbnailUrl = (id: string): string => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-
-export const VIDEOS: readonly VideoItem[] = [
-	{
-		id: 'diabetes-basics',
-		title: 'Understanding Diabetes: A Simple Guide',
-		url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-		thumbnail: { src: '/assets/article-diabetes.webp', alt: 'Doctor explaining diabetes care to a patient' },
-	},
-	{
-		id: 'blood-pressure-at-home',
-		title: 'How to Check Your Blood Pressure at Home',
-		url: 'https://youtu.be/jNQXAC9IVRw',
-		thumbnail: { src: '/assets/article-blood-pressure.webp', alt: 'Doctor discussing blood pressure with patients' },
-	},
-	{
-		id: 'preventive-checkups',
-		title: 'Why Regular Check-ups Matter',
-		url: 'https://www.youtube.com/shorts/jNQXAC9IVRw',
-		thumbnail: { src: '/assets/article-preventive-visits.webp', alt: 'Doctor showing preventive care information on a tablet' },
-	},
-];

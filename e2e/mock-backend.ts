@@ -1,5 +1,7 @@
 import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
-import type { AboutRecord, BlogRecord, ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import type { AboutRecord, BlogRecord, ServiceRecord, SettingsRecord, VideoRecord } from '../src/lib/api/backend';
+import { SAMPLE_VIDEO_RECORDS } from '../src/lib/videos/sample';
+import { parseYoutubeId } from '../src/lib/videos/content';
 import { SAMPLE_BLOG_RECORDS } from '../src/lib/blog/sample';
 import { SAMPLE_ABOUT_RECORD } from '../src/lib/about/sample';
 import { SAMPLE_SERVICE_RECORDS } from '../src/lib/services-page/sample';
@@ -166,6 +168,14 @@ const seedFees = (): Fee[] => [
 	feeOf('online-comprehensive', 6, 'ONLINE', 'Online Comprehensive Care', 'অনলাইন সমন্বিত সেবা', '1000', ['In-depth video health evaluation', 'Chronic disease management', 'Follow-up consultation support', 'Message support between visits']),
 ];
 let fees: Fee[] = seedFees();
+
+/** The health videos (the website's three samples). A new video goes to the end, like the real backend. */
+const seedVideos = (): VideoRecord[] => structuredClone(SAMPLE_VIDEO_RECORDS).map((video) => ({ ...video, imageUrl: `${MOCK_BACKEND_URL}/uploads/mock.png` }));
+let videos: VideoRecord[] = seedVideos();
+const youtubeFields = (link: string) => {
+	const id = parseYoutubeId(link) ?? '';
+	return { youtubeUrl: link, youtubeId: id, embedUrl: `https://www.youtube.com/embed/${id}` };
+};
 
 /** The blog posts (the website's six samples; a new post goes first). */
 /** The sample pictures are made addresses of the stand-in itself, so the dashboard can read a saved picture again like it does from the real backend. */
@@ -398,12 +408,13 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		reviews = seedReviews();
 		fees = seedFees();
 		settings = url.searchParams.get('nosettings') ? null : seedSettings();
+		videos = url.searchParams.get('novideos') ? [] : seedVideos();
 		blog = url.searchParams.get('noblog') ? [] : seedBlog();
 		about = url.searchParams.get('noabout') ? null : seedAbout();
 		services = url.searchParams.get('noservices') ? [] : seedServices();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about, blog });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about, blog, videos });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' });
@@ -464,6 +475,62 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/health-videos' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 10);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const list = [...videos].sort((a, b) => a.sortOrder - b.sortOrder);
+		const slice = list.slice((page - 1) * limit, page * limit);
+		return send(response, 200, { items: slice, page, limit, total: list.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/health-videos' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const { fields, files } = await readMultipart(request);
+		const title = parsed(fields.title);
+		if (!pairOk(title)) return send(response, 400, { message: 'title.bn is not valid.' });
+		if (!parseYoutubeId(String(fields.youtubeUrl ?? '').trim())) return send(response, 400, { message: 'youtubeUrl is not valid.' });
+		counter += 1;
+		const created = { id: `video-${counter}`, doctorId: 'doctor-1', title, ...youtubeFields(String(fields.youtubeUrl).trim()), imageUrl: files.includes('image') ? `${MOCK_BACKEND_URL}/uploads/mock.png` : null, imageAlt: null, hasBangla: (title as Bilingual).bn.trim() !== '', sortOrder: videos.length ? Math.max(...videos.map((v) => v.sortOrder)) + 1 : 0, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as VideoRecord;
+		videos.push(created);
+		return send(response, 201, created);
+	}
+	const videoRoute = /^\/api\/health-videos\/([^/]+)(\/move)?$/.exec(url.pathname);
+	if (videoRoute) {
+		const found = videos.find((video) => video.id === decodeURIComponent(videoRoute[1]!));
+		if (method === 'GET' && !videoRoute[2]) return found ? send(response, 200, found) : send(response, 404, { message: 'Video not found.' });
+		if (method === 'DELETE' || method === 'PATCH') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Video not found.' });
+			if (method === 'DELETE') {
+				videos = videos.filter((video) => video !== found);
+				return send(response, 200, { message: 'Video deleted.' });
+			}
+			if (videoRoute[2]) {
+				const { direction } = await readBody(request);
+				if (direction !== 'up' && direction !== 'down') return send(response, 400, { message: 'direction is not valid.' });
+				const ordered = [...videos].sort((a, b) => a.sortOrder - b.sortOrder);
+				const at = ordered.indexOf(found);
+				const other = ordered[direction === 'up' ? at - 1 : at + 1];
+				if (other) [found.sortOrder, other.sortOrder] = [other.sortOrder, found.sortOrder];
+				return send(response, 200, found);
+			}
+			if ((request.headers['content-type'] ?? '').startsWith('multipart/form-data')) {
+				const { files } = await readMultipart(request);
+				if (files.includes('image')) found.imageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?v=${Date.now()}`;
+				return send(response, 200, found);
+			}
+			const body = await readBody(request);
+			if (body.title !== undefined && !pairOk(body.title)) return send(response, 400, { message: 'title.bn is not valid.' });
+			if (body.youtubeUrl !== undefined && !parseYoutubeId(String(body.youtubeUrl))) return send(response, 400, { message: 'youtubeUrl is not valid.' });
+			if (body.title) found.title = body.title as Bilingual;
+			if (body.youtubeUrl) Object.assign(found, youtubeFields(String(body.youtubeUrl)));
+			if (body.imageUrl === null) found.imageUrl = null;
+			found.hasBangla = found.title.bn.trim() !== '';
+			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}
 	}

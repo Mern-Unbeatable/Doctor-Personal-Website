@@ -12,6 +12,11 @@ test.beforeEach(async ({ request }) => {
 	await request.post(`${MOCK_BACKEND_URL}/__reset`);
 });
 
+// Some tests start from an empty backend: leave it as it was found for the specs that run after this one.
+test.afterAll(async ({ request }) => {
+	await request.post(`${MOCK_BACKEND_URL}/__reset`);
+});
+
 interface Pair {
 	en: string;
 	bn: string;

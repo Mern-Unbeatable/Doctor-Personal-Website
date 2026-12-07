@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest';
 import {
 	getCaseStudies,
 	getExpertise,
-	getVideos,
 } from '../store/collections';
 import {
 	ADMIN_CONFIGS,
@@ -27,7 +26,6 @@ const ctx = { services: SERVICES_PAGE_CARDS.map((card) => card.title) };
 const seeds: Record<string, readonly { id: string }[]> = {
 	'case-studies': getCaseStudies(),
 	expertise: getExpertise(),
-	videos: getVideos(),
 };
 
 /** Treat missing and empty optional lists the same when comparing. */
@@ -46,7 +44,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'case-studies', 'expertise', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'case-studies', 'expertise']);
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});
 
@@ -73,17 +71,6 @@ describe('every existing website item passes through its own edit form without l
 			}
 		});
 	}
-});
-
-describe('creating records', () => {
-	test('a duplicate title gets a numbered slug instead of overwriting', () => {
-		const config = getAdminConfig('videos') as AdminConfig;
-		const existing = seeds.videos![0] as unknown as { title: string };
-		const { value } = cleanValue(config.fields(ctx), { title: existing.title, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
-		const created = config.fromForm(value, undefined, seeds.videos!);
-		expect(seeds.videos!.map((v) => v.id)).not.toContain(created.id);
-	});
-
 });
 
 describe('appointments and patients', () => {

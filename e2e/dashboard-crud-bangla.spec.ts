@@ -110,36 +110,4 @@ test.describe('Bangla tab', () => {
 		await expect(page.locator('[data-field][data-key="sections"] > [data-repeater] > [data-add]')).toHaveCount(0);
 	});
 
-	test('a new video asks for the YouTube link and the picture once, in the English tab: the Bangla tab has only the title', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/videos/new');
-		await expect(page.locator('[data-en-panel] [data-field][data-key="url"]')).toBeVisible();
-		await expect(page.locator('[data-en-panel] [data-field][data-key="picture"]')).toBeVisible();
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page.locator('[data-bn-panel]')).toBeVisible();
-		await expect(page.locator('[data-bn-panel] [data-field][data-key="title"]')).toBeVisible();
-		await expect(page.locator('[data-bn-panel] [data-field][data-key="url"]')).toHaveCount(0);
-		await expect(page.locator('[data-bn-panel] [data-field][data-key="picture"]')).toHaveCount(0);
-		await expect(page.locator('[data-bn-panel] [data-field][data-type="image"]')).toHaveCount(0);
-	});
-
-	test('a video written only in Bangla (the link in the English tab) is added, and its Bangla title shows on the Bangla Blog page', async ({ page }) => {
-		const title = `ভিডিও ${MARK}`;
-		await signIn(page);
-		await page.goto('/dashboard/videos/new');
-		await page.locator('[data-en-panel] [data-field][data-key="url"] [data-input]').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-		await page.locator('[data-language-tab="bn"]').click();
-		await page.locator('[data-bn-panel] [data-field][data-key="title"] [data-input]').fill(title);
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/videos$/);
-		await page.goto('/bn/blog');
-		await expect(page.locator('[data-blog-videos] [data-video-card]', { hasText: title })).toHaveCount(1);
-		// Remove it again.
-		await page.goto('/dashboard/videos');
-		const row = page.locator('[data-record-row]', { hasText: title });
-		await row.locator('[data-delete]').click();
-		await page.locator('[data-confirm-dialog] [data-confirm-yes]').click();
-		await expect(page.locator('[data-record-row]', { hasText: title })).toHaveCount(0);
-	});
-
 });

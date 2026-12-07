@@ -1,6 +1,7 @@
 ---
 import { getLocale } from '../../lib/i18n/locale';
-import { getVideos } from '../../lib/store/collections';
+import { getVideos } from '../../lib/videos/backend';
+import type { VideoItem } from '../../lib/videos/content';
 import { fillTemplate } from '../../lib/auth-ui/format';
 import { getUi } from '../../lib/i18n/ui';
 import { SECTION_HEADING } from '../../lib/ui/classes';
@@ -9,7 +10,11 @@ import { parseYoutubeId, youtubeWatchUrl } from '../../lib/videos/content';
 /** Health videos under the blog list. Each card opens its own YouTube video in a new tab. */
 const locale = getLocale(Astro);
 const text = getUi(Astro).sections.videos;
-const videos = getVideos(locale).flatMap((video) => {
+interface Props {
+	/** The videos to show (tests). Without it they are read from the backend. */
+	items?: readonly VideoItem[];
+}
+const videos = (Astro.props.items ?? (await getVideos(locale))).flatMap((video) => {
 	const id = parseYoutubeId(video.url);
 	return id ? [{ ...video, href: youtubeWatchUrl(id) }] : [];
 });

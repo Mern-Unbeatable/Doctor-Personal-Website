@@ -12,6 +12,11 @@ test.beforeEach(async ({ request }) => {
 	await request.post(`${MOCK_BACKEND_URL}/__reset`);
 });
 
+// Leave the shared stand-in as it was found for the specs that run after this one.
+test.afterAll(async ({ request }) => {
+	await request.post(`${MOCK_BACKEND_URL}/__reset`);
+});
+
 interface Stored {
 	id: string;
 	body: { en: string; bn: string };

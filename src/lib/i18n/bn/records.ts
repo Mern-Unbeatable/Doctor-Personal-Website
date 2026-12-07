@@ -1,8 +1,6 @@
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
-import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
-import { VIDEOS_BN } from './videos';
 import { caseStudiesLongBn } from './long-cases';
 import { expertiseLongBn } from './long-expertise';
 
@@ -70,12 +68,8 @@ function withLong<T>(short: By<T>, long: By<T>): By<T> {
 const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
 const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
 
-/** The sample videos: the Bangla title, and the Bangla description of the picture. */
-const videosBn: By<VideoItem> = Object.fromEntries(Object.entries(VIDEOS_BN).map(([id, video]) => [id, { title: video.title, thumbnail: { alt: video.alt } }]));
-
 /** All built-in translations of saved records, keyed by collection name. */
 export const RECORD_TRANSLATIONS = {
 	'case-studies': caseStudiesBn,
 	expertise: expertiseBn,
-	videos: videosBn,
 } as const;

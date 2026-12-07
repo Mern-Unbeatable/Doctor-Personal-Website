@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -49,6 +49,10 @@ export const PATHS = {
 		settings: '/api/settings',
 		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
 		about: '/api/about',
+		/** The health videos: GET list/one (public), POST (multipart, the picture is optional), PATCH (JSON, or multipart for the picture), PATCH .../move, DELETE. */
+		videos: '/api/health-videos',
+		video: (id: string) => `/api/health-videos/${encodeURIComponent(id)}`,
+		videoMove: (id: string) => `/api/health-videos/${encodeURIComponent(id)}/move`,
 		/** The blog: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for pictures and sections), DELETE. */
 		blog: '/api/blog',
 		blogPost: (id: string) => `/api/blog/${encodeURIComponent(id)}`,
@@ -71,6 +75,8 @@ export const queryKeys = {
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
 	about: () => ['backend', 'about'] as const,
+	videos: () => ['backend', 'videos', 'list'] as const,
+	video: (id: string) => ['backend', 'videos', 'one', id] as const,
 	blog: () => ['backend', 'blog', 'list'] as const,
 	blogPost: (id: string) => ['backend', 'blog', 'one', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
@@ -87,6 +93,7 @@ export const FEE_KEY = ['backend', 'fees'] as const;
 export const SETTINGS_KEY = ['backend', 'settings'] as const;
 export const SERVICE_KEY = ['backend', 'services'] as const;
 export const ABOUT_KEY = ['backend', 'about'] as const;
+export const VIDEO_KEY = ['backend', 'videos'] as const;
 export const BLOG_KEY = ['backend', 'blog'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
@@ -422,3 +429,37 @@ export const deleteBlogPost = async (id: string): Promise<void> => {
 /** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */
 const pictureFiles = createHttp({ withCredentials: false, sourceHeader: false });
 export const readSavedPicture = async (url: string): Promise<Blob> => (await pictureFiles.get<Blob>(url, { responseType: 'blob', timeout: UPLOAD_TIMEOUT_MS })).data;
+
+// ---- Health videos (the separate backend) ---------------------------------------------------------------------------
+
+export const listVideos = async (): Promise<VideoList> => (await backend.get<VideoList>(PATHS.backend.videos, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getVideo = async (id: string): Promise<VideoRecord> => (await backend.get<VideoRecord>(PATHS.backend.video(id))).data;
+
+/** A new video: the title (as JSON), the YouTube link and, if there is one, the picture go in one multipart request. */
+export async function createVideo(body: VideoBody, picture?: File | null): Promise<VideoRecord> {
+	const form = new FormData();
+	form.append('title', JSON.stringify(body.title));
+	form.append('youtubeUrl', body.youtubeUrl);
+	if (picture) form.append('image', picture);
+	return (await backend.post<VideoRecord>(PATHS.backend.videos, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/** A change: the text as JSON (only what changed), the picture in its own multipart request; `removePicture` clears it. */
+export async function updateVideo(id: string, changes: VideoChanges, picture?: File | null, removePicture = false): Promise<VideoRecord> {
+	let saved: VideoRecord | undefined;
+	const json: Record<string, unknown> = { ...changes, ...(removePicture && !picture ? { imageUrl: null } : {}) };
+	if (Object.keys(json).length > 0) saved = (await backend.patch<VideoRecord>(PATHS.backend.video(id), json)).data;
+	if (picture) {
+		const form = new FormData();
+		form.append('image', picture);
+		saved = (await backend.patch<VideoRecord>(PATHS.backend.video(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	return saved ?? (await getVideo(id));
+}
+
+export const moveVideo = async (id: string, direction: 'up' | 'down'): Promise<VideoRecord> => (await backend.patch<VideoRecord>(PATHS.backend.videoMove(id), { direction })).data;
+
+export const deleteVideo = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.video(id));
+};
