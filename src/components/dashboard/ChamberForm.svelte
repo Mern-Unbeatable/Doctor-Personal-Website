@@ -170,12 +170,18 @@
 					</select>
 					<span class={HINT}>What the hospital takes from each payment a compounder records. It is taken off automatically and never shown on the website.</span>
 				</label>
-				<label data-field data-key="hospitalCharge" class="flex flex-col gap-2">
-					<span class={LABEL}>Hospital charge amount</span>
-					<input data-input data-chamber-charge-amount bind:value={form.hospitalCharge} placeholder="200" inputmode="decimal" autocomplete="off" disabled={form.chargeType === 'none'} aria-invalid={errors.hospitalCharge ? 'true' : undefined} class="{FIELD} disabled:opacity-60" />
-					<span class={HINT}>Fixed amount: the money for each patient, for example 200. Percentage: a number from 0 to 100, for example 20. Not used when there is no charge.</span>
-					{#if errors.hospitalCharge}<span data-error data-chamber-field-error="hospitalCharge" role="alert" class="text-sm font-medium text-ink">{errors.hospitalCharge}</span>{/if}
-				</label>
+				<!-- No charge: the amount is not asked. Fixed: taka for each patient. Percentage: a number with a % after it. -->
+				{#if form.chargeType !== 'none'}
+					<label data-field data-key="hospitalCharge" class="flex flex-col gap-2">
+						<span class={LABEL}>{form.chargeType === 'percent' ? 'Hospital charge amount (%)' : 'Hospital charge amount'}</span>
+						<span class="relative block">
+							<input data-input data-chamber-charge-amount bind:value={form.hospitalCharge} placeholder={form.chargeType === 'percent' ? '20' : '200'} inputmode="decimal" autocomplete="off" aria-invalid={errors.hospitalCharge ? 'true' : undefined} class="{FIELD} {form.chargeType === 'percent' ? 'pr-10' : ''}" />
+							{#if form.chargeType === 'percent'}<span data-chamber-charge-percent aria-hidden="true" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-body text-[0.95rem] text-muted">%</span>{/if}
+						</span>
+						<span class={HINT}>{form.chargeType === 'percent' ? 'A number from 0 to 100, for example 20 (20% of each payment).' : 'The money the hospital takes for each patient, for example 200.'}</span>
+						{#if errors.hospitalCharge}<span data-error data-chamber-field-error="hospitalCharge" role="alert" class="text-sm font-medium text-ink">{errors.hospitalCharge}</span>{/if}
+					</label>
+				{/if}
 
 				<fieldset data-field data-key="schedule" class="m-0 flex flex-col gap-5 rounded-2xl border border-card-border/50 p-4 xs:p-5">
 					<legend class="px-2 font-body text-sm font-medium text-ink">Weekly hours</legend>

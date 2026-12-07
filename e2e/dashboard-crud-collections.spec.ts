@@ -75,7 +75,15 @@ test('the Chambers form has the three kinds of charge and no separate Hospital f
 	await page.goto(`/dashboard/chambers/${CHAMBER}`);
 	await expect(page.locator('[data-field][data-key="hospital"]')).toHaveCount(0);
 	await expect(page.locator('[data-field][data-key="chargeType"]').first()).toBeVisible();
+	// No charge: no amount is asked. A fixed amount and a percentage ask for it (the percentage shows a % sign).
+	await expect(page.locator('[data-field][data-key="hospitalCharge"]')).toHaveCount(0);
+	await field(page, 'chargeType').selectOption('fixed');
 	await expect(page.locator('[data-field][data-key="hospitalCharge"]').first()).toBeVisible();
+	await expect(page.locator('[data-chamber-charge-percent]')).toHaveCount(0);
+	await field(page, 'chargeType').selectOption('percent');
+	await expect(page.locator('[data-chamber-charge-percent]')).toHaveText('%');
+	await field(page, 'chargeType').selectOption('none');
+	await expect(page.locator('[data-field][data-key="hospitalCharge"]')).toHaveCount(0);
 	const options = await field(page, 'chargeType').locator('option').allInnerTexts();
 	expect(options).toEqual(['No charge', 'Fixed amount for each patient', 'Percentage of the amount collected']);
 
