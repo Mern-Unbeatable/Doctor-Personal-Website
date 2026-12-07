@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -48,6 +48,7 @@ export const PATHS = {
 		/** The clinic settings: one record. GET is public; POST (first time) and PUT (partial) need the doctor's token. */
 		settings: '/api/settings',
 		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
+		about: '/api/about',
 		services: '/api/services',
 		service: (id: string) => `/api/services/${encodeURIComponent(id)}`,
 		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
@@ -66,6 +67,7 @@ export const queryKeys = {
 	reviews: () => ['backend', 'reviews', 'list'] as const,
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
+	about: () => ['backend', 'about'] as const,
 	services: () => ['backend', 'services', 'list'] as const,
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
@@ -79,6 +81,7 @@ export const REVIEW_KEY = ['backend', 'reviews'] as const;
 export const FEE_KEY = ['backend', 'fees'] as const;
 export const SETTINGS_KEY = ['backend', 'settings'] as const;
 export const SERVICE_KEY = ['backend', 'services'] as const;
+export const ABOUT_KEY = ['backend', 'about'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -321,3 +324,44 @@ export async function updateService(id: string, changes: ServiceChanges, picture
 export const deleteService = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.service(id));
 };
+
+// ---- About page (the separate backend) ------------------------------------------------------------------------------
+
+/** The saved About page, or null when none was saved yet (the backend answers 404). */
+export const getAboutPage = async (): Promise<AboutRecord | null> => {
+	try {
+		return (await backend.get<AboutRecord>(PATHS.backend.about)).data;
+	} catch (error) {
+		if (isApiError(error) && error.status === 404) return null;
+		throw error;
+	}
+};
+
+const ABOUT_PICTURES = ['image', 'educationImage', 'expertiseImage', 'onlineImage'] as const;
+
+/** The first save: the text (each part as JSON) and the pictures go in one multipart request. */
+export async function createAboutPage(text: AboutText, pictures: AboutPictures): Promise<AboutRecord> {
+	const form = new FormData();
+	for (const [key, value] of Object.entries(text)) form.append(key, JSON.stringify(value));
+	for (const field of ABOUT_PICTURES) {
+		const file = pictures[field];
+		if (file) form.append(field, file);
+	}
+	return (await backend.post<AboutRecord>(PATHS.backend.about, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/** A change: the text as JSON (only what changed); pictures in their own multipart request; `removeOnlineImage` clears that picture. */
+export async function updateAboutPage(changes: AboutChanges, pictures: AboutPictures = {}, removeOnlineImage = false): Promise<AboutRecord> {
+	let saved: AboutRecord | undefined;
+	const json: Record<string, unknown> = { ...changes, ...(removeOnlineImage ? { onlineImageUrl: null } : {}) };
+	if (Object.keys(json).length > 0) saved = (await backend.put<AboutRecord>(PATHS.backend.about, json)).data;
+	const files = ABOUT_PICTURES.filter((field) => pictures[field]);
+	if (files.length > 0) {
+		const form = new FormData();
+		for (const field of files) form.append(field, pictures[field]!);
+		saved = (await backend.put<AboutRecord>(PATHS.backend.about, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	if (!saved) saved = (await getAboutPage()) ?? undefined;
+	if (!saved) throw new Error('The About page is not saved yet.');
+	return saved;
+}

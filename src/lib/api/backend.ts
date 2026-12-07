@@ -341,3 +341,74 @@ export interface ServicePictures {
 	audienceImage?: File | null;
 	whyImage?: File | null;
 }
+
+// ---- About page (one record) ------------------------------------------------------------------------------------------
+
+export interface AboutCard {
+	icon: string;
+	title: Bilingual;
+	text: Bilingual;
+}
+
+export interface AboutRecord {
+	id: string;
+	doctorId: string;
+	pageTitle: Bilingual;
+	/** Paragraphs are separated by a blank line. */
+	introduction: Bilingual;
+	imageUrl: string | null;
+	imageAlt: string | null;
+	educationHeading: Bilingual;
+	educationIntro: Bilingual;
+	qualifications: Bilingual[];
+	educationImageUrl: string | null;
+	educationImageAlt: string | null;
+	expertiseHeading: Bilingual;
+	expertiseIntro: Bilingual;
+	expertiseItems: Bilingual[];
+	expertiseImageUrl: string | null;
+	expertiseImageAlt: string | null;
+	whyHeading: Bilingual;
+	whyCards: (AboutCard & { id: string; sortOrder: number })[];
+	treatmentHeading: Bilingual;
+	treatmentBody: Bilingual;
+	placesHeading: Bilingual;
+	placesIntro: Bilingual;
+	onlineCardTitle: Bilingual;
+	onlineCardLine: Bilingual;
+	onlineImageUrl: string | null;
+	onlineImageAlt: string | null;
+	hasBangla: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+/** The text of the About page (every text needs both languages; the Bangla may be empty). A list sent replaces the whole list. */
+export interface AboutText {
+	pageTitle: Bilingual;
+	introduction: Bilingual;
+	educationHeading: Bilingual;
+	educationIntro: Bilingual;
+	qualifications: Bilingual[];
+	expertiseHeading: Bilingual;
+	expertiseIntro: Bilingual;
+	expertiseItems: Bilingual[];
+	whyHeading: Bilingual;
+	whyCards: AboutCard[];
+	treatmentHeading: Bilingual;
+	treatmentBody: Bilingual;
+	placesHeading: Bilingual;
+	placesIntro: Bilingual;
+	onlineCardTitle: Bilingual;
+	onlineCardLine: Bilingual;
+}
+
+export type AboutChanges = Partial<AboutText>;
+
+/** The four pictures of the About page (files). */
+export interface AboutPictures {
+	image?: File | null;
+	educationImage?: File | null;
+	expertiseImage?: File | null;
+	onlineImage?: File | null;
+}

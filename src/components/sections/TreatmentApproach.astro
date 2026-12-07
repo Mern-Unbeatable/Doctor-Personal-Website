@@ -2,13 +2,13 @@
 import RichText from '../ui/RichText.astro';
 import { getLocale } from '../../lib/i18n/locale';
 import { aboutContent } from '../../lib/about/page';
-import { getAbout } from '../../lib/store/collections';
+import { getAbout } from '../../lib/about/backend';
 /**
  * About page - Treatment Approach (Figma: heading + two paragraphs).
  */
 import { TREATMENT_APPROACH_LAYOUT } from '../../lib/treatment-approach/content';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_PARAGRAPHS } = aboutContent(getAbout(getLocale(Astro)));
+const { TREATMENT_APPROACH_HEADING, TREATMENT_APPROACH_PARAGRAPHS } = aboutContent(await getAbout(getLocale(Astro)));
 ---
 
 <section

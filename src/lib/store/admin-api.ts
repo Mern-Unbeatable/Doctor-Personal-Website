@@ -1,6 +1,5 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
-import type { AboutPage } from '../about/page';
-import { ABOUT_BN_FIELDS, ABOUT_FIELDS, CLINIC_FIELDS, socialsFromForm, getAdminConfig, type AdminConfig, type AdminContext } from '../dashboard/admin-config';
+import { CLINIC_FIELDS, socialsFromForm, getAdminConfig, type AdminConfig, type AdminContext } from '../dashboard/admin-config';
 import { cleanValue as cleanSchemaValue, mergeHeld, mergeShared, splitShared, type Field } from '../dashboard/schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
@@ -253,24 +252,6 @@ export async function saveClinicSettings(body: unknown): Promise<ApiResult> {
 		const links: SocialLinks = socialsFromForm(value);
 		await writeCollection('clinic', links);
 		return ok({ item: links });
-	});
-}
-
-/**
- * Saves the About page. The English tab replaces the English text and keeps the saved Bangla; the Bangla tab replaces
- * only the Bangla.
- */
-export async function saveAboutPage(body: unknown, language: Locale = 'en'): Promise<ApiResult> {
-	if (!isLocale(language)) return fail(400, 'Unknown language.');
-	if (!editingEnabled()) return fail(403, READ_ONLY);
-	const bangla = language === 'bn';
-	const { value, errors } = cleanValue(bangla ? ABOUT_BN_FIELDS : ABOUT_FIELDS, body);
-	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
-	return withCollection('about', async () => {
-		const current = await readFresh<AboutPage>('about');
-		const about = (bangla ? { ...current, bn: value } : { ...(value as unknown as Omit<AboutPage, 'bn'>), ...('bn' in current ? { bn: current.bn } : {}) }) as AboutPage;
-		await writeCollection('about', about);
-		return ok({ item: about });
 	});
 }
 

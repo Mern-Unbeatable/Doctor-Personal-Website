@@ -6,9 +6,7 @@ import { CONTACT_SOCIALS } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { VIDEOS, type VideoItem } from '../videos/content';
-import { ABOUT_PAGE_SEED, type AboutPage } from '../about/page';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
-import { ABOUT_PAGE_BN } from '../i18n/bn/about-page';
 import { RECORD_TRANSLATIONS } from '../i18n/bn/records';
 import { localizeObject, localizeRecords } from '../i18n/localize';
 import { dataDir } from './paths';
@@ -41,7 +39,6 @@ export const COLLECTIONS: readonly CollectionInfo[] = [
 	info('expertise', 'Areas of expertise', 'public'),
 	info('videos', 'Health videos', 'public'),
 	info('clinic', 'Clinic settings', 'public'),
-	info('about', 'About page', 'public'),
 	info('appointments', 'Appointments', 'private'),
 	info('patients', 'Patients', 'private'),
 	info('income', 'Income', 'private'),
@@ -137,12 +134,6 @@ const SOCIALS_SEED: SocialLinks = {
 };
 
 SEEDS.clinic = SOCIALS_SEED;
-
-const ABOUT_SEED: AboutPage = { ...ABOUT_PAGE_SEED, bn: ABOUT_PAGE_BN };
-SEEDS.about = ABOUT_SEED;
-
-/** The About page in the visitor's language: what the doctor saved, or the page as it was written. */
-export const getAbout = (locale: Locale = DEFAULT_LOCALE): AboutPage => localizeObject(loadCollection('about', ABOUT_SEED), locale);
 
 /** The saved social links (older saved settings also hold fields that now live in the backend: they are ignored). */
 export function getSocials(locale: Locale = DEFAULT_LOCALE): SocialLinks {

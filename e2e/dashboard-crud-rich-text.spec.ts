@@ -128,13 +128,10 @@ test.describe('one editor for two paragraphs that the page shows apart', () => {
 test.describe('no picture description boxes', () => {
 	test('no form shows a box for the picture description, and the saved one is kept', async ({ page }) => {
 		await signIn(page);
-		for (const url of ['/dashboard/about', '/dashboard/blog/diabetes-prevention', '/dashboard/blog/diabetes-prevention?lang=bn', '/dashboard/videos/new']) {
+		for (const url of ['/dashboard/blog/diabetes-prevention', '/dashboard/blog/diabetes-prevention?lang=bn', '/dashboard/videos/new']) {
 			await page.goto(url);
 			await expect(page.getByText(/description/i).filter({ visible: true }), url).toHaveCount(0);
 			await expect(page.locator('input[data-image-alt]:not([type="hidden"])'), url).toHaveCount(0);
 		}
-		// the description saved before stays with the picture
-		await page.goto('/dashboard/about');
-		await expect(page.locator('[data-image-alt]').first()).toHaveValue(/Dr\. Thomas/);
 	});
 });

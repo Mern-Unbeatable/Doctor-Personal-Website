@@ -1,5 +1,6 @@
 import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
-import type { ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import type { AboutRecord, ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import { SAMPLE_ABOUT_RECORD } from '../src/lib/about/sample';
 import { SAMPLE_SERVICE_RECORDS } from '../src/lib/services-page/sample';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
@@ -165,6 +166,45 @@ const seedFees = (): Fee[] => [
 ];
 let fees: Fee[] = seedFees();
 
+/** The About page: one record, or none (before the first save). */
+const seedAbout = (): AboutRecord | null => structuredClone(SAMPLE_ABOUT_RECORD);
+let about: AboutRecord | null = seedAbout();
+const ABOUT_PAIRS = ['pageTitle', 'introduction', 'educationHeading', 'educationIntro', 'expertiseHeading', 'expertiseIntro', 'whyHeading', 'treatmentHeading', 'treatmentBody', 'placesHeading', 'placesIntro', 'onlineCardTitle', 'onlineCardLine'] as const;
+const ABOUT_LISTS = ['qualifications', 'expertiseItems'] as const;
+
+/** The message of the first problem with what is sent for the About page, or ''. */
+function aboutProblem(body: Record<string, unknown>, creating: boolean): string {
+	for (const key of ABOUT_PAIRS) {
+		if (body[key] === undefined) {
+			if (creating) return `${key} is not valid.`;
+			continue;
+		}
+		const value = body[key] as Bilingual;
+		const optional = key === 'onlineCardLine';
+		if (!(typeof value === 'object' && value !== null && typeof value.en === 'string' && typeof value.bn === 'string' && (optional || value.en.trim() !== ''))) return `${key} is not valid.`;
+	}
+	for (const key of ABOUT_LISTS) {
+		if (body[key] === undefined) {
+			if (creating) return `${key} is not valid.`;
+			continue;
+		}
+		if (!(Array.isArray(body[key]) && (body[key] as unknown[]).length > 0 && (body[key] as unknown[]).every((item) => pairOk(item)))) return `${key} is not valid.`;
+	}
+	if (body.whyCards !== undefined || creating) {
+		const cards = body.whyCards;
+		if (!(Array.isArray(cards) && cards.length > 0 && cards.every((card: { icon?: unknown; title?: unknown; text?: unknown }) => text(card?.icon) && pairOk(card?.title) && pairOk(card?.text)))) return 'whyCards is not valid.';
+	}
+	return '';
+}
+
+function applyAbout(target: AboutRecord, body: Record<string, unknown>): void {
+	for (const key of [...ABOUT_PAIRS, ...ABOUT_LISTS] as const) if (body[key] !== undefined) (target as unknown as Record<string, unknown>)[key] = body[key];
+	if (Array.isArray(body.whyCards)) target.whyCards = (body.whyCards as { icon: string; title: Bilingual; text: Bilingual }[]).map((card, index) => ({ ...card, id: `card-${index}-${Date.now()}`, sortOrder: index }));
+	if (body.onlineImageUrl === null) target.onlineImageUrl = null;
+	target.hasBangla = [target.pageTitle, target.introduction, ...target.qualifications].some((item) => item.bn.trim() !== '');
+	target.updatedAt = new Date().toISOString();
+}
+
 /** The services (the website's six samples), with the three pictures a service needs. */
 const seedServices = (): ServiceRecord[] => structuredClone(SAMPLE_SERVICE_RECORDS);
 let services: ServiceRecord[] = seedServices();
@@ -319,10 +359,11 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		reviews = seedReviews();
 		fees = seedFees();
 		settings = url.searchParams.get('nosettings') ? null : seedSettings();
+		about = url.searchParams.get('noabout') ? null : seedAbout();
 		services = url.searchParams.get('noservices') ? [] : seedServices();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services, about });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png' });
@@ -384,6 +425,30 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
 			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/about') {
+		if (method === 'GET') return about ? send(response, 200, about) : send(response, 404, { message: 'Not found.' });
+		if (method === 'POST' || method === 'PUT') {
+			if (refuseWrite(request, response)) return;
+			const multipart = (request.headers['content-type'] ?? '').startsWith('multipart/form-data');
+			const { fields, files } = multipart ? await readMultipart(request) : { fields: {} as Record<string, string>, files: [] as string[] };
+			const body = multipart ? Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, parsed(value)])) : await readBody(request);
+			if (method === 'PUT' && !about) return send(response, 404, { message: 'Not found.' });
+			if (method === 'POST' && about) return send(response, 409, { message: 'The About page already exists.' });
+			if (method === 'POST') for (const picture of ['image', 'educationImage', 'expertiseImage']) if (!files.includes(picture)) return send(response, 400, { message: `${picture} is not valid.` });
+			const problem = aboutProblem(body, method === 'POST');
+			if (problem) return send(response, 400, { message: problem });
+			const target: AboutRecord = about ?? ({ id: 'about-new', doctorId: 'doctor-1', imageUrl: null, imageAlt: null, educationImageUrl: null, educationImageAlt: null, expertiseImageUrl: null, expertiseImageAlt: null, onlineImageUrl: null, onlineImageAlt: null, whyCards: [], hasBangla: false, createdAt: NOW, updatedAt: NOW } as unknown as AboutRecord);
+			applyAbout(target, body);
+			const stamp = Date.now();
+			if (files.includes('image')) target.imageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?i=${stamp}`;
+			if (files.includes('educationImage')) target.educationImageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?e=${stamp}`;
+			if (files.includes('expertiseImage')) target.expertiseImageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?x=${stamp}`;
+			if (files.includes('onlineImage')) target.onlineImageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?o=${stamp}`;
+			about = target;
+			return send(response, method === 'POST' ? 201 : 200, target);
 		}
 	}
 

@@ -3,6 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { stubBackendChambers } from '../../lib/chambers/test-support';
 import { BLOG_POSTS } from '../../lib/blog/content';
 import { CASE_STUDIES_PAGE } from '../../lib/case-studies/content';
 import { EXPERTISE_PAGE_CARDS } from '../../lib/expertise/content';
@@ -100,6 +101,7 @@ const KNOWN_ROUTES = new Set([
 let container: Awaited<ReturnType<typeof AstroContainer.create>>;
 
 beforeAll(async () => {
+	stubBackendChambers();
 	container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 });
 

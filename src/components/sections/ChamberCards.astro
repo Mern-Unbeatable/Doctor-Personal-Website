@@ -12,7 +12,7 @@ import { getUi } from '../../lib/i18n/ui';
 import { aboutContent } from '../../lib/about/page';
 import { getChambers } from '../../lib/chambers/backend';
 import { getOnlineConsultation } from '../../lib/settings/backend';
-import { getAbout } from '../../lib/store/collections';
+import { getAbout } from '../../lib/about/backend';
 
 interface Props {
 	/** "dark" cards sit on the light page; "light" cards sit on a dark panel. */
@@ -29,7 +29,7 @@ const ui = getUi(Astro);
 const text = ui.chambersSection;
 const chambers = await getChambers(locale);
 const online = await getOnlineConsultation(locale);
-const { ABOUT_CHAMBERS_ONLINE } = aboutContent(getAbout(locale));
+const { ABOUT_CHAMBERS_ONLINE } = aboutContent(await getAbout(locale));
 
 /** Where "Book here" lands on the booking page: the Contact Info form, even when the page has to load again. */
 const FORM_ANCHOR = '#contact-info';

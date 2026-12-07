@@ -115,9 +115,9 @@ test.describe('doctor dashboard', () => {
 		await doctorSignsIn(page);
 		for (const width of WIDTHS) {
 			await page.setViewportSize({ width, height: 760 });
-			await page.goto('/dashboard/about');
-			// the text editors load a moment later and make the page a little longer: scroll once they are in
-			await expect(page.locator('.ProseMirror').first()).toBeVisible();
+			await page.goto('/dashboard/videos/new');
+			// the page can grow a moment after it opens: scroll once the form is in
+			await expect(page.locator('[data-save]')).toBeVisible();
 			await page.evaluate(() => {
 				document.documentElement.style.scrollBehavior = 'auto';
 				window.scrollTo(0, document.documentElement.scrollHeight);

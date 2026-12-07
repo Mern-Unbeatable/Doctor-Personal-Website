@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { stubBackendAbout } from '../../lib/chambers/test-support';
 import Footer from '../layout/Footer.astro';
 import GetInTouch from '../layout/GetInTouch.astro';
 import Navbar from '../layout/Navbar.astro';
@@ -71,6 +72,7 @@ const ENGLISH_ALLOWED = [/^MBBS, FCPS \(Medicine\)$/, /@/, /^Website$/, /^(X|Fac
 let container: Awaited<ReturnType<typeof AstroContainer.create>>;
 
 beforeAll(async () => {
+	stubBackendAbout();
 	container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 });
 

@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { forgetChambers } from './backend';
 import type { ChamberRecord, FeeRecord } from '../api/backend';
+import { SAMPLE_ABOUT_RECORD } from '../about/sample';
 import { SAMPLE_SERVICE_RECORDS } from '../services-page/sample';
 import { WEBSITE_SETTINGS_RECORD } from '../settings/sample';
 import { SAMPLE_CHAMBERS } from './sample';
@@ -39,6 +40,7 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 		'fetch',
 		vi.fn(async (url: string) => {
 			if (String(url).includes('/api/chambers')) return new Response(JSON.stringify({ items: records, page: 1, limit: 50, total: records.length, showingFrom: 1, showingTo: records.length }), { status: 200 });
+			if (String(url).includes('/api/about')) return new Response(JSON.stringify(SAMPLE_ABOUT_RECORD), { status: 200 });
 			const service = /\/api\/services\/([^/?]+)/.exec(String(url));
 			if (service) {
 				const found = SAMPLE_SERVICE_RECORDS.find((record) => record.id === service[1] || record.slug === service[1]);
@@ -51,4 +53,13 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 		}),
 	);
 	forgetChambers();
+}
+
+/** For tests: only the About page behind `fetch` (everything else is "not found", so the page has no chambers, fees or services). */
+export function stubBackendAbout(): void {
+	vi.stubEnv('BACKEND_API_URL', 'https://backend.test');
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (url: string) => (String(url).includes('/api/about') ? new Response(JSON.stringify(SAMPLE_ABOUT_RECORD), { status: 200 }) : new Response('{}', { status: 404 }))),
+	);
 }

@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { stubBackendChambers } from '../../lib/chambers/test-support';
 import {
 	ABOUT_EXPERTISE_INTRO,
 	ABOUT_EXPERTISE_ITEMS,
@@ -18,6 +19,7 @@ import TreatmentApproach from './TreatmentApproach.astro';
 let container: Awaited<ReturnType<typeof AstroContainer.create>>;
 
 beforeAll(async () => {
+	stubBackendChambers();
 	container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 });
 

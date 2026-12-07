@@ -3,7 +3,6 @@ import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
 import { NO_CHARGE, chargeFor, describeRule, netOf, type ChargeRule, type HospitalInfo } from '../finance/charge';
-import { WHY_CHOOSE_ICONS } from '../about/page';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
 import { visitTypeOf, type Appointment, type IncomeEntry, type PaymentEntry, type Patient, type SocialLinks } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
@@ -807,86 +806,6 @@ const SOCIAL_FIELDS: Field[] = [
 export const CLINIC_FIELDS: Field[] = [
 	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },
 	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },
-];
-
-const PICTURE_HINT = 'The picture shown beside the text.';
-
-const picture = (): Field => ({ ...imageField('image', 'Picture'), hint: PICTURE_HINT });
-
-/** The About page, one group per section, in the order they appear on the page. */
-export const ABOUT_FIELDS: Field[] = [
-	{
-		key: 'hero',
-		label: 'Top of the page',
-		type: 'group',
-		fields: [text('title', 'Page title', { required: true }), miniPair('intro', 'introMore', 'Introduction', { required: true }), picture()],
-	},
-	{
-		key: 'education',
-		label: 'Education and credentials',
-		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), mini('intro', 'Introduction', { required: true }), lines('items', 'List of qualifications'), picture()],
-	},
-	{
-		key: 'expertise',
-		label: 'Areas of expertise',
-		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), mini('intro', 'Introduction', { required: true }), lines('items', 'List of areas'), picture()],
-	},
-	{
-		key: 'whyChoose',
-		label: 'Why choose me',
-		type: 'group',
-		fields: [
-			text('heading', 'Heading', { required: true }),
-			{
-				key: 'features',
-				label: 'Cards',
-				type: 'repeater',
-				itemLabel: 'Card',
-				layout: 'cards',
-				min: 1,
-				fields: [
-					{ key: 'icon', label: 'Icon', type: 'select', options: WHY_CHOOSE_ICONS, picker: 'icon' },
-					text('title', 'Title', { required: true }),
-					mini('body', 'Text', { required: true, rows: 3 }),
-				],
-			},
-		],
-	},
-	{
-		key: 'approach',
-		label: 'Treatment approach',
-		type: 'group',
-		fields: [text('heading', 'Heading', { required: true }), miniParagraphs('paragraphs', 'Paragraphs', { hint: 'Press Enter for a new paragraph.', required: true })],
-	},
-	{
-		key: 'chambers',
-		label: 'Where I see patients',
-		type: 'group',
-		fields: [
-			text('heading', 'Heading', { required: true }),
-			mini('intro', 'Introduction', { hint: 'The places, days, times and fees under it come from the Chambers page and the Settings page, so they are always up to date.' }),
-			text('onlineTitle', 'Online card: title', { required: true }),
-			text('onlineHint', 'Online card: second line', { hint: 'Shown where a chamber shows its address.' }),
-			{ ...imageField('onlineImage', 'Online card: picture', false), hint: 'Optional picture on the online card.' },
-		],
-	},
-];
-
-/** Bangla for every text on the About page. The pictures, icons and the number of items follow the English tab. */
-export const ABOUT_BN_FIELDS: Field[] = [
-	{ key: 'hero', label: 'Top of the page', type: 'group', fields: [text('title', 'Page title'), miniPair('intro', 'introMore', 'Introduction'), altGroup()] },
-	{ key: 'education', label: 'Education and credentials', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of qualifications', SAME_LINES), altGroup()] },
-	{ key: 'expertise', label: 'Areas of expertise', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), lines('items', 'List of areas', SAME_LINES), altGroup()] },
-	{
-		key: 'whyChoose',
-		label: 'Why choose me',
-		type: 'group',
-		fields: [text('heading', 'Heading'), rows('features', 'Cards', 'Card', [text('title', 'Title'), mini('body', 'Text', { rows: 3 })], 'cards')],
-	},
-	{ key: 'approach', label: 'Treatment approach', type: 'group', fields: [text('heading', 'Heading'), miniParagraphs('paragraphs', 'Paragraphs', { hint: SAME_LINES })] },
-	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
 ];
 
 export function socialsFromForm(values: Values): SocialLinks {

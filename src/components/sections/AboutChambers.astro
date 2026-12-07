@@ -11,11 +11,11 @@ import ChamberCards from './ChamberCards.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { aboutContent } from '../../lib/about/page';
 import { getUi } from '../../lib/i18n/ui';
-import { getAbout } from '../../lib/store/collections';
+import { getAbout } from '../../lib/about/backend';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
 
 const locale = getLocale(Astro);
-const { ABOUT_CHAMBERS_HEADING, ABOUT_CHAMBERS_INTRO } = aboutContent(getAbout(locale));
+const { ABOUT_CHAMBERS_HEADING, ABOUT_CHAMBERS_INTRO } = aboutContent(await getAbout(locale));
 const text = getUi(Astro).chambersSection;
 ---
 
