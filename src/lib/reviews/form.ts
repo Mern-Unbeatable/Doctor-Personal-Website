@@ -36,11 +36,10 @@ export function ratingOf(text: string): number {
 	return /^[1-5]$/.test(value) ? Number(value) : Number.NaN;
 }
 
-/** What is wrong with the form, by field. The review is needed in both languages: the backend refuses one with no Bangla text. */
+/** What is wrong with the form, by field. The Bangla text is optional: the backend keeps an empty one and the Bangla pages then show the English. */
 export function validateReviewForm(form: ReviewForm): ReviewFormErrors {
 	const errors: ReviewFormErrors = {};
 	if (!form.bodyEn.trim()) errors.bodyEn = 'Please write the review in English.';
-	if (!form.bodyBn.trim()) errors.bodyBn = 'Please write the review in Bangla.';
 	if (!form.patientName.trim()) errors.patientName = 'Please write the patient\'s name.';
 	if (Number.isNaN(ratingOf(form.rating))) errors.rating = 'The rating is a whole number from 1 to 5.';
 	return errors;

@@ -55,7 +55,7 @@ describe('reading the reviews on the server', () => {
 describe('the review form', () => {
 	test('a new review starts with 5 stars; the text in both languages, the name and a whole rating are needed', () => {
 		expect(emptyReviewForm().rating).toBe('5');
-		expect(Object.keys(validateReviewForm(emptyReviewForm())).sort()).toEqual(['bodyBn', 'bodyEn', 'patientName']);
+		expect(Object.keys(validateReviewForm(emptyReviewForm())).sort()).toEqual(['bodyEn', 'patientName']);
 		const full = { ...emptyReviewForm(), bodyEn: 'a', bodyBn: 'b', patientName: 'c' };
 		expect(validateReviewForm(full)).toEqual({});
 		for (const bad of ['0', '6', '4.8', '', 'x']) expect(Object.keys(validateReviewForm({ ...full, rating: bad })), bad).toEqual(['rating']);

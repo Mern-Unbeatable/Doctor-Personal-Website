@@ -91,6 +91,27 @@ let chambers: Chamber[] = seedChambers();
 /** One small picture, served for every uploaded chamber photo. */
 const PICTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
+interface Review {
+	id: string;
+	doctorId: string;
+	body: Bilingual;
+	patientName: string;
+	label: Bilingual | null;
+	rating: number;
+	ratingText: string;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+const reviewOf = (id: string, sortOrder: number, en: string, bn: string, patientName: string, rating: number, label: Bilingual | null = { en: 'Patient', bn: 'রোগী' }): Review => ({ id, doctorId: 'doctor-1', body: { en, bn }, patientName, label, rating, ratingText: rating.toFixed(1), hasBangla: true, sortOrder, createdAt: NOW, updatedAt: NOW });
+const seedReviews = (): Review[] => [
+	reviewOf('michael-r', 0, 'Dr. Thomas took the time to listen and explain my condition clearly. I felt confident and well cared for.', 'ডাঃ থমাস মন দিয়ে শুনেছেন এবং আমার অবস্থা পরিষ্কারভাবে বুঝিয়েছেন। আমি নিশ্চিন্ত বোধ করেছি।', 'Michael R.', 5),
+	reviewOf('priya-n', 1, 'The checkup was thorough, and my questions were answered without any rush at all.', 'চেকআপ ছিল খুব যত্নসহকারে, আর আমার প্রশ্নের উত্তর তাড়াহুড়ো ছাড়াই দেওয়া হয়েছে।', 'Priya N.', 5),
+	reviewOf('david-m', 2, 'I was worried about my sugar levels, and the plan he gave me was simple and clear.', '', 'David M.', 4),
+];
+let reviews: Review[] = seedReviews();
+
 const emptyProfile = () => ({ fullName: '', email: '', dateOfBirth: '', gender: '', bloodGroup: '', address: '', emergencyContactName: '', emergencyContactPhone: '', photoUrl: null as string | null });
 /** One profile per token, so tests that run side by side (each signs in with its own token) never see each other's details. */
 const profiles = new Map<string, ReturnType<typeof emptyProfile>>();
@@ -140,9 +161,10 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 	if (url.pathname === '/__reset' && method === 'POST') {
 		items = url.searchParams.get('empty') ? [] : seed();
 		chambers = seedChambers();
+		reviews = seedReviews();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png' });
@@ -203,6 +225,52 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/reviews' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 6);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const search = (url.searchParams.get('search') ?? '').toLowerCase();
+		const list = [...reviews].sort((a, b) => b.sortOrder - a.sortOrder).filter((r) => !search || `${r.patientName} ${r.body.en} ${r.body.bn}`.toLowerCase().includes(search));
+		const slice = list.slice((page - 1) * limit, page * limit);
+		return send(response, 200, { items: slice, page, limit, total: list.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/reviews' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const body = await readBody(request);
+		const b = body.body as Partial<Bilingual> | undefined;
+		if (!text(b?.en)) return send(response, 400, { message: 'body.en is not valid.' });
+		if (typeof b?.bn !== 'string') return send(response, 400, { message: 'body.bn is not valid.' });
+		if (!text(body.patientName)) return send(response, 400, { message: 'patientName is not valid.' });
+		if (!Number.isInteger(body.rating) || (body.rating as number) < 1 || (body.rating as number) > 5) return send(response, 400, { message: 'rating is not valid.' });
+		counter += 1;
+		const created = reviewOf(`review-${counter}`, reviews.length ? Math.max(...reviews.map((r) => r.sortOrder)) + 1 : 0, b.en!, b.bn, body.patientName as string, body.rating as number, (body.label as Bilingual | undefined) ?? { en: 'Patient', bn: 'রোগী' });
+		reviews.push(created);
+		return send(response, 201, created);
+	}
+	const reviewRoute = /^\/api\/reviews\/([^/]+)$/.exec(url.pathname);
+	if (reviewRoute) {
+		const id = decodeURIComponent(reviewRoute[1]!);
+		const found = reviews.find((r) => r.id === id);
+		if (method === 'GET') return found ? send(response, 200, found) : send(response, 404, { message: 'Review not found.' });
+		if (method === 'PATCH' || method === 'DELETE') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Review not found.' });
+			if (method === 'DELETE') {
+				reviews = reviews.filter((r) => r.id !== id);
+				return send(response, 200, { message: 'Review deleted.' });
+			}
+			const body = await readBody(request);
+			if (body.body !== undefined && (!text((body.body as Bilingual).en) || typeof (body.body as Bilingual).bn !== 'string')) return send(response, 400, { message: 'body.bn is not valid.' });
+			if (body.rating !== undefined && (!Number.isInteger(body.rating) || (body.rating as number) < 1 || (body.rating as number) > 5)) return send(response, 400, { message: 'rating is not valid.' });
+			if (body.body) found.body = body.body as Bilingual;
+			if (typeof body.patientName === 'string' && body.patientName.trim()) found.patientName = body.patientName;
+			if (body.label) found.label = body.label as Bilingual;
+			if (typeof body.rating === 'number') Object.assign(found, { rating: body.rating, ratingText: body.rating.toFixed(1) });
+			found.updatedAt = new Date().toISOString();
 			return send(response, 200, found);
 		}
 	}

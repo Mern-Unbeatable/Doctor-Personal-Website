@@ -68,7 +68,7 @@
 		errors = validateReviewForm(form);
 		if (Object.keys(errors).length > 0) {
 			// Show the tab that holds the first problem.
-			tab = errors.bodyBn && !errors.bodyEn && !errors.patientName && !errors.rating ? 'bn' : 'en';
+			tab = 'en';
 			return;
 		}
 		try {
@@ -127,9 +127,9 @@
 			</div>
 
 			<div data-bn-panel hidden={tab !== 'bn'} class="flex flex-col gap-6" lang="bn">
-				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">The Bangla review is needed (the website shows it on the Bangla pages). The label is optional: left empty it says "রোগী". The rating is the same in both languages.</p>
+				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">The Bangla review is optional: left empty, the Bangla pages show the English. The label is optional: left empty it says "রোগী". The rating is the same in both languages.</p>
 				<label class="flex flex-col gap-2">
-					<span class={LABEL}>রিভিউ *</span>
+					<span class={LABEL}>রিভিউ</span>
 					<span class={HINT} lang="en">English: {form.bodyEn || '-'}</span>
 					<textarea data-review-body-bn bind:value={form.bodyBn} rows="4" aria-invalid={errors.bodyBn ? 'true' : undefined} class="{FIELD} resize-y"></textarea>
 					{#if errors.bodyBn}<span data-review-field-error="bodyBn" role="alert" lang="en" class="text-sm font-medium text-ink">{errors.bodyBn}</span>{/if}
