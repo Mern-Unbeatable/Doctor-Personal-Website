@@ -9,10 +9,11 @@ import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getChambers } from '../../lib/chambers/backend';
-import { emailHref, getClinic, getServiceChoices, phoneHref } from '../../lib/store/collections';
+import { getClinic } from '../../lib/settings/backend';
+import { emailHref, getServiceChoices, phoneHref } from '../../lib/store/collections';
 const { CONTACT_HEADING, CONTACT_HOURS, CONTACT_IMAGE, CONTACT_LAYOUT, CONTACT_LOCATION, CONTACT_SUBTITLE, CONTACT_SUPPORT, CONTACT_FORM } = content(Astro, contactBase, contactBn);
 const locale = getLocale(Astro);
-const clinic = getClinic(locale);
+const clinic = await getClinic(locale);
 const chambers = await getChambers(locale);
 
 const infoHeadingClass =

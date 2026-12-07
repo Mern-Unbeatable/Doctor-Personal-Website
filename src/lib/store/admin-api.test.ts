@@ -13,7 +13,6 @@ import {
 	saveClinicSettings,
 	updateRecord,
 } from './admin-api';
-import { clinicToForm } from '../dashboard/admin-config';
 import { readFresh } from './server';
 
 let dir = '';
@@ -129,41 +128,17 @@ describe('on a read-only host', () => {
 	});
 });
 
-describe('clinic settings', () => {
-	test('saving updates the clinic email and keeps the rest', async () => {
-		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		const result = await saveClinicSettings({ ...clinicToForm(clinic as never), email: 'new@clinic.com' });
+describe('social links', () => {
+	test('saving replaces the social links', async () => {
+		const result = await saveClinicSettings({ contactSocials: [{ id: 'x', label: 'X', href: 'https://x.com/clinic' }], footerSocials: [] });
 		expect(result.status).toBe(200);
-		const saved = await readFresh<{ email: string; phone: string }>('clinic');
-		expect(saved.email).toBe('new@clinic.com');
-		expect(saved.phone).toBe(clinic.phone);
+		const saved = await readFresh<{ contactSocials: { href: string }[]; footerSocials: unknown[] }>('clinic');
+		expect(saved.contactSocials[0]!.href).toBe('https://x.com/clinic');
+		expect(saved.footerSocials).toEqual([]);
 	});
 
-	test('a bad email is rejected', async () => {
-		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		expect((await saveClinicSettings({ ...clinicToForm(clinic as never), email: 'nope' })).status).toBe(422);
-	});
-
-	test('the online video fee and hours are saved with the clinic details', async () => {
-		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		const form = clinicToForm(clinic as never) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-		const result = await saveClinicSettings({ ...form, online: { ...form.online, fee: '$55' } });
-		expect(result.status).toBe(200);
-		const saved = await readFresh<{ online: { fee: string; days: number[]; from: string } }>('clinic');
-		expect(saved.online.fee).toBe('৳55');
-		expect(saved.online.days.every((day) => Number.isInteger(day))).toBe(true);
-	});
-
-	test('online hours with no day or with closing before opening are refused', async () => {
-		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		const form = clinicToForm(clinic as never) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-		const noDays = Object.fromEntries(Object.keys(form.online.days).map((day) => [day, false]));
-		const none = await saveClinicSettings({ ...form, online: { ...form.online, days: noDays } });
-		expect(none.status).toBe(422);
-		expect(none.body.errors).toHaveProperty(['online.days']);
-		const backwards = await saveClinicSettings({ ...form, online: { ...form.online, from: '18:00', to: '09:00' } });
-		expect(backwards.status).toBe(422);
-		expect(backwards.body.errors).toHaveProperty(['online.to']);
+	test('a link without an address is rejected', async () => {
+		expect((await saveClinicSettings({ contactSocials: [{ id: 'x', label: 'X', href: '' }], footerSocials: [] })).status).toBe(422);
 	});
 });
 
@@ -312,16 +287,6 @@ describe('Bangla versions', () => {
 	test('an unknown language is refused', async () => {
 		const [first] = await listRecords('videos');
 		expect((await updateRecord('videos', first!.id, {}, 'fr' as never)).status).toBe(400);
-	});
-
-	test('the clinic address and hours can be written in Bangla, and the English save keeps them', async () => {
-		const clinic = await readFresh<Record<string, unknown>>('clinic');
-		const bn = await saveClinicSettings({ location: ['ঢাকা'], hours: [{ days: 'শনি', hours: 'সকাল ১০টা' }], schedule: [] }, 'bn');
-		expect(bn.status).toBe(200);
-		await saveClinicSettings({ ...clinicToForm(clinic as never), phone: '+1 555 000 1111' });
-		const saved = await readFresh<{ phone: string; bn: { location: string[] } }>('clinic');
-		expect(saved.phone).toBe('+1 555 000 1111');
-		expect(saved.bn.location).toEqual(['ঢাকা']);
 	});
 
 	test('on a read-only host the Bangla save is refused like every other save', async () => {

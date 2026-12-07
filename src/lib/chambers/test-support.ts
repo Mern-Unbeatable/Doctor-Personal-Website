@@ -1,9 +1,31 @@
 import { vi } from 'vitest';
 import { forgetChambers } from './backend';
-import type { ChamberRecord } from '../api/backend';
+import type { ChamberRecord, FeeRecord } from '../api/backend';
+import { WEBSITE_SETTINGS_RECORD } from '../settings/sample';
 import { SAMPLE_CHAMBERS } from './sample';
 
 export { SAMPLE_CHAMBERS };
+
+/** The one online plan the tests have: its price is the online fee the pages show. */
+const ONLINE_FEE: FeeRecord = {
+	id: 'fee-online',
+	doctorId: 'doctor-1',
+	name: { en: 'Online video', bn: '' },
+	type: 'ONLINE',
+	priceText: '600',
+	perLabel: { en: 'per session', bn: '' },
+	shortDescription: null,
+	duration: null,
+	highlighted: false,
+	showOnWebsite: true,
+	listHeading: null,
+	includedItems: [{ en: 'A video call', bn: '' }],
+	buttonText: null,
+	hasBangla: false,
+	sortOrder: 0,
+	createdAt: '2026-12-07T00:00:00.000Z',
+	updatedAt: '2026-12-07T00:00:00.000Z',
+};
 
 /**
  * For tests: the backend's chambers, without a backend. Puts two chambers behind `fetch` (the same ones the website used to
@@ -16,6 +38,8 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 		'fetch',
 		vi.fn(async (url: string) => {
 			if (String(url).includes('/api/chambers')) return new Response(JSON.stringify({ items: records, page: 1, limit: 50, total: records.length, showingFrom: 1, showingTo: records.length }), { status: 200 });
+			if (String(url).includes('/api/settings')) return new Response(JSON.stringify(WEBSITE_SETTINGS_RECORD), { status: 200 });
+			if (String(url).includes('/api/fees')) return new Response(JSON.stringify({ items: [ONLINE_FEE], page: 1, limit: 50, total: 1, showingFrom: 1, showingTo: 1 }), { status: 200 });
 			return new Response('{}', { status: 404 });
 		}),
 	);

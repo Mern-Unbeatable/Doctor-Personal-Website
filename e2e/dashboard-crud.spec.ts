@@ -220,36 +220,6 @@ test.describe('booking form to dashboard', () => {
 	});
 });
 
-test.describe('clinic settings', () => {
-	test('changing the phone number updates the contact page, and restoring it works', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/settings?section=all');
-		const phone = page.locator('[data-field][data-key="phone"] [data-input]');
-		const original = await phone.inputValue();
-		await phone.fill('+1 555 010 7777');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
-
-		await page.goto('/contact');
-		await expect(page.getByText('+1 555 010 7777').first()).toBeVisible();
-
-		await page.goto('/dashboard/settings?section=all');
-		await page.locator('[data-field][data-key="phone"] [data-input]').fill(original);
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
-		await page.goto('/contact');
-		await expect(page.getByText(original).first()).toBeVisible();
-	});
-
-	test('an invalid email is rejected with a message', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/settings?section=all');
-		await page.locator('[data-field][data-key="email"] [data-input]').fill('not-an-email');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-field][data-key="email"] [data-error]')).toContainText('valid email');
-	});
-});
-
 test.describe('photo upload', () => {
 	test('an uploaded photo is saved as a WebP and shown in the preview', async ({ page }) => {
 		await signIn(page);
@@ -353,27 +323,6 @@ test.describe('chambers, fees and order: dashboard to the website', () => {
 		await page.click('[data-save]');
 		await expect(page.locator('[data-field][data-key="days"] > [data-error]')).toContainText('at least one day');
 		await expect(page).toHaveURL(/\/dashboard\/chambers\/city-care$/);
-	});
-
-	test('the online video fee and hours are set in Settings and show on the online card and in the booking form', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/settings?section=all');
-		const fee = page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]');
-		const original = await fee.inputValue();
-		await fee.fill('৳61');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
-
-		await page.goto('/about');
-		await expect(page.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳61');
-		const form = await openBookingForm(page);
-		await form.locator('[data-booking-type="online"]').click();
-		await expect(form.locator('[data-booking-fee]')).toContainText('৳61');
-
-		await page.goto('/dashboard/settings?section=all');
-		await page.locator('[data-field][data-key="online"] [data-field][data-key="fee"] [data-input]').fill(original);
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
 	});
 
 });

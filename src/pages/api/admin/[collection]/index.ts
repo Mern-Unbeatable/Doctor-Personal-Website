@@ -19,5 +19,5 @@ export const PUT: APIRoute = async ({ request, params }) => {
 	const body = await readJson(request);
 	if (body === undefined) return jsonError(400, 'Invalid data.');
 	const language = (new URL(request.url).searchParams.get('lang') ?? 'en') as Locale;
-	return json(await (params.collection === 'about' ? saveAboutPage(body, language) : saveClinicSettings(body, language)));
+	return json(await (params.collection === 'about' ? saveAboutPage(body, language) : saveClinicSettings(body)));
 };

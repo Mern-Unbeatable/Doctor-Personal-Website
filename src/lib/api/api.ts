@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
-import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
+import { backend, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { asSource, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
@@ -45,6 +45,8 @@ export const PATHS = {
 		reviews: '/api/reviews',
 		/** The consultation fees: GET (public: only what is shown on the website; with the doctor's token: all), POST, PATCH and DELETE. No reordering. */
 		fees: '/api/fees',
+		/** The clinic settings: one record. GET is public; POST (first time) and PUT (partial) need the doctor's token. */
+		settings: '/api/settings',
 		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
 		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
 	},
@@ -60,6 +62,7 @@ export const queryKeys = {
 	chamber: (id: string) => ['backend', 'chambers', 'one', id] as const,
 	reviews: () => ['backend', 'reviews', 'list'] as const,
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
+	settings: () => ['backend', 'settings'] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
 	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
 } as const;
@@ -69,6 +72,7 @@ export const REVIEW_KEY = ['backend', 'reviews'] as const;
 
 /** Everything read for the fee screens: refreshed after a save (the backend may move the highlight). */
 export const FEE_KEY = ['backend', 'fees'] as const;
+export const SETTINGS_KEY = ['backend', 'settings'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -259,3 +263,19 @@ export const updateFee = async (id: string, changes: FeeChanges): Promise<FeeRec
 export const deleteFee = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.fee(id));
 };
+
+// ---- Settings (the separate backend) --------------------------------------------------------------------------------
+
+/** The saved settings, or null when none were saved yet (the backend answers 404). */
+export const getSettings = async (): Promise<SettingsRecord | null> => {
+	try {
+		return (await backend.get<SettingsRecord>(PATHS.backend.settings)).data;
+	} catch (error) {
+		if (isApiError(error) && error.status === 404) return null;
+		throw error;
+	}
+};
+
+export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => (await backend.post<SettingsRecord>(PATHS.backend.settings, body)).data;
+
+export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => (await backend.put<SettingsRecord>(PATHS.backend.settings, changes)).data;

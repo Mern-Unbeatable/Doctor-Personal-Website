@@ -3,11 +3,10 @@ import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
 import { NO_CHARGE, chargeFor, describeRule, netOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
-import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import { WHY_CHOOSE_ICONS } from '../about/page';
 import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
-import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type PaymentEntry, type Patient } from '../store/collections';
+import { visitTypeOf, type Appointment, type IncomeEntry, type PaymentEntry, type Patient, type SocialLinks } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
 import { emptyValue, slugify, uniqueSlug, type Field, type TextField, type Values } from './schema';
 
@@ -439,25 +438,6 @@ const services: AdminConfig<ServicesPageCard> = {
 	publicPath: (s) => s.href,
 };
 
-// ---------------------------------------------------------------------------
-// Weekly hours (the chambers are kept by the backend; the online clinic's hours are set in Settings)
-// ---------------------------------------------------------------------------
-
-const capitalize = (word: string) => word[0]!.toUpperCase() + word.slice(1);
-
-/** The weekly hours as the dashboard asks for them: seven day switches, and the opening and closing time. */
-const SCHEDULE_FIELDS: Field[] = [
-	{ key: 'days', label: 'Open on', type: 'group', fields: WEEKDAY_KEYS.map((day) => ({ key: day, label: capitalize(day), type: 'boolean' as const })) },
-	{ key: 'from', label: 'Opens at', type: 'time', required: true },
-	{ key: 'to', label: 'Closes at', type: 'time', required: true },
-];
-
-/** The problems of a schedule, named by the path of the field inside the form. */
-function scheduleProblems(prefix: string, form: unknown): Record<string, string> {
-	const problems = validateSchedule(scheduleFromForm((form ?? {}) as Values));
-	return Object.fromEntries(Object.entries(problems).map(([field, message]) => [`${prefix}.${field}`, message]));
-}
-
 /** The uploaded photo of a form, or undefined when none was chosen. */
 const photoOf = (value: unknown): { src: string; alt: string; width: number; height: number } | undefined => {
 	const image = (typeof value === 'object' && value !== null ? value : {}) as Values;
@@ -888,7 +868,7 @@ const payments: AdminConfig<PaymentEntry> = {
 };
 
 // ---------------------------------------------------------------------------
-// Clinic settings (one record, not a list)
+// Social links (the rest of the clinic settings is in the backend)
 // ---------------------------------------------------------------------------
 
 const SOCIAL_FIELDS: Field[] = [
@@ -902,39 +882,10 @@ const SOCIAL_FIELDS: Field[] = [
 	text('href', 'Link', { required: true, placeholder: 'https://instagram.com/yourclinic' }),
 ];
 
+/** The social links: the one part of the clinic settings the website still keeps itself (the rest is in the backend). */
 export const CLINIC_FIELDS: Field[] = [
-	{ key: 'email', label: 'Clinic email', type: 'email', required: true },
-	text('phone', 'Clinic phone', { required: true }),
-	{ ...lines('location', 'Address'), required: true },
-	{
-		key: 'hours',
-		label: 'Contact page hours',
-		type: 'repeater',
-		itemLabel: 'Row',
-		fields: [text('days', 'Days', { required: true, placeholder: 'Monday-Friday' }), text('hours', 'Hours', { required: true, placeholder: '11AM-7PM' })],
-	},
-	{
-		key: 'schedule',
-		label: 'Appointment timing table',
-		type: 'repeater',
-		itemLabel: 'Row',
-		fields: [text('week', 'Days', { required: true }), text('place', 'Place', { required: true }), text('timing', 'Timing', { required: true })],
-	},
-	{
-		key: 'online',
-		label: 'Online video consultation',
-		type: 'group',
-		fields: [text('fee', 'Online consultation fee', { required: true, placeholder: '৳600', hint: 'In taka, for example ৳600. A dollar sign is changed to ৳.' }), ...SCHEDULE_FIELDS],
-	},
-	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
-	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', fields: SOCIAL_FIELDS },
-];
-
-/** Bangla for the clinic details: the address, the opening hours and the appointment table. */
-export const CLINIC_BN_FIELDS: Field[] = [
-	lines('location', 'Address', SAME_LINES),
-	rows('hours', 'Contact page hours', 'Row', [text('days', 'Days'), text('hours', 'Hours')]),
-	rows('schedule', 'Appointment timing table', 'Row', [text('week', 'Days'), text('place', 'Place'), text('timing', 'Timing')]),
+	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },
+	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },
 ];
 
 const PICTURE_HINT = 'The picture shown beside the text.';
@@ -1017,27 +968,8 @@ export const ABOUT_BN_FIELDS: Field[] = [
 	{ key: 'chambers', label: 'Where I see patients', type: 'group', fields: [text('heading', 'Heading'), mini('intro', 'Introduction'), text('onlineTitle', 'Online card: title'), text('onlineHint', 'Online card: second line')] },
 ];
 
-export function clinicToForm(clinic: ClinicSettings): Values {
-	const { fee, ...schedule } = onlineOf(clinic);
-	return { ...clinic, online: { fee, ...scheduleToForm(schedule) } };
-}
-
-/** What is wrong with the clinic form besides its single fields (the online hours). */
-export function clinicProblems(values: Values): Record<string, string> {
-	return scheduleProblems('online', values.online);
-}
-
-export function clinicFromForm(values: Values): ClinicSettings {
-	return {
-		email: asString(values.email),
-		phone: asString(values.phone),
-		location: asArray<string>(values.location),
-		hours: asArray(values.hours),
-		schedule: asArray(values.schedule),
-		contactSocials: asArray(values.contactSocials),
-		footerSocials: asArray(values.footerSocials),
-		online: { fee: takaPrice(asString((values.online as Values | undefined)?.fee)), ...scheduleFromForm(((values.online as Values | undefined) ?? {}) as Values) },
-	};
+export function socialsFromForm(values: Values): SocialLinks {
+	return { contactSocials: asArray(values.contactSocials), footerSocials: asArray(values.footerSocials) };
 }
 
 // ---------------------------------------------------------------------------

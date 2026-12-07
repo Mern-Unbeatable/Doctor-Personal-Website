@@ -2,15 +2,14 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import ContentForm, { type FormSection } from '../../components/dashboard/ContentForm.astro';
 import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
-import LanguageTabs from '../../components/dashboard/LanguageTabs.astro';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
-import SectionPicker from '../../components/dashboard/SectionPicker.astro';
+import SettingsForm from '../../components/dashboard/SettingsForm.svelte';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
 import { SESSION_MAX_AGE_SECONDS } from '../../lib/auth/session';
-import { CLINIC_BN_FIELDS, CLINIC_FIELDS, clinicToForm } from '../../lib/dashboard/admin-config';
+import { CLINIC_FIELDS } from '../../lib/dashboard/admin-config';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
-import { shapeTranslation } from '../../lib/dashboard/schema';
 import { SITE_BRAND } from '../../lib/site/nav';
-import type { ClinicSettings } from '../../lib/store/collections';
+import type { SocialLinks } from '../../lib/store/collections';
 import { editingEnabled, readFresh } from '../../lib/store/server';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
@@ -18,27 +17,18 @@ export const prerender = false;
 
 const email = Astro.locals.doctor?.email ?? '';
 const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
-const clinic = await readFresh<ClinicSettings>('clinic');
+// The social links are still the website's own; everything else on this page is kept by the backend.
+const saved = await readFresh<Partial<SocialLinks>>('clinic');
+const socials: SocialLinks = { contactSocials: saved.contactSocials ?? [], footerSocials: saved.footerSocials ?? [] };
 const user = Astro.locals.user;
 const isCompounder = user?.role === 'compounder';
 // A compounder may save only when the doctor gave editing in Clinic Settings; the doctor's own account card stays the doctor's.
-const canEdit = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/clinic'));
-const language = Astro.url.searchParams.get('lang') === 'bn' ? 'bn' : 'en';
+const mayChange = !isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/clinic');
+const canEditSocials = editingEnabled() && mayChange;
 
-/** The settings, grouped the way the doctor thinks of them: who to contact, when, what it costs, where to follow. */
-const SECTIONS: readonly FormSection[] = [
-	{ id: 'contact', title: 'Contact details', description: 'The email, phone number and address shown on the contact page and in the footer.', icon: 'mail', keys: ['email', 'phone', 'location'] },
-	{ id: 'hours', title: 'Opening hours', description: 'The days and hours listed on the contact page.', icon: 'home', keys: ['hours'] },
-	{ id: 'timing', title: 'Appointment timing', description: 'The table of days, places and times on the booking page.', icon: 'calendar', keys: ['schedule'] },
-	{ id: 'online', title: 'Online video consultation', description: 'The fee, and the days and hours patients can book a video call.', icon: 'stethoscope', keys: ['online'] },
+const SOCIAL_SECTIONS: readonly FormSection[] = [
 	{ id: 'social', title: 'Social links', description: 'The links shown on the contact page and in the footer of every page.', icon: 'users', keys: ['contactSocials', 'footerSocials'], tabLabels: ['Contact page', 'Footer'] },
 ];
-const BANGLA_KEYS = new Set(CLINIC_BN_FIELDS.map((field) => field.key));
-const sections = language === 'bn' ? SECTIONS.filter((section) => section.keys.some((key) => BANGLA_KEYS.has(key))).map((section) => ({ ...section, keys: section.keys.filter((key) => BANGLA_KEYS.has(key)) })) : SECTIONS;
-// One section at a time, picked from the list (same as the About page). The first opens unless the address says another (?section=).
-const pickerSections = sections.map((item) => ({ key: item.id, label: item.title }));
-const requested = Astro.url.searchParams.get('section') ?? '';
-const section = requested === 'all' || pickerSections.some((item) => item.key === requested) ? requested : (pickerSections[0]?.key ?? 'all');
 ---
 
 <DashboardLayout title={`Settings | ${SITE_BRAND}`}>
@@ -46,14 +36,6 @@ const section = requested === 'all' || pickerSections.some((item) => item.key ==
 		title="Settings"
 		description="Your clinic details. They update the contact page, the footer and the booking page on your website."
 	/>
-
-	{
-		!canEdit ? (
-			<p data-readonly-note class="mb-6 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
-				{editingEnabled() ? 'You can look at the clinic settings. Only the doctor can give you permission to change them.' : 'This site is running on a read-only host, so editing is turned off here.'}
-			</p>
-		) : null
-	}
 
 	<!-- Who is signed in (the doctor only) -->
 	{!isCompounder && (
@@ -91,51 +73,30 @@ const section = requested === 'all' || pickerSections.some((item) => item.key ==
 	</section>
 	)}
 
-	<div class="flex w-full flex-col gap-4">
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<LanguageTabs href="/dashboard/settings" current={language} flush />
-		</div>
-		<SectionPicker sections={pickerSections} current={section} />
-		{
-			language === 'bn' ? (
-				<p data-bangla-note class="m-0 flex gap-3 rounded-2xl border border-brand-soft/40 bg-surface/70 px-4 py-3.5 text-sm text-ink">
-					<svg viewBox="0 0 24 24" class="mt-0.5 size-4 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
-					<span>Write the Bangla version of the address, opening hours and appointment table. The phone number, email and links are the same in both languages. Anything you leave empty appears in English on the Bangla website.</span>
-				</p>
-			) : null
-		}
+	<div class="flex w-full flex-col gap-6">
+		<SettingsForm client:only="svelte" backendUrl={browserBackendUrl()} readOnly={!mayChange} />
 
-		{
-			language === 'bn' ? (
-				<ContentForm
-					fields={CLINIC_BN_FIELDS}
-					values={shapeTranslation(CLINIC_BN_FIELDS, clinic.bn, clinic)}
-					reference={clinic as unknown as Record<string, unknown>}
-					language="bn"
-					action="/api/admin/clinic?lang=bn"
-					method="PUT"
-					afterSave="reload"
-					savedMessage="Bangla version saved."
-					submitLabel="Save Bangla version"
-					disabled={!canEdit}
-					sections={sections}
-					visiblePart={section}
-				/>
-			) : (
-				<ContentForm
-					fields={CLINIC_FIELDS}
-					values={clinicToForm(clinic)}
-					action="/api/admin/clinic"
-					method="PUT"
-					afterSave="reload"
-					savedMessage="Clinic settings saved."
-					submitLabel="Save settings"
-					disabled={!canEdit}
-					sections={sections}
-					visiblePart={section}
-				/>
-			)
-		}
+		<div data-social-links class="flex flex-col gap-3">
+			{
+				!canEditSocials ? (
+					<p data-readonly-note class="m-0 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
+						{editingEnabled() ? 'You can look at the social links. Only the doctor can give you permission to change them.' : 'This site is running on a read-only host, so editing is turned off here.'}
+					</p>
+				) : null
+			}
+			<ContentForm
+				fields={CLINIC_FIELDS}
+				values={socials}
+				action="/api/admin/clinic"
+				method="PUT"
+				afterSave="reload"
+				savedMessage="Social links saved."
+				submitLabel="Save social links"
+				disabled={!canEditSocials}
+				sections={SOCIAL_SECTIONS}
+				visiblePart="social"
+			/>
+		</div>
 	</div>
 </DashboardLayout>
 

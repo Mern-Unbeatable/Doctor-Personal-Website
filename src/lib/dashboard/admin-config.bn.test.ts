@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { localizeObject } from '../i18n/localize';
 import { SEEDS } from '../store/collections';
-import { ADMIN_CONFIGS, CLINIC_BN_FIELDS, getAdminConfig } from './admin-config';
+import { ADMIN_CONFIGS, getAdminConfig } from './admin-config';
 import { cleanValue as cleanSchemaValue, shapeTranslation, splitShared, withSharedValues, type Field } from './schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 
@@ -84,7 +84,6 @@ describe('Bangla forms exist for the website content and not for private records
 		const walk = (fields: readonly Field[]): boolean[] =>
 			fields.flatMap((f) => [!!f.required, ...('fields' in f ? walk(f.fields) : [])]);
 		for (const config of ADMIN_CONFIGS) if (config.bn) expect(walk(config.bn.fields).some(Boolean), config.name).toBe(false);
-		expect(walk(CLINIC_BN_FIELDS).some(Boolean)).toBe(false);
 	});
 });
 
@@ -121,11 +120,5 @@ describe('what the Bangla form adds on save', () => {
 		const normalize = getAdminConfig('blog')!.bn!.normalize!;
 		expect(normalize({ titleLead: 'ঘুম:', titleRest: 'ভালো ঘুমের গুরুত্ব' }).title).toBe('ঘুম: ভালো ঘুমের গুরুত্ব');
 		expect(normalize({ titleLead: '', titleRest: '' }).title).toBe('');
-	});
-});
-
-describe('clinic Bangla form', () => {
-	test('covers the address, the opening hours and the appointment table', () => {
-		expect(keysOf(CLINIC_BN_FIELDS)).toEqual(['location', 'hours', 'schedule']);
 	});
 });

@@ -206,26 +206,4 @@ test.describe('Bangla tab', () => {
 		await expect(page.getByText('What Is Diabetes?')).toBeVisible();
 	});
 
-	test('the clinic address and opening hours can be written in Bangla', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/settings?lang=bn&section=all');
-		await expect(page.locator('[data-field][data-key="location"] [data-reference]')).toContainText('California');
-		// the address is a list field: one box per line
-		await page.locator('[data-field][data-key="location"] [data-line]').first().fill('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-
-		await page.goto('/bn/contact');
-		await expect(page.getByText('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)').first()).toBeVisible();
-		await page.goto('/contact');
-		await expect(page.getByText('California, US').first()).toBeVisible();
-
-		// The English settings form still works and keeps the Bangla.
-		await page.goto('/dashboard/settings?section=all');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Clinic settings saved');
-		await page.goto('/bn/contact');
-		await expect(page.getByText('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)').first()).toBeVisible();
-	});
-
 });

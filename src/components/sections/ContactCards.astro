@@ -1,7 +1,8 @@
 ---
 import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
-import { emailHref, getClinic, phoneHref } from '../../lib/store/collections';
+import { getClinic } from '../../lib/settings/backend';
+import { emailHref, phoneHref } from '../../lib/store/collections';
 import { content } from '../../lib/i18n/use';
 /**
  * Contact page - three Figma info cards (phone, email, location).
@@ -33,7 +34,7 @@ function iconPath(icon: ContactPageCard['icon']): string {
 	}
 }
 const ui = getUi(Astro);
-const clinic = getClinic(getLocale(Astro));
+const clinic = await getClinic(getLocale(Astro));
 /** The details on the cards are the clinic's own, so a change in the dashboard shows here too. */
 const cards = CONTACT_PAGE_CARDS.map((card) => {
 	if (card.id === 'phone') return { ...card, value: clinic.phone, href: phoneHref(clinic.phone) };

@@ -10,8 +10,7 @@ import {
 import {
 	ADMIN_CONFIGS,
 	blankForm,
-	clinicFromForm,
-	clinicToForm,
+	socialsFromForm,
 	CLINIC_FIELDS,
 	formatDate,
 	formatTime,
@@ -23,7 +22,7 @@ import { sanitizeRich } from '../rich-text/sanitize';
 
 /** Cleaned as the server cleans a form (rich text included). */
 const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
-import { getClinic } from '../store/collections';
+import { getSocials } from '../store/collections';
 
 const ctx = { services: getServiceOptions() };
 
@@ -151,12 +150,12 @@ describe('appointments and patients', () => {
 	});
 });
 
-describe('clinic settings form', () => {
-	test('the current clinic settings pass through the form unchanged', () => {
-		const clinic = getClinic();
-		const { value, errors } = cleanValue(CLINIC_FIELDS, clinicToForm(clinic));
+describe('social links form', () => {
+	test('the current social links pass through the form unchanged', () => {
+		const socials = getSocials();
+		const { value, errors } = cleanValue(CLINIC_FIELDS, socials);
 		expect(errors).toEqual({});
-		expect(clinicFromForm(value)).toEqual(clinic);
+		expect(socialsFromForm(value)).toEqual(socials);
 	});
 });
 

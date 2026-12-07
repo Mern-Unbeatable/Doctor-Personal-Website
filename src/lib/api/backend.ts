@@ -248,3 +248,35 @@ export interface FeeBody {
 }
 
 export type FeeChanges = Partial<FeeBody>;
+
+// ---- Settings (one record for the clinic) ---------------------------------------------------------------------------
+
+export interface SettingsRecord {
+	id: string;
+	doctorId: string;
+	clinicEmail: string;
+	clinicPhone: string;
+	addresses: { id: string; line: Bilingual; sortOrder: number }[];
+	openingHours: { id: string; daysLabel: Bilingual; hoursLabel: Bilingual; sortOrder: number }[];
+	onlineFeeText: string | null;
+	onlineOpenDays: string[];
+	/** "HH:mm" (24 hours). */
+	onlineOpensAt: string;
+	onlineClosesAt: string;
+	appointmentTimings: { id: string; daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual; sortOrder: number }[];
+	socialLinks: { id: string; placement: string; network: string; label: Bilingual; url: string; sortOrder: number }[];
+	hasBangla: boolean;
+	updatedAt: string;
+}
+
+/** What is sent to save the settings: every part is optional on a change; a list sent replaces the whole list. */
+export interface SettingsChanges {
+	clinicEmail?: string;
+	clinicPhone?: string;
+	addresses?: { line: Bilingual }[];
+	openingHours?: { daysLabel: Bilingual; hoursLabel: Bilingual }[];
+	onlineOpenDays?: string[];
+	onlineOpensAt?: string;
+	onlineClosesAt?: string;
+	appointmentTimings?: { daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual }[];
+}

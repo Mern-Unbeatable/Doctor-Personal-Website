@@ -4,11 +4,10 @@ import { BLOG_POSTS } from '../blog/content';
 import {
 	COLLECTIONS,
 	getBlogPosts,
-	getClinic,
+	getSocials,
 	getExpertise,
 	getServices,
 	getCaseStudies,
-	getOnlineConsultation,
 	getServiceChoices,
 	getServiceOptions,
 	loadCollection,
@@ -41,15 +40,6 @@ describe('private data stays out of the website', () => {
 	});
 });
 
-describe('the online video consultation', () => {
-	test('the online consultation has a fee and hours of its own', () => {
-		const online = getOnlineConsultation();
-		expect(online.fee).toBe('৳600');
-		expect(online.schedule.days.length).toBeGreaterThan(0);
-		expect(online.schedule.from < online.schedule.to).toBe(true);
-	});
-});
-
 describe('getters fall back to the built-in content when no data file exists', () => {
 	test('blog, case studies, services and expertise', () => {
 		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
@@ -69,14 +59,11 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(COLLECTIONS.map((collection) => collection.name)).toContain('services');
 	});
 
-	test('clinic settings carry contact details, hours, socials and the appointment schedule', () => {
-		const clinic = getClinic();
-		expect(clinic.email).toContain('@');
-		expect(clinic.phone.length).toBeGreaterThan(5);
-		expect(clinic.hours.length).toBeGreaterThan(0);
-		expect(clinic.schedule.length).toBeGreaterThan(0);
-		expect(clinic.contactSocials.map((s) => s.id)).toContain('x');
-		expect(clinic.footerSocials.map((s) => s.id)).toContain('linkedin');
+	test('the social links are the only clinic setting the website keeps itself', () => {
+		const socials = getSocials();
+		expect(Object.keys(socials).sort()).toEqual(['contactSocials', 'footerSocials']);
+		expect(socials.contactSocials.map((social) => social.id)).toContain('x');
+		expect(socials.footerSocials.map((social) => social.id)).toContain('linkedin');
 	});
 });
 
@@ -106,14 +93,6 @@ describe('Bangla', () => {
 		expect(bangla.every((c) => /[ঀ-৲৴-৿]/.test(c.label))).toBe(true);
 	});
 
-	test('the clinic opening hours are written out in Bangla, and the phone and email are not changed', () => {
-		const en = getClinic('en');
-		const bn = getClinic('bn');
-		expect(bn.hours[0]!.hours).toContain('সকাল');
-		expect(bn.email).toBe(en.email);
-		expect(bn.phone).toBe(en.phone);
-		expect('bn' in en).toBe(false);
-	});
 });
 
 describe('loadCollection', () => {

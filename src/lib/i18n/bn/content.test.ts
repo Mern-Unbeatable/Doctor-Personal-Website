@@ -23,7 +23,7 @@ import { SEEDS } from '../../store/collections';
 import { UI_BN, UI_EN } from '../ui';
 import { aboutBn, educationBn, getInTouchBn, heroBn, siteBn, treatmentBn, whyChooseBn } from './home';
 import { bookBn, contactBn, expertiseBn as expertiseHeadingsBn, faqBn as faqHeadingsBn, feesBn as feesHeadingsBn, footerBn, notFoundBn, privacyBn, termsBn, reviewsBn as reviewsHeadingsBn, servicesBn as servicesHeadingsBn } from './pages';
-import { clinicBn, RECORD_TRANSLATIONS } from './records';
+import { RECORD_TRANSLATIONS } from './records';
 
 const BANGLA = /[ঀ-৲৴-৿]/;
 
@@ -138,10 +138,6 @@ describe('Bangla for the items that ship with the site', () => {
 		});
 	}
 
-	test('the clinic opening hours and address are translated', () => {
-		expect(texts(clinicBn).length).toBeGreaterThan(5);
-		for (const { path, text } of texts(clinicBn)) expect(BANGLA.test(text), path).toBe(true);
-	});
 });
 
 describe('spelling and punctuation rules (Bangla Academy)', () => {
@@ -149,7 +145,6 @@ describe('spelling and punctuation rules (Bangla Academy)', () => {
 		...MODULES.flatMap(([name, , over]) => texts(over).map((t) => ({ ...t, path: `${name}.${t.path}` }))),
 		...texts(UI_BN).map((t) => ({ ...t, path: `ui.${t.path}` })),
 		...texts(RECORD_TRANSLATIONS).map((t) => ({ ...t, path: `records.${t.path}` })),
-		...texts(clinicBn).map((t) => ({ ...t, path: `clinic.${t.path}` })),
 	];
 
 	test('there is a lot of text to check', () => {

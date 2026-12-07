@@ -1,3 +1,5 @@
+import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
+import type { SettingsRecord } from '../src/lib/api/backend';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 /**
@@ -162,6 +164,41 @@ const seedFees = (): Fee[] => [
 ];
 let fees: Fee[] = seedFees();
 
+/** The clinic settings: one record, or none (before the first save). The same texts the website used to ship with. */
+const seedSettings = (): SettingsRecord | null => structuredClone(WEBSITE_SETTINGS_RECORD);
+let settings: SettingsRecord | null = seedSettings();
+const DAY_NAMES = new Set(['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']);
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const pairOk = (value: unknown): value is Bilingual => typeof value === 'object' && value !== null && typeof (value as Bilingual).en === 'string' && (value as Bilingual).en.trim() !== '' && typeof (value as Bilingual).bn === 'string';
+
+/** Checks what is sent for the settings; the message of the first problem, or '' when it is fine. */
+function settingsProblem(body: Record<string, unknown>, creating: boolean): string {
+	const need = (key: string) => creating && body[key] === undefined;
+	if (need('clinicEmail') || (body.clinicEmail !== undefined && !(typeof body.clinicEmail === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.clinicEmail)))) return 'clinicEmail is not valid.';
+	if (need('clinicPhone') || (body.clinicPhone !== undefined && !text(body.clinicPhone))) return 'clinicPhone is not valid.';
+	if (need('addresses') || (body.addresses !== undefined && !(Array.isArray(body.addresses) && body.addresses.length > 0 && body.addresses.every((a: { line?: unknown }) => pairOk(a?.line))))) return 'addresses is not valid.';
+	if (body.openingHours !== undefined && !(Array.isArray(body.openingHours) && body.openingHours.every((r: { daysLabel?: unknown; hoursLabel?: unknown }) => pairOk(r?.daysLabel) && pairOk(r?.hoursLabel)))) return 'openingHours is not valid.';
+	if (body.appointmentTimings !== undefined && !(Array.isArray(body.appointmentTimings) && body.appointmentTimings.every((r: { daysLabel?: unknown; placeLabel?: unknown; timingLabel?: unknown }) => pairOk(r?.daysLabel) && pairOk(r?.placeLabel) && pairOk(r?.timingLabel)))) return 'appointmentTimings is not valid.';
+	if (need('onlineOpenDays') || (body.onlineOpenDays !== undefined && !(Array.isArray(body.onlineOpenDays) && body.onlineOpenDays.length > 0 && body.onlineOpenDays.every((d) => DAY_NAMES.has(String(d)))))) return 'onlineOpenDays is not valid.';
+	for (const key of ['onlineOpensAt', 'onlineClosesAt']) if (need(key) || (body[key] !== undefined && !TIME.test(String(body[key])))) return `${key} is not valid.`;
+	return '';
+}
+
+/** Puts the sent parts into the stored record (lists are replaced as a whole and get ids and an order). */
+function applySettings(target: SettingsRecord, body: Record<string, unknown>): void {
+	const list = <T extends object>(key: string, prefix: string) => (body[key] as T[]).map((item, index) => ({ ...item, id: `${prefix}-${index}-${Date.now()}`, sortOrder: index }));
+	if (body.clinicEmail !== undefined) target.clinicEmail = String(body.clinicEmail);
+	if (body.clinicPhone !== undefined) target.clinicPhone = String(body.clinicPhone);
+	if (body.addresses !== undefined) target.addresses = list('addresses', 'address') as SettingsRecord['addresses'];
+	if (body.openingHours !== undefined) target.openingHours = list('openingHours', 'hours') as SettingsRecord['openingHours'];
+	if (body.appointmentTimings !== undefined) target.appointmentTimings = list('appointmentTimings', 'timing') as SettingsRecord['appointmentTimings'];
+	if (body.onlineOpenDays !== undefined) target.onlineOpenDays = body.onlineOpenDays as string[];
+	if (body.onlineOpensAt !== undefined) target.onlineOpensAt = String(body.onlineOpensAt);
+	if (body.onlineClosesAt !== undefined) target.onlineClosesAt = String(body.onlineClosesAt);
+	target.hasBangla = [...target.addresses.map((a) => a.line.bn), ...target.openingHours.map((r) => r.hoursLabel.bn)].some(Boolean);
+	target.updatedAt = new Date().toISOString();
+}
+
 const emptyProfile = () => ({ fullName: '', email: '', dateOfBirth: '', gender: '', bloodGroup: '', address: '', emergencyContactName: '', emergencyContactPhone: '', photoUrl: null as string | null });
 /** One profile per token, so tests that run side by side (each signs in with its own token) never see each other's details. */
 const profiles = new Map<string, ReturnType<typeof emptyProfile>>();
@@ -213,9 +250,10 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		chambers = seedChambers();
 		reviews = seedReviews();
 		fees = seedFees();
+		settings = url.searchParams.get('nosettings') ? null : seedSettings();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png' });
@@ -277,6 +315,22 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
 			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/settings') {
+		if (method === 'GET') return settings ? send(response, 200, settings) : send(response, 404, { message: 'Settings not found.' });
+		if (method === 'POST' || method === 'PUT') {
+			if (refuseWrite(request, response)) return;
+			const body = await readBody(request);
+			if (method === 'POST' && settings) return send(response, 409, { message: 'Settings already exist.' });
+			if (method === 'PUT' && !settings) return send(response, 404, { message: 'Settings not found.' });
+			const problem = settingsProblem(body, method === 'POST');
+			if (problem) return send(response, 400, { message: problem });
+			const target = settings ?? { id: 'settings-new', doctorId: 'doctor-1', clinicEmail: '', clinicPhone: '', addresses: [], openingHours: [], onlineFeeText: null, onlineOpenDays: [], onlineOpensAt: '', onlineClosesAt: '', appointmentTimings: [], socialLinks: [], hasBangla: false, updatedAt: NOW };
+			applySettings(target, body);
+			settings = target;
+			return send(response, method === 'POST' ? 201 : 200, target);
 		}
 	}
 

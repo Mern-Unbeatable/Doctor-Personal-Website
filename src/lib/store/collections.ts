@@ -1,18 +1,16 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { BLOG_POSTS, type BlogPost } from '../blog/content';
-import { BOOK_APPOINTMENT_SCHEDULE } from '../book-appointment/content';
 import { CASE_STUDIES_PAGE, type CaseStudy } from '../case-studies/content';
-import { CONTACT_HOURS, CONTACT_LOCATION, CONTACT_SOCIALS, CONTACT_SUPPORT } from '../contact/content';
+import { CONTACT_SOCIALS } from '../contact/content';
 import { EXPERTISE_PAGE_CARDS, type ExpertiseCard } from '../expertise/content';
-import { ONLINE_CONSULTATION_FEE, ONLINE_SCHEDULE, type WeeklySchedule } from '../chambers/content';
 import { FOOTER_SOCIALS } from '../footer/content';
 import { VIDEOS, type VideoItem } from '../videos/content';
 import { SERVICES_PAGE_CARDS, type ServicesPageCard } from '../services-page/content';
 import { ABOUT_PAGE_SEED, type AboutPage } from '../about/page';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/locale';
 import { ABOUT_PAGE_BN } from '../i18n/bn/about-page';
-import { clinicBn, RECORD_TRANSLATIONS } from '../i18n/bn/records';
+import { RECORD_TRANSLATIONS } from '../i18n/bn/records';
 import { localizeObject, localizeRecords } from '../i18n/localize';
 import { dataDir } from './paths';
 
@@ -138,37 +136,21 @@ export const getServiceChoices = (locale: Locale = DEFAULT_LOCALE): { value: str
 
 export type Social = { id: string; label: string; href: string };
 
-/** The online video consultation: its fee and the hours it can be booked. */
-export type OnlineConsultation = WeeklySchedule & { fee: string };
-
-export type ClinicSettings = {
-	email: string;
-	phone: string;
-	/** One line per row. */
-	location: string[];
-	hours: { days: string; hours: string }[];
-	schedule: { week: string; place: string; timing: string }[];
+/**
+ * The social links, the one part of the clinic settings the website still keeps itself. The email, phone, addresses,
+ * opening hours, appointment table and the online hours are kept by the backend (see lib/settings/backend.ts).
+ */
+export type SocialLinks = {
 	contactSocials: Social[];
 	footerSocials: Social[];
-	/** Missing in settings saved before this existed: the built-in fee and hours apply. */
-	online?: OnlineConsultation;
-	/** Bangla text for the fields above (written in the dashboard). */
-	bn?: unknown;
 };
 
-const CLINIC_SEED: ClinicSettings = {
-	email: CONTACT_SUPPORT.email.value,
-	phone: CONTACT_SUPPORT.phone.value,
-	location: [...CONTACT_LOCATION.lines],
-	hours: CONTACT_HOURS.entries.map((entry) => ({ ...entry })),
-	schedule: BOOK_APPOINTMENT_SCHEDULE.rows.map((row) => ({ ...row })),
+const SOCIALS_SEED: SocialLinks = {
 	contactSocials: CONTACT_SOCIALS.map((social) => ({ ...social })),
 	footerSocials: FOOTER_SOCIALS.map((social) => ({ ...social })),
-	online: { fee: ONLINE_CONSULTATION_FEE, ...ONLINE_SCHEDULE },
-	bn: clinicBn,
 };
 
-SEEDS.clinic = CLINIC_SEED;
+SEEDS.clinic = SOCIALS_SEED;
 
 const ABOUT_SEED: AboutPage = { ...ABOUT_PAGE_SEED, bn: ABOUT_PAGE_BN };
 SEEDS.about = ABOUT_SEED;
@@ -176,17 +158,10 @@ SEEDS.about = ABOUT_SEED;
 /** The About page in the visitor's language: what the doctor saved, or the page as it was written. */
 export const getAbout = (locale: Locale = DEFAULT_LOCALE): AboutPage => localizeObject(loadCollection('about', ABOUT_SEED), locale);
 
-export const getClinic = (locale: Locale = DEFAULT_LOCALE): ClinicSettings =>
-	localizeObject(loadCollection('clinic', CLINIC_SEED), locale);
-
-/** The saved online fee and hours, or the built-in ones for settings saved before they existed. */
-export function onlineOf(clinic: ClinicSettings): OnlineConsultation {
-	return clinic.online ?? { fee: ONLINE_CONSULTATION_FEE, ...ONLINE_SCHEDULE };
-}
-
-export function getOnlineConsultation(locale: Locale = DEFAULT_LOCALE): { fee: string; schedule: WeeklySchedule } {
-	const { fee, ...schedule } = onlineOf(getClinic(locale));
-	return { fee, schedule };
+/** The saved social links (older saved settings also hold fields that now live in the backend: they are ignored). */
+export function getSocials(locale: Locale = DEFAULT_LOCALE): SocialLinks {
+	const saved = localizeObject(loadCollection<Partial<SocialLinks>>('clinic', SOCIALS_SEED), locale);
+	return { contactSocials: saved.contactSocials ?? SOCIALS_SEED.contactSocials, footerSocials: saved.footerSocials ?? SOCIALS_SEED.footerSocials };
 }
 
 export const emailHref = (email: string): string => `mailto:${email}`;

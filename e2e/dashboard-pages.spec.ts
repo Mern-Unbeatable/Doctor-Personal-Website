@@ -197,8 +197,8 @@ test.describe('dashboard pages', () => {
 		await signIn(page);
 		await page.goto('/dashboard/settings?section=all');
 		await expect(page.locator('[data-account-email]')).toHaveText(EMAIL);
-		await expect(page.locator('[data-field][data-key="email"]')).toBeVisible();
-		await expect(page.locator('[data-field][data-key="schedule"]')).toBeVisible();
+		await expect(page.locator('[data-settings-form]')).toBeVisible();
+		await expect(page.locator('[data-settings-email]')).toBeVisible();
 	});
 
 	test('the edit form lets you add, reorder and remove repeating sections', async ({ page }) => {

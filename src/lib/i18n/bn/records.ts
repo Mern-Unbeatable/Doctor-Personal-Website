@@ -2,7 +2,6 @@ import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
 import type { ServicesPageCard } from '../../services-page/content';
-import type { ClinicSettings } from '../../store/collections';
 import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
 import { VIDEOS_BN } from './videos';
@@ -160,19 +159,6 @@ const blogBn = withLong(blogIntroBn, blogLongBn);
 const servicesBn = withLong(servicesShortBn, servicesLongBn);
 const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
 const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
-
-/** Clinic details: the opening hours and the appointment table are written out in Bangla. Phone and email stay as they are. */
-export const clinicBn: Loose<ClinicSettings> = {
-	location: ['ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র'],
-	hours: [
-		{ days: 'সোম-শুক্রবার', hours: 'সকাল ১১টা-সন্ধ্যা ৭টা' },
-		{ days: 'রবিবার', hours: 'সকাল ১১টা-দুপুর ২টা' },
-	],
-	schedule: [
-		{ week: 'সোম-শুক্রবার', place: 'পপুলার ক্লিনিক', timing: 'সকাল ১১টা-সন্ধ্যা ৭টা' },
-		{ week: 'রবিবার', place: 'বন্ধ', timing: 'সকাল ১১টা-দুপুর ২টা' },
-	],
-};
 
 /** The sample videos: the Bangla title, and the Bangla description of the picture. */
 const videosBn: By<VideoItem> = Object.fromEntries(Object.entries(VIDEOS_BN).map(([id, video]) => [id, { title: video.title, thumbnail: { alt: video.alt } }]));

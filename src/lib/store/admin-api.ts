@@ -1,6 +1,6 @@
 import { validateAppointment, type AppointmentRequest } from '../contact/appointment';
 import type { AboutPage } from '../about/page';
-import { ABOUT_BN_FIELDS, ABOUT_FIELDS, clinicFromForm, clinicProblems, CLINIC_BN_FIELDS, CLINIC_FIELDS, getAdminConfig, type AdminConfig, type AdminContext } from '../dashboard/admin-config';
+import { ABOUT_BN_FIELDS, ABOUT_FIELDS, CLINIC_FIELDS, socialsFromForm, getAdminConfig, type AdminConfig, type AdminContext } from '../dashboard/admin-config';
 import { cleanValue as cleanSchemaValue, mergeHeld, mergeShared, splitShared, type Field } from '../dashboard/schema';
 import { sanitizeRich } from '../rich-text/sanitize';
 import { isLocale, type Locale } from '../i18n/locale';
@@ -9,7 +9,8 @@ import { ONLINE_PLACE_ID, dayBooking, isOpenOn, serialOf, slotProblem, slotProbl
 import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../finance/charge';
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import { readCompounders } from '../staff/server-store';
-import { onlineOf, type Appointment, type ClinicSettings } from './collections';
+import { getOnlineSchedule } from '../settings/backend';
+import type { Appointment, SocialLinks } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
 /** The logic behind the dashboard's save and delete buttons. Pure functions of (collection, data). */
@@ -30,7 +31,7 @@ const READ_ONLY = 'Editing is turned off on this server (read-only hosting, or C
 /** The places a time can be booked in: every chamber and the online clinic, with their opening hours. */
 export async function bookablePlaces(): Promise<BookablePlace[]> {
 	const chambers = await readChambers();
-	const { fee: _fee, ...online } = onlineOf(await readFresh<ClinicSettings>('clinic'));
+	const online = await getOnlineSchedule();
 	return [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name, schedule: chamber.schedule })), { id: ONLINE_PLACE_ID, name: ONLINE_SOURCE_NAME, schedule: online }];
 }
 
@@ -243,20 +244,15 @@ export async function deleteRecord(name: string, id: string): Promise<ApiResult>
 	});
 }
 
-export async function saveClinicSettings(body: unknown, language: Locale = 'en'): Promise<ApiResult> {
-	if (!isLocale(language)) return fail(400, 'Unknown language.');
+/** Saves the social links (the rest of the clinic settings is saved in the backend by the dashboard itself). */
+export async function saveClinicSettings(body: unknown): Promise<ApiResult> {
 	if (!editingEnabled()) return fail(403, READ_ONLY);
-	const bangla = language === 'bn';
-	const cleaned = cleanValue(bangla ? CLINIC_BN_FIELDS : CLINIC_FIELDS, body);
-	const { value } = cleaned;
-	const errors = { ...cleaned.errors, ...(!bangla && Object.keys(cleaned.errors).length === 0 ? clinicProblems(value) : {}) };
+	const { value, errors } = cleanValue(CLINIC_FIELDS, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
 	return withCollection('clinic', async () => {
-		const current = await readFresh<ClinicSettings>('clinic');
-		// An English save keeps the saved Bangla; a Bangla save keeps the English.
-		const clinic: ClinicSettings = bangla ? { ...current, bn: value } : { ...clinicFromForm(value), ...('bn' in current ? { bn: current.bn } : {}) };
-		await writeCollection('clinic', clinic);
-		return ok({ item: clinic });
+		const links: SocialLinks = socialsFromForm(value);
+		await writeCollection('clinic', links);
+		return ok({ item: links });
 	});
 }
 
