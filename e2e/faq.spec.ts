@@ -21,7 +21,7 @@ const questions = (page: Page) => page.locator('[data-faq-row] [data-faq-questio
 async function openDashboard(page: Page, options: { backendToken?: string } = {}) {
 	await signInAs(page, 'doctor', { open: false, ...options });
 	await page.goto('/dashboard/faq');
-	await expect(page.locator('[data-faq-manager]')).toBeVisible();
+	await expect(rows(page).first()).toBeVisible();
 }
 
 test.describe('the public FAQ', () => {
@@ -68,32 +68,43 @@ test.describe('the FAQ in the dashboard', () => {
 		await expect(page).toHaveURL(/\/login$/);
 	});
 
-	test('lists the questions in order, with the home page ones marked', async ({ page }) => {
+	test('lists the questions in order, as a table with the answer and View, Edit and Delete', async ({ page }) => {
 		await openDashboard(page);
 		await expect(rows(page)).toHaveCount(3);
 		await expect(questions(page).first()).toHaveText('How do I book an appointment?');
-		await expect(page.locator('[data-faq-count]')).toHaveText('3 questions');
-		await expect(rows(page).nth(0).locator('[data-faq-home-badge]')).toBeVisible();
-		await expect(rows(page).nth(2).locator('[data-faq-home-badge]')).toHaveCount(0);
-		await expect(rows(page).first().locator('[data-faq-question-bn-text]')).toHaveText(/[ঀ-৲৴-৿]/);
+		await expect(rows(page).first().locator('[data-faq-answer]')).toContainText('Use the contact form');
+		await expect(rows(page).first().locator('[data-bangla-badge]')).toBeVisible();
+		await expect(rows(page).first().locator('a[aria-label^="View "][aria-label$=" on the website"]')).toHaveAttribute('href', '/faq');
+		await expect(page.locator('[data-faq-summary]')).toHaveText('Showing 1 - 3 of 3');
+		await page.locator('[data-faq-search]').fill('online');
+		await expect(rows(page)).toHaveCount(1);
+		await page.locator('[data-faq-search]').fill('zzzz');
+		await expect(page.locator('[data-faq-none]')).toBeVisible();
 	});
 
 	test('a new question needs all four texts, and says which is missing', async ({ page }) => {
 		await openDashboard(page);
-		await page.locator('[data-faq-add]').click();
+		await page.goto('/dashboard/faq/new');
 		await page.locator('[data-faq-save]').click();
-		for (const key of ['questionEn', 'questionBn', 'answerEn', 'answerBn']) await expect(page.locator(`[data-faq-error="${key}"]`)).toBeVisible();
-		await expect(rows(page)).toHaveCount(3);
+		await expect(page.locator('[data-faq-error="questionEn"]')).toBeVisible();
+		await expect(page.locator('[data-faq-error="answerEn"]')).toBeVisible();
+		await page.locator('[data-faq-question-en]').fill('Q');
+		await page.locator('[data-faq-answer-en]').fill('A');
+		await page.locator('[data-faq-save]').click();
+		for (const key of ['questionBn', 'answerBn']) await expect(page.locator(`[data-faq-error="${key}"]`)).toBeVisible();
+		expect(await stored(page.request)).toHaveLength(3);
 	});
 
 	test('a new question is added in both languages and shows on the website', async ({ page, request }) => {
 		await openDashboard(page);
-		await page.locator('[data-faq-add]').click();
+		await page.locator('[data-new-record]').click();
 		await page.locator('[data-faq-question-en]').fill('Is parking available?');
-		await page.locator('[data-faq-question-bn]').fill('গাড়ি রাখার জায়গা আছে কি?');
 		await page.locator('[data-faq-answer-en]').fill('Yes, behind the clinic.');
+		await page.locator('[data-language-tab="bn"]').click();
+		await page.locator('[data-faq-question-bn]').fill('গাড়ি রাখার জায়গা আছে কি?');
 		await page.locator('[data-faq-answer-bn]').fill('হ্যাঁ, ক্লিনিকের পেছনে।');
 		await page.locator('[data-faq-save]').click();
+		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		await expect(page.locator('[data-toast]')).toContainText('Question added');
 		await expect(rows(page)).toHaveCount(4);
 		await expect(questions(page).last()).toHaveText('Is parking available?');
@@ -110,11 +121,12 @@ test.describe('the FAQ in the dashboard', () => {
 
 	test('editing sends only what changed', async ({ page, request }) => {
 		await openDashboard(page);
-		await rows(page).nth(2).locator('[data-faq-edit]').click();
+		await rows(page).nth(2).locator('[data-edit]').click();
 		await expect(page.locator('[data-faq-question-en]')).toHaveValue('Are online consultations available?');
 		await expect(page.locator('[data-faq-home]')).toHaveCount(0);
 		await page.locator('[data-faq-answer-en]').fill('Yes, by video, every weekday.');
 		await page.locator('[data-faq-save]').click();
+		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		await expect(page.locator('[data-toast]')).toContainText('Question saved');
 		const changed = (await stored(request)).find((item) => item.id === 'faq-3')!;
 		expect(changed.answer).toEqual({ en: 'Yes, by video, every weekday.', bn: 'হ্যাঁ, ভিডিওতে।' });
@@ -122,12 +134,12 @@ test.describe('the FAQ in the dashboard', () => {
 		expect(changed.onHomePage).toBe(false);
 	});
 
-	test('saving without a change closes the form and sends nothing', async ({ page, request }) => {
+	test('saving without a change goes back to the list and sends nothing', async ({ page, request }) => {
 		await openDashboard(page);
 		const before = JSON.stringify(await stored(request));
-		await rows(page).first().locator('[data-faq-edit]').click();
+		await rows(page).first().locator('[data-edit]').click();
 		await page.locator('[data-faq-save]').click();
-		await expect(page.locator('[data-faq-form]')).toHaveCount(0);
+		await expect(page).toHaveURL(/\/dashboard\/faq$/);
 		expect(JSON.stringify(await stored(request))).toBe(before);
 	});
 
@@ -173,7 +185,8 @@ test.describe('the FAQ in the dashboard', () => {
 
 	test('when the backend cannot be reached the list says so and can be tried again', async ({ page }) => {
 		await page.route('**/__backend/api/faq**', (route) => route.abort());
-		await openDashboard(page);
+		await signInAs(page, 'doctor', { open: false });
+		await page.goto('/dashboard/faq');
 		await expect(page.locator('[data-faq-error-state]')).toContainText('cannot be reached');
 		await page.unroute('**/__backend/api/faq**');
 		await page.locator('[data-faq-retry]').click();

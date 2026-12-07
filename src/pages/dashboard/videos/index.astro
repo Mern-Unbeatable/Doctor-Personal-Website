@@ -19,7 +19,7 @@ const can = { create: may('POST'), change: may('PUT'), delete: may('DELETE') };
 	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
 		<div class="flex max-w-3xl flex-col gap-2">
 			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Health Videos</h1>
-			<p class="m-0 text-[0.95rem] text-muted">Articles shown on the Blog page. New videos appear first.</p>
+			<p class="m-0 text-[0.95rem] text-muted">The videos under the Blog page. Paste a YouTube link and a title. New videos appear first.</p>
 		</div>
 		{can.create ? <a href="/dashboard/videos/new" data-new-record class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature">
 			<DashboardIcon name="plus" class="size-4" />

@@ -78,6 +78,7 @@ export const queryKeys = {
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
 	about: () => ['backend', 'about'] as const,
+	faqItem: (id: string) => ['backend', 'faq', 'one', id] as const,
 	expertise: () => ['backend', 'expertise', 'list'] as const,
 	expertiseItem: (id: string) => ['backend', 'expertise', 'one', id] as const,
 	videos: () => ['backend', 'videos', 'list'] as const,
