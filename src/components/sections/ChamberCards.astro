@@ -134,9 +134,9 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 								</svg>
 							)}
 						</span>
-						<p class:list={['m-0 shrink-0 rounded-xl px-3.5 py-2 text-center leading-none', skin.fee]}>
+						<p class:list={['m-0 max-w-[60%] shrink-0 rounded-xl px-3.5 py-2 text-center leading-none', skin.fee]}>
 							<span class="block font-body text-[0.62rem] font-medium uppercase tracking-wider opacity-75">{text.fee}</span>
-							<span data-chamber-fee class="mt-1 block font-display text-xl font-semibold">{card.fee}</span>
+							<span data-chamber-fee class:list={['mt-1 block wrap-break-word font-display font-semibold', card.fee.length > 8 ? 'text-base leading-snug' : 'text-xl']}>{card.fee}</span>
 						</p>
 					</div>
 					<p class:list={[LABEL, 'mt-6 leading-none']}>{card.kind === 'online' ? text.onlineTag : text.inPerson}</p>

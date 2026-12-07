@@ -44,43 +44,36 @@ test.describe('About page in the dashboard', () => {
 		// one section at a time, from a list; the first one is open
 		await expect(section(page, 'Top of the page')).toBeVisible();
 		await expect(section(page, 'Education and credentials')).toBeHidden();
-		await page.locator('[data-section-select]').selectOption('all');
+		await page.goto('/dashboard/about?section=all');
 		for (const title of ['Top of the page', 'Education and credentials', 'Areas of expertise', 'Why choose me', 'Treatment approach', 'Where I see patients']) await expect(section(page, title)).toBeVisible();
 		await expect(input(section(page, 'Top of the page'), 'title')).toHaveValue('About');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Save About page' })).toBeVisible();
 	});
 
-	test('a Section list shows one part at a time, Previous and Next step through, and the address remembers it', async ({ page }) => {
+	test('the sections are tabs like Settings: one part at a time, and the address remembers it', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/about');
-		const select = page.locator('[data-section-select]');
 		const titles = ['Top of the page', 'Education and credentials', 'Areas of expertise', 'Why choose me', 'Treatment approach', 'Where I see patients'];
-		await expect(select.locator('option')).toHaveText([...titles.map((title, index) => `${index + 1}. ${title}`), 'All sections']);
-		await expect(select).toHaveValue('hero');
-		await expect(page.locator('[data-section-prev]')).toBeDisabled();
+		await expect(page.locator('[data-about-tab]')).toHaveText(titles);
+		await expect(page.locator('[data-about-tab="hero"]')).toHaveAttribute('aria-selected', 'true');
 		await expect(page.locator('[data-chambers-note]')).toBeHidden();
 
-		await page.locator('[data-section-next]').click();
-		await expect(select).toHaveValue('education');
+		await page.locator('[data-about-tab="education"]').click();
+		await expect(page).toHaveURL(/section=education/);
+		await expect(page.locator('[data-about-tab="education"]')).toHaveAttribute('aria-selected', 'true');
 		await expect(section(page, 'Education and credentials')).toBeVisible();
 		await expect(section(page, 'Top of the page')).toBeHidden();
-		await expect(page).toHaveURL(/section=education/);
 		await expect(page.locator('[data-language-tab="bn"]')).toHaveAttribute('href', /section=education/);
 
-		await select.selectOption('chambers');
+		await page.locator('[data-about-tab="chambers"]').click();
 		await expect(section(page, 'Where I see patients')).toBeVisible();
 		await expect(page.locator('[data-chambers-note]')).toBeVisible();
-		await expect(page.locator('[data-section-next]')).toBeDisabled();
-		await page.locator('[data-section-prev]').click();
-		await expect(select).toHaveValue('approach');
 
 		await page.reload();
-		await expect(select).toHaveValue('approach');
-		await expect(section(page, 'Treatment approach')).toBeVisible();
-		await expect(section(page, 'Top of the page')).toBeHidden();
+		await expect(page.locator('[data-about-tab="chambers"]')).toHaveAttribute('aria-selected', 'true');
 		await page.goto('/dashboard/about?section=nonsense');
-		await expect(select).toHaveValue('hero');
+		await expect(page.locator('[data-about-tab="hero"]')).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('it needs the doctor to sign in', async ({ page }) => {

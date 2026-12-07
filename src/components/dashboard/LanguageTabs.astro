@@ -13,7 +13,7 @@ const { href, current, flush = false, local = false } = Astro.props;
 
 const TABS = [
 	{ code: 'en', label: 'English', address: href },
-	{ code: 'bn', label: 'বাংলা (Bangla)', address: `${href}?lang=bn` },
+	{ code: 'bn', label: 'বাংলা (Bangla)', address: `${href}${href.includes('?') ? '&' : '?'}lang=bn` },
 ] as const;
 ---
 

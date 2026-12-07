@@ -18,7 +18,7 @@ test.describe('About page: where I see patients', () => {
 		await expect(cards.nth(0).locator('[data-chamber-hours]')).toContainText('11:00');
 		await expect(cards.nth(0).locator('[data-chamber-fee]')).toHaveText('৳800');
 		await expect(cards.nth(1)).toContainText('City Care Chamber');
-		await expect(section.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳600');
+		await expect(section.locator('[data-chamber-card="online"] [data-chamber-fee]')).toHaveText('৳600 / ৳800 / ৳1000');
 	});
 
 	test('the Book an Appointment button opens the booking page', async ({ page }) => {
