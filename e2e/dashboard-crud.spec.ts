@@ -144,41 +144,6 @@ test.describe('blog: create, edit, delete', () => {
 });
 
 test.describe('other content shows up on the website', () => {
-	test('a new review appears on the website, then is deleted from the edit page', async ({ page }) => {
-		await signIn(page);
-
-		await page.goto('/dashboard/reviews/new');
-		await page.fill('[data-field][data-key="quote"] [data-input]', `${UNIQUE} wonderful care and clear advice.`);
-		await page.fill('[data-field][data-key="name"] [data-input]', 'Casey T.');
-		const rating = page.locator('[data-en-panel] [data-field][data-key="rating"] [data-input]');
-		// A rating is a whole number from 1 to 5: a decimal is refused.
-		await rating.fill('4.8');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-en-panel] [data-field][data-key="rating"] [data-error]')).toContainText('whole number');
-		await rating.fill('4');
-		// The rating is one value for both languages: the Bangla tab shows it in Bangla digits.
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page.locator('[data-bn-panel] [data-field][data-key="rating"] [data-input]')).toHaveValue('৪');
-		// The Bangla box has the same up and down arrows, kept within 1 to 5.
-		const banglaRating = page.locator('[data-bn-panel] [data-field][data-key="rating"]');
-		await banglaRating.locator('[data-number-step="1"]').click();
-		await banglaRating.locator('[data-number-step="1"]').click();
-		await expect(banglaRating.locator('[data-input]')).toHaveValue('৫');
-		await banglaRating.locator('[data-number-step="-1"]').click();
-		await expect(banglaRating.locator('[data-input]')).toHaveValue('৪');
-		await page.click('[data-save]');
-		await expect(page).toHaveURL(/\/dashboard\/reviews$/);
-		await page.goto('/');
-		await expect(page.getByText(`${UNIQUE} wonderful care and clear advice.`)).toHaveCount(1);
-
-		// Clean up using the Delete button on the edit page.
-		await page.goto('/dashboard/reviews');
-		await page.locator('[data-record-row]', { hasText: UNIQUE }).locator('[data-edit]').click();
-		await page.locator('[data-delete]').click();
-		await page.locator('[data-confirm-yes]').click();
-		await expect(page).toHaveURL(/\/dashboard\/reviews$/);
-	});
-
 	test('only one fee plan of a type can be highlighted', async ({ page }) => {
 		await signIn(page);
 		await page.goto('/dashboard/fees');
@@ -324,20 +289,6 @@ test.describe('sidebar', () => {
 		await page.locator('[data-dashboard-sidebar] [data-sidebar-toggle]').click();
 		await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'open');
 		await expect(sidebar.getByText('Appointments', { exact: true })).toBeVisible();
-	});
-});
-
-test.describe('API safety', () => {
-	test('writes need a signed-in doctor and the dashboard header', async ({ request, page }) => {
-		const anonymous = await request.post('/api/admin/reviews', {
-			data: { quote: 'x', name: 'y' },
-			headers: { 'X-Requested-With': 'dashboard' },
-		});
-		expect(anonymous.status()).toBe(401);
-
-		await signIn(page);
-		const noHeader = await page.request.post('/api/admin/reviews', { data: { quote: 'x', name: 'y' } });
-		expect(noHeader.status()).toBe(400);
 	});
 });
 

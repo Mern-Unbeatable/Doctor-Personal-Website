@@ -33,29 +33,14 @@ const MARK = `ব্যাঙ্গালা${Date.now().toString(36)}`.replace(
 test.describe('Bangla tab', () => {
 	test('records that can be translated show the tab; records that cannot, do not', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/reviews/michael-r');
-		await expect(page.locator('[data-language-tabs]')).toBeVisible();
-		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
-
 		// A new record has the same two tabs, English open.
-		await page.goto('/dashboard/reviews/new');
+		await page.goto('/dashboard/videos/new');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
 		await expect(page.locator('[data-language-tab="en"]')).toHaveAttribute('aria-selected', 'true');
 		await page.goto('/dashboard/appointments/new');
 		await expect(page.locator('[data-language-tabs]')).toHaveCount(0);
 		await page.goto('/dashboard/settings?section=all');
 		await expect(page.locator('[data-language-tabs]')).toBeVisible();
-	});
-
-	test('the Bangla tab shows the saved Bangla, with the English text to translate from', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/reviews/michael-r');
-		await page.locator('[data-language-tab="bn"]').click();
-		await expect(page).toHaveURL(/\?lang=bn$/);
-		await expect(field(page, 'quote')).toHaveValue(/[ঀ-৲৴-৿]/);
-		await expect(page.locator('[data-field][data-key="quote"] [data-reference]')).toContainText('English: Dr. Thomas took the time to listen');
-		await expect(page.locator('[data-bangla-note]')).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Save Bangla version' })).toBeVisible();
 	});
 
 	test('a new blog post has one Bangla section per English section, without add or remove', async ({ page }) => {
@@ -253,30 +238,4 @@ test.describe('Bangla tab', () => {
 		await expect(page.getByText('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র (পরীক্ষা)').first()).toBeVisible();
 	});
 
-	test('a half-empty Bangla form saves, and the empty parts stay English on the Bangla page', async ({ page }) => {
-		await signIn(page);
-		await page.goto('/dashboard/reviews/michael-r?lang=bn');
-		await field(page, 'quote').fill('');
-		await field(page, 'role').fill('');
-		await page.click('[data-save]');
-		await expect(page.locator('[data-toast]')).toContainText('Bangla version saved');
-		await page.goto('/bn');
-		await expect(page.getByText('Dr. Thomas took the time to listen and explain my condition clearly.')).toHaveCount(1);
-	});
-
-	test('the Bangla save needs the signed-in doctor and the dashboard header like every other save', async ({ request, page }) => {
-		const anonymous = await request.put('/api/admin/reviews/michael-r?lang=bn', {
-			data: { quote: 'x', name: 'y', role: 'z' },
-			headers: { 'X-Requested-With': 'dashboard' },
-		});
-		expect(anonymous.status()).toBe(401);
-		await signIn(page);
-		const noHeader = await page.request.put('/api/admin/reviews/michael-r?lang=bn', { data: { quote: 'x', name: 'y', role: 'z' } });
-		expect(noHeader.status()).toBe(400);
-		const unknown = await page.request.put('/api/admin/reviews/michael-r?lang=fr', {
-			data: { quote: 'x', name: 'y', role: 'z' },
-			headers: { 'X-Requested-With': 'dashboard' },
-		});
-		expect(unknown.status()).toBe(400);
-	});
 });

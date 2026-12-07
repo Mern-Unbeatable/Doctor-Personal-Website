@@ -83,7 +83,7 @@ test.describe('which editor each form gets', () => {
 			expect(await toolbarLabels(page, key), `${url} ${key}`).toEqual(mini);
 		}
 		// Plain forms have no editor at all.
-		for (const url of ['/dashboard/reviews/new', '/dashboard/fees/new', '/dashboard/chambers/new', '/dashboard/videos/new']) {
+		for (const url of ['/dashboard/fees/new', '/dashboard/chambers/new', '/dashboard/videos/new']) {
 			await page.goto(url);
 			await expect(page.locator('[data-rich-editor]'), url).toHaveCount(0);
 		}

@@ -19,7 +19,7 @@ const visibleCards = (page: Page) => page.locator('[data-record-row]:visible');
 const summary = (page: Page) => page.locator('[data-filter-count]');
 const pager = (page: Page) => page.locator('[data-pager]');
 
-const LISTS = ['appointments', 'patients', 'blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews'];
+const LISTS = ['appointments', 'patients', 'blog', 'case-studies', 'services', 'expertise', 'fees'];
 const CARD_WIDTHS = [320, 375, 425, 768] as const; // Mobile S, M, L and Tablet
 const TABLE_WIDTHS = [1020, 1440] as const; // Laptop and Laptop L
 
@@ -108,7 +108,7 @@ test.describe('laptop and desktop: a normal table, as before', () => {
 	test('every cell sits under its own heading (same left edge as the heading above it)', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
-		for (const name of ['appointments', 'patients', 'services', 'fees', 'reviews']) {
+		for (const name of ['appointments', 'patients', 'services', 'fees']) {
 			await openList(page, name);
 			const mismatches = await page.evaluate(() => {
 				const heads = [...document.querySelectorAll('#main thead th')].map((th) => th.getBoundingClientRect().left);
