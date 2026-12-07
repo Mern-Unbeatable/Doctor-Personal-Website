@@ -1,5 +1,6 @@
 import { WEBSITE_SETTINGS_RECORD } from '../src/lib/settings/sample';
-import type { SettingsRecord } from '../src/lib/api/backend';
+import type { ServiceRecord, SettingsRecord } from '../src/lib/api/backend';
+import { SAMPLE_SERVICE_RECORDS } from '../src/lib/services-page/sample';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 /**
@@ -164,6 +165,73 @@ const seedFees = (): Fee[] => [
 ];
 let fees: Fee[] = seedFees();
 
+/** The services (the website's six samples), with the three pictures a service needs. */
+const seedServices = (): ServiceRecord[] => structuredClone(SAMPLE_SERVICE_RECORDS);
+let services: ServiceRecord[] = seedServices();
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** The parts of a multipart request: the text fields (as sent) and the names of the files. */
+async function readMultipart(request: IncomingMessage): Promise<{ fields: Record<string, string>; files: string[] }> {
+	const chunks: Buffer[] = [];
+	for await (const chunk of request) chunks.push(chunk as Buffer);
+	const body = Buffer.concat(chunks);
+	const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(request.headers['content-type'] ?? '');
+	const marker = Buffer.from(`--${boundary?.[1] ?? boundary?.[2] ?? ''}`);
+	const fields: Record<string, string> = {};
+	const files: string[] = [];
+	let at = body.indexOf(marker);
+	while (at >= 0) {
+		const next = body.indexOf(marker, at + marker.length);
+		if (next < 0) break;
+		const part = body.subarray(at + marker.length + 2, next - 2);
+		const split = part.indexOf('\r\n\r\n');
+		const head = part.subarray(0, split).toString('utf8');
+		const name = /name="([^"]+)"/.exec(head)?.[1];
+		if (name) {
+			if (/filename="/.test(head)) files.push(name);
+			else fields[name] = part.subarray(split + 4).toString('utf8');
+		}
+		at = next;
+	}
+	return { fields, files };
+}
+
+const parsed = (value: string | undefined): unknown => {
+	try {
+		return value === undefined ? undefined : JSON.parse(value);
+	} catch {
+		return undefined;
+	}
+};
+const itemsOk = (value: unknown): value is Bilingual[] => Array.isArray(value) && value.every((item) => pairOk(item));
+
+/** Puts the sent text into a service and derives the approach parts from the whole approach (the first paragraph, then the rest). */
+function applyService(target: ServiceRecord, body: Record<string, unknown>): void {
+	for (const key of ['name', 'introduction', 'whyHeading'] as const) if (body[key] !== undefined) target[key] = body[key] as Bilingual;
+	for (const key of ['includedItems', 'audienceItems', 'whyItems'] as const) if (body[key] !== undefined) target[key] = body[key] as Bilingual[];
+	if (body.consultationApproach !== undefined) {
+		const approach = body.consultationApproach as Bilingual;
+		const split = (text: string) => {
+			const [first = '', ...rest] = text.split(/\r?\n\s*\r?\n/);
+			return { first, rest: rest.join('\n\n') };
+		};
+		target.consultationApproach = { en: split(approach.en).first, bn: split(approach.bn).first };
+		target.consultationApproachSecond = { en: split(approach.en).rest, bn: split(approach.bn).rest };
+		target.consultationApproachFull = approach;
+	}
+	target.hasBangla = [target.name, target.introduction, target.consultationApproachFull, ...target.includedItems].some((item) => item.bn.trim() !== '');
+	target.updatedAt = new Date().toISOString();
+}
+
+/** The problem with a service's text (the message the backend gives), or ''. Needs: name, introduction, includedItems (not empty), approach, heading. */
+function serviceProblem(body: Record<string, unknown>, creating: boolean): string {
+	const need = (key: string) => creating && body[key] === undefined;
+	for (const key of ['name', 'introduction', 'consultationApproach', 'whyHeading']) if (need(key) || (body[key] !== undefined && !pairOk(body[key]))) return `${key}.bn is not valid.`;
+	for (const key of ['includedItems', 'audienceItems', 'whyItems']) if ((key === 'includedItems' && need(key)) || (body[key] !== undefined && !itemsOk(body[key]))) return `${key} is not valid.`;
+	if (Array.isArray(body.includedItems) && body.includedItems.length === 0) return 'includedItems is not valid.';
+	return '';
+}
+
 /** The clinic settings: one record, or none (before the first save). The same texts the website used to ship with. */
 const seedSettings = (): SettingsRecord | null => structuredClone(WEBSITE_SETTINGS_RECORD);
 let settings: SettingsRecord | null = seedSettings();
@@ -251,9 +319,10 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		reviews = seedReviews();
 		fees = seedFees();
 		settings = url.searchParams.get('nosettings') ? null : seedSettings();
+		services = url.searchParams.get('noservices') ? [] : seedServices();
 		return send(response, 200, { ok: true });
 	}
-	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings });
+	if (url.pathname === '/__state') return send(response, 200, { items, chambers, reviews, fees, settings, services });
 
 	if (url.pathname === '/uploads/mock.png') {
 		response.writeHead(200, { 'Content-Type': 'image/png' });
@@ -314,6 +383,59 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			if (typeof body.opensAt === 'string') found.opensAt = body.opensAt;
 			if (typeof body.closesAt === 'string') found.closesAt = body.closesAt;
 			Object.assign(found, derive(found));
+			return send(response, 200, found);
+		}
+	}
+
+	if (url.pathname === '/api/services' && method === 'GET') {
+		const limit = Number(url.searchParams.get('limit') ?? 10);
+		const page = Number(url.searchParams.get('page') ?? 1);
+		if (!Number.isInteger(limit) || limit < 1 || limit > 50) return send(response, 400, { message: 'limit is not valid.' });
+		const search = (url.searchParams.get('search') ?? '').toLowerCase();
+		const list = [...services].sort((a, b) => a.sortOrder - b.sortOrder).filter((service) => !search || `${service.name.en} ${service.name.bn}`.toLowerCase().includes(search));
+		const slice = list.slice((page - 1) * limit, page * limit).map((service) => ({ id: service.id, doctorId: service.doctorId, slug: service.slug, name: service.name, imageUrl: service.imageUrl, imageAlt: service.imageAlt, hasBangla: service.hasBangla, sortOrder: service.sortOrder, createdAt: service.createdAt, updatedAt: service.updatedAt }));
+		return send(response, 200, { items: slice, page, limit, total: list.length, showingFrom: slice.length ? (page - 1) * limit + 1 : 0, showingTo: (page - 1) * limit + slice.length });
+	}
+	if (url.pathname === '/api/services' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const { fields, files } = await readMultipart(request);
+		const body = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, parsed(value)]));
+		for (const picture of ['image', 'audienceImage', 'whyImage']) if (!files.includes(picture)) return send(response, 400, { message: `${picture} is not valid.` });
+		const problem = serviceProblem(body, true);
+		if (problem) return send(response, 400, { message: problem });
+		const base = slugOf((body.name as Bilingual).en);
+		let slug = base;
+		for (let n = 2; services.some((service) => service.slug === slug); n += 1) slug = `${base}-${n}`;
+		counter += 1;
+		const picture = `${MOCK_BACKEND_URL}/uploads/mock.png`;
+		const created = { id: `service-${counter}`, doctorId: 'doctor-1', slug, imageUrl: picture, imageAlt: null, hasBangla: false, sortOrder: services.length ? Math.max(...services.map((s) => s.sortOrder)) + 1 : 0, createdAt: new Date().toISOString(), updatedAt: NOW, introduction: { en: '', bn: '' }, includedItems: [], audienceItems: [], audienceImageUrl: picture, audienceImageAlt: null, consultationApproach: { en: '', bn: '' }, consultationApproachSecond: { en: '', bn: '' }, consultationApproachFull: { en: '', bn: '' }, whyHeading: { en: '', bn: '' }, whyItems: [], whyImageUrl: picture, whyImageAlt: null } as unknown as ServiceRecord;
+		applyService(created, { audienceItems: [], whyItems: [], ...body });
+		services.push(created);
+		return send(response, 201, created);
+	}
+	const serviceRoute = /^\/api\/services\/([^/]+)$/.exec(url.pathname);
+	if (serviceRoute) {
+		const key = decodeURIComponent(serviceRoute[1]!);
+		const found = services.find((service) => service.id === key || service.slug === key);
+		if (method === 'GET') return found ? send(response, 200, found) : send(response, 404, { message: 'Service not found.' });
+		if (method === 'DELETE' || method === 'PATCH') {
+			if (refuseWrite(request, response)) return;
+			if (!found) return send(response, 404, { message: 'Service not found.' });
+			if (method === 'DELETE') {
+				services = services.filter((service) => service !== found);
+				return send(response, 200, { message: 'Service deleted.' });
+			}
+			if ((request.headers['content-type'] ?? '').startsWith('multipart/form-data')) {
+				const { files } = await readMultipart(request);
+				if (files.includes('image')) found.imageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?i=${Date.now()}`;
+				if (files.includes('audienceImage')) found.audienceImageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?a=${Date.now()}`;
+				if (files.includes('whyImage')) found.whyImageUrl = `${MOCK_BACKEND_URL}/uploads/mock.png?w=${Date.now()}`;
+				return send(response, 200, found);
+			}
+			const body = await readBody(request);
+			const problem = serviceProblem(body, false);
+			if (problem) return send(response, 400, { message: problem });
+			applyService(found, body);
 			return send(response, 200, found);
 		}
 	}

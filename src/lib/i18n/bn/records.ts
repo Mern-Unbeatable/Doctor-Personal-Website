@@ -1,14 +1,12 @@
 import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
-import type { ServicesPageCard } from '../../services-page/content';
 import type { VideoItem } from '../../videos/content';
 import type { Loose } from '../localize';
 import { VIDEOS_BN } from './videos';
 import { blogLongBn } from './long-blog';
 import { caseStudiesLongBn } from './long-cases';
 import { expertiseLongBn } from './long-expertise';
-import { servicesLongBn } from './long-services';
 
 /**
  * Built-in Bangla for the items that ship with the site, keyed by item id.
@@ -17,39 +15,6 @@ import { servicesLongBn } from './long-services';
  */
 
 type By<T> = Record<string, Loose<T>>;
-
-const servicesShortBn: By<ServicesPageCard> = {
-	'general-medicine': {
-		image: { alt: 'ক্লিনিকের ডেস্কে রোগীর সঙ্গে নোট দেখছেন চিকিৎসক' },
-		title: 'সাধারণ মেডিসিন পরামর্শ',
-		paragraphs: ['সাধারণ মেডিসিন পরামর্শে প্রাপ্তবয়স্কদের রোগের নির্ণয়, চিকিৎসা ও প্রতিরোধে মনোযোগ দিয়ে সমন্বিত চিকিৎসাসেবা দেওয়া হয়।'],
-	},
-	'chronic-disease': {
-		image: { alt: 'দীর্ঘমেয়াদি রোগের ভিজিটে ক্লিপবোর্ড ধরা হাত' },
-		title: 'দীর্ঘমেয়াদি রোগের ব্যবস্থাপনা',
-		paragraphs: ['দীর্ঘমেয়াদি রোগে ভোগা রোগীদের কাঠামোবদ্ধ পর্যবেক্ষণ, ওষুধ পর্যালোচনা ও জীবনযাপনের দিকনির্দেশনার মাধ্যমে সহায়তা করে এই সেবা।'],
-	},
-	'preventive-healthcare': {
-		image: { alt: 'প্রতিরোধমূলক সেবার সময় স্টেথোস্কোপ হাতে চিকিৎসক' },
-		title: 'প্রতিরোধমূলক স্বাস্থ্যসেবা',
-		paragraphs: ['গুরুতর অসুখ দেখা দেওয়ার আগেই ঝুঁকি চিহ্নিত করে এবং সুস্থ অভ্যাসের পথ দেখিয়ে সুস্থ থাকার ওপর মনোযোগ দেয় প্রতিরোধমূলক স্বাস্থ্যসেবা।'],
-	},
-	'lifestyle-wellness': {
-		image: { alt: 'রোগীর সঙ্গে জীবনযাপন ও সুস্থতার পরিকল্পনা নিয়ে আলোচনা করছেন চিকিৎসক' },
-		title: 'জীবনযাপন ও সুস্থতার দিকনির্দেশনা',
-		paragraphs: ['বাস্তব দৈনন্দিন রুটিনের সঙ্গে মানানসই ব্যবহারিক ধাপের মাধ্যমে শক্তি, ঘুম, পুষ্টি ও শারীরিক পরিশ্রম বাড়াতে রোগীকে সাহায্য করে এই সেবা।'],
-	},
-	'diabetes-screening': {
-		image: { alt: 'ডায়াবেটিস সেবার সময় রোগীকে সহায়তা করছেন চিকিৎসাকর্মী' },
-		title: 'ডায়াবেটিস স্ক্রিনিং ও ব্যবস্থাপনা',
-		paragraphs: ['রক্তের শর্করাজনিত সমস্যা আগেভাগে ধরতে এবং পর্যবেক্ষণ, ওষুধ ও জীবনযাপনের সেবার মাধ্যমে ডায়াবেটিস নিয়ন্ত্রণে রাখতে সাহায্য করে এই সেবা।'],
-	},
-	'preventive-checkups': {
-		image: { alt: 'স্বাস্থ্য পরীক্ষার সময় রক্তচাপ মাপছেন চিকিৎসক' },
-		title: 'প্রতিরোধমূলক স্বাস্থ্য পরীক্ষা',
-		paragraphs: ['গুরুত্বপূর্ণ শারীরিক লক্ষণ, ল্যাব পরীক্ষা ও ঝুঁকির কারণগুলোর কাঠামোবদ্ধ পর্যালোচনায় সমস্যা ধরা পড়ে তখনই, যখন তা সামলানো সম্ভব।'],
-	},
-};
 
 const expertiseShortBn: By<ExpertiseCard> = {
 	hypertension: {
@@ -156,7 +121,6 @@ function withLong<T>(short: By<T>, long: By<T>): By<T> {
 }
 
 const blogBn = withLong(blogIntroBn, blogLongBn);
-const servicesBn = withLong(servicesShortBn, servicesLongBn);
 const expertiseBn = withLong(expertiseShortBn, expertiseLongBn);
 const caseStudiesBn = withLong(caseStudiesShortBn, caseStudiesLongBn);
 
@@ -167,7 +131,6 @@ const videosBn: By<VideoItem> = Object.fromEntries(Object.entries(VIDEOS_BN).map
 export const RECORD_TRANSLATIONS = {
 	blog: blogBn,
 	'case-studies': caseStudiesBn,
-	services: servicesBn,
 	expertise: expertiseBn,
 	videos: videosBn,
 } as const;

@@ -7,18 +7,18 @@ import {
 	SERVICES_HEADING,
 	SERVICES_LAYOUT,
 } from '../../lib/services/content';
-import { getServices } from '../../lib/store/collections';
+import { SERVICES_PAGE_CARDS } from '../../lib/services-page/sample';
 import MyServices from './MyServices.astro';
 
 /** The cards are the services of the Services page. */
-const SERVICES_CARDS = getServices();
+const SERVICES_CARDS = SERVICES_PAGE_CARDS;
 
 let html = '';
 
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = await container.renderToString(MyServices);
+	html = await container.renderToString(MyServices, { props: { items: SERVICES_CARDS } });
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

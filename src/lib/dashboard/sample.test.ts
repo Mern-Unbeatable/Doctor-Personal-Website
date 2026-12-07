@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getServiceOptions } from '../store/collections';
+import { SERVICES_PAGE_CARDS } from '../services-page/sample';
 import { SAMPLE_APPOINTMENTS, SAMPLE_PATIENTS } from './sample';
 
 describe('demo appointments', () => {
@@ -7,7 +7,7 @@ describe('demo appointments', () => {
 		const statuses = new Set(SAMPLE_APPOINTMENTS.map((a) => a.status));
 		expect([...statuses].sort()).toEqual(['cancelled', 'completed', 'confirmed', 'pending']);
 		for (const appointment of SAMPLE_APPOINTMENTS) {
-			expect(getServiceOptions(), appointment.service).toContain(appointment.service);
+			expect(SERVICES_PAGE_CARDS.map((card) => card.title), appointment.service).toContain(appointment.service);
 			expect(appointment.time).toMatch(/^\d{1,2}:\d{2} (AM|PM)$/);
 		}
 	});

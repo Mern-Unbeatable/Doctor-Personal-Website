@@ -69,7 +69,7 @@ test.describe('dashboard pages', () => {
 		await page.goto('/dashboard');
 		const baseline = await geometry();
 		expect(baseline.length).toBeGreaterThan(12);
-		for (const href of ['/dashboard/appointments', '/dashboard/blog', '/dashboard/services/general-medicine', '/dashboard/settings', '/dashboard/blog/new']) {
+		for (const href of ['/dashboard/appointments', '/dashboard/blog', '/dashboard/services', '/dashboard/settings', '/dashboard/blog/new']) {
 			await page.goto(href);
 			expect(await geometry(), href).toEqual(baseline);
 		}
@@ -93,7 +93,7 @@ test.describe('dashboard pages', () => {
 	test('every control has a name for screen readers, ids are unique, and there is one main heading', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await signIn(page);
-		const pages = [...DASHBOARD_NAV.map((item) => item.href), '/dashboard/blog/new', '/dashboard/blog/diabetes-prevention', '/dashboard/appointments/new', '/dashboard/services/general-medicine'];
+		const pages = [...DASHBOARD_NAV.map((item) => item.href), '/dashboard/blog/new', '/dashboard/blog/diabetes-prevention', '/dashboard/appointments/new', '/dashboard/services'];
 		for (const href of pages) {
 			await page.goto(href);
 			const problems = await page.evaluate(() => {

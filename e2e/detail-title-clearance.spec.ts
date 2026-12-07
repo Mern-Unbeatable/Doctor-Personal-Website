@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BLOG_POSTS } from '../src/lib/blog/content';
 import { CASE_STUDIES_PAGE } from '../src/lib/case-studies/content';
 import { EXPERTISE_PAGE_CARDS } from '../src/lib/expertise/content';
-import { SERVICES_PAGE_CARDS } from '../src/lib/services-page/content';
+import { SERVICES_PAGE_CARDS } from '../src/lib/services-page/sample';
 
 /**
  * On a detail page the headline sits in the pale band and the big photo is pulled up under it. A long headline

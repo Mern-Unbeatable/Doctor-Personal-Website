@@ -7,7 +7,7 @@ import { contactBn } from '../../lib/i18n/bn/pages';
 import { getChambers } from '../../lib/chambers/backend';
 import { getFeePlans } from '../../lib/fees/backend';
 import { getClinic, getOnlineConsultation } from '../../lib/settings/backend';
-import { getServiceChoices } from '../../lib/store/collections';
+import { getServiceChoices } from '../../lib/services-page/backend';
 import { chosenPlan } from '../../lib/fees/selected';
 import { getLocale } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
@@ -59,7 +59,7 @@ const { BOOK_APPOINTMENT_IMAGE, BOOK_APPOINTMENT_LAYOUT } = content(Astro, bookB
 		<AppointmentForm
 			client:load
 			idPrefix="book"
-			choices={getServiceChoices(locale)}
+			choices={await getServiceChoices(locale)}
 			labels={CONTACT_FORM}
 			messages={getUi(Astro).validation}
 			countries={getUi(Astro).login.phone.countries}

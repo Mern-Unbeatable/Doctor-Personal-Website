@@ -1,18 +1,18 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-	SERVICES_PAGE_CARDS,
 	SERVICES_PAGE_INTRO,
 	SERVICES_PAGE_LAYOUT,
 	SERVICES_PAGE_TITLE,
 } from '../../lib/services-page/content';
+import { SERVICES_PAGE_CARDS } from '../../lib/services-page/sample';
 import ServicesGrid from './ServicesGrid.astro';
 
 let html = '';
 
 beforeAll(async () => {
 	const container = await AstroContainer.create();
-	html = (await container.renderToString(ServicesGrid)).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+	html = (await container.renderToString(ServicesGrid, { props: { items: SERVICES_PAGE_CARDS } })).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

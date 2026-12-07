@@ -2,9 +2,8 @@ import type { BlogPost } from '../blog/content';
 import type { CaseStudy } from '../case-studies/content';
 import type { ExpertiseCard } from '../expertise/content';
 import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../booking/serial';
-import { NO_CHARGE, chargeFor, describeRule, netOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
+import { NO_CHARGE, chargeFor, describeRule, netOf, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { WHY_CHOOSE_ICONS } from '../about/page';
-import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
 import { visitTypeOf, type Appointment, type IncomeEntry, type PaymentEntry, type Patient, type SocialLinks } from '../store/collections';
 import { CLINIC_TIME_ZONE } from './content';
@@ -201,17 +200,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			rows('closing', 'Closing sections', 'Section', [text('heading', 'Heading'), miniPair('body', 'more', 'Text')]),
 		],
 	},
-	services: {
-		fields: [
-			text('title', 'Service name'),
-			altGroup(),
-			miniParagraphs('paragraphs', 'Introduction paragraphs', { hint: 'Press Enter for a new paragraph. Keep the same order as the English.' }),
-			lines('includes', 'What this service includes', SAME_LINES),
-			{ key: 'audience', label: 'Who this service is for', type: 'group', fields: [lines('items', 'List items', SAME_LINES), altGroup()] },
-			miniPair('approach', 'approachMore', 'Consultation approach'),
-			{ key: 'whyChoose', label: 'Why choose this service', type: 'group', fields: [text('heading', 'Heading'), lines('items', 'List items', SAME_LINES), altGroup()] },
-		],
-	},
 	expertise: {
 		fields: [
 			text('title', 'Title'),
@@ -365,73 +353,6 @@ const caseStudies: AdminConfig<CaseStudy> = {
 	columns: [
 		{ label: 'Title', kind: 'strong', value: (s) => s.title },
 		{ label: 'Sections', value: (s) => String(s.sections.length) },
-		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
-	],
-	searchText: (s) => s.title,
-	publicPath: (s) => s.href,
-};
-
-// ---------------------------------------------------------------------------
-// Services (detail pages). The home page carousel shows the same list.
-// ---------------------------------------------------------------------------
-
-const services: AdminConfig<ServicesPageCard> = {
-	name: 'services',
-	label: 'Services',
-	singular: 'service',
-	description: 'Services listed on the Services page, each with its own detail page.',
-	group: 'website',
-	icon: 'stethoscope',
-	fields: () => [
-		text('title', 'Service name', { required: true }),
-		imageField(),
-		miniParagraphs('paragraphs', 'Introduction paragraphs', { required: true, hint: 'Press Enter for a new paragraph.' }),
-		{ ...lines('includes', 'What this service includes'), required: true },
-		{
-			key: 'audience',
-			label: 'Who this service is for',
-			type: 'group',
-			fields: [lines('items', 'List items'), imageField()],
-		},
-		miniPair('approach', 'approachMore', 'Consultation approach', { required: true }),
-		{
-			key: 'whyChoose',
-			label: 'Why choose this service',
-			type: 'group',
-			fields: [text('heading', 'Heading', { required: true }), lines('items', 'List items'), imageField()],
-		},
-	],
-	toForm: (s) => ({
-		title: s.title,
-		image: s.image,
-		paragraphs: s.paragraphs,
-		includes: s.includes,
-		audience: s.audience,
-		approach: s.approach,
-		approachMore: s.approachMore,
-		whyChoose: s.whyChoose,
-	}),
-	fromForm: (v, existing, all) => {
-		const title = asString(v.title);
-		const slug = ensureSlug(title, existing, all);
-		return {
-			id: existing?.id ?? slug,
-			slug,
-			title,
-			href: `/services/${slug}`,
-			image: v.image as ServicesPageCard['image'],
-			paragraphs: asArray(v.paragraphs),
-			includes: asArray(v.includes),
-			audience: v.audience as ServicesPageCard['audience'],
-			approach: asString(v.approach),
-			approachMore: asString(v.approachMore),
-			whyChoose: v.whyChoose as ServicesPageCard['whyChoose'],
-		};
-	},
-	columns: [
-		{ label: 'Service', kind: 'thumb', value: (s) => s.image.src },
-		{ label: 'Name', kind: 'strong', value: (s) => s.title },
-		{ label: 'Includes', value: (s) => `${s.includes.length} items` },
 		{ label: 'Status', kind: 'badge', value: () => 'Published', tone: () => 'published' },
 	],
 	searchText: (s) => s.title,
@@ -1023,7 +944,6 @@ export const ADMIN_CONFIGS = [
 	payments,
 	blog,
 	caseStudies,
-	services,
 	expertise,
 	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];

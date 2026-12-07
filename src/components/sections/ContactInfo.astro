@@ -10,7 +10,8 @@ import { contactBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getChambers } from '../../lib/chambers/backend';
 import { getClinic } from '../../lib/settings/backend';
-import { emailHref, getServiceChoices, phoneHref } from '../../lib/store/collections';
+import { getServiceChoices } from '../../lib/services-page/backend';
+import { emailHref, phoneHref } from '../../lib/store/collections';
 const { CONTACT_HEADING, CONTACT_HOURS, CONTACT_IMAGE, CONTACT_LAYOUT, CONTACT_LOCATION, CONTACT_SUBTITLE, CONTACT_SUPPORT, CONTACT_FORM } = content(Astro, contactBase, contactBn);
 const locale = getLocale(Astro);
 const clinic = await getClinic(locale);
@@ -171,7 +172,7 @@ const ui = getUi(Astro);
 				<AppointmentForm
 					client:visible
 					idPrefix="contact"
-					choices={getServiceChoices(locale)}
+					choices={await getServiceChoices(locale)}
 					labels={CONTACT_FORM}
 					messages={ui.validation}
 					countries={ui.login.phone.countries}

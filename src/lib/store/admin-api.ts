@@ -10,6 +10,7 @@ import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../fin
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import { readCompounders } from '../staff/server-store';
 import { getOnlineSchedule } from '../settings/backend';
+import { getServiceNames } from '../services-page/backend';
 import type { Appointment, SocialLinks } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
@@ -89,12 +90,11 @@ function checkedForm(config: AdminConfig, ctx: AdminContext, body: unknown) {
  * recorded for. The doctor has every hospital; a compounder only the one the doctor assigned.
  */
 export async function contextFor(actor?: Actor): Promise<AdminContext> {
-	const services = await readFresh<{ title: string }[]>('services');
 	const chambers = await readChambers();
 	const everyHospital: HospitalInfo[] = chambers.map((chamber) => ({ id: chamber.id, name: hospitalNameOf(chamber), currency: CURRENCY_SIGN, rule: ruleOf(chamber) }));
 	const me = await whoIs(actor);
 	return {
-		services: services.map((service) => service.title),
+		services: await getServiceNames(),
 		// Income is kept for every chamber and for the online clinic.
 		sources: [...chambers.map((chamber) => ({ id: chamber.id, name: chamber.name })), { id: ONLINE_SOURCE_ID, name: ONLINE_SOURCE_NAME }],
 		hospitals: me?.id === 'admin' ? everyHospital : everyHospital.filter((hospital) => hospital.id === me?.chamberId),

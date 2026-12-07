@@ -3,8 +3,6 @@ import {
 	getBlogPosts,
 	getCaseStudies,
 	getExpertise,
-	getServices,
-	getServiceOptions,
 	getVideos,
 } from '../store/collections';
 import {
@@ -23,13 +21,13 @@ import { sanitizeRich } from '../rich-text/sanitize';
 /** Cleaned as the server cleans a form (rich text included). */
 const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 import { getSocials } from '../store/collections';
+import { SERVICES_PAGE_CARDS } from '../services-page/sample';
 
-const ctx = { services: getServiceOptions() };
+const ctx = { services: SERVICES_PAGE_CARDS.map((card) => card.title) };
 
 const seeds: Record<string, readonly { id: string }[]> = {
 	blog: getBlogPosts(),
 	'case-studies': getCaseStudies(),
-	services: getServices(),
 	expertise: getExpertise(),
 	videos: getVideos(),
 };
@@ -50,7 +48,7 @@ function normalize(value: unknown): unknown {
 describe('admin config registry', () => {
 	test('covers every kind of record with a unique name', () => {
 		const names = ADMIN_CONFIGS.map((c) => c.name);
-		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'services', 'expertise', 'videos']);
+		expect(names).toEqual(['appointments', 'patients', 'income', 'payments', 'blog', 'case-studies', 'expertise', 'videos']);
 		expect(getAdminConfig('blog')?.singular).toBe('blog post');
 		expect(getAdminConfig('nope')).toBeUndefined();
 	});

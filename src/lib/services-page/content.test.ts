@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
 	SERVICES_DETAIL_INCLUDES_HEADING,
-	SERVICES_PAGE_CARDS,
 	SERVICES_PAGE_INTRO,
 	SERVICES_PAGE_LAYOUT,
 	SERVICES_PAGE_TITLE,
-	getServiceBySlug,
 } from './content';
+import { SERVICES_PAGE_CARDS } from './sample';
 
 describe('services page content', () => {
 	test('exposes Figma page title and intro', () => {
@@ -39,15 +38,6 @@ describe('services page content', () => {
 			expect(card.whyChoose.items.length).toBeGreaterThanOrEqual(5);
 			expect(card.whyChoose.heading).toContain('Why Choose');
 		}
-	});
-
-	test('resolves services by slug', () => {
-		const service = getServiceBySlug('general-medicine-consultation');
-		expect(service?.title).toBe('General Medicine Consultation');
-		expect(service?.includes[0]).toContain('Comprehensive health assessments');
-		expect(service?.audience.items[0]).toContain('primary care');
-		expect(service?.whyChoose.heading).toBe('Why Choose General Medicine Consultation');
-		expect(getServiceBySlug('missing')).toBeUndefined();
 	});
 
 

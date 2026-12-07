@@ -6,7 +6,8 @@ import { createRecord, createWebsiteAppointment, listRecords, slotAvailability, 
 import { slotsFor } from '../booking/availability';
 import { SAMPLE_CHAMBERS, stubBackendChambers } from '../chambers/test-support';
 import { toChamber } from '../chambers/backend';
-import { getServiceOptions, type Appointment } from './collections';
+import { SERVICES_PAGE_CARDS } from '../services-page/sample';
+import type { Appointment } from './collections';
 
 /**
  * Booking with serial numbers: every appointment is 10 minutes, a time goes to one patient only, the serial number follows
@@ -30,7 +31,7 @@ afterAll(async () => {
 });
 
 const [popular, weekend] = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
-const SERVICE = getServiceOptions()[0]!;
+const SERVICE = SERVICES_PAGE_CARDS[0]!.title;
 
 /** The next date (after today) that falls on this weekday: 0 is Sunday. */
 function nextWeekday(day: number): string {

@@ -280,3 +280,64 @@ export interface SettingsChanges {
 	onlineClosesAt?: string;
 	appointmentTimings?: { daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual }[];
 }
+
+// ---- Services ---------------------------------------------------------------------------------------------------------
+
+/** What the list gives for a service (the detail text comes with the single service). */
+export interface ServiceListItem {
+	id: string;
+	doctorId: string;
+	slug: string;
+	name: Bilingual;
+	imageUrl: string | null;
+	imageAlt: string | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface ServiceRecord extends ServiceListItem {
+	introduction: Bilingual;
+	includedItems: Bilingual[];
+	audienceItems: Bilingual[];
+	audienceImageUrl: string | null;
+	audienceImageAlt: string | null;
+	/** The first paragraph, the rest, and all of it (paragraphs are separated by a blank line). */
+	consultationApproach: Bilingual;
+	consultationApproachSecond: Bilingual;
+	consultationApproachFull: Bilingual;
+	whyHeading: Bilingual;
+	whyItems: Bilingual[];
+	whyImageUrl: string | null;
+	whyImageAlt: string | null;
+}
+
+export interface ServiceList {
+	items: ServiceListItem[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** The text of a service. Every text needs both languages (the Bangla may be empty). */
+export interface ServiceBody {
+	name: Bilingual;
+	introduction: Bilingual;
+	includedItems: Bilingual[];
+	audienceItems: Bilingual[];
+	consultationApproach: Bilingual;
+	whyHeading: Bilingual;
+	whyItems: Bilingual[];
+}
+
+export type ServiceChanges = Partial<ServiceBody>;
+
+/** The three pictures of a service (files). A new service needs all three. */
+export interface ServicePictures {
+	image?: File | null;
+	audienceImage?: File | null;
+	whyImage?: File | null;
+}

@@ -54,7 +54,7 @@ test.describe('blog: create, edit, delete', () => {
 		// One box for the headline: the bold part on line 1, the light part on line 2.
 		await page.fill('[data-field][data-key="titleLead"] [data-input]', `${lead}\nRest Well`);
 		await page.fill('[data-field][data-key="date"] [data-input]', 'March 3, 2026');
-		const image = page.locator('[data-en-panel] [data-field][data-key="image"]').first();
+		const image = page.locator('[data-field][data-key="image"]').first();
 		// the photo path is hidden from the doctor (the upload sets it), so set it the way an upload does
 		await image.locator('[data-image-src]').evaluate((el: HTMLInputElement) => {
 			el.value = '/assets/article-diabetes.webp';
@@ -223,9 +223,9 @@ test.describe('booking form to dashboard', () => {
 test.describe('photo upload', () => {
 	test('an uploaded photo is saved as a WebP and shown in the preview', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/services/new');
+		await page.goto('/dashboard/about');
 		const png = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#36565f' } }).png().toBuffer();
-		const image = page.locator('[data-en-panel] [data-field][data-key="image"]').first();
+		const image = page.locator('[data-field][data-key="image"]').first();
 		await image.locator('[data-image-file]').setInputFiles({ name: 'tiny photo.png', mimeType: 'image/png', buffer: png });
 		await expect(image.locator('[data-image-src]')).toHaveValue(/^\/assets\/uploads\/tiny-photo-[a-z0-9]+\.webp$/);
 		await expect(image.locator('[data-image-preview]')).toBeVisible();
@@ -233,11 +233,12 @@ test.describe('photo upload', () => {
 
 	test('a file that is not an image is refused', async ({ page }) => {
 		await signIn(page);
-		await page.goto('/dashboard/services/new');
-		const image = page.locator('[data-en-panel] [data-field][data-key="image"]').first();
+		await page.goto('/dashboard/about');
+		const image = page.locator('[data-field][data-key="image"]').first();
+		const before = await image.locator('[data-image-src]').inputValue();
 		await image.locator('[data-image-file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
 		await expect(page.locator('[data-toast="error"]')).toContainText('not an image');
-		await expect(image.locator('[data-image-src]')).toHaveValue('');
+		await expect(image.locator('[data-image-src]')).toHaveValue(before);
 	});
 });
 

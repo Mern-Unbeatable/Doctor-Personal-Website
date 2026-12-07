@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -47,6 +47,9 @@ export const PATHS = {
 		fees: '/api/fees',
 		/** The clinic settings: one record. GET is public; POST (first time) and PUT (partial) need the doctor's token. */
 		settings: '/api/settings',
+		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
+		services: '/api/services',
+		service: (id: string) => `/api/services/${encodeURIComponent(id)}`,
 		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
 		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
 	},
@@ -63,6 +66,8 @@ export const queryKeys = {
 	reviews: () => ['backend', 'reviews', 'list'] as const,
 	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 	settings: () => ['backend', 'settings'] as const,
+	services: () => ['backend', 'services', 'list'] as const,
+	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
 	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
 } as const;
@@ -73,6 +78,7 @@ export const REVIEW_KEY = ['backend', 'reviews'] as const;
 /** Everything read for the fee screens: refreshed after a save (the backend may move the highlight). */
 export const FEE_KEY = ['backend', 'fees'] as const;
 export const SETTINGS_KEY = ['backend', 'settings'] as const;
+export const SERVICE_KEY = ['backend', 'services'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -279,3 +285,39 @@ export const getSettings = async (): Promise<SettingsRecord | null> => {
 export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => (await backend.post<SettingsRecord>(PATHS.backend.settings, body)).data;
 
 export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => (await backend.put<SettingsRecord>(PATHS.backend.settings, changes)).data;
+
+// ---- Services (the separate backend) --------------------------------------------------------------------------------
+
+export const listServices = async (): Promise<ServiceList> => (await backend.get<ServiceList>(PATHS.backend.services, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getService = async (id: string): Promise<ServiceRecord> => (await backend.get<ServiceRecord>(PATHS.backend.service(id))).data;
+
+const PICTURE_FIELDS = ['image', 'audienceImage', 'whyImage'] as const;
+
+/** A new service: the text (each part as JSON) and the three pictures go in one multipart request. */
+export async function createService(body: ServiceBody, pictures: ServicePictures): Promise<ServiceRecord> {
+	const form = new FormData();
+	for (const [key, value] of Object.entries(body)) form.append(key, JSON.stringify(value));
+	for (const field of PICTURE_FIELDS) {
+		const file = pictures[field];
+		if (file) form.append(field, file);
+	}
+	return (await backend.post<ServiceRecord>(PATHS.backend.services, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/** A change: the text as JSON (only what changed), the pictures in their own multipart request. */
+export async function updateService(id: string, changes: ServiceChanges, pictures: ServicePictures = {}): Promise<ServiceRecord> {
+	let saved: ServiceRecord | undefined;
+	if (Object.keys(changes).length > 0) saved = (await backend.patch<ServiceRecord>(PATHS.backend.service(id), changes)).data;
+	const files = PICTURE_FIELDS.filter((field) => pictures[field]);
+	if (files.length > 0) {
+		const form = new FormData();
+		for (const field of files) form.append(field, pictures[field]!);
+		saved = (await backend.patch<ServiceRecord>(PATHS.backend.service(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	return saved ?? (await getService(id));
+}
+
+export const deleteService = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.service(id));
+};

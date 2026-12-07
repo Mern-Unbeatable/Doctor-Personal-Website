@@ -9,16 +9,18 @@ import { content } from '../../lib/i18n/use';
 import * as servicesPageBase from '../../lib/services-page/content';
 import { servicesPageBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-import { getServices } from '../../lib/store/collections';
+import { getServices } from '../../lib/services-page/backend';
+import type { ServiceSummary } from '../../lib/services-page/convert';
 const { SERVICES_PAGE_INTRO, SERVICES_PAGE_LAYOUT } = content(Astro, servicesPageBase, servicesPageBn);
 const locale = getLocale(Astro);
-const SERVICES_PAGE_CARDS = getServices(locale);
-
 interface Props {
 	embedded?: boolean;
+	/** The services to show (tests). Without it they are read from the backend. */
+	items?: readonly ServiceSummary[];
 }
 
-const { embedded = false } = Astro.props;
+const { embedded = false, items } = Astro.props;
+const SERVICES_PAGE_CARDS = items ?? (await getServices(locale));
 const ui = getUi(Astro);
 ---
 

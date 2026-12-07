@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { forgetChambers } from './backend';
 import type { ChamberRecord, FeeRecord } from '../api/backend';
+import { SAMPLE_SERVICE_RECORDS } from '../services-page/sample';
 import { WEBSITE_SETTINGS_RECORD } from '../settings/sample';
 import { SAMPLE_CHAMBERS } from './sample';
 
@@ -38,6 +39,12 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 		'fetch',
 		vi.fn(async (url: string) => {
 			if (String(url).includes('/api/chambers')) return new Response(JSON.stringify({ items: records, page: 1, limit: 50, total: records.length, showingFrom: 1, showingTo: records.length }), { status: 200 });
+			const service = /\/api\/services\/([^/?]+)/.exec(String(url));
+			if (service) {
+				const found = SAMPLE_SERVICE_RECORDS.find((record) => record.id === service[1] || record.slug === service[1]);
+				return found ? new Response(JSON.stringify(found), { status: 200 }) : new Response('{}', { status: 404 });
+			}
+			if (String(url).includes('/api/services')) return new Response(JSON.stringify({ items: SAMPLE_SERVICE_RECORDS, page: 1, limit: 50, total: SAMPLE_SERVICE_RECORDS.length, showingFrom: 1, showingTo: SAMPLE_SERVICE_RECORDS.length }), { status: 200 });
 			if (String(url).includes('/api/settings')) return new Response(JSON.stringify(WEBSITE_SETTINGS_RECORD), { status: 200 });
 			if (String(url).includes('/api/fees')) return new Response(JSON.stringify({ items: [ONLINE_FEE], page: 1, limit: 50, total: 1, showingFrom: 1, showingTo: 1 }), { status: 200 });
 			return new Response('{}', { status: 404 });

@@ -6,10 +6,7 @@ import {
 	getBlogPosts,
 	getSocials,
 	getExpertise,
-	getServices,
 	getCaseStudies,
-	getServiceChoices,
-	getServiceOptions,
 	loadCollection,
 } from './collections';
 
@@ -27,7 +24,7 @@ describe('collection registry', () => {
 		const byName = Object.fromEntries(COLLECTIONS.map((c) => [c.name, c.visibility]));
 		expect(byName.appointments).toBe('private');
 		expect(byName.patients).toBe('private');
-		for (const name of ['blog', 'case-studies', 'services', 'expertise', 'clinic']) {
+		for (const name of ['blog', 'case-studies', 'expertise', 'clinic']) {
 			expect(byName[name], name).toBe('public');
 		}
 	});
@@ -45,18 +42,11 @@ describe('getters fall back to the built-in content when no data file exists', (
 		expect(getBlogPosts().map((p) => p.id)).toEqual(BLOG_POSTS.map((p) => p.id));
 		expect(getBlogPosts().some((p) => 'bn' in p)).toBe(false);
 		expect(getCaseStudies().length).toBeGreaterThanOrEqual(6);
-		expect(getServices().length).toBe(6);
 		expect(getExpertise().length).toBeGreaterThanOrEqual(6);
-	});
-
-	test('the booking dropdown is built from the services of the Services page', () => {
-		expect(getServiceOptions()).toEqual(getServices().map((s) => s.title));
-		expect(getServiceOptions()).toContain('General Medicine Consultation');
 	});
 
 	test('there is no separate list of home page services: the home page shows the Services page list', () => {
 		expect(COLLECTIONS.map((collection) => collection.name)).not.toContain('featured-services');
-		expect(COLLECTIONS.map((collection) => collection.name)).toContain('services');
 	});
 
 	test('the social links are the only clinic setting the website keeps itself', () => {
@@ -71,7 +61,6 @@ describe('Bangla', () => {
 	test('every built-in blog post, fee plan, review, service and area has Bangla text', () => {
 		for (const [name, list] of Object.entries({
 			blog: getBlogPosts('bn'),
-			services: getServices('bn'),
 			expertise: getExpertise('bn'),
 			cases: getCaseStudies('bn'),
 		})) {
@@ -83,14 +72,6 @@ describe('Bangla', () => {
 	test('Bangla links point at /bn and the English links are untouched', () => {
 		expect(getBlogPosts('bn')[0]!.href.startsWith('/bn/blog/')).toBe(true);
 		expect(getBlogPosts('en')[0]!.href.startsWith('/blog/')).toBe(true);
-	});
-
-	test('the booking dropdown keeps the English name as its value and shows the visitor language as the label', () => {
-		const english = getServiceChoices('en');
-		const bangla = getServiceChoices('bn');
-		expect(bangla.map((c) => c.value)).toEqual(english.map((c) => c.value));
-		expect(english.every((c) => c.value === c.label)).toBe(true);
-		expect(bangla.every((c) => /[ঀ-৲৴-৿]/.test(c.label))).toBe(true);
 	});
 
 });

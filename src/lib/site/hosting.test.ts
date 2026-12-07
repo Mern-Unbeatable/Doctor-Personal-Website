@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { isSecureRequest } from '../auth/server';
+import { stubBackendChambers } from '../chambers/test-support';
 import { buildSitemap, getSitemapPaths } from './sitemap';
 import { SECURITY_HEADERS } from './security';
 
@@ -30,8 +31,9 @@ describe('SECURITY_HEADERS (formerly in vercel.json)', () => {
 });
 
 describe('sitemap', () => {
-	test('lists the public pages and every detail page, never the private areas', () => {
-		const paths = getSitemapPaths();
+	test('lists the public pages and every detail page, never the private areas', async () => {
+		stubBackendChambers();
+		const paths = await getSitemapPaths();
 		for (const page of ['/', '/about', '/blog', '/services', '/contact', '/book-appointment', '/faq']) expect(paths).toContain(page);
 		expect(paths).toContain('/blog/understanding-diabetes-early-signs-and-prevention');
 		expect(paths.some((p) => p.startsWith('/services/'))).toBe(true);
@@ -63,8 +65,8 @@ describe('sitemap', () => {
 		expect((xml.match(/<url>/g) ?? []).length).toBe(4);
 	});
 
-	test('never lists private pages in either language', () => {
-		const xml = buildSitemap('https://clinic.example', getSitemapPaths());
+	test('never lists private pages in either language', async () => {
+		const xml = buildSitemap('https://clinic.example', await getSitemapPaths());
 		expect(xml).not.toMatch(/\/(dashboard|login|logout|api)/);
 	});
 });

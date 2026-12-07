@@ -6,11 +6,16 @@ import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as servicesBase from '../../lib/services/content';
 import { servicesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getServices } from '../../lib/store/collections';
+import { getServices } from '../../lib/services-page/backend';
+import type { ServiceSummary } from '../../lib/services-page/convert';
 const { SERVICES_DESCRIPTION, SERVICES_HEADING, SERVICES_LAYOUT } = content(Astro, servicesBase, servicesBn);
 const locale = getLocale(Astro);
 // The cards are the services of the Services page (the dashboard's Services), so there is one list to keep.
-const SERVICES_CARDS = getServices(locale);
+interface Props {
+	/** The services to show (tests). Without it they are read from the backend. */
+	items?: readonly ServiceSummary[];
+}
+const SERVICES_CARDS = Astro.props.items ?? (await getServices(locale));
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =
