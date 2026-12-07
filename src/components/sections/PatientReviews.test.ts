@@ -3,11 +3,14 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
-import {
-	PATIENT_REVIEWS,
-	REVIEWS_HEADING,
-	REVIEWS_LAYOUT,
-} from '../../lib/reviews/content';
+import { REVIEWS_HEADING, REVIEWS_LAYOUT, type PatientReview } from '../../lib/reviews/content';
+
+/** The reviews come from the backend; the page is given these instead (see the `items` prop). */
+const PATIENT_REVIEWS: PatientReview[] = [
+	{ id: 'r1', quote: 'Dr. Thomas took the time to listen and explain my condition clearly. I felt confident and well cared for.', name: 'Michael R.', role: 'Patient', rating: '4.9' },
+	{ id: 'r2', quote: 'The checkup was thorough, and my questions were answered without any rush at all.', name: 'Priya N.', role: 'Patient', rating: '5.0' },
+	{ id: 'r3', quote: 'I was worried about my sugar levels, and the plan he gave me was simple and clear.', name: 'David M.', role: 'Patient', rating: '4.8' },
+];
 import PatientReviews from './PatientReviews.astro';
 
 let html = '';
@@ -15,7 +18,7 @@ let html = '';
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
 	const container = await AstroContainer.create({ renderers });
-	html = (await container.renderToString(PatientReviews)).replaceAll('&#39;', "'");
+	html = (await container.renderToString(PatientReviews, { props: { items: PATIENT_REVIEWS } })).replaceAll('&#39;', "'");
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */

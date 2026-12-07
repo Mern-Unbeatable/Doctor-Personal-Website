@@ -5,10 +5,14 @@ import { content } from '../../lib/i18n/use';
 import * as reviewsBase from '../../lib/reviews/content';
 import { reviewsBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
-import { getReviews } from '../../lib/store/collections';
+import { getReviews } from '../../lib/reviews/backend';
+interface Props {
+	/** Given only by tests; the page reads the reviews from the backend. */
+	items?: readonly reviewsBase.PatientReview[];
+}
 const { REVIEWS_HEADING, REVIEWS_LAYOUT } = content(Astro, reviewsBase, reviewsBn);
 const locale = getLocale(Astro);
-const PATIENT_REVIEWS = getReviews(locale);
+const PATIENT_REVIEWS = Astro.props.items ?? (await getReviews(locale));
 
 /** Square carousel buttons from the Figma panel. */
 const controlClass =

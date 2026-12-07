@@ -2,7 +2,6 @@ import type { BlogPost } from '../../blog/content';
 import type { CaseStudy } from '../../case-studies/content';
 import type { ExpertiseCard } from '../../expertise/content';
 import type { FeePlan } from '../../fees/content';
-import type { PatientReview } from '../../reviews/content';
 import type { ServicesPageCard } from '../../services-page/content';
 import type { ClinicSettings } from '../../store/collections';
 import type { VideoItem } from '../../videos/content';
@@ -212,44 +211,6 @@ const onlineFeesBn: By<FeePlan> = {
 	},
 };
 
-const reviewsBn: By<PatientReview> = {
-	'michael-r': {
-		quote: 'ডা. টমাস সময় নিয়ে আমার কথা শুনেছেন এবং আমার অবস্থা স্পষ্ট করে বুঝিয়েছেন। পুরো চিকিৎসা জুড়ে আমি আস্থা ও যত্ন অনুভব করেছি।',
-		name: 'মাইকেল আর.',
-		role: 'রোগী',
-	},
-	'william-k': {
-		quote: 'পেশাদার, শান্ত ও খুঁটিয়ে দেখা। প্রতিটি ভিজিটে মনোযোগ থাকে আমার দীর্ঘমেয়াদি স্বাস্থ্যের ওপর, শুধু তাৎক্ষণিক সমাধানে নয়।',
-		name: 'উইলিয়াম কে.',
-		role: 'রোগী',
-	},
-	'sarah-l': {
-		quote: 'আমার দীর্ঘমেয়াদি চিকিৎসা-পরিকল্পনা তিনি সহজ ভাষায় বুঝিয়েছেন এবং নিয়মিত খোঁজ নিয়েছেন। অবশেষে নিজের স্বাস্থ্য আমার নিয়ন্ত্রণে আছে বলে মনে হচ্ছে।',
-		name: 'সারা এল.',
-		role: 'রোগী',
-	},
-	'james-t': {
-		quote: 'স্পষ্ট দিকনির্দেশনা, শ্রদ্ধাপূর্ণ সেবা, কোনো তাড়াহুড়ো নেই। অ্যাপয়েন্টমেন্ট নেওয়া সহজ ছিল এবং ফলোআপ সহায়তাও চমৎকার।',
-		name: 'জেমস টি.',
-		role: 'রোগী',
-	},
-	'emily-s': {
-		quote: 'অবশেষে আমার রক্তচাপ স্থিতিশীল। ডা. টমাস যত্ন নিয়ে আমার পরিকল্পনা সাজিয়েছেন এবং কখনও তাড়া অনুভব করতে দেননি।',
-		name: 'এমিলি এস.',
-		role: 'রোগী',
-	},
-	'david-m': {
-		quote: 'সৎ উত্তর, ব্যবহারিক পরামর্শ এবং কথা অনুযায়ী কাজ। আমার পরিবারের চিকিৎসার ভার আমি তাঁর ওপর নির্দ্বিধায় ছেড়ে দিই।',
-		name: 'ডেভিড এম.',
-		role: 'রোগী',
-	},
-	'priya-n': {
-		quote: 'চেকআপের সময় তিনি সমস্যা আগেই ধরেছেন এবং প্রতিটি পরবর্তী ধাপ বুঝিয়ে দিয়েছেন। আমি জেনে-বুঝে ও নিশ্চিন্ত মনে ফিরেছি।',
-		name: 'প্রিয়া এন.',
-		role: 'রোগী',
-	},
-};
-
 /** Clinic details: the opening hours and the appointment table are written out in Bangla. Phone and email stay as they are. */
 export const clinicBn: Loose<ClinicSettings> = {
 	location: ['ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র'],
@@ -273,6 +234,5 @@ export const RECORD_TRANSLATIONS = {
 	services: servicesBn,
 	expertise: expertiseBn,
 	fees: { ...feesBn, ...onlineFeesBn },
-	reviews: reviewsBn,
 	videos: videosBn,
 } as const;

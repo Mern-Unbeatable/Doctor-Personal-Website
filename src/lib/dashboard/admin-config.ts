@@ -6,7 +6,6 @@ import { serialOf, slotProblem, slotProblemText, type BookablePlace } from '../b
 import { NO_CHARGE, chargeFor, describeRule, netOf, takaPrice, type ChargeRule, type HospitalInfo } from '../finance/charge';
 import { WEEKDAY_KEYS, scheduleFromForm, scheduleToForm, validateSchedule } from '../chambers/schedule';
 import { WHY_CHOOSE_ICONS } from '../about/page';
-import type { PatientReview } from '../reviews/content';
 import type { ServicesPageCard } from '../services-page/content';
 import { parseYoutubeId, youtubeThumbnailUrl, type VideoItem } from '../videos/content';
 import { onlineOf, visitTypeOf, type Appointment, type ClinicSettings, type IncomeEntry, type PaymentEntry, type Patient } from '../store/collections';
@@ -180,11 +179,6 @@ const altGroup = (): Field => ({
 /** Rows that follow the English rows one to one, so none can be added or removed here. */
 const rows = (key: string, label: string, itemLabel: string, fields: Field[], layout?: 'cards'): Field => ({ key, label, type: 'repeater', itemLabel, fixed: true, fields, ...(layout ? { layout } : {}) });
 
-/** A review's stars: a whole number from 1 to 5 (no decimals). */
-const RATING_FIELD: Field = { key: 'rating', label: 'Rating (1 to 5)', type: 'number', required: true, min: 1, max: 5, step: 1 };
-/** A saved rating as a whole number (an older 4.8 opens as 5). */
-const wholeRating = (rating: string): number => Math.min(5, Math.max(1, Math.round(Number.parseFloat(rating) || 5)));
-
 const SAME_LINES = 'To add or remove an item, use the English tab.';
 
 const BANGLA_FORMS: Record<string, BanglaForm> = {
@@ -245,7 +239,6 @@ const BANGLA_FORMS: Record<string, BanglaForm> = {
 			includesLabel: typeof value.includesLabel === 'string' && value.includesLabel !== '' ? value.includesLabel : 'যা যা থাকছে:',
 		}),
 	},
-	reviews: { fields: [area('quote', 'Review'), text('name', 'Patient name'), text('role', 'Label')] },
 	videos: { fields: [text('title', 'Video title'), { key: 'thumbnail', label: 'Picture description', type: 'group', hidden: true, fields: [text('alt', 'Description')] }] },
 };
 
@@ -547,7 +540,7 @@ const expertise: AdminConfig<ExpertiseCard> = {
 };
 
 // ---------------------------------------------------------------------------
-// Fees and reviews (the FAQ is kept by the backend: see components/dashboard/FaqManager.svelte)
+// Fees (the FAQ, the chambers and the reviews are kept by the backend: see FaqManager, ChamberList and ReviewList)
 // ---------------------------------------------------------------------------
 
 const fees: AdminConfig<FeePlan> = {
@@ -633,39 +626,6 @@ const fees: AdminConfig<FeePlan> = {
 		{ label: 'Highlight', kind: 'badge', value: (p) => (p.featured ? 'Featured' : '-'), tone: (p) => (p.featured ? 'confirmed' : 'cancelled') },
 	],
 	searchText: (p) => `${p.name} ${p.price} ${categoryOf(p)}`,
-};
-
-const reviews: AdminConfig<PatientReview> = {
-	name: 'reviews',
-	label: 'Reviews',
-	singular: 'review',
-	description: 'Patient reviews shown in the home page carousel.',
-	group: 'website',
-	icon: 'star',
-	newestFirst: true,
-	fields: () => [
-		area('quote', 'Review', { required: true, rows: 4 }),
-		text('name', 'Patient name', { required: true, placeholder: 'Michael R.' }),
-		text('role', 'Label', { placeholder: 'Patient' }),
-		RATING_FIELD,
-	],
-	toForm: (r) => ({ quote: r.quote, name: r.name, role: r.role, rating: wholeRating(r.rating) }),
-	fromForm: (v, existing, all) => {
-		const name = asString(v.name);
-		return {
-			id: existing?.id ?? uniqueSlug(slugify(name), all.map((r) => r.id)),
-			quote: asString(v.quote),
-			name,
-			role: asString(v.role) || 'Patient',
-			rating: Number(v.rating).toFixed(1),
-		};
-	},
-	columns: [
-		{ label: 'Patient', kind: 'strong', value: (r) => r.name },
-		{ label: 'Review', value: (r) => (r.quote.length > 90 ? `${r.quote.slice(0, 90)}...` : r.quote) },
-		{ label: 'Rating', value: (r) => r.rating },
-	],
-	searchText: (r) => `${r.name} ${r.quote}`,
 };
 
 /** The picture YouTube itself shows for a video. It is filled in when no picture is uploaded, so the form shows it as empty. */
@@ -1235,7 +1195,6 @@ export const ADMIN_CONFIGS = [
 	services,
 	expertise,
 	fees,
-	reviews,
 	videos,
 ].map((config) => withBangla(config as unknown as AdminConfig)) as readonly AdminConfig[];
 
@@ -1247,7 +1206,6 @@ export function blankForm(config: AdminConfig, ctx: AdminContext): Values {
 	const blank = emptyValue(config.fields(ctx));
 	if (config.name === 'appointments') return { ...blank, status: 'pending' };
 	if (config.name === 'fees') return { ...blank, category: 'offline', active: true, cta: { label: 'Book Appointment', href: '/book-appointment' } };
-	if (config.name === 'reviews') return { ...blank, role: 'Patient', rating: 5 };
 	if (config.name === 'patients') return { ...blank, gender: 'Female', visitType: 'offline' };
 	if (config.name === 'income') return { ...blank, consultations: 1, income: 0, source: ctx.sources?.[0]?.id ?? '' };
 	if (config.name === 'payments') return { ...blank, date: clinicToday(new Date()), source: ctx.hospitals?.[0]?.id ?? '', amount: '' };

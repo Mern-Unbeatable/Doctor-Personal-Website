@@ -22,22 +22,22 @@ afterAll(async () => {
 
 describe('readSavedCollection (the website reads saved content at request time)', () => {
 	test('is undefined until a file has been saved', () => {
-		expect(readSavedCollection('reviews')).toBeUndefined();
+		expect(readSavedCollection('videos')).toBeUndefined();
 	});
 
 	test('returns what the dashboard saved', async () => {
-		await writeFile(path.join(dir, 'reviews.json'), JSON.stringify([{ id: 'a', quote: 'Q?', name: 'A.' }]));
-		expect(readSavedCollection('reviews')).toEqual([{ id: 'a', quote: 'Q?', name: 'A.' }]);
+		await writeFile(path.join(dir, 'videos.json'), JSON.stringify([{ id: 'a', title: 'Q?', url: 'A.' }]));
+		expect(readSavedCollection('videos')).toEqual([{ id: 'a', title: 'Q?', url: 'A.' }]);
 	});
 
 	test('picks up a newer save without restarting the server', async () => {
-		const file = path.join(dir, 'reviews.json');
+		const file = path.join(dir, 'videos.json');
 		await writeFile(file, '[1]');
-		expect(readSavedCollection('reviews')).toEqual([1]);
+		expect(readSavedCollection('videos')).toEqual([1]);
 		await writeFile(file, '[1,2]');
 		const later = new Date(Date.now() + 5000);
 		await utimes(file, later, later);
-		expect(readSavedCollection('reviews')).toEqual([1, 2]);
+		expect(readSavedCollection('videos')).toEqual([1, 2]);
 	});
 
 	test('a damaged file falls back to the built-in content instead of crashing the page', async () => {

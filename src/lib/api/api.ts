@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -41,6 +41,9 @@ export const PATHS = {
 		chambers: '/api/chambers',
 		chamber: (id: string) => `/api/chambers/${encodeURIComponent(id)}`,
 		chamberMove: (id: string) => `/api/chambers/${encodeURIComponent(id)}/move`,
+		/** The patient reviews: GET (public), POST, PATCH and DELETE (signed in). There is no way to reorder them. */
+		reviews: '/api/reviews',
+		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
 	},
 } as const;
 
@@ -52,7 +55,12 @@ export const queryKeys = {
 	faqs: (page: number) => ['backend', 'faq', 'list', page] as const,
 	chambers: () => ['backend', 'chambers', 'list'] as const,
 	chamber: (id: string) => ['backend', 'chambers', 'one', id] as const,
+	reviews: () => ['backend', 'reviews', 'list'] as const,
+	review: (id: string) => ['backend', 'reviews', 'one', id] as const,
 } as const;
+
+/** Everything read for the review screens: refreshed after a save. */
+export const REVIEW_KEY = ['backend', 'reviews'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -180,6 +188,20 @@ export const moveChamber = async (id: string, direction: 'up' | 'down'): Promise
 export const saveChamberCharge = (id: string, charge: { chargeType: string; hospitalCharge: string }): Promise<unknown> => sendJson('put', PATHS.site.chamberCharge(id), charge);
 
 export const removeChamberCharge = (id: string): Promise<unknown> => sendJson('delete', PATHS.site.chamberCharge(id));
+
+// ---- Reviews (the separate backend) ---------------------------------------------------------------------------------
+
+export const listReviews = async (): Promise<ReviewList> => (await backend.get<ReviewList>(PATHS.backend.reviews, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getReview = async (id: string): Promise<ReviewRecord> => (await backend.get<ReviewRecord>(PATHS.backend.review(id))).data;
+
+export const createReview = async (body: ReviewBody): Promise<ReviewRecord> => (await backend.post<ReviewRecord>(PATHS.backend.reviews, body)).data;
+
+export const updateReview = async (id: string, changes: ReviewChanges): Promise<ReviewRecord> => (await backend.patch<ReviewRecord>(PATHS.backend.review(id), changes)).data;
+
+export const deleteReview = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.review(id));
+};
 
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 

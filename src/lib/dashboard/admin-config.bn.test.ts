@@ -8,7 +8,7 @@ import { sanitizeRich } from '../rich-text/sanitize';
 /** Cleaned as the server cleans a form (rich text included). */
 const cleanValue = (fields: readonly Field[], input: unknown) => cleanSchemaValue(fields, input, '', sanitizeRich);
 
-const TRANSLATED = ['blog', 'case-studies', 'services', 'expertise', 'fees', 'reviews', 'videos'] as const;
+const TRANSLATED = ['blog', 'case-studies', 'services', 'expertise', 'fees', 'videos'] as const;
 
 type Seed = { id: string; bn?: unknown } & Record<string, unknown>;
 
@@ -63,8 +63,6 @@ describe('the Bangla tab does not ask again for what is the same in both languag
 			const shared = pathsOf(getAdminConfig(name)!.bn!.fields.filter((field) => field.shared));
 			for (const path of shared) expect(path, name).toMatch(/rating|count|years|number|order/i);
 		}
-		const review = getAdminConfig('reviews')!.bn!.fields.find((field) => field.key === 'rating')!;
-		expect(review).toMatchObject({ shared: true, digits: 'bn' });
 	});
 });
 

@@ -1,0 +1,32 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import ReviewList from '../../../components/dashboard/ReviewList.svelte';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import Panel from '../../../components/dashboard/Panel.astro';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+// The doctor may do everything; a compounder only what the doctor gave (the backend checks it again on every change).
+const user = Astro.locals.user;
+const may = (method: string) => user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, '/api/admin/reviews');
+const can = { create: may('POST'), change: may('PUT'), delete: may('DELETE') };
+---
+
+<DashboardLayout title={`Reviews | ${SITE_BRAND}`}>
+	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+		<div class="flex max-w-3xl flex-col gap-2">
+			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Reviews</h1>
+			<p class="m-0 text-[0.95rem] text-muted">Patient reviews shown in the home page carousel.</p>
+		</div>
+		{can.create ? <a href="/dashboard/reviews/new" data-new-record class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature">
+			<DashboardIcon name="plus" class="size-4" />
+			New review
+		</a> : null}
+	</header>
+	<Panel>
+		<ReviewList client:only="svelte" backendUrl={browserBackendUrl()} can={can} />
+	</Panel>
+</DashboardLayout>

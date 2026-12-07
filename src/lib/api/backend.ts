@@ -157,3 +157,40 @@ export interface ChamberBody {
 }
 
 export type ChamberChanges = Partial<ChamberBody>;
+
+// ---- Reviews -----------------------------------------------------------------------------------------------------
+
+export interface ReviewRecord {
+	id: string;
+	doctorId: string;
+	/** What the patient wrote, in both languages. */
+	body: Bilingual;
+	patientName: string;
+	/** "Patient" and the like; the backend may have none. */
+	label: Bilingual | null;
+	/** A whole number from 1 to 5. */
+	rating: number;
+	ratingText: string;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface ReviewList {
+	items: ReviewRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+export interface ReviewBody {
+	body: Bilingual;
+	patientName: string;
+	label?: Bilingual;
+	rating: number;
+}
+
+export type ReviewChanges = Partial<ReviewBody>;
