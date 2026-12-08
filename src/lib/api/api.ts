@@ -4,6 +4,8 @@ import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type R
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
+import { samePhone } from '../portal/patient';
+import type { CallTicket, IncomingCall } from './backend';
 import { PATHS } from './paths';
 
 /**
@@ -501,6 +503,28 @@ export const deletePatient = async (id: string): Promise<void> => {
 export const deletePatientDocument = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.document(id));
 };
+
+interface ConversationHit {
+	conversationId?: string;
+	phone?: string;
+	items?: { conversationId: string; phone: string }[];
+}
+
+/** The conversation a call needs. With a phone, the doctor's list; without one, the signed-in patient's own thread. */
+export async function findConversation(phone?: string): Promise<{ conversationId: string } | null> {
+	const data = (await backend.get<ConversationHit>(PATHS.backend.messages, phone ? { params: { limit: FAQ_PAGE_SIZE } } : undefined)).data;
+	if (!phone) return data.conversationId ? { conversationId: data.conversationId } : null;
+	const found = (data.items ?? []).find((item) => samePhone(item.phone, phone));
+	return found ? { conversationId: found.conversationId } : null;
+}
+
+/** Asks for a LiveKit room. `kind` is the audio or video button that was pressed. The answer's kind is the one to join. */
+export const startMessageCall = async (conversationId: string, kind: 'audio' | 'video'): Promise<CallTicket> =>
+	(await backend.post<CallTicket>(PATHS.backend.messageCall, { conversationId, kind })).data;
+
+/** The call waiting for the signed-in person, if someone has rung them. */
+export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
+	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
 
 /** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
 export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<void> {

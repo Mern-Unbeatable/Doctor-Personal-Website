@@ -68,6 +68,12 @@ export const PATHS = {
 		document: (id: string) => `/api/documents/${encodeURIComponent(id)}`,
 		documentFile: (id: string) => `/api/documents/${encodeURIComponent(id)}/file`,
 		documentDownload: (id: string) => `/api/documents/${encodeURIComponent(id)}/download`,
+		/** Chats, used here to find the conversation a call belongs to. */
+		messages: '/api/messages',
+		/** Starts an audio or video call. Body: conversationId and kind ("audio" or "video"). The answer is a LiveKit url and token. */
+		messageCall: '/api/messages/call',
+		/** The call waiting for this person, or { incoming: null }. */
+		incomingCall: '/api/messages/incoming-call',
 	},
 } as const;
 

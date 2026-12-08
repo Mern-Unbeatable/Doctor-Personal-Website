@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { Mic, MicOff, PhoneOff, User, Video, VideoOff } from '@lucide/svelte';
+	import { isApiError } from '../../lib/api/client';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { endCall, formatDuration, initialCall, markConnected, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord } from '../../lib/portal/call';
+	import { connectLiveCall, type LiveCall } from '../../lib/portal/live-call';
 	import type { PortalText } from '../../lib/portal/text';
 
 	/**
-	 * The call screen that opens over the chat when the phone or the video icon at the top of it is pressed, like a messaging
-	 * app. MOCK: the states are real (connecting, live with a timer, microphone and camera switches, ended), but no sound or
-	 * picture is sent (see lib/portal/call.ts). Ending a call hands the record of it to the page, which keeps it.
+	 * The call screen that opens over the chat when the phone or the video icon at the top of it is pressed.
+	 * With `prepare`, the audio and video buttons join the LiveKit room from POST /api/messages/call.
+	 * Without it, only the screen states run (connecting, a timer, mute, ended) and nothing is sent.
 	 */
 	interface Props {
 		text: PortalText;
@@ -15,12 +17,14 @@
 		mode: CallMode | null;
 		/** The name of the person on the other side. */
 		name: string;
+		/** Fetches the LiveKit url and token for this call. Absent on the demonstration path. */
+		prepare?: (mode: CallMode) => Promise<{ url: string; token: string; kind: CallMode }>;
 		onEnd: (record: CallRecord | null) => void;
 		/** The screen can go: the call has ended and its last words were shown. */
 		onClose: () => void;
 	}
 
-	let { text, mode, name, onEnd, onClose }: Props = $props();
+	let { text, mode, name, prepare, onEnd, onClose }: Props = $props();
 
 	const CONNECT_DELAY_MS = 1200;
 	const ENDED_SHOWN_MS = 900;
@@ -32,18 +36,61 @@
 	let dialog = $state<HTMLDialogElement>();
 	let call = $state(initialCall());
 	let now = $state(Date.now());
+	let note = $state('');
+	let seeing = $state(false);
+	let remoteVideo = $state<HTMLVideoElement>();
+	let remoteAudio = $state<HTMLMediaElement>();
+	let session = $state<LiveCall | null>(null);
+	/** Bumps when the screen closes, so a ticket that arrives late is not joined. */
+	let generation = 0;
 
 	const inCall = $derived(call.status === 'in-call');
 	const elapsed = $derived(inCall && call.startedAt !== undefined ? Math.max(0, Math.floor((now - call.startedAt) / MS_PER_SECOND)) : 0);
 	const statusText = $derived(fillTemplate(text[`call.status.${call.status}`], { duration: formatDuration(elapsed) }));
 
+	function dropSession() {
+		generation += 1;
+		session?.stop();
+		session = null;
+		seeing = false;
+	}
+
+	async function beginLive(asked: CallMode) {
+		const mine = generation;
+		try {
+			const ticket = await prepare?.(asked);
+			if (!ticket || mine !== generation) return;
+			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish());
+			if (mine !== generation) {
+				live.stop();
+				return;
+			}
+			session = live;
+			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, () => (seeing = true));
+			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
+		} catch (caught) {
+			if (mine !== generation) return;
+			note = isApiError(caught) && caught.message ? caught.message : caught instanceof Error && caught.message ? caught.message : text['call.failed'];
+			if (call.status === 'connecting' || call.status === 'in-call') {
+				call = endCall(call, Date.now(), name).state;
+				onEnd(null);
+			}
+		}
+	}
+
 	// Setting a mode opens the screen and starts the call; clearing it closes the screen.
 	$effect(() => {
 		if (!dialog) return;
 		if (mode && !dialog.open) {
+			note = '';
+			seeing = false;
 			call = startCall(initialCall(), mode);
 			dialog.showModal();
-		} else if (!mode && dialog.open) dialog.close();
+			if (prepare) void beginLive(mode);
+		} else if (!mode && dialog.open) {
+			dropSession();
+			dialog.close();
+		}
 	});
 
 	// The page behind the screen does not scroll.
@@ -54,9 +101,9 @@
 		return () => (document.documentElement.style.overflow = before);
 	});
 
-	// A call connects a moment after it starts.
+	// Without a LiveKit ticket, a call connects a moment after it starts.
 	$effect(() => {
-		if (call.status !== 'connecting') return;
+		if (prepare || call.status !== 'connecting') return;
 		const timer = setTimeout(() => (call = markConnected(call, Date.now())), CONNECT_DELAY_MS);
 		return () => clearTimeout(timer);
 	});
@@ -77,9 +124,30 @@
 
 	function finish() {
 		if (call.status === 'ended' || call.status === 'idle') return;
-		const { state, record } = endCall(call, Date.now(), text['call.doctor']);
+		dropSession();
+		const { state, record } = endCall(call, Date.now(), name);
 		call = state;
 		onEnd(record);
+	}
+
+	async function setMic() {
+		const next = toggleMic(call);
+		call = next;
+		try {
+			await session?.setMic(next.mic);
+		} catch {
+			call = toggleMic(next);
+		}
+	}
+
+	async function setCamera() {
+		const next = toggleCamera(call);
+		call = next;
+		try {
+			await session?.setCamera(next.camera);
+		} catch {
+			call = toggleCamera(next);
+		}
 	}
 </script>
 
@@ -96,14 +164,18 @@
 	<span class="pointer-events-none absolute -left-16 -top-16 size-72 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 	<span class="pointer-events-none absolute -bottom-20 -right-12 size-80 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 
+	<video bind:this={remoteVideo} data-call-remote autoplay playsinline class={['absolute inset-0 size-full object-cover', seeing ? '' : 'hidden']}></video>
+	<audio bind:this={remoteAudio} data-call-audio autoplay class="sr-only"></audio>
 	<div class="relative flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
-		<span class={['grid size-28 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 sm:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
-			<User class="size-12" strokeWidth={1.5} />
-		</span>
+		{#if !seeing}
+			<span class={['grid size-28 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 sm:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
+				<User class="size-12" strokeWidth={1.5} />
+			</span>
+		{/if}
 		<h2 class="m-0 font-display text-2xl font-semibold">{name}</h2>
 		<p data-call-status data-status={call.status} role="status" class="m-0 inline-flex items-center gap-2 rounded-full bg-ink/25 px-3.5 py-1.5 font-body text-sm font-medium backdrop-blur-sm">
 			<span class={['size-2 rounded-full', inCall ? 'bg-emerald-400 motion-safe:animate-pulse' : call.status === 'connecting' ? 'bg-amber-300 motion-safe:animate-pulse' : 'bg-surface/50']} aria-hidden="true"></span>
-			{statusText}
+			{note || statusText}
 		</p>
 		{#if inCall && call.mode === 'video' && !call.camera}<p class="m-0 font-body text-sm text-surface/85">{text['call.cameraOff']}</p>{/if}
 		{#if inCall && !call.mic}<p class="m-0 inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 font-body text-xs font-medium"><MicOff class="size-3.5" aria-hidden="true" />{text['call.micOff']}</p>{/if}
@@ -111,12 +183,12 @@
 
 	<div class="relative flex flex-col items-center gap-4 pb-10">
 		<div class="flex items-center justify-center gap-5">
-			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall} onclick={() => (call = toggleMic(call))} class={ROUND}>
+			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall} onclick={setMic} class={ROUND}>
 				{#if call.mic}<Mic class="size-6" aria-hidden="true" />{:else}<MicOff class="size-6" aria-hidden="true" />{/if}
 				<span class="sr-only">{call.mic ? text['call.mic.mute'] : text['call.mic.unmute']}</span>
 			</button>
 			{#if call.mode === 'video'}
-				<button type="button" data-call-camera aria-pressed={call.camera} disabled={!inCall} onclick={() => (call = toggleCamera(call))} class={ROUND}>
+				<button type="button" data-call-camera aria-pressed={call.camera} disabled={!inCall} onclick={setCamera} class={ROUND}>
 					{#if call.camera}<Video class="size-6" aria-hidden="true" />{:else}<VideoOff class="size-6" aria-hidden="true" />{/if}
 					<span class="sr-only">{call.camera ? text['call.camera.off'] : text['call.camera.on']}</span>
 				</button>
@@ -126,6 +198,6 @@
 				<span class="sr-only">{text['call.end']}</span>
 			</button>
 		</div>
-		<p class="m-0 font-body text-xs text-surface/80">{text['call.demo']}</p>
+		{#if !prepare}<p class="m-0 font-body text-xs text-surface/80">{text['call.demo']}</p>{/if}
 	</div>
 </dialog>

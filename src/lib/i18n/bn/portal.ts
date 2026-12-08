@@ -160,6 +160,7 @@ export const PORTAL_BN: PortalText = {
 	'call.status.in-call': 'কলে আছেন, {duration}',
 	'call.status.ended': 'কল শেষ হয়েছে',
 	'call.demo': 'প্রদর্শনী: কোনো শব্দ বা ছবি পাঠানো হয় না।',
+	'call.failed': 'কল শুরু হয়নি।',
 	'call.doctor': 'ডা. টমাস',
 	'call.cameraOff': 'ক্যামেরা বন্ধ',
 	'call.micOff': 'মাইক্রোফোন বন্ধ',
