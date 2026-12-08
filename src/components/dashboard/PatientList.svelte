@@ -113,7 +113,7 @@
 					{:else}
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{patient.name}</span>
 					{/if}
-					<span class="wrap-break-word font-body text-sm text-muted">{patient.age} / {patient.gender}{patient.condition ? ` · ${patient.condition}` : ''}</span>
+					<span class="wrap-break-word font-body text-sm text-muted">{typeof patient.age === 'number' ? `${patient.age} / ` : ''}{patient.gender}{patient.condition ? ` · ${patient.condition}` : ''}</span>
 					<span class="wrap-break-word font-body text-xs text-muted">{patient.phone || 'No phone'} · Last visit {lastVisitText(patient.lastVisit)}</span>
 				</div>
 				<span

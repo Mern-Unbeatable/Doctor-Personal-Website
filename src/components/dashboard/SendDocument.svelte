@@ -1,11 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { sendPatientDocument } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { isApiError } from '../../lib/api/client';
 	import { DOCUMENT_TYPES, HEADER_BYTES, MAX_PREVIEW_BYTES, formatSize, inferType, matchesKind, newDocument, validateFile, type DocumentType } from '../../lib/portal/documents';
 	import { putFile } from '../../lib/portal/file-store';
 	import { PORTAL_PATIENT_PHONE } from '../../lib/portal/patient';
 	import { addDoctorUpload, loadPortal, savePortal } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 	import { showToast } from '../../lib/ui/toast';
+
+	interface Props {
+		/** Set on the patients page, so a document is stored by the backend. */
+		backendUrl?: string;
+	}
+
+	let { backendUrl = '' }: Props = $props();
+	if (backendUrl) setBackendUrl(untrack(() => backendUrl));
 
 	/**
 	 * "Send document" on the Patients list: the doctor picks a file (a prescription, a report) for one patient, and it shows
@@ -19,6 +30,7 @@
 
 	let dialog = $state<HTMLDialogElement>();
 	let patientName = $state('');
+	let patientId = $state('');
 	let patientPhone = $state(PORTAL_PATIENT_PHONE);
 	/** Opened from the chat: the document shows in the chat as well. From the Patients list it goes to Documents only. */
 	let inChat = $state(false);
@@ -42,6 +54,7 @@
 			if (!button) return;
 			reset();
 			patientName = button.dataset.name ?? '';
+			patientId = button.dataset.id ?? '';
 			patientPhone = button.dataset.phone ?? PORTAL_PATIENT_PHONE;
 			inChat = button.dataset.inChat !== undefined;
 			dialog?.showModal();
@@ -95,6 +108,18 @@
 		sending = true;
 		const file = chosen;
 		const now = Date.now();
+		if (patientId && backendUrl) {
+			try {
+				await sendPatientDocument(patientId, file, name.trim() || file.name, text[`doc.type.${type}`]);
+				showToast(`Sent "${name.trim() || file.name}" to ${patientName}.`);
+				dialog?.close();
+				reset();
+			} catch (caught) {
+				sending = false;
+				error = isApiError(caught) && caught.message ? caught.message : 'The document was not sent.';
+			}
+			return;
+		}
 		const dataUrl = await readAsDataUrl(file);
 		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient: patientPhone, dataUrl, from: 'doctor' }, now);
 		if (!dataUrl) await putFile(doc.id, file);

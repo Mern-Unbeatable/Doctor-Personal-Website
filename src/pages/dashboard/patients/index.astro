@@ -1,0 +1,40 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import PatientRecords from '../../../components/dashboard/PatientRecords.svelte';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import Panel from '../../../components/dashboard/Panel.astro';
+import SendDocument from '../../../components/dashboard/SendDocument.svelte';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const may = (method: string, withId: boolean) => user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, `/api/admin/patients${withId ? '/record' : ''}`);
+const can = { create: may('POST', false), change: may('PUT', true), delete: may('DELETE', true) };
+const canSendDocument = user?.role !== 'compounder';
+---
+
+<DashboardLayout title={`Patients | ${SITE_BRAND}`}>
+	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+		<div class="flex max-w-3xl flex-col gap-2">
+			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Patients</h1>
+			<p class="m-0 text-[0.95rem] text-muted">Patient records, kept private. They are never shown on the website.</p>
+		</div>
+		<span class="flex flex-wrap items-center gap-3">
+			<a href="/api/admin/patients/export" download data-export-pdf class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline transition hover:bg-mist/60">
+				<DashboardIcon name="download" class="size-4" />
+				Export PDF
+			</a>
+			{can.create ? <a href="/dashboard/patients/new" data-new-record class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature">
+				<DashboardIcon name="plus" class="size-4" />
+				New patient
+			</a> : null}
+		</span>
+	</header>
+	<Panel>
+		<PatientRecords client:only="svelte" backendUrl={browserBackendUrl()} {can} {canSendDocument} />
+	</Panel>
+	{canSendDocument ? <SendDocument client:only="svelte" backendUrl={browserBackendUrl()} /> : null}
+</DashboardLayout>

@@ -35,3 +35,17 @@ export async function callBackend(path: string, init: { method?: string; token?:
 		return { status: 0, data: {} };
 	}
 }
+
+/** A file from the backend (the patient list PDF). Never throws. */
+export async function callBackendFile(path: string, token: string): Promise<{ status: number; type: string; bytes: Uint8Array | null }> {
+	try {
+		const response = await fetch(`${backendUrl()}${path}`, {
+			headers: { Accept: 'application/pdf', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+			signal: AbortSignal.timeout(20_000),
+		});
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		return { status: response.status, type: response.headers.get('content-type') ?? '', bytes };
+	} catch {
+		return { status: 0, type: '', bytes: null };
+	}
+}

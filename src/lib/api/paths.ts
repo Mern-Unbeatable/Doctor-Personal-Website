@@ -59,6 +59,15 @@ export const PATHS = {
 		appointments: '/api/appointments',
 		appointment: (id: string) => `/api/appointments/${encodeURIComponent(id)}`,
 		appointmentSlots: '/api/appointments/slots',
+		/** Patients: GET list/one, POST, PATCH, DELETE, and GET .../export (a PDF). All need the doctor's token. */
+		patients: '/api/patients',
+		patient: (id: string) => `/api/patients/${encodeURIComponent(id)}`,
+		patientExport: '/api/patients/export',
+		/** Documents for one patient: POST multipart (file, name, type, patientId), GET ?patientId=, GET one, GET file, GET download. */
+		documents: '/api/documents',
+		document: (id: string) => `/api/documents/${encodeURIComponent(id)}`,
+		documentFile: (id: string) => `/api/documents/${encodeURIComponent(id)}/file`,
+		documentDownload: (id: string) => `/api/documents/${encodeURIComponent(id)}/download`,
 	},
 } as const;
 

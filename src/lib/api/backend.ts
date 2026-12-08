@@ -480,6 +480,51 @@ export interface AppointmentBody {
 
 export type AppointmentChanges = Partial<AppointmentBody>;
 
+/** One patient as the list and the single record return it. Age, condition, last visit and notes can be empty. */
+export interface PatientRecord {
+	id: string;
+	doctorId: string;
+	userId: string | null;
+	fullName: string;
+	age: number | null;
+	gender: string;
+	phone: string;
+	email: string | null;
+	mainCondition: string | null;
+	consultationType: string;
+	visitCount: number;
+	lastVisit: string | null;
+	lastVisitText: string;
+	notes: string | null;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface PatientList {
+	items: PatientRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** What is sent to add a patient. `lastVisit` is the form's date written as "11/30/2026". */
+export interface PatientBody {
+	fullName: string;
+	age?: number;
+	gender: string;
+	phone: string;
+	email?: string;
+	mainCondition?: string;
+	consultationType: string;
+	visitCount: number;
+	lastVisit?: string;
+	notes?: string;
+}
+
+export type PatientChanges = Partial<PatientBody>;
+
 // ---- About page (one record) ------------------------------------------------------------------------------------------
 
 export interface AboutCard {

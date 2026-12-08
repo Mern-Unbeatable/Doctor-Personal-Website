@@ -4,13 +4,14 @@ import DoctorMessages from '../../components/dashboard/DoctorMessages.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
 import SendDocument from '../../components/dashboard/SendDocument.svelte';
 import { listRecords } from '../../lib/store/admin-api';
+import { loadPatients } from '../../lib/patients/server';
 import type { Patient } from '../../lib/store/collections';
 import { SITE_BRAND } from '../../lib/site/nav';
 
 export const prerender = false;
 
 // Names for the phone numbers the patients write from. A compounder has no Messages page: it is not in the compounder's areas.
-const patients = ((await listRecords('patients')) as unknown as Patient[]).map((patient) => ({ name: patient.name, phone: patient.phone }));
+const patients = ((await loadPatients(Astro.request.headers.get('cookie'))) ?? ((await listRecords('patients')) as unknown as Patient[])).map((patient) => ({ name: patient.name, phone: patient.phone }));
 ---
 
 <DashboardLayout title={`Messages | ${SITE_BRAND}`} lock>

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -37,6 +37,8 @@ export const queryKeys = {
 	caseStudy: (id: string) => ['backend', 'case-studies', 'one', id] as const,
 	appointments: () => ['backend', 'appointments', 'list'] as const,
 	appointment: (id: string) => ['backend', 'appointments', 'one', id] as const,
+	patients: () => ['backend', 'patients', 'list'] as const,
+	patient: (id: string) => ['backend', 'patients', 'one', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
@@ -58,6 +60,9 @@ export const CASE_STUDY_KEY = ['backend', 'case-studies'] as const;
 
 /** Everything read for the appointment screens: refreshed after a save. */
 export const APPOINTMENT_KEY = ['backend', 'appointments'] as const;
+
+/** Everything read for the patient screens: refreshed after a save. */
+export const PATIENT_KEY = ['backend', 'patients'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -457,6 +462,42 @@ export const updateAppointment = async (id: string, changes: AppointmentChanges)
 export const deleteAppointment = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.appointment(id));
 };
+
+// ---- Patients (the separate backend) ---------------------------------------------------------------------------------
+
+/** Every patient. The list is searched here, so no search text is sent. */
+export async function listPatients(): Promise<PatientList> {
+	const first = (await backend.get<PatientList>(PATHS.backend.patients, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+	const items = [...(first.items ?? [])];
+	const total = typeof first.total === 'number' ? first.total : items.length;
+	const limit = first.limit || FAQ_PAGE_SIZE;
+	for (let page = 2; page <= 10 && items.length < total; page += 1) {
+		const next = (await backend.get<PatientList>(PATHS.backend.patients, { params: { page, limit } })).data;
+		items.push(...(next.items ?? []));
+		if (!next.items?.length) break;
+	}
+	return { ...first, items };
+}
+
+export const getPatient = async (id: string): Promise<PatientRecord> => (await backend.get<PatientRecord>(PATHS.backend.patient(id))).data;
+
+export const createPatient = async (body: PatientBody): Promise<PatientRecord> => (await backend.post<PatientRecord>(PATHS.backend.patients, body)).data;
+
+export const updatePatient = async (id: string, changes: PatientChanges): Promise<PatientRecord> => (await backend.patch<PatientRecord>(PATHS.backend.patient(id), changes)).data;
+
+export const deletePatient = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.patient(id));
+};
+
+/** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
+export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<void> {
+	const form = new FormData();
+	form.append('file', file);
+	form.append('name', name);
+	form.append('type', kind);
+	form.append('patientId', patientId);
+	await backend.post(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS });
+}
 
 /** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */
 const pictureFiles = createHttp({ withCredentials: false, sourceHeader: false });

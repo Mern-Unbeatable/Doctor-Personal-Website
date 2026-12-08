@@ -4,7 +4,7 @@ import type { VisitType } from '../store/collections';
 export interface CarePatient {
 	id: string;
 	name: string;
-	age: number;
+	age: number | null;
 	gender: string;
 	phone: string;
 	condition: string;
