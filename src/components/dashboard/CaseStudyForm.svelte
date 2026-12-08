@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { CASE_STUDY_KEY, createCaseStudy, getCaseStudy, queryKeys, updateCaseStudy } from '../../lib/api/api';
+	import { pictureProblem, resizePicture } from '../../lib/images/resize';
 	import { setBackendUrl, type CaseStudyRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
@@ -29,6 +30,17 @@
 	let loaded = $state<CaseStudyRecord | null>(null);
 	let image = $state<File | null>(null);
 	let treatmentImage = $state<File | null>(null);
+	let imagePreview = $state<string | null>(null);
+	let planPreview = $state<string | null>(null);
+	let imageNotice = $state('');
+	let planNotice = $state('');
+	let preparing = $state<'main' | 'plan' | null>(null);
+	let dragging = $state<'main' | 'plan' | null>(null);
+
+	onDestroy(() => {
+		if (imagePreview) URL.revokeObjectURL(imagePreview);
+		if (planPreview) URL.revokeObjectURL(planPreview);
+	});
 
 	const existing = createQuery(() => ({ queryKey: queryKeys.caseStudy(id ?? 'new'), queryFn: () => getCaseStudy(id!), enabled: id !== null, staleTime: 0 }), client);
 
@@ -55,9 +67,40 @@
 	const toast = (message: string, kind: 'success' | 'error', detail?: string) => window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message, kind, detail } }));
 	const blank = (): CaseSectionForm => ({ headingEn: '', headingBn: '', bodyEn: '', moreEn: '', bodyBn: '', moreBn: '' });
 
-	function fileOf(event: Event): File | null {
-		const input = event.currentTarget as HTMLInputElement;
-		return input.files?.[0] ?? null;
+	/** The picture is made smaller here (at most 2000 pixels wide, WebP) and only then kept to be sent with the case study. */
+	async function choose(slot: 'main' | 'plan', file: File | undefined) {
+		const say = (text: string) => (slot === 'main' ? (imageNotice = text) : (planNotice = text));
+		if (!file) return;
+		const problem = pictureProblem(file);
+		if (problem) {
+			say(problem === 'size' ? 'That picture is too large (12 MB at most).' : 'Please choose a JPG, PNG or WebP picture.');
+			return;
+		}
+		preparing = slot;
+		say('');
+		try {
+			const smaller = await resizePicture(file);
+			const url = URL.createObjectURL(smaller);
+			if (slot === 'main') {
+				if (imagePreview) URL.revokeObjectURL(imagePreview);
+				image = smaller;
+				imagePreview = url;
+			} else {
+				if (planPreview) URL.revokeObjectURL(planPreview);
+				treatmentImage = smaller;
+				planPreview = url;
+			}
+		} catch {
+			say('This picture could not be read. Please choose another one.');
+		} finally {
+			preparing = null;
+		}
+	}
+
+	function drop(slot: 'main' | 'plan', event: DragEvent) {
+		event.preventDefault();
+		dragging = null;
+		void choose(slot, event.dataTransfer?.files?.[0]);
 	}
 
 	async function submit(event: SubmitEvent) {
@@ -80,6 +123,52 @@
 		}
 	}
 </script>
+
+{#snippet pictureCard(slot: 'main' | 'plan', label: string, savedUrl: string | null, preview: string | null, notice: string, error: string | undefined)}
+	{@const shown = preview ?? savedUrl}
+	<div class="flex flex-col gap-1.5" data-case-photo={slot}>
+		<span class={LABEL}>{label}{shown ? '' : ' *'}</span>
+		<div
+			data-image-card
+			data-dragging={dragging === slot ? '' : undefined}
+			role="group"
+			aria-label={label}
+			class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-card-border/60 bg-surface p-3 transition data-dragging:border-brand data-dragging:bg-mist-light/40"
+			ondragover={(event) => {
+				if (!event.dataTransfer?.types.includes('Files')) return;
+				event.preventDefault();
+				dragging = slot;
+			}}
+			ondragleave={(event) => {
+				if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) dragging = null;
+			}}
+			ondrop={(event) => drop(slot, event)}
+		>
+			<div class="relative grid aspect-4/3 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-mist/40 sm:w-36">
+				{#if shown}
+					<img src={shown} alt="" class="size-full object-cover" />
+				{:else}
+					<span class="flex flex-col items-center gap-1.5 text-muted">
+						<svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" /></svg>
+						<span class="hidden text-xs sm:inline">No picture yet</span>
+					</span>
+				{/if}
+			</div>
+			<div class="flex min-w-0 flex-1 basis-40 flex-col gap-1">
+				<p class="m-0 text-sm font-medium text-ink">{shown ? 'Picture added' : 'Add a picture'}</p>
+				<p class="m-0 text-xs leading-relaxed text-muted">JPG, PNG or WebP. You can also drop a photo here. It is resized automatically.</p>
+				{#if preparing === slot}<span class="text-xs font-medium text-brand" role="status">Preparing the picture...</span>{/if}
+			</div>
+			<label class={['inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition sm:w-auto', shown ? 'border border-card-border bg-transparent text-brand hover:bg-mist/60' : 'border border-brand bg-brand text-surface hover:bg-feature']}>
+				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>
+				{shown ? 'Change photo' : 'Upload photo'}
+				<input type="file" accept="image/jpeg,image/png,image/webp" aria-label={label} class="sr-only" onchange={(event) => { const input = event.currentTarget as HTMLInputElement; void choose(slot, input.files?.[0]); input.value = ''; }} />
+			</label>
+		</div>
+		{#if notice}<span role="alert" class="text-sm font-medium text-ink">{notice}</span>{/if}
+		{#if error}<span role="alert" class="text-sm font-medium text-ink">{error}</span>{/if}
+	</div>
+{/snippet}
 
 {#snippet sectionFields(section: CaseSectionForm, index: number, list: 'sections' | 'closing')}
 	<div class="flex flex-col gap-4 rounded-2xl border border-card-border/40 p-4" data-case-section>
@@ -120,13 +209,7 @@
 				<label class="flex flex-col gap-2"><span class={LABEL}>শিরোনাম</span><span class="text-xs text-muted" lang="en">English: {form.titleEn || '-'}</span><input bind:value={form.titleBn} class={FIELD} /></label>
 			{/if}
 
-			<label class="flex flex-col gap-2">
-				<span class={LABEL}>Image{id ? '' : ' *'}</span>
-				{#if loaded?.imageUrl}<img src={loaded.imageUrl} alt={form.imageAlt || form.titleEn} class="h-24 w-40 rounded-xl object-cover" />{/if}
-				<input type="file" accept="image/*" onchange={(event) => (image = fileOf(event))} class="text-sm" />
-				{#if tab === 'en'}<input bind:value={form.imageAlt} placeholder="Image description" class={FIELD} />{/if}
-				{#if errors.image}<span role="alert" class="text-sm font-medium text-ink">{errors.image}</span>{/if}
-			</label>
+			{@render pictureCard('main', 'Image', loaded?.imageUrl ?? null, imagePreview, imageNotice, errors.image)}
 
 			<div class="flex flex-col gap-4">
 				{#each form.sections as section, index (index)}
@@ -147,13 +230,7 @@
 					<label class="flex flex-col gap-2"><span class={LABEL}>ভূমিকা</span><textarea bind:value={form.planLeadBn} rows="3" class="{FIELD} resize-y"></textarea></label>
 					<label class="flex flex-col gap-2"><span class={LABEL}>পরিকল্পনার পয়েন্ট</span><textarea bind:value={form.planItemsBn} rows="4" class="{FIELD} resize-y"></textarea></label>
 				{/if}
-				<label class="flex flex-col gap-2">
-					<span class={LABEL}>Plan image{id ? '' : ' *'}</span>
-					{#if loaded?.treatmentImageUrl}<img src={loaded.treatmentImageUrl} alt={form.planImageAlt || form.planHeadingEn} class="h-24 w-40 rounded-xl object-cover" />{/if}
-					<input type="file" accept="image/*" onchange={(event) => (treatmentImage = fileOf(event))} class="text-sm" />
-					{#if tab === 'en'}<input bind:value={form.planImageAlt} placeholder="Image description" class={FIELD} />{/if}
-					{#if errors.planImage}<span role="alert" class="text-sm font-medium text-ink">{errors.planImage}</span>{/if}
-				</label>
+				{@render pictureCard('plan', 'Image', loaded?.treatmentImageUrl ?? null, planPreview, planNotice, errors.planImage)}
 			</div>
 
 			<div class="flex flex-col gap-4">
