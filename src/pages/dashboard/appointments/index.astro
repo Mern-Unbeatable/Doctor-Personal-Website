@@ -1,0 +1,31 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import AppointmentList from '../../../components/dashboard/AppointmentList.svelte';
+import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
+import Panel from '../../../components/dashboard/Panel.astro';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
+import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { SITE_BRAND } from '../../../lib/site/nav';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const may = (method: string) => user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, '/api/admin/appointments');
+const can = { create: may('POST'), change: may('PUT'), delete: may('DELETE') };
+---
+
+<DashboardLayout title={`Appointments | ${SITE_BRAND}`}>
+	<header data-dashboard-page-header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+		<div class="flex max-w-3xl flex-col gap-2">
+			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Appointments</h1>
+			<p class="m-0 text-[0.95rem] text-muted">Booking requests from the website and appointments you add yourself.</p>
+		</div>
+		{can.create ? <a href="/dashboard/appointments/new" data-new-record class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature">
+			<DashboardIcon name="plus" class="size-4" />
+			New appointment
+		</a> : null}
+	</header>
+	<Panel>
+		<AppointmentList client:only="svelte" backendUrl={browserBackendUrl()} can={can} />
+	</Panel>
+</DashboardLayout>

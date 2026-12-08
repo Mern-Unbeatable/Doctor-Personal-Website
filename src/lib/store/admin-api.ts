@@ -9,7 +9,10 @@ import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../fin
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import { readCompounders } from '../staff/server-store';
 import { getOnlineSchedule } from '../settings/backend';
-import { getServiceNames } from '../services-page/backend';
+import { fetchServiceItems, getServiceNames } from '../services-page/backend';
+import { backendEnabled, callBackend } from '../auth/backend-server';
+import { PATHS, withQuery } from '../api/paths';
+import { clockToApiTime } from '../appointments/convert';
 import type { Appointment, SocialLinks } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
 
@@ -45,6 +48,16 @@ const timesTaken = (items: readonly Appointment[], placeId: string, date: string
  */
 export async function slotAvailability(placeId: string, date: string): Promise<ApiResult> {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'Choose a valid date.');
+	if (backendEnabled() && placeId && placeId !== ONLINE_PLACE_ID) {
+		const answer = await callBackend(withQuery(PATHS.backend.appointmentSlots, { date, chamberId: placeId }));
+		if (answer.status === 200 && Array.isArray(answer.data.slots)) {
+			const slots = (answer.data.slots as { time?: unknown; available?: unknown }[]).filter((slot) => typeof slot.time === 'string');
+			const taken = slots.filter((slot) => slot.available === false).map((slot) => slot.time as string);
+			const open = answer.data.open !== false;
+			const full = !open || (slots.length > 0 && taken.length === slots.length);
+			return ok({ open, total: slots.length, taken, full });
+		}
+	}
 	const place = (await bookablePlaces()).find((item) => item.id === placeId);
 	if (!place) return fail(404, 'Unknown chamber.');
 	const items = await readFresh<Appointment[]>('appointments');
@@ -261,7 +274,6 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 	const time = typeof request.time === 'string' ? request.time : '';
 	// Honeypot: real visitors never see this field. Pretend success so bots learn nothing.
 	if (request.website && request.website.trim() !== '') return ok();
-	if (!editingEnabled()) return fail(503, 'The server cannot store requests; use email instead.');
 
 	const errors = validateAppointment({ ...request, phone: typeof request.phone === 'string' ? request.phone : '' });
 	const { services } = await contextFor();
@@ -273,6 +285,36 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 	if (time && !place) errors.chamber = 'Please choose a chamber.';
 	if (time && !request.date) errors.date = 'Please choose a date.';
 	if (Object.keys(errors).length > 0) return fail(422, 'Please check your details.', { errors });
+
+	if (backendEnabled() && time && chamberId && chamberId !== ONLINE_PLACE_ID) {
+		const service = (await fetchServiceItems()).find((item) => item.name.en === request.service || item.name.bn === request.service);
+		if (service) {
+			const answer = await callBackend(PATHS.backend.appointments, {
+				method: 'POST',
+				body: {
+					patientName: request.name.trim(),
+					phone: typeof request.phone === 'string' ? request.phone.trim() : '',
+					email: request.email.trim(),
+					serviceId: service.id,
+					chamberId,
+					appointmentDate: request.date,
+					appointmentTime: clockToApiTime(time),
+					notes: request.message.trim(),
+				},
+			});
+			if (answer.status === 200 || answer.status === 201) {
+				const serial = typeof answer.data.serial === 'number' ? answer.data.serial : 0;
+				const named = answer.data.chamberName as { en?: string } | undefined;
+				return ok({ id: String(answer.data.id ?? ''), ...(serial ? { serial, time, date: request.date, place: named?.en ?? place?.name ?? '' } : {}) }, 201);
+			}
+			if (answer.status === 400 || answer.status === 409 || answer.status === 422) {
+				const message = typeof answer.data.message === 'string' ? answer.data.message : 'That time is no longer free.';
+				return fail(answer.status === 422 ? 422 : 409, message, { code: 'taken', errors: { time: message } });
+			}
+		}
+	}
+
+	if (!editingEnabled()) return fail(503, 'The server cannot store requests; use email instead.');
 
 	return withCollection('appointments', async () => {
 		const items = await readFresh<Appointment[]>('appointments');

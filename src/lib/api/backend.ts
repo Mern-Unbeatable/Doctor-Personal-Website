@@ -409,6 +409,77 @@ export interface CaseStudyPictures {
 	treatmentImage?: File | null;
 }
 
+// ---- Appointments ------------------------------------------------------------------------------------------------------
+
+export interface AppointmentSlot {
+	time: string;
+	timeText: string;
+	serial: number;
+	available: boolean;
+}
+
+/** Free times for one chamber on one day. */
+export interface AppointmentSlots {
+	date: string;
+	dateText: string;
+	chamberId: string;
+	chamberName: Bilingual;
+	feeText: string;
+	open: boolean;
+	slots: AppointmentSlot[];
+}
+
+/** One appointment as the list and the single record return it. */
+export interface AppointmentRecord {
+	id: string;
+	doctorId: string;
+	patientId: string | null;
+	patientName: string;
+	phone: string;
+	email: string | null;
+	serviceId: string;
+	homeServiceId: string | null;
+	serviceLabel: string;
+	chamberId: string;
+	chamberName: Bilingual;
+	appointmentDate: string;
+	appointmentDateText: string;
+	appointmentTime: string;
+	appointmentTimeText: string;
+	serial: number;
+	feeText: string;
+	status: string;
+	source: string;
+	notes: string | null;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface AppointmentList {
+	items: AppointmentRecord[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+	counts: { all: number; pending: number; confirmed: number; completed: number; cancelled: number };
+}
+
+/** What is sent to book. `appointmentTime` is the clock the form already has, written as "4:00 PM". */
+export interface AppointmentBody {
+	patientName: string;
+	phone: string;
+	email?: string;
+	serviceId: string;
+	chamberId: string;
+	appointmentDate: string;
+	appointmentTime: string;
+	notes?: string;
+	status?: string;
+}
+
+export type AppointmentChanges = Partial<AppointmentBody>;
+
 // ---- About page (one record) ------------------------------------------------------------------------------------------
 
 export interface AboutCard {

@@ -56,6 +56,9 @@ export const PATHS = {
 		/** Case studies: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for pictures), DELETE. */
 		caseStudies: '/api/case-studies',
 		caseStudy: (id: string) => `/api/case-studies/${encodeURIComponent(id)}`,
+		appointments: '/api/appointments',
+		appointment: (id: string) => `/api/appointments/${encodeURIComponent(id)}`,
+		appointmentSlots: '/api/appointments/slots',
 	},
 } as const;
 
