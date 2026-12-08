@@ -1,8 +1,12 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import DocumentsPanel from '../portal/DocumentsPanel.svelte';
 	import PatientList from './PatientList.svelte';
+	import { listPatientDocuments, readPatientDocumentFile } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
 	import { documentsOf, type CarePatient } from '../../lib/dashboard/care';
+	import { toCareDocument } from '../../lib/patients/documents';
+	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadPortal, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 
@@ -16,9 +20,12 @@
 		patients: readonly CarePatient[];
 		/** The name of a patient opens the record. */
 		canOpen: boolean;
+		/** Set, the document list, view and download come from the documents API. */
+		backendUrl?: string;
 	}
 
-	let { patients, canOpen }: Props = $props();
+	let { patients, canOpen, backendUrl = '' }: Props = $props();
+	if (backendUrl) setBackendUrl(backendUrl);
 
 	const OPEN_DOCUMENT_PARAM = 'doc';
 
@@ -30,7 +37,54 @@
 	let documentsArea = $state<HTMLElement>();
 
 	const selected = $derived(patients.find((patient) => patient.id === selectedId));
-	const documents = $derived(selected ? documentsOf(data.documents, selected.phone) : data.documents);
+	let remote = $state<PatientDocument[]>([]);
+	let held: string[] = [];
+
+	$effect(() => {
+		if (!backendUrl) return;
+		const targets = selected ? [selected] : [...patients];
+		let cancelled = false;
+		const created: string[] = [];
+		void (async () => {
+			const groups = await Promise.all(
+				targets.map(async (patient) => {
+					try {
+						const items = await listPatientDocuments(patient.id);
+						return await Promise.all(
+							items.map(async (item) => {
+								const doc = toCareDocument(item, patient.name, patient.phone);
+								try {
+									const blob = await readPatientDocumentFile(item.id);
+									const url = URL.createObjectURL(blob);
+									created.push(url);
+									doc.dataUrl = url;
+								} catch {
+									/* The row still shows the name, kind, size and date. */
+								}
+								return doc;
+							}),
+						);
+					} catch {
+						return [] as PatientDocument[];
+					}
+				}),
+			);
+			if (cancelled) {
+				created.forEach((url) => URL.revokeObjectURL(url));
+				return;
+			}
+			held.forEach((url) => URL.revokeObjectURL(url));
+			held = created;
+			remote = groups.flat();
+		})();
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	onDestroy(() => held.forEach((url) => URL.revokeObjectURL(url)));
+
+	const documents = $derived(backendUrl ? remote : selected ? documentsOf(data.documents, selected.phone) : data.documents);
 	const text = $derived(
 		selected
 			? { ...PORTAL_EN, 'doc.list.title': `${selected.name}'s documents`, 'doc.list.empty': `${selected.name} has no documents yet.` }
@@ -51,7 +105,7 @@
 	<PatientList {patients} openHref={canOpen ? (id) => `/dashboard/patients/${encodeURIComponent(id)}` : undefined} {selectedId} onSelect={select} />
 
 	<div bind:this={documentsArea} data-care-documents data-for={selectedId ?? 'everyone'} class="flex min-w-0 scroll-mt-6 flex-col gap-5">
-		<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>
+		{#if !backendUrl}<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>{/if}
 		<DocumentsPanel {text} {documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} onShowAll={selected ? () => select(null) : undefined} />
 	</div>
 </div>

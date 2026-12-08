@@ -525,6 +525,31 @@ export interface PatientBody {
 
 export type PatientChanges = Partial<PatientBody>;
 
+/** One document, as send and the single record return it. */
+export interface PatientDocumentRecord {
+	id: string;
+	name: string;
+	type: string;
+	typeText: string;
+	fileName: string;
+	mimeType: string;
+	sizeBytes: number;
+	sizeText: string;
+	patientId: string;
+	uploadedAt: string;
+	uploadedAtText: string;
+	uploadedByPhone: string;
+	viewUrl: string;
+	downloadUrl: string;
+}
+
+export interface PatientDocumentList {
+	items: PatientDocumentRecord[];
+	page: number;
+	limit: number;
+	total: number;
+}
+
 // ---- About page (one record) ------------------------------------------------------------------------------------------
 
 export interface AboutCard {

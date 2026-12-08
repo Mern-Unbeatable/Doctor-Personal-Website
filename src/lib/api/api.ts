@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -39,6 +39,7 @@ export const queryKeys = {
 	appointment: (id: string) => ['backend', 'appointments', 'one', id] as const,
 	patients: () => ['backend', 'patients', 'list'] as const,
 	patient: (id: string) => ['backend', 'patients', 'one', id] as const,
+	patientDocuments: (id: string) => ['backend', 'documents', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
@@ -497,6 +498,25 @@ export async function sendPatientDocument(patientId: string, file: File, name: s
 	form.append('type', kind);
 	form.append('patientId', patientId);
 	await backend.post(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS });
+}
+
+/** The documents of one patient. */
+export async function listPatientDocuments(patientId: string): Promise<PatientDocumentRecord[]> {
+	const first = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { patientId, page: 1, limit: FAQ_PAGE_SIZE } })).data;
+	const items = [...(first.items ?? [])];
+	const total = typeof first.total === 'number' ? first.total : items.length;
+	const limit = first.limit || FAQ_PAGE_SIZE;
+	for (let page = 2; page <= 10 && items.length < total; page += 1) {
+		const next = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { patientId, page, limit } })).data;
+		items.push(...(next.items ?? []));
+		if (!next.items?.length) break;
+	}
+	return items;
+}
+
+/** The file itself, for the existing View and Download buttons. */
+export async function readPatientDocumentFile(id: string): Promise<Blob> {
+	return (await backend.get<Blob>(PATHS.backend.documentFile(id), { responseType: 'blob', timeout: UPLOAD_TIMEOUT_MS })).data;
 }
 
 /** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */
