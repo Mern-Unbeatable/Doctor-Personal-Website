@@ -809,3 +809,20 @@ export interface ExpertisePictures {
 	image?: File | null;
 	sectionImages?: Blob[];
 }
+
+/** What POST /api/messages/call returns: a LiveKit room for the existing call screen. */
+export interface CallTicket {
+	conversationId: string;
+	room: string;
+	kind: 'audio' | 'video';
+	url: string;
+	token: string;
+}
+
+/** What GET /api/messages/incoming-call puts in `incoming` when a call is waiting. */
+export interface IncomingCall {
+	conversationId: string;
+	room: string;
+	kind: 'audio' | 'video';
+	callerName: string;
+}

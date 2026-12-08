@@ -1,6 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
+	import { findConversation, incomingMessageCall, startMessageCall } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import type { CallMode } from '../../lib/portal/call';
@@ -18,9 +20,13 @@
 	interface Props {
 		/** The patients the clinic knows, to show a name instead of a number. */
 		patients: readonly { name: string; phone: string }[];
+		/** The separate backend. Empty: the call buttons only show the demonstration screen. */
+		backendUrl?: string;
 	}
 
-	let { patients }: Props = $props();
+	let { patients, backendUrl = '' }: Props = $props();
+	const apiUrl = untrack(() => backendUrl);
+	if (apiUrl) setBackendUrl(apiUrl);
 
 	const text = PORTAL_EN;
 	const PHONE_WIDTH = '(min-width: 80rem)';
@@ -30,6 +36,11 @@
 	let data = $state<PortalData>(loadPortal(localStorage));
 	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
 	let callMode = $state<CallMode | null>(null);
+	/** Set when a call is ringing this doctor, so the answer joins that conversation. */
+	let answeredId = $state<string | null>(null);
+	let answeredName = $state('');
+	/** After this person hangs up, the same ringing call must not open the screen again. */
+	let skipIncoming = false;
 	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
 
 	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
@@ -112,6 +123,41 @@
 		return () => (document.documentElement.style.overflow = '');
 	});
 
+	async function prepareCall(mode: CallMode) {
+		const found = answeredId ? { conversationId: answeredId } : selected ? await findConversation(selected) : null;
+		if (!found) throw new Error(text['call.failed']);
+		const ticket = await startMessageCall(found.conversationId, mode);
+		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
+	}
+
+	// While this page is open, a patient's call opens the same call screen.
+	$effect(() => {
+		if (!backendUrl) return;
+		let stop = false;
+		const look = async () => {
+			if (stop || callMode) return;
+			try {
+				const incoming = await incomingMessageCall();
+				if (!incoming) {
+					skipIncoming = false;
+					return;
+				}
+				if (stop || callMode || skipIncoming) return;
+				answeredId = incoming.conversationId;
+				answeredName = incoming.callerName;
+				callMode = incoming.kind === 'video' ? 'video' : 'audio';
+			} catch {
+				// The next look tries again.
+			}
+		};
+		void look();
+		const timer = setInterval(() => void look(), 4000);
+		return () => {
+			stop = true;
+			clearInterval(timer);
+		};
+	});
+
 	const write = (next: readonly import('../../lib/portal/call').ChatMessage[]) => {
 		if (selected === null) return;
 		update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));
@@ -190,7 +236,7 @@
 	>
 		{#if current}
 			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => (callMode = mode)} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
@@ -209,4 +255,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} name={current?.name ?? ''} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => (callMode = null)} />
+<CallOverlay {text} mode={callMode} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (callMode = null))} />

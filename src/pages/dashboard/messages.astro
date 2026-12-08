@@ -3,6 +3,7 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import DoctorMessages from '../../components/dashboard/DoctorMessages.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
 import SendDocument from '../../components/dashboard/SendDocument.svelte';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
 import { listRecords } from '../../lib/store/admin-api';
 import { loadPatients } from '../../lib/patients/server';
 import type { Patient } from '../../lib/store/collections';
@@ -16,6 +17,6 @@ const patients = ((await loadPatients(Astro.request.headers.get('cookie'))) ?? (
 
 <DashboardLayout title={`Messages | ${SITE_BRAND}`} lock>
 	<PageHeader title="Messages" description="Chat with your patients. A patient shows up here when they write to you, and stays in the list." />
-	<DoctorMessages client:only="svelte" {patients} />
+	<DoctorMessages client:only="svelte" {patients} backendUrl={browserBackendUrl()} />
 	<SendDocument client:only="svelte" />
 </DashboardLayout>
