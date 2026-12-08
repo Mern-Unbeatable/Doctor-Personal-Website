@@ -15,6 +15,15 @@ export interface CarePatient {
 
 export type CareFilter = 'all' | VisitType;
 
+/** The All / Offline / Online cards and the search box, as the patient list query. */
+export function careListQuery(filter: CareFilter, search: string): { consultationType?: 'OFFLINE' | 'ONLINE'; search?: string } {
+	const text = search.trim();
+	return {
+		...(filter === 'online' ? { consultationType: 'ONLINE' as const } : filter === 'offline' ? { consultationType: 'OFFLINE' as const } : {}),
+		...(text ? { search: text } : {}),
+	};
+}
+
 /** The patients of one group, and of all when the group is "all". */
 export const inGroup = (patients: readonly CarePatient[], filter: CareFilter): CarePatient[] => (filter === 'all' ? [...patients] : patients.filter((patient) => patient.visitType === filter));
 

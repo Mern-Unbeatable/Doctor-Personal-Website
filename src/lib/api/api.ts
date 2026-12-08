@@ -466,14 +466,21 @@ export const deleteAppointment = async (id: string): Promise<void> => {
 
 // ---- Patients (the separate backend) ---------------------------------------------------------------------------------
 
-/** Every patient. The list is searched here, so no search text is sent. */
-export async function listPatients(): Promise<PatientList> {
-	const first = (await backend.get<PatientList>(PATHS.backend.patients, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+/** The patient list. Patient Care sends the Offline/Online card and the search box; other lists ask for every page. */
+export async function listPatients(query: { consultationType?: 'OFFLINE' | 'ONLINE'; search?: string; limit?: number } = {}): Promise<PatientList> {
+	const params = (page: number, limit: number) => ({
+		page,
+		limit,
+		...(query.consultationType ? { consultationType: query.consultationType } : {}),
+		...(query.search ? { search: query.search } : {}),
+	});
+	const first = (await backend.get<PatientList>(PATHS.backend.patients, { params: params(1, query.limit ?? FAQ_PAGE_SIZE) })).data;
+	if (query.limit) return first;
 	const items = [...(first.items ?? [])];
 	const total = typeof first.total === 'number' ? first.total : items.length;
 	const limit = first.limit || FAQ_PAGE_SIZE;
 	for (let page = 2; page <= 10 && items.length < total; page += 1) {
-		const next = (await backend.get<PatientList>(PATHS.backend.patients, { params: { page, limit } })).data;
+		const next = (await backend.get<PatientList>(PATHS.backend.patients, { params: params(page, limit) })).data;
 		items.push(...(next.items ?? []));
 		if (!next.items?.length) break;
 	}
@@ -488,6 +495,11 @@ export const updatePatient = async (id: string, changes: PatientChanges): Promis
 
 export const deletePatient = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.patient(id));
+};
+
+/** Removes one document. Same shape as the other deletes: DELETE /api/documents/{id}. */
+export const deletePatientDocument = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.document(id));
 };
 
 /** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
@@ -514,9 +526,14 @@ export async function listPatientDocuments(patientId: string): Promise<PatientDo
 	return items;
 }
 
-/** The file itself, for the existing View and Download buttons. */
+/** The file itself, for the existing View button. */
 export async function readPatientDocumentFile(id: string): Promise<Blob> {
 	return (await backend.get<Blob>(PATHS.backend.documentFile(id), { responseType: 'blob', timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/** The file for the existing Download button. */
+export async function readPatientDocumentDownload(id: string): Promise<Blob> {
+	return (await backend.get<Blob>(PATHS.backend.documentDownload(id), { responseType: 'blob', timeout: UPLOAD_TIMEOUT_MS })).data;
 }
 
 /** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */

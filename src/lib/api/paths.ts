@@ -63,7 +63,7 @@ export const PATHS = {
 		patients: '/api/patients',
 		patient: (id: string) => `/api/patients/${encodeURIComponent(id)}`,
 		patientExport: '/api/patients/export',
-		/** Documents for one patient: POST multipart (file, name, type, patientId), GET ?patientId=, GET one, GET file, GET download. */
+		/** Documents for one patient: POST multipart (file, name, type, patientId), GET ?patientId=, GET one, GET file, GET download, DELETE one. */
 		documents: '/api/documents',
 		document: (id: string) => `/api/documents/${encodeURIComponent(id)}`,
 		documentFile: (id: string) => `/api/documents/${encodeURIComponent(id)}/file`,

@@ -1,3 +1,5 @@
+import type { CarePatient } from '../dashboard/care';
+
 export type PatientGender = 'Female' | 'Male' | 'Other';
 export type PatientVisit = 'offline' | 'online';
 
@@ -47,4 +49,27 @@ export function visitDay(iso: string | null): string {
 	return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
 		new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))),
 	);
+}
+
+/** One patient from the care list, using only the fields the cards already show. */
+export function toCarePatient(record: {
+	id: string;
+	fullName: string;
+	age: number | null;
+	gender: string;
+	phone?: string | null;
+	mainCondition?: string | null;
+	lastVisit?: string | null;
+	consultationType?: string | null;
+}): CarePatient {
+	return {
+		id: record.id,
+		name: record.fullName,
+		age: typeof record.age === 'number' ? record.age : null,
+		gender: formGender(record.gender ?? ''),
+		phone: record.phone ?? '',
+		condition: record.mainCondition ?? '',
+		lastVisit: record.lastVisit ?? '',
+		visitType: formVisit(record.consultationType ?? ''),
+	};
 }

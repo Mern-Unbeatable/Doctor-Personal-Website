@@ -2,9 +2,11 @@
 	import { onDestroy, tick } from 'svelte';
 	import DocumentsPanel from '../portal/DocumentsPanel.svelte';
 	import PatientList from './PatientList.svelte';
-	import { listPatientDocuments, readPatientDocumentFile } from '../../lib/api/api';
+	import { deletePatientDocument, listPatientDocuments, listPatients, readPatientDocumentDownload, readPatientDocumentFile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
-	import { documentsOf, type CarePatient } from '../../lib/dashboard/care';
+	import { isApiError } from '../../lib/api/client';
+	import { careListQuery, documentsOf, type CareFilter, type CarePatient } from '../../lib/dashboard/care';
+	import { toCarePatient } from '../../lib/patients/convert';
 	import { toCareDocument } from '../../lib/patients/documents';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadPortal, type PortalData } from '../../lib/portal/store';
@@ -27,6 +29,15 @@
 	let { patients, canOpen, backendUrl = '' }: Props = $props();
 	if (backendUrl) setBackendUrl(backendUrl);
 
+	let filter = $state<CareFilter>('all');
+	let query = $state('');
+	let listed = $state<CarePatient[]>([...patients]);
+	let counts = $state({
+		all: patients.length,
+		offline: patients.filter((patient) => patient.visitType === 'offline').length,
+		online: patients.filter((patient) => patient.visitType === 'online').length,
+	});
+
 	const OPEN_DOCUMENT_PARAM = 'doc';
 
 	let data = $state<PortalData>(loadPortal(localStorage));
@@ -36,13 +47,50 @@
 	let selectedId = $state<string | null>(null);
 	let documentsArea = $state<HTMLElement>();
 
-	const selected = $derived(patients.find((patient) => patient.id === selectedId));
+	$effect(() => {
+		if (backendUrl) return;
+		listed = [...patients];
+	});
+
+	$effect(() => {
+		if (!backendUrl) return;
+		const asked = careListQuery(filter, query);
+		let cancelled = false;
+		const timer = window.setTimeout(() => {
+			void listPatients(asked)
+				.then((list) => {
+					if (cancelled) return;
+					listed = (list.items ?? []).map(toCarePatient);
+					if (selectedId && !listed.some((patient) => patient.id === selectedId)) selectedId = null;
+				})
+				.catch(() => undefined);
+		}, query.trim() ? 300 : 0);
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timer);
+		};
+	});
+
+	$effect(() => {
+		if (!backendUrl) return;
+		let cancelled = false;
+		void Promise.all([listPatients({ limit: 1 }), listPatients({ consultationType: 'OFFLINE', limit: 1 }), listPatients({ consultationType: 'ONLINE', limit: 1 })])
+			.then(([all, offline, online]) => {
+				if (!cancelled) counts = { all: all.total ?? 0, offline: offline.total ?? 0, online: online.total ?? 0 };
+			})
+			.catch(() => undefined);
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	const selected = $derived(listed.find((patient) => patient.id === selectedId));
 	let remote = $state<PatientDocument[]>([]);
 	let held: string[] = [];
 
 	$effect(() => {
 		if (!backendUrl) return;
-		const targets = selected ? [selected] : [...patients];
+		const targets = selected ? [selected] : [...listed];
 		let cancelled = false;
 		const created: string[] = [];
 		void (async () => {
@@ -53,13 +101,20 @@
 						return await Promise.all(
 							items.map(async (item) => {
 								const doc = toCareDocument(item, patient.name, patient.phone);
+								let blob: Blob | null = null;
 								try {
-									const blob = await readPatientDocumentFile(item.id);
+									blob = await readPatientDocumentFile(item.id);
+								} catch {
+									try {
+										blob = await readPatientDocumentDownload(item.id);
+									} catch {
+										blob = null;
+									}
+								}
+								if (blob) {
 									const url = URL.createObjectURL(blob);
 									created.push(url);
 									doc.dataUrl = url;
-								} catch {
-									/* The row still shows the name, kind, size and date. */
 								}
 								return doc;
 							}),
@@ -91,6 +146,28 @@
 			: PORTAL_EN,
 	);
 
+	async function downloadDocument(doc: PatientDocument) {
+		try {
+			const blob = await readPatientDocumentDownload(doc.id);
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = doc.fileName || doc.name;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			URL.revokeObjectURL(url);
+		} catch (caught) {
+			const detail = isApiError(caught) && caught.message ? caught.message : 'The document was not downloaded.';
+			window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: 'Download failed', kind: 'error', detail } }));
+		}
+	}
+
+	async function removeDocument(id: string) {
+		await deletePatientDocument(id);
+		remote = remote.filter((doc) => doc.id !== id);
+	}
+
 	async function select(id: string | null) {
 		selectedId = id;
 		previewId = null;
@@ -102,10 +179,19 @@
 </script>
 
 <div data-patient-care class="flex min-w-0 flex-col gap-6">
-	<PatientList {patients} openHref={canOpen ? (id) => `/dashboard/patients/${encodeURIComponent(id)}` : undefined} {selectedId} onSelect={select} />
+	<PatientList
+		patients={backendUrl ? listed : patients}
+		openHref={canOpen ? (id) => `/dashboard/patients/${encodeURIComponent(id)}` : undefined}
+		{selectedId}
+		onSelect={select}
+		filtered={Boolean(backendUrl)}
+		counts={backendUrl ? counts : undefined}
+		onFilter={backendUrl ? (next) => (filter = next) : undefined}
+		onSearch={backendUrl ? (text) => (query = text) : undefined}
+	/>
 
 	<div bind:this={documentsArea} data-care-documents data-for={selectedId ?? 'everyone'} class="flex min-w-0 scroll-mt-6 flex-col gap-5">
 		{#if !backendUrl}<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>{/if}
-		<DocumentsPanel {text} {documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} onShowAll={selected ? () => select(null) : undefined} />
+		<DocumentsPanel {text} {documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} onDownload={backendUrl ? downloadDocument : undefined} onDelete={backendUrl ? removeDocument : undefined} onShowAll={selected ? () => select(null) : undefined} />
 	</div>
 </div>

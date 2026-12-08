@@ -13,9 +13,15 @@
 		selectedId?: string | null;
 		/** A click on a card chooses that patient; a click on the chosen one shows everyone again. */
 		onSelect?: (id: string | null) => void;
+		/** Set when the list was already limited by the API, so it is not filtered again. */
+		filtered?: boolean;
+		/** The three cards' numbers. All, Offline and Online, from the API totals. */
+		counts?: { all: number; offline: number; online: number };
+		onFilter?: (filter: CareFilter) => void;
+		onSearch?: (query: string) => void;
 	}
 
-	let { patients, openHref, selectedId = null, onSelect }: Props = $props();
+	let { patients, openHref, selectedId = null, onSelect, filtered = false, counts, onFilter, onSearch }: Props = $props();
 
 	const toggle = (id: string) => onSelect?.(selectedId === id ? null : id);
 	function onCardKey(event: KeyboardEvent, id: string) {
@@ -35,8 +41,8 @@
 	let query = $state('');
 	let shown = $state(PAGE_SIZE);
 
-	const count = (id: CareFilter) => inGroup(patients, id).length;
-	const matches = $derived(searchPatients(inGroup(patients, filter), query));
+	const count = (id: CareFilter) => (counts ? counts[id] : inGroup(patients, id).length);
+	const matches = $derived(filtered ? [...patients] : searchPatients(inGroup(patients, filter), query));
 	const visible = $derived(matches.slice(0, shown));
 
 	const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -44,6 +50,7 @@
 	function choose(next: CareFilter) {
 		filter = next;
 		shown = PAGE_SIZE;
+		onFilter?.(next);
 	}
 </script>
 
@@ -54,7 +61,10 @@
 			type="search"
 			data-care-search
 			bind:value={query}
-			oninput={() => (shown = PAGE_SIZE)}
+			oninput={(event) => {
+				shown = PAGE_SIZE;
+				onSearch?.(event.currentTarget.value);
+			}}
 			placeholder="Search by name, phone or condition"
 			aria-label="Search patients"
 			class="w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 sm:w-72"
@@ -126,7 +136,7 @@
 			</li>
 		{:else}
 			<li data-care-empty class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted md:col-span-2">
-				{patients.length === 0 ? 'No patients yet. Add one on the Patients page.' : 'No patient matches. Try another word or another group.'}
+				{(counts ? counts.all === 0 : patients.length === 0) ? 'No patients yet. Add one on the Patients page.' : 'No patient matches. Try another word or another group.'}
 			</li>
 		{/each}
 	</ul>

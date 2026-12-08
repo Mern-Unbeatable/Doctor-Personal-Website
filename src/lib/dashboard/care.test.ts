@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { visitTypeOf } from '../store/collections';
 import { isSampleDocument, sampleFileUrl } from '../portal/sample-file';
-import { documentsOf, inGroup, initialsOf, samePhone, searchPatients, type CarePatient } from './care';
+import { careListQuery, documentsOf, inGroup, initialsOf, samePhone, searchPatients, type CarePatient } from './care';
 
 const patient = (id: string, name: string, visitType: 'offline' | 'online', extra: Partial<CarePatient> = {}): CarePatient => ({
 	id,
@@ -29,6 +29,12 @@ describe('patient groups', () => {
 		expect(visitTypeOf({})).toBe('offline');
 		expect(visitTypeOf({ visitType: 'online' })).toBe('online');
 		expect(visitTypeOf({ visitType: 'something else' })).toBe('offline');
+	});
+
+	test('the All, Offline and Online cards and the search box are the list query', () => {
+		expect(careListQuery('all', '')).toEqual({});
+		expect(careListQuery('offline', '  ')).toEqual({ consultationType: 'OFFLINE' });
+		expect(careListQuery('online', 'talhaaa')).toEqual({ consultationType: 'ONLINE', search: 'talhaaa' });
 	});
 
 	test('search looks in the name, the phone and the condition, whatever the case, and every word must match', () => {

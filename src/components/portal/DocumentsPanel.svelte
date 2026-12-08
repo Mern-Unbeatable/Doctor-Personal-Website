@@ -25,11 +25,13 @@
 		/** Only the patient can change a document: its name, its kind, or the file itself. */
 		onUpdate?: (id: string, changes: DocumentChanges) => void;
 		onPreview?: (id: string | null) => void;
+		/** Given, Download is shown even before the file is in the browser, and this fetches it. */
+		onDownload?: (doc: PatientDocument) => void;
 		/** Given, a "Show all documents" button sits at the right of the list heading (the doctor looking at one patient). */
 		onShowAll?: () => void;
 	}
 
-	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview, onShowAll }: Props = $props();
+	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview, onDownload, onShowAll }: Props = $props();
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
@@ -49,9 +51,15 @@
 	let askOpen = $state(false);
 	let deleted = $state(false);
 
-	function confirmDelete(id: string) {
+	async function confirmDelete(id: string) {
+		try {
+			await onDelete?.(id);
+		} catch {
+			deletingId = null;
+			showToast('The document was not deleted.');
+			return;
+		}
 		if (previewId === id) onPreview?.(null);
-		onDelete?.(id);
 		void deleteFile(id);
 		forget(id);
 		deletingId = null;
@@ -341,8 +349,10 @@
 						<button type="button" data-doc-view onclick={() => onPreview?.(previewId === doc.id ? null : doc.id)} aria-expanded={previewId === doc.id} class={BUTTON}>{text['doc.view']}</button>
 						{#if doc.dataUrl}
 							<a data-doc-download href={doc.dataUrl} download={doc.fileName} class={BUTTON}>{text['doc.download']}</a>
+						{:else if onDownload}
+							<button type="button" data-doc-download onclick={() => onDownload(doc)} class={BUTTON}>{text['doc.download']}</button>
 						{/if}
-						{#if mode === 'patient' && onDelete && doc.from !== 'doctor'}
+						{#if onDelete && (mode === 'doctor' || doc.from !== 'doctor')}
 							<button type="button" data-doc-delete onclick={() => ((deletingId = doc.id), (deleted = false), (askOpen = true))} class={DANGER}>{text['doc.delete']}</button>
 						{/if}
 					</div>
@@ -411,7 +421,7 @@
 							<button type="button" data-doc-zoom-in aria-label={text['doc.zoomIn']} disabled={zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]} onclick={() => stepZoom(1)} class={BUTTON}>+</button>
 						</div>
 					{/if}
-					{#if previewed.dataUrl}<a data-doc-preview-download href={previewed.dataUrl} download={previewed.fileName} class={PRIMARY_SMALL}>{text['doc.download']}</a>{/if}
+					{#if previewed.dataUrl}<a data-doc-preview-download href={previewed.dataUrl} download={previewed.fileName} class={PRIMARY_SMALL}>{text['doc.download']}</a>{:else if onDownload}<button type="button" data-doc-preview-download onclick={() => onDownload(previewed)} class={PRIMARY_SMALL}>{text['doc.download']}</button>{/if}
 					<button type="button" data-doc-preview-close onclick={closeView} class={BUTTON}>{text['doc.close']}</button>
 				</div>
 			</div>
