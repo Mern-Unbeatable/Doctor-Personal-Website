@@ -4,14 +4,16 @@ import type { ChamberRecord } from '../api/backend';
 import { toChamber } from './convert';
 import type { Locale } from '../i18n/locale';
 import { readCharges } from './charges';
+import { chargeFromApi } from './form';
 import type { Chamber } from './content';
 
 export { toChamber };
 
 /**
  * Server-only. The chambers come from the separate backend (GET /api/chambers, open to everyone), read on the server so a page
- * arrives with them in it. The hospital charge is private and the backend has no place for it: it is kept on this website,
- * next to the chamber's id (see ./charges.ts), and is only put back on for the dashboard, the finance pages and the payments.
+ * arrives with them in it. A fixed hospital charge comes back on the chamber (`hospitalCharge`, `hospitalChargeAmount`).
+ * A percentage has no API value, so that rule stays on this website (see ./charges.ts). Either way it is only put back on
+ * for the dashboard, the finance pages and the payments. The public pages never receive it.
  */
 
 const PAGE_SIZE = 50;
@@ -56,5 +58,5 @@ export async function getChambers(locale: Locale = 'en'): Promise<readonly Chamb
 /** The chambers with the hospital charge: only for the dashboard, the finance pages and the payments. */
 export async function readChambers(locale: Locale = 'en'): Promise<Chamber[]> {
 	const [records, charges] = await Promise.all([fetchChamberRecords(), readCharges()]);
-	return records.map((record) => ({ ...toChamber(record, locale), ...(charges[record.id] ?? {}) }));
+	return records.map((record) => ({ ...toChamber(record, locale), ...(chargeFromApi(record) ?? charges[record.id] ?? {}) }));
 }

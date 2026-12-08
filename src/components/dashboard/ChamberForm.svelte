@@ -11,8 +11,8 @@
 	import { pictureProblem, resizePicture } from '../../lib/images/resize';
 
 	/**
-	 * Add or change a chamber. The chamber (names and addresses in both languages, the fee, the days and hours, the picture) is kept
-	 * by the backend; the hospital charge is private and is kept on this website.
+	 * Add or change a chamber. The names, address, fee, days, hours, picture and fixed hospital charge are kept by the backend.
+	 * A percentage has no API value, so that one rule stays on this website.
 	 */
 	interface Props {
 		backendUrl: string;
@@ -86,12 +86,16 @@
 			mutationFn: async () => {
 				let chamber: ChamberRecord;
 				if (id && loaded) chamber = await updateChamber(id, changesFromForm(loaded, form), picture);
-				else chamber = await createChamber(bodyFromForm(form), picture);
-				// The private charge goes to this website; a failure there is reported but the chamber is already saved.
-				if (form.chargeType === 'none') {
-					if (charge || id === null) await removeChamberCharge(chamber.id).catch(() => undefined);
-				} else if (chargeChanged(form, charge) || id === null) {
+				else {
+					chamber = await createChamber(bodyFromForm(form), picture);
+					const extra = changesFromForm(chamber, form);
+					if (Object.keys(extra).length > 0) chamber = await updateChamber(chamber.id, extra);
+				}
+				// A percentage is not in the API. A fixed amount and "no charge" are, so the copy on this website is cleared.
+				if (form.chargeType === 'percent' && (chargeChanged(form, charge) || id === null)) {
 					await saveChamberCharge(chamber.id, { chargeType: form.chargeType, hospitalCharge: form.hospitalCharge });
+				} else if (form.chargeType !== 'percent') {
+					await removeChamberCharge(chamber.id).catch(() => undefined);
 				}
 				return chamber;
 			},

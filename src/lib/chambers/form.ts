@@ -1,5 +1,5 @@
 import type { ChamberBody, ChamberChanges, ChamberRecord } from '../api/backend';
-import { chargeProblems, isChargeType, type ChargeType } from '../finance/charge';
+import { chargeNumber, chargeProblems, isChargeType, type ChargeType } from '../finance/charge';
 import { dayNames, dayNumbers, feeNumber, feeText } from './convert';
 import { SLOT_MINUTES } from './content';
 import { validateSchedule } from './schedule';
@@ -25,16 +25,30 @@ const WEEKDAYS = [false, true, true, true, true, true, false];
 
 export const emptyChamberForm = (): ChamberForm => ({ nameEn: '', nameBn: '', addressEn: '', addressBn: '', fee: '', chargeType: 'none', hospitalCharge: '', days: [...WEEKDAYS], opensAt: '10:00', closesAt: '17:00' });
 
+const amountText = (amount: number): string => (Number.isInteger(amount) ? String(amount) : String(amount));
+
+/**
+ * The hospital charge the chamber record already holds. "FIXED" is the fixed amount on the form.
+ * Nothing here means the record does not say, so a charge kept beside it can still be used.
+ */
+export function chargeFromApi(record: { hospitalCharge?: string | null; hospitalChargeAmount?: number | null }): { chargeType: ChargeType; hospitalCharge: string } | null {
+	const kind = (record.hospitalCharge ?? '').trim().toUpperCase();
+	if (kind !== 'FIXED' && kind !== 'PERCENT' && kind !== 'PERCENTAGE') return null;
+	const amount = record.hospitalChargeAmount;
+	return { chargeType: kind === 'FIXED' ? 'fixed' : 'percent', hospitalCharge: typeof amount === 'number' && Number.isFinite(amount) ? amountText(amount) : '' };
+}
+
 export function formFromChamber(record: ChamberRecord, charge?: { chargeType?: string; hospitalCharge?: string }): ChamberForm {
 	const open = new Set(dayNumbers(record.openDays));
+	const fromApi = chargeFromApi(record);
 	return {
 		nameEn: record.name.en ?? '',
 		nameBn: record.name.bn ?? '',
 		addressEn: record.address.en ?? '',
 		addressBn: record.address.bn ?? '',
 		fee: feeText(record.offlineFeeText),
-		chargeType: isChargeType(charge?.chargeType) ? charge.chargeType : 'none',
-		hospitalCharge: charge?.hospitalCharge ?? '',
+		chargeType: fromApi?.chargeType ?? (isChargeType(charge?.chargeType) ? charge.chargeType : 'none'),
+		hospitalCharge: fromApi?.hospitalCharge ?? charge?.hospitalCharge ?? '',
 		days: Array.from({ length: 7 }, (_, index) => open.has(index)),
 		opensAt: record.opensAt,
 		closesAt: record.closesAt,
@@ -79,6 +93,18 @@ export function changesFromForm(record: ChamberRecord, form: ChamberForm): Chamb
 	if (next.openDays.join() !== [...record.openDays].sort((a, b) => dayNumbers([a])[0]! - dayNumbers([b])[0]!).join()) changes.openDays = next.openDays;
 	if (next.opensAt !== record.opensAt) changes.opensAt = next.opensAt;
 	if (next.closesAt !== record.closesAt) changes.closesAt = next.closesAt;
+	const saved = chargeFromApi(record);
+	if (form.chargeType === 'fixed') {
+		const amount = chargeNumber(form.hospitalCharge);
+		if (saved?.chargeType !== 'fixed' || chargeNumber(saved.hospitalCharge) !== amount) {
+			changes.hospitalCharge = 'FIXED';
+			changes.hospitalChargeAmount = amount;
+		}
+	} else if (saved) {
+		// No charge clears it. A percentage is not a value this API accepts, so a saved fixed amount is cleared too.
+		changes.hospitalCharge = null;
+		changes.hospitalChargeAmount = null;
+	}
 	return changes;
 }
 

@@ -135,6 +135,10 @@ export interface ChamberRecord {
 	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;
+	/** "FIXED" when the hospital takes a set amount. Missing when it takes nothing. */
+	hospitalCharge?: string | null;
+	/** That amount, as a number. */
+	hospitalChargeAmount?: number | null;
 }
 
 export interface ChamberList {
@@ -156,7 +160,11 @@ export interface ChamberBody {
 	closesAt: string;
 }
 
-export type ChamberChanges = Partial<ChamberBody>;
+/** A change. The hospital charge is sent on its own keys; null clears it. */
+export type ChamberChanges = Partial<ChamberBody> & {
+	hospitalCharge?: string | null;
+	hospitalChargeAmount?: number | null;
+};
 
 // ---- Reviews -----------------------------------------------------------------------------------------------------
 

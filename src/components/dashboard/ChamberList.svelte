@@ -8,11 +8,12 @@
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { describeRule, CURRENCY_SIGN, ruleOf } from '../../lib/finance/charge';
 	import { feeText } from '../../lib/chambers/convert';
+	import { chargeFromApi } from '../../lib/chambers/form';
 	import { problemText } from '../../lib/chambers/problems';
 
 	/**
 	 * The doctor's chambers. They are kept by the backend: this list reads them there (axios + TanStack Query) and the arrows, the
-	 * pencil and the bin change them there. The hospital charge is private and is kept on this website (given by the server).
+	 * pencil and the bin change them there. A fixed hospital charge is on the chamber. A percentage stays on this website.
 	 */
 	interface Props {
 		backendUrl: string;
@@ -79,7 +80,7 @@
 		}
 	}
 
-	const chargeWords = (record: ChamberRecord) => describeRule(ruleOf(charges[record.id]), CURRENCY_SIGN);
+	const chargeWords = (record: ChamberRecord) => describeRule(ruleOf(chargeFromApi(record) ?? charges[record.id]), CURRENCY_SIGN);
 </script>
 
 <div class="flex flex-col gap-5" data-chamber-list>

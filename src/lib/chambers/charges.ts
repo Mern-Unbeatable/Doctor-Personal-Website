@@ -4,8 +4,8 @@ import { dataDir } from '../store/paths';
 import { chargeProblems, isChargeType, type ChargeType } from '../finance/charge';
 
 /**
- * The hospital charge of each chamber. It is private (never on a public page) and the backend's chambers have no place for it, so it
- * stays on this website: data/chamber-charges.json, one entry for each chamber's id.
+ * A percentage hospital charge. It is private (never on a public page) and the chambers API has no percentage, so it
+ * stays on this website: data/chamber-charges.json, one entry for each chamber's id. A fixed amount is kept by the API.
  */
 export interface ChamberCharge {
 	chargeType: ChargeType;

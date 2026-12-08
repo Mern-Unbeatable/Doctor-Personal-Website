@@ -60,6 +60,13 @@ describe('reading the chambers on the server', () => {
 		expect(publicOne).not.toHaveProperty('chargeType');
 		const privateOne = (await readChambers()).find((chamber) => chamber.id === 'popular-clinic')!;
 		expect(privateOne).toMatchObject({ chargeType: 'fixed', hospitalCharge: '200' });
+		const fromApi = (await readChambers()).find((chamber) => chamber.id === 'city-care');
+		expect(fromApi).not.toMatchObject({ chargeType: 'fixed' });
+		forgetChambers();
+		stubBackendChambers([{ ...SAMPLE_CHAMBERS[1]!, hospitalCharge: 'FIXED', hospitalChargeAmount: 150 }]);
+		const apiCharge = (await readChambers()).find((chamber) => chamber.id === 'city-care')!;
+		expect(apiCharge).toMatchObject({ chargeType: 'fixed', hospitalCharge: '150' });
+		expect(await getChambers()).toEqual(expect.not.arrayContaining([expect.objectContaining({ hospitalCharge: '150' })]));
 	});
 
 	test('in the doctor\'s order, and an empty list when the backend cannot be reached', async () => {
@@ -114,5 +121,13 @@ describe('the chamber form', () => {
 		expect(chargeChanged(form, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(false);
 		expect(chargeChanged({ ...form, hospitalCharge: '250' }, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(true);
 		expect(chargeChanged({ ...form, chargeType: 'none' }, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(true);
+	});
+
+	test('a fixed hospital charge is read from the chamber and sent as the API keys', () => {
+		const saved = { ...record, hospitalCharge: 'FIXED', hospitalChargeAmount: 200 };
+		expect(formFromChamber(saved)).toMatchObject({ chargeType: 'fixed', hospitalCharge: '200' });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), hospitalCharge: '250' })).toEqual({ hospitalCharge: 'FIXED', hospitalChargeAmount: 250 });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'none', hospitalCharge: '' })).toEqual({ hospitalCharge: null, hospitalChargeAmount: null });
+		expect(changesFromForm(record, formFromChamber(record))).toEqual({});
 	});
 });
