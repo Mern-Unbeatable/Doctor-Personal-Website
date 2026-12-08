@@ -4,15 +4,18 @@ import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import CaseStudyDetail from '../../components/sections/CaseStudyDetail.astro';
-import { getCaseStudies, hasBanglaBody } from '../../lib/store/collections';
+import { getCaseStudyBySlug, hasBanglaBody } from '../../lib/case-studies/backend';
+import { hasBanglaBody as savedBanglaBody } from '../../lib/store/collections';
 
 export const prerender = false;
 
 const ui = getUi(Astro);
 
 const locale = getLocale(Astro);
-const study = getCaseStudies(locale).find((entry) => entry.slug === Astro.params.slug);
-if (!study) return Astro.rewrite('/404');
+const found = await getCaseStudyBySlug(Astro.params.slug ?? '', locale);
+if (!found) return Astro.rewrite('/404');
+const study = found.study;
+const untranslated = locale === 'bn' && (found.record ? !hasBanglaBody(found.record) : !savedBanglaBody('case-studies', study.id));
 ---
 
 <Layout
@@ -20,5 +23,5 @@ if (!study) return Astro.rewrite('/404');
 	description={plainText(study.sections[0]?.body) || study.title}
 	navbarPlacement="overlay"
 >
-	<CaseStudyDetail study={study} untranslated={locale === 'bn' && !hasBanglaBody('case-studies', study.id)} />
+	<CaseStudyDetail study={study} untranslated={untranslated} />
 </Layout>

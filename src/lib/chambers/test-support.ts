@@ -65,6 +65,7 @@ export function stubBackendChambers(records: ChamberRecord[] = SAMPLE_CHAMBERS):
 			if (String(url).includes('/api/services')) return new Response(JSON.stringify({ items: SAMPLE_SERVICE_RECORDS, page: 1, limit: 50, total: SAMPLE_SERVICE_RECORDS.length, showingFrom: 1, showingTo: SAMPLE_SERVICE_RECORDS.length }), { status: 200 });
 			if (String(url).includes('/api/settings')) return new Response(JSON.stringify(WEBSITE_SETTINGS_RECORD), { status: 200 });
 			if (String(url).includes('/api/fees')) return new Response(JSON.stringify({ items: [ONLINE_FEE], page: 1, limit: 50, total: 1, showingFrom: 1, showingTo: 1 }), { status: 200 });
+			if (String(url).includes('/api/case-studies')) return new Response(JSON.stringify({ items: [{ id: 'diabetes-management', doctorId: 'doctor-1', slug: 'comprehensive-diabetes-management', title: { en: 'Comprehensive Diabetes Management', bn: '' }, imageUrl: '/assets/case-diabetes-management.webp', imageAlt: 'A clinic visit', hasBangla: false, sortOrder: 0, createdAt: '2026-12-07T00:00:00.000Z', updatedAt: '2026-12-07T00:00:00.000Z' }], page: 1, limit: 50, total: 1, showingFrom: 1, showingTo: 1 }), { status: 200 });
 			return new Response('{}', { status: 404 });
 		}),
 	);

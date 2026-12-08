@@ -7,10 +7,10 @@ import { content } from '../../lib/i18n/use';
 import * as casesBase from '../../lib/case-studies/content';
 import { casesBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-import { getCaseStudies } from '../../lib/store/collections';
+import { getCaseStudies } from '../../lib/case-studies/backend';
 const { CASE_STUDIES_CARD_CTA, CASE_STUDIES_INITIAL_COUNT, CASE_STUDIES_HEADING, CASE_STUDIES_LAYOUT, CASE_STUDIES_SHOW_MORE } = content(Astro, casesBase, casesBn);
 const locale = getLocale(Astro);
-const CASE_STUDIES_PAGE = getCaseStudies(locale);
+const CASE_STUDIES_PAGE = await getCaseStudies(locale);
 ---
 
 <section

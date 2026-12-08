@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
@@ -33,6 +33,8 @@ export const queryKeys = {
 	video: (id: string) => ['backend', 'videos', 'one', id] as const,
 	blog: () => ['backend', 'blog', 'list'] as const,
 	blogPost: (id: string) => ['backend', 'blog', 'one', id] as const,
+	caseStudies: () => ['backend', 'case-studies', 'list'] as const,
+	caseStudy: (id: string) => ['backend', 'case-studies', 'one', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
@@ -50,6 +52,7 @@ export const ABOUT_KEY = ['backend', 'about'] as const;
 export const EXPERTISE_KEY = ['backend', 'expertise'] as const;
 export const VIDEO_KEY = ['backend', 'videos'] as const;
 export const BLOG_KEY = ['backend', 'blog'] as const;
+export const CASE_STUDY_KEY = ['backend', 'case-studies'] as const;
 
 /** Everything read for the chamber screens: refreshed after a save. */
 export const CHAMBER_KEY = ['backend', 'chambers'] as const;
@@ -379,6 +382,49 @@ export async function updateBlogPost(id: string, changes: BlogChanges, pictures:
 
 export const deleteBlogPost = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.blogPost(id));
+};
+
+// ---- Case studies (the separate backend) -----------------------------------------------------------------------------
+
+export const listCaseStudies = async (): Promise<CaseStudyList> => (await backend.get<CaseStudyList>(PATHS.backend.caseStudies, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
+
+export const getCaseStudy = async (id: string): Promise<CaseStudyRecord> => (await backend.get<CaseStudyRecord>(PATHS.backend.caseStudy(id))).data;
+
+function appendCaseStudy(form: FormData, body: CaseStudyBody, pictures: CaseStudyPictures): void {
+	form.append('title', JSON.stringify(body.title));
+	if (body.imageAlt) form.append('imageAlt', body.imageAlt);
+	if (pictures.image) form.append('image', pictures.image);
+	form.append('sections', JSON.stringify(body.sections));
+	form.append('treatmentHeading', JSON.stringify(body.treatmentHeading));
+	form.append('treatmentLead', JSON.stringify(body.treatmentLead));
+	form.append('treatmentItems', JSON.stringify(body.treatmentItems));
+	if (pictures.treatmentImage) form.append('treatmentImage', pictures.treatmentImage);
+	if (body.treatmentImageAlt) form.append('treatmentImageAlt', body.treatmentImageAlt);
+	form.append('closingSections', JSON.stringify(body.closingSections));
+}
+
+/** A new study: the text (each part as JSON) and the two pictures go in one multipart request. */
+export async function createCaseStudy(body: CaseStudyBody, pictures: CaseStudyPictures): Promise<CaseStudyRecord> {
+	const form = new FormData();
+	appendCaseStudy(form, body, pictures);
+	return (await backend.post<CaseStudyRecord>(PATHS.backend.caseStudies, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+}
+
+/** A change: the text as JSON (only what changed); pictures in their own multipart request. */
+export async function updateCaseStudy(id: string, changes: CaseStudyChanges, pictures: CaseStudyPictures = {}): Promise<CaseStudyRecord> {
+	let saved: CaseStudyRecord | undefined;
+	if (Object.keys(changes).length > 0) saved = (await backend.patch<CaseStudyRecord>(PATHS.backend.caseStudy(id), changes)).data;
+	if (pictures.image || pictures.treatmentImage) {
+		const form = new FormData();
+		if (pictures.image) form.append('image', pictures.image);
+		if (pictures.treatmentImage) form.append('treatmentImage', pictures.treatmentImage);
+		saved = (await backend.patch<CaseStudyRecord>(PATHS.backend.caseStudy(id), form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	}
+	return saved ?? (await getCaseStudy(id));
+}
+
+export const deleteCaseStudy = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.caseStudy(id));
 };
 
 /** A picture that is already saved, read again (the backend needs every picture of the blog sections each time the sections are sent). No token goes along: the pictures are public, and a plain request needs no CORS preflight. */

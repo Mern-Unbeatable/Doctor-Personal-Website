@@ -342,6 +342,73 @@ export interface ServicePictures {
 	whyImage?: File | null;
 }
 
+// ---- Case studies ----------------------------------------------------------------------------------------------------
+
+export interface CaseStudySectionRecord {
+	id: string;
+	heading: Bilingual;
+	body: Bilingual;
+	sortOrder: number;
+}
+
+/** What the list gives for a case study. The sections come with the single study. */
+export interface CaseStudyListItem {
+	id: string;
+	doctorId: string;
+	slug: string;
+	title: Bilingual;
+	imageUrl: string | null;
+	imageAlt: string | null;
+	hasBangla: boolean;
+	sortOrder: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface CaseStudyRecord extends CaseStudyListItem {
+	sections: CaseStudySectionRecord[];
+	treatmentHeading: Bilingual;
+	treatmentLead: Bilingual;
+	treatmentItems: Bilingual[];
+	treatmentImageUrl: string | null;
+	treatmentImageAlt: string | null;
+	closingSections: CaseStudySectionRecord[];
+}
+
+export interface CaseStudyList {
+	items: CaseStudyListItem[];
+	page: number;
+	limit: number;
+	total: number;
+	showingFrom: number;
+	showingTo: number;
+}
+
+/** One section as it is sent. The page's first paragraph and the rest are one body, split by a blank line. */
+export interface CaseStudySectionBody {
+	heading: Bilingual;
+	body: Bilingual;
+}
+
+/** The text of a case study. Pictures go as files beside this. */
+export interface CaseStudyBody {
+	title: Bilingual;
+	imageAlt?: string | null;
+	sections: CaseStudySectionBody[];
+	treatmentHeading: Bilingual;
+	treatmentLead: Bilingual;
+	treatmentItems: Bilingual[];
+	treatmentImageAlt?: string | null;
+	closingSections: CaseStudySectionBody[];
+}
+
+export type CaseStudyChanges = Partial<CaseStudyBody>;
+
+export interface CaseStudyPictures {
+	image?: File | null;
+	treatmentImage?: File | null;
+}
+
 // ---- About page (one record) ------------------------------------------------------------------------------------------
 
 export interface AboutCard {
