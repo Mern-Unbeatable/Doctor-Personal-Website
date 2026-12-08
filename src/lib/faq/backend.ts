@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { Locale } from '../i18n/locale';
 import type { FaqRecord } from '../api/backend';
@@ -33,9 +34,7 @@ export async function getFaqItems(locale: Locale, options: { homeOnly?: boolean;
 	const records: FaqRecord[] = [];
 	const limit = Math.min(options.max ?? PAGE_SIZE, PAGE_SIZE);
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const query = new URLSearchParams({ page: String(page), limit: String(limit) });
-		if (options.homeOnly) query.set('onHomePage', 'true');
-		const answer = await callBackend(`/api/faq?${query.toString()}`);
+		const answer = await callBackend(withQuery(PATHS.backend.faq, { page, limit, ...(options.homeOnly ? { onHomePage: 'true' } : {}) }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		records.push(...answer.data.items.filter(isRecord));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;

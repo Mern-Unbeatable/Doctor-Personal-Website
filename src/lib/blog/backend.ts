@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { BlogListItem, BlogRecord } from '../api/backend';
 import type { Locale } from '../i18n/locale';
@@ -24,7 +25,7 @@ export async function fetchBlogItems(): Promise<BlogListItem[]> {
 	if (!backendEnabled()) return [];
 	const items: BlogListItem[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/blog?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.blog, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		items.push(...answer.data.items.filter(isItem));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;
@@ -36,7 +37,7 @@ export async function fetchBlogItems(): Promise<BlogListItem[]> {
 /** One post with its sections (by slug or id), or null when there is none. */
 export async function fetchBlogRecord(slug: string): Promise<BlogRecord | null> {
 	if (!backendEnabled() || !slug) return null;
-	const answer = await callBackend(`/api/blog/${encodeURIComponent(slug)}`);
+	const answer = await callBackend(PATHS.backend.blogPost(slug));
 	return answer.status === 200 && isItem(answer.data) && Array.isArray((answer.data as Partial<BlogRecord>).textSections) ? (answer.data as unknown as BlogRecord) : null;
 }
 

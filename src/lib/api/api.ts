@@ -4,67 +4,15 @@ import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type R
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
+import { PATHS } from './paths';
 
 /**
- * THE one place for the website's API. Every address is in PATHS, every call is a function here, and every call goes through
- * axios (./client.ts for this website's own server, ./backend.ts for the separate backend). A screen imports from this file
- * and never writes a URL or calls fetch itself. To change an address, change it here.
+ * Browser calls for the website's API. Addresses live in ./paths.ts (strings only, no axios and no token), so a public
+ * page on the server can use the same paths with fetch and never this file. A screen imports from here and never writes
+ * a URL. These functions send the bearer token; do not call them while rendering a public page.
  */
 
-// ---- Addresses ------------------------------------------------------------------------------------------------------
-
-export const PATHS = {
-	/** This website's own server (same address as the pages). */
-	site: {
-		slots: '/api/booking/slots',
-		appointments: '/api/appointments',
-		me: '/api/auth/me',
-		backendSession: '/api/auth/backend-session',
-		compounders: '/api/admin/compounders',
-		/** A chamber's hospital charge: private, so it is kept on this website (the backend has no place for it). */
-		chamberCharge: (id: string) => `/api/admin/chamber-charges/${encodeURIComponent(id)}`,
-		upload: '/api/admin/upload',
-		chat: '/api/admin/chat',
-		/** The dashboard's lists: /api/admin/appointments, /api/admin/appointments/<id>, and so on. */
-		collection: (name: string) => `/api/admin/${name}`,
-		item: (name: string, id: string) => `/api/admin/${name}/${encodeURIComponent(id)}`,
-	},
-	/** The separate backend (its address is BACKEND_API_URL, given to the page by the server). */
-	backend: {
-		login: '/api/auth/login',
-		profile: '/api/auth/profile',
-		logout: '/api/auth/logout',
-		/** The FAQ: GET (public), POST, PATCH and DELETE (signed in). */
-		faq: '/api/faq',
-		faqItem: (id: string) => `/api/faq/${encodeURIComponent(id)}`,
-		/** The chambers: GET (public), POST, PATCH, DELETE and PATCH .../move (signed in). The picture goes as a file in a PATCH. */
-		chambers: '/api/chambers',
-		chamber: (id: string) => `/api/chambers/${encodeURIComponent(id)}`,
-		chamberMove: (id: string) => `/api/chambers/${encodeURIComponent(id)}/move`,
-		/** The patient reviews: GET (public), POST, PATCH and DELETE (signed in). There is no way to reorder them. */
-		reviews: '/api/reviews',
-		/** The consultation fees: GET (public: only what is shown on the website; with the doctor's token: all), POST, PATCH and DELETE. No reordering. */
-		fees: '/api/fees',
-		/** The clinic settings: one record. GET is public; POST (first time) and PUT (partial) need the doctor's token. */
-		settings: '/api/settings',
-		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
-		about: '/api/about',
-		/** The areas of expertise: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for the picture and the sections), DELETE. No reordering. */
-		expertise: '/api/expertise',
-		expertiseItem: (id: string) => `/api/expertise/${encodeURIComponent(id)}`,
-		/** The health videos: GET list/one (public), POST (multipart, the picture is optional), PATCH (JSON, or multipart for the picture), PATCH .../move, DELETE. */
-		videos: '/api/health-videos',
-		video: (id: string) => `/api/health-videos/${encodeURIComponent(id)}`,
-		videoMove: (id: string) => `/api/health-videos/${encodeURIComponent(id)}/move`,
-		/** The blog: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for pictures and sections), DELETE. */
-		blog: '/api/blog',
-		blogPost: (id: string) => `/api/blog/${encodeURIComponent(id)}`,
-		services: '/api/services',
-		service: (id: string) => `/api/services/${encodeURIComponent(id)}`,
-		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
-		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
-	},
-} as const;
+export { PATHS };
 
 /** Every query key, so a screen that saves something knows exactly what to refresh. */
 export const queryKeys = {

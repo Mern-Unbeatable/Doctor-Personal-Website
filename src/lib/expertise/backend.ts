@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { ExpertiseListItem, ExpertiseRecord } from '../api/backend';
 import type { Locale } from '../i18n/locale';
@@ -24,7 +25,7 @@ export async function fetchExpertiseItems(): Promise<ExpertiseListItem[]> {
 	if (!backendEnabled()) return [];
 	const items: ExpertiseListItem[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/expertise?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.expertise, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		items.push(...answer.data.items.filter(isItem));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;
@@ -36,7 +37,7 @@ export async function fetchExpertiseItems(): Promise<ExpertiseListItem[]> {
 /** One area with its sections (by slug or id), or null when there is none. */
 export async function fetchExpertiseRecord(slug: string): Promise<ExpertiseRecord | null> {
 	if (!backendEnabled() || !slug) return null;
-	const answer = await callBackend(`/api/expertise/${encodeURIComponent(slug)}`);
+	const answer = await callBackend(PATHS.backend.expertiseItem(slug));
 	return answer.status === 200 && isItem(answer.data) && Array.isArray((answer.data as Partial<ExpertiseRecord>).sections) ? (answer.data as unknown as ExpertiseRecord) : null;
 }
 

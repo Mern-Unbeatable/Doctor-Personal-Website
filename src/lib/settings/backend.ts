@@ -1,3 +1,4 @@
+import { PATHS } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { SettingsRecord } from '../api/backend';
 import type { WeeklySchedule } from '../chambers/content';
@@ -14,7 +15,7 @@ import { onlineFeeText, toClinicView, toOnlineSchedule, type ClinicView } from '
 
 export async function fetchSettingsRecord(): Promise<SettingsRecord | null> {
 	if (!backendEnabled()) return null;
-	const answer = await callBackend('/api/settings');
+	const answer = await callBackend(PATHS.backend.settings);
 	const item = answer.data as Partial<SettingsRecord>;
 	return answer.status === 200 && typeof item.clinicEmail === 'string' && Array.isArray(item.addresses) ? (item as SettingsRecord) : null;
 }

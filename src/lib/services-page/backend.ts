@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { ServiceListItem, ServiceRecord } from '../api/backend';
 import type { Locale } from '../i18n/locale';
@@ -25,7 +26,7 @@ export async function fetchServiceItems(): Promise<ServiceListItem[]> {
 	if (!backendEnabled()) return [];
 	const items: ServiceListItem[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/services?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.services, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		items.push(...answer.data.items.filter(isItem));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;
@@ -37,7 +38,7 @@ export async function fetchServiceItems(): Promise<ServiceListItem[]> {
 /** One service with its whole text (by slug or id), or null when there is none. */
 export async function fetchServiceRecord(slug: string): Promise<ServiceRecord | null> {
 	if (!backendEnabled() || !slug) return null;
-	const answer = await callBackend(`/api/services/${encodeURIComponent(slug)}`);
+	const answer = await callBackend(PATHS.backend.service(slug));
 	return answer.status === 200 && isItem(answer.data) && Array.isArray((answer.data as Partial<ServiceRecord>).includedItems) ? (answer.data as unknown as ServiceRecord) : null;
 }
 

@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { ReviewRecord } from '../api/backend';
 import type { Locale } from '../i18n/locale';
@@ -24,7 +25,7 @@ export async function fetchReviewRecords(): Promise<ReviewRecord[]> {
 	if (!backendEnabled()) return [];
 	const records: ReviewRecord[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/reviews?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.reviews, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		records.push(...answer.data.items.filter(isRecord));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;

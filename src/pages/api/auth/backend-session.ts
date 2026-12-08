@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { PATHS } from '../../../lib/api/paths';
 import { resolveBackendLogin } from '../../../lib/auth/backend-login';
 import { backendEnabled, callBackend } from '../../../lib/auth/backend-server';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
@@ -36,7 +37,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 
 	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { token?: unknown } | undefined;
 	const token = typeof body?.token === 'string' ? body.token.trim() : '';
-	const answer = token ? await callBackend('/api/auth/profile', { token }) : { status: 0, data: {} };
+	const answer = token ? await callBackend(PATHS.backend.profile, { token }) : { status: 0, data: {} };
 	const profile = answer.data as { role?: unknown; phone?: unknown; profile?: { fullName?: unknown } };
 	if (answer.status !== 200 || typeof profile.role !== 'string' || typeof profile.phone !== 'string') {
 		limiter.fail(client);

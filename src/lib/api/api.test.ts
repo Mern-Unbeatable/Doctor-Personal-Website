@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PATHS } from './api';
+import { withQuery } from './paths';
 
 function sources(dir: string): string[] {
 	return readdirSync(dir).flatMap((name) => {
@@ -36,5 +37,17 @@ describe('the API is controlled from one place', () => {
 			.filter(({ file }) => /^src\/(components|scripts)\//.test(file) && /['"`]\/api\//.test(readFileSync(file, 'utf8')))
 			.map(({ file }) => file);
 		expect(wrote).toEqual([]);
+	});
+
+	test('the server does not write its own backend address', () => {
+		const own = files.filter(({ file, text }) => file !== 'src/lib/api/paths.ts' && /callBackend\(\s*[`'"]\/api\//.test(text)).map(({ file }) => file);
+		expect(own).toEqual([]);
+	});
+
+	test('a query string is added to the shared path', () => {
+		expect(withQuery(PATHS.backend.faq, { page: 1, limit: 50 })).toBe('/api/faq?page=1&limit=50');
+		expect(withQuery(PATHS.backend.faq, { page: 1, limit: 4, onHomePage: 'true' })).toBe('/api/faq?page=1&limit=4&onHomePage=true');
+		expect(withQuery(PATHS.backend.about, { extra: undefined })).toBe('/api/about');
+		expect(PATHS.backend.blogPost('a b')).toBe('/api/blog/a%20b');
 	});
 });

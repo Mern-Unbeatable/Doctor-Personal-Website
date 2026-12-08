@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { VideoRecord } from '../api/backend';
 import type { Locale } from '../i18n/locale';
@@ -22,7 +23,7 @@ export async function fetchVideoRecords(): Promise<VideoRecord[]> {
 	if (!backendEnabled()) return [];
 	const records: VideoRecord[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/health-videos?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.videos, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) break;
 		records.push(...answer.data.items.filter(isRecord));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;

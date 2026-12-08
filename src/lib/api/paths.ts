@@ -1,0 +1,67 @@
+/**
+ * Every API address, as strings only. The browser (./api.ts, axios, bearer token) and the server
+ * (callBackend, fetch, no token on public pages) both import this file. It pulls in neither client.
+ */
+
+export const PATHS = {
+	/** This website's own server (same address as the pages). */
+	site: {
+		slots: '/api/booking/slots',
+		appointments: '/api/appointments',
+		me: '/api/auth/me',
+		backendSession: '/api/auth/backend-session',
+		compounders: '/api/admin/compounders',
+		/** A chamber's hospital charge: private, so it is kept on this website (the backend has no place for it). */
+		chamberCharge: (id: string) => `/api/admin/chamber-charges/${encodeURIComponent(id)}`,
+		upload: '/api/admin/upload',
+		chat: '/api/admin/chat',
+		/** The dashboard's lists: /api/admin/appointments, /api/admin/appointments/<id>, and so on. */
+		collection: (name: string) => `/api/admin/${name}`,
+		item: (name: string, id: string) => `/api/admin/${name}/${encodeURIComponent(id)}`,
+	},
+	/** The separate backend (its address is BACKEND_API_URL, given to the page by the server). */
+	backend: {
+		login: '/api/auth/login',
+		profile: '/api/auth/profile',
+		logout: '/api/auth/logout',
+		/** The FAQ: GET (public), POST, PATCH and DELETE (signed in). */
+		faq: '/api/faq',
+		faqItem: (id: string) => `/api/faq/${encodeURIComponent(id)}`,
+		/** The chambers: GET (public), POST, PATCH, DELETE and PATCH .../move (signed in). The picture goes as a file in a PATCH. */
+		chambers: '/api/chambers',
+		chamber: (id: string) => `/api/chambers/${encodeURIComponent(id)}`,
+		chamberMove: (id: string) => `/api/chambers/${encodeURIComponent(id)}/move`,
+		/** The patient reviews: GET (public), POST, PATCH and DELETE (signed in). There is no way to reorder them. */
+		reviews: '/api/reviews',
+		/** The consultation fees: GET (public: only what is shown on the website; with the doctor's token: all), POST, PATCH and DELETE. No reordering. */
+		fees: '/api/fees',
+		/** The clinic settings: one record. GET is public; POST (first time) and PUT (partial) need the doctor's token. */
+		settings: '/api/settings',
+		/** The services: GET list/one (public; one by id or slug), POST (multipart: text + 3 pictures), PATCH (JSON, or multipart for pictures), DELETE. No reordering. */
+		about: '/api/about',
+		/** The areas of expertise: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for the picture and the sections), DELETE. No reordering. */
+		expertise: '/api/expertise',
+		expertiseItem: (id: string) => `/api/expertise/${encodeURIComponent(id)}`,
+		/** The health videos: GET list/one (public), POST (multipart, the picture is optional), PATCH (JSON, or multipart for the picture), PATCH .../move, DELETE. */
+		videos: '/api/health-videos',
+		video: (id: string) => `/api/health-videos/${encodeURIComponent(id)}`,
+		videoMove: (id: string) => `/api/health-videos/${encodeURIComponent(id)}/move`,
+		/** The blog: GET list/one (public; one by id or slug), POST multipart, PATCH (JSON for text; multipart for pictures and sections), DELETE. */
+		blog: '/api/blog',
+		blogPost: (id: string) => `/api/blog/${encodeURIComponent(id)}`,
+		services: '/api/services',
+		service: (id: string) => `/api/services/${encodeURIComponent(id)}`,
+		fee: (id: string) => `/api/fees/${encodeURIComponent(id)}`,
+		review: (id: string) => `/api/reviews/${encodeURIComponent(id)}`,
+	},
+} as const;
+
+/** Adds a query string to a shared path. Skips keys whose value is undefined. */
+export function withQuery(path: string, query: Record<string, string | number | undefined>): string {
+	const params = new URLSearchParams();
+	for (const [key, value] of Object.entries(query)) {
+		if (value !== undefined) params.set(key, String(value));
+	}
+	const text = params.toString();
+	return text === '' ? path : `${path}?${text}`;
+}

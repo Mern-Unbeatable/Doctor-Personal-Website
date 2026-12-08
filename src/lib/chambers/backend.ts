@@ -1,3 +1,4 @@
+import { PATHS, withQuery } from '../api/paths';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { ChamberRecord } from '../api/backend';
 import { toChamber } from './convert';
@@ -31,7 +32,7 @@ export async function fetchChamberRecords(): Promise<ChamberRecord[]> {
 	if (cached && Date.now() - cached.at < CACHE_MS) return cached.records;
 	const records: ChamberRecord[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(`/api/chambers?page=${page}&limit=${PAGE_SIZE}`);
+		const answer = await callBackend(withQuery(PATHS.backend.chambers, { page, limit: PAGE_SIZE }));
 		if (answer.status !== 200 || !Array.isArray(answer.data.items)) return cached?.records ?? [];
 		records.push(...answer.data.items.filter(isRecord));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;
