@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { Mic, MicOff, PhoneOff, User, Video, VideoOff } from '@lucide/svelte';
+	import { Mic, MicOff, Phone, PhoneOff, User, Video, VideoOff } from '@lucide/svelte';
 	import { isApiError } from '../../lib/api/client';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { endCall, formatDuration, initialCall, markConnected, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord } from '../../lib/portal/call';
-	import { discardPrimedMedia, stopCallMedia, takePrimedMedia } from '../../lib/portal/call-media';
+	import { discardPrimedMedia, primeCallMedia, stopCallMedia, takePrimedMedia } from '../../lib/portal/call-media';
 	import { connectLiveCall, type LiveCall } from '../../lib/portal/live-call';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -20,12 +20,14 @@
 		name: string;
 		/** Fetches the LiveKit url and token for this call. Absent on the demonstration path. */
 		prepare?: (mode: CallMode) => Promise<{ url: string; token: string; kind: CallMode }>;
+		/** Someone is ringing. The screen waits for Receive, because the microphone can only be asked for on that click. */
+		ringing?: boolean;
 		onEnd: (record: CallRecord | null) => void;
 		/** The screen can go: the call has ended and its last words were shown. */
 		onClose: () => void;
 	}
 
-	let { text, mode, name, prepare, onEnd, onClose }: Props = $props();
+	let { text, mode, name, prepare, ringing = false, onEnd, onClose }: Props = $props();
 
 	const CONNECT_DELAY_MS = 1200;
 	const ENDED_SHOWN_MS = 900;
@@ -44,10 +46,16 @@
 	let session = $state<LiveCall | null>(null);
 	/** The call API is not on this server, so the screen runs on its own, the way the demonstration does. */
 	let demoFallback = $state(false);
+	/** An incoming call stays here until Receive is pressed. */
+	let waiting = $state(false);
+	/** The microphone already allowed on the click, before the screen covers the page. */
+	let keptMedia: MediaStream | null = null;
+	let mediaDecided = false;
 	/** Bumps when the screen closes, so a ticket that arrives late is not joined. */
 	let generation = 0;
 
 	const inCall = $derived(call.status === 'in-call');
+	const shownStatus = $derived(waiting ? text['call.incoming'] : note || statusText);
 	const elapsed = $derived(inCall && call.startedAt !== undefined ? Math.max(0, Math.floor((now - call.startedAt) / MS_PER_SECOND)) : 0);
 	const statusText = $derived(fillTemplate(text[`call.status.${call.status}`], { duration: formatDuration(elapsed) }));
 
@@ -56,6 +64,9 @@
 		session?.stop();
 		session = null;
 		seeing = false;
+		stopCallMedia(keptMedia);
+		keptMedia = null;
+		mediaDecided = false;
 	}
 
 	const routeMissing = (caught: unknown) => isApiError(caught) && (caught.status === 0 || caught.status === 404);
@@ -79,7 +90,9 @@
 				discardPrimedMedia();
 				return;
 			}
-			const media = await takePrimedMedia(ticket.kind);
+			const media = mediaDecided ? keptMedia : await takePrimedMedia(ticket.kind);
+			mediaDecided = false;
+			keptMedia = null;
 			if (mine !== generation) {
 				stopCallMedia(media);
 				return;
@@ -101,6 +114,9 @@
 			if (mine !== generation) return;
 			discardPrimedMedia();
 			if (routeMissing(caught)) {
+				stopCallMedia(keptMedia);
+				keptMedia = null;
+				mediaDecided = false;
 				demoFallback = true;
 				return;
 			}
@@ -110,19 +126,39 @@
 	}
 
 	// Setting a mode opens the screen and starts the call; clearing it closes the screen.
+	// An outgoing call asks for the microphone before the screen opens, so the browser prompt is not hidden behind it.
 	$effect(() => {
 		if (!dialog) return;
-		if (mode && !dialog.open) {
+		if (!mode) {
+			if (dialog.open) {
+				dropSession();
+				dialog.close();
+			}
+			return;
+		}
+		if (dialog.open) return;
+		const asked = mode;
+		const incoming = ringing;
+		let cancel = false;
+		void (async () => {
+			const mine = prepare && !incoming ? await takePrimedMedia(asked) : null;
+			if (cancel || !dialog || dialog.open) {
+				stopCallMedia(mine);
+				return;
+			}
+			keptMedia = mine;
+			mediaDecided = Boolean(prepare && !incoming);
 			note = '';
 			seeing = false;
 			demoFallback = false;
-			call = startCall(initialCall(), mode);
+			waiting = incoming;
+			call = startCall(initialCall(), asked);
 			dialog.showModal();
-			if (prepare) void beginLive(mode);
-		} else if (!mode && dialog.open) {
-			dropSession();
-			dialog.close();
-		}
+			if (prepare && !incoming) void beginLive(asked);
+		})();
+		return () => {
+			cancel = true;
+		};
 	});
 
 	// The page behind the screen does not scroll.
@@ -135,7 +171,7 @@
 
 	// Without a LiveKit ticket, a call connects a moment after it starts.
 	$effect(() => {
-		if ((prepare && !demoFallback) || call.status !== 'connecting') return;
+		if (waiting || (prepare && !demoFallback) || call.status !== 'connecting') return;
 		const timer = setTimeout(() => (call = markConnected(call, Date.now())), CONNECT_DELAY_MS);
 		return () => clearTimeout(timer);
 	});
@@ -153,6 +189,29 @@
 		const timer = setTimeout(onClose, ENDED_SHOWN_MS);
 		return () => clearTimeout(timer);
 	});
+
+	/** Receive is a real click, so the browser can ask for the microphone and the camera. */
+	function receive() {
+		if (!mode) return;
+		primeCallMedia(mode);
+		waiting = false;
+		note = '';
+		if (prepare) void beginLive(mode);
+	}
+
+	function allowDevices() {
+		if (!mode) return;
+		primeCallMedia(mode);
+		note = '';
+		if (prepare) void beginLive(mode);
+	}
+
+	function decline() {
+		dropSession();
+		waiting = false;
+		onEnd(null);
+		onClose();
+	}
 
 	function finish() {
 		if (call.status === 'ended' || call.status === 'idle') return;
@@ -205,15 +264,25 @@
 			</span>
 		{/if}
 		<h2 class="m-0 font-display text-2xl font-semibold">{name}</h2>
-		<p data-call-status data-status={call.status} role="status" class="m-0 inline-flex items-center gap-2 rounded-full bg-ink/25 px-3.5 py-1.5 font-body text-sm font-medium backdrop-blur-sm">
-			<span class={['size-2 rounded-full', inCall ? 'bg-emerald-400 motion-safe:animate-pulse' : call.status === 'connecting' ? 'bg-amber-300 motion-safe:animate-pulse' : 'bg-surface/50']} aria-hidden="true"></span>
-			{note || statusText}
+		<p data-call-status data-status={waiting ? 'incoming' : call.status} role="status" class="m-0 inline-flex items-center gap-2 rounded-full bg-ink/25 px-3.5 py-1.5 font-body text-sm font-medium backdrop-blur-sm">
+			<span class={['size-2 rounded-full', inCall ? 'bg-emerald-400 motion-safe:animate-pulse' : waiting || call.status === 'connecting' ? 'bg-amber-300 motion-safe:animate-pulse' : 'bg-surface/50']} aria-hidden="true"></span>
+			{shownStatus}
 		</p>
 		{#if inCall && call.mode === 'video' && !call.camera}<p class="m-0 font-body text-sm text-surface/85">{text['call.cameraOff']}</p>{/if}
 		{#if inCall && !call.mic}<p class="m-0 inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 font-body text-xs font-medium"><MicOff class="size-3.5" aria-hidden="true" />{text['call.micOff']}</p>{/if}
 	</div>
 
 	<div class="relative flex flex-col items-center gap-4 pb-10">
+		{#if waiting}
+			<div class="flex items-center justify-center gap-5">
+				<button type="button" data-call-decline onclick={decline} class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-red-600 px-5 py-3 font-body text-sm font-medium text-surface transition hover:bg-red-700">
+					<PhoneOff class="size-5" aria-hidden="true" />{text['call.decline']}
+				</button>
+				<button type="button" data-call-receive onclick={receive} class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-emerald-500 px-5 py-3 font-body text-sm font-medium text-surface transition hover:bg-emerald-600">
+					<Phone class="size-5" aria-hidden="true" />{text['call.receive']}
+				</button>
+			</div>
+		{:else}
 		<div class="flex items-center justify-center gap-5">
 			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall} onclick={setMic} class={ROUND}>
 				{#if call.mic}<Mic class="size-6" aria-hidden="true" />{:else}<MicOff class="size-6" aria-hidden="true" />{/if}
@@ -230,6 +299,10 @@
 				<span class="sr-only">{text['call.end']}</span>
 			</button>
 		</div>
+		{#if note === text['call.mic.blocked']}
+			<button type="button" data-call-allow onclick={allowDevices} class="cursor-pointer rounded-full border-0 bg-surface px-5 py-2.5 font-body text-sm font-medium text-brand transition hover:bg-mist">{text['call.allow']}</button>
+		{/if}
 		{#if !prepare}<p class="m-0 font-body text-xs text-surface/80">{text['call.demo']}</p>{/if}
+		{/if}
 	</div>
 </dialog>

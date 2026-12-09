@@ -2,7 +2,7 @@
 	import { portalDateFormat } from '../../lib/portal/date-format';
 	import { ArrowLeft, EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import { formatDuration, removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
+	import { formatDuration, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
 	import { primeCallMedia } from '../../lib/portal/call-media';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
@@ -10,7 +10,7 @@
 	/**
 	 * The written chat between the doctor and the patient. MOCK: the messages are kept in this browser with the rest of the
 	 * sample data (see lib/portal/store.ts), so each side sees the other's messages in the same browser. A server replaces
-	 * that later. Messages can be deleted one by one or all at once, after an "are you sure?".
+	 * that later. The whole chat can be cleared after an "are you sure?". One message has no delete.
 	 */
 	interface Props {
 		text: PortalText;
@@ -42,7 +42,6 @@
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
 	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
-	const ICON_BUTTON = 'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted transition hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700';
 
 	let draft = $state('');
 	/** The "more" menu at the top (Clear chat), open or not. */
@@ -50,7 +49,7 @@
 	let listening = $state(false);
 	let chatList = $state<HTMLUListElement>();
 	/** What the "are you sure?" popup asks about; kept after it closes so its words do not vanish while it fades out. */
-	let ask = $state<{ kind: 'chat.delete' | 'chat.clear'; id?: string } | null>(null);
+	let ask = $state<{ kind: 'chat.clear' } | null>(null);
 	let askOpen = $state(false);
 
 	const otherParty = $derived(heading || (role === 'patient' ? text['call.doctor'] : partner));
@@ -98,8 +97,7 @@
 
 	function confirmAsk() {
 		if (!ask) return;
-		if (ask.kind === 'chat.delete' && ask.id) onMessages(removeMessage(messages, ask.id));
-		else if (ask.kind === 'chat.clear') onMessages([]);
+		if (ask.kind === 'chat.clear') onMessages([]);
 	}
 
 	const askFor = (next: NonNullable<typeof ask>) => {
@@ -184,11 +182,6 @@
 					{/if}
 					<span class={['mt-1 block text-[0.7rem]', mine ? 'text-surface/80' : 'text-muted']}>{mine ? text['chat.you'] : otherParty} &middot; {dateFormat.format(message.at)}</span>
 				</div>
-				{#if mine}
-					<button type="button" data-chat-delete onclick={() => askFor({ kind: 'chat.delete', id: message.id })} class="{ICON_BUTTON} opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-						<Trash2 class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.delete']}</span>
-					</button>
-				{/if}
 			</li>
 		{:else}
 			<li class="m-auto font-body text-sm text-muted">{text['chat.empty']}</li>

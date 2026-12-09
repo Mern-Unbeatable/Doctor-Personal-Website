@@ -217,34 +217,18 @@ test.describe('chat between the doctor and the patient (the Messages page)', () 
 		await expect(page.locator('[data-document-row]', { hasText: 'Chat prescription' })).toBeVisible();
 	});
 
-	test('a message can be deleted after "are you sure?"', async ({ page }) => {
+	test('a single message has no delete icon, in the doctor chat and in the patient chat', async ({ page }) => {
 		await doctorSignsIn(page);
 		await page.goto('/dashboard/messages');
 		await readyIslands(page);
-		await page.locator('[data-chat-input]').fill('Delete me please');
-		await page.locator('[data-chat-send]').click();
-		const message = page.locator('[data-chat-message]', { hasText: 'Delete me please' });
-		await expect(message).toBeVisible();
-		await message.hover();
-		await message.locator('[data-chat-delete]').click();
-		await page.locator('[data-confirm-name="chat"] [data-confirm-yes]').click();
-		await expect(message).toHaveCount(0);
-	});
-
-	test('a message of the other person has no delete icon, in the doctor chat and in the patient chat', async ({ page }) => {
-		await doctorSignsIn(page);
-		await page.goto('/dashboard/messages');
-		await readyIslands(page);
-		const fromPatient = page.locator('[data-chat-message][data-from="patient"]').first();
-		await expect(fromPatient).toBeVisible();
-		await expect(fromPatient.locator('[data-chat-delete]')).toHaveCount(0);
-		await expect(page.locator('[data-chat-message][data-from="doctor"]').first().locator('[data-chat-delete]')).toHaveCount(1);
+		await expect(page.locator('[data-chat-message]').first()).toBeVisible();
+		await expect(page.locator('[data-chat-delete]')).toHaveCount(0);
 
 		await page.context().clearCookies();
 		await patientSignsIn(page);
 		await page.locator('[data-portal-nav="messages"]').click();
-		await expect(page.locator('[data-chat-message][data-from="doctor"]').first().locator('[data-chat-delete]')).toHaveCount(0);
-		await expect(page.locator('[data-chat-message][data-from="patient"]').first().locator('[data-chat-delete]')).toHaveCount(1);
+		await expect(page.locator('[data-chat-message]').first()).toBeVisible();
+		await expect(page.locator('[data-chat-delete]')).toHaveCount(0);
 	});
 
 	test('on a phone the list comes first, then the chat, with a way back', async ({ page }) => {
