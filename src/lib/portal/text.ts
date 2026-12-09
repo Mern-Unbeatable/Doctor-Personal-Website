@@ -208,6 +208,8 @@ export const PORTAL_EN = {
 	'confirm.no': 'Keep it',
 	'call.live': 'Live',
 	'call.available': 'Available for a call',
+	'call.unavailable': 'The doctor is not available for a call.',
+	'call.mic.blocked': 'Allow the microphone and camera in the browser, then try the call again.',
 	'call.choose': 'How would you like to talk?',
 	'call.video.hint': 'See the doctor face to face',
 	'call.audio.hint': 'Talk by voice, uses less data',

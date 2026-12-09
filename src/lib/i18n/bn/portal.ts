@@ -204,6 +204,8 @@ export const PORTAL_BN: PortalText = {
 	'confirm.no': 'রেখে দিন',
 	'call.live': 'লাইভ',
 	'call.available': 'কল করার জন্য প্রস্তুত',
+	'call.unavailable': 'ডাক্তার এখন কলের জন্য প্রস্তুত নন।',
+	'call.mic.blocked': 'ব্রাউজারে মাইক্রোফোন ও ক্যামেরার অনুমতি দিন, তারপর আবার কল করুন।',
 	'call.choose': 'আপনি কীভাবে কথা বলতে চান?',
 	'call.video.hint': 'ডাক্তারকে সামনাসামনি দেখে কথা বলুন',
 	'call.audio.hint': 'শুধু কণ্ঠে কথা বলুন, কম ডেটা লাগে',
