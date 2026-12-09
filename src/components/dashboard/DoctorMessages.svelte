@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
-	import { clearConversation, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage } from '../../lib/api/api';
+	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { liveToken } from '../../lib/state/auth';
 	import CallOverlay from '../portal/CallOverlay.svelte';
@@ -144,6 +144,8 @@
 	});
 
 	async function prepareCall(mode: CallMode) {
+		// A patient can answer only while this profile says the doctor is available.
+		if (!answeredId) await updateProfile({ availableForCall: true }).catch(() => undefined);
 		const found = answeredId ? { conversationId: answeredId } : selected ? await findConversation(selected) : null;
 		if (!found) throw new Error(text['call.failed']);
 		const ticket = await startMessageCall(found.conversationId, mode);
@@ -154,6 +156,10 @@
 	$effect(() => {
 		if (!backendUrl) return;
 		let stop = false;
+		let ownName = '';
+		void fetchProfile().then((profile) => {
+			ownName = profile.profile.fullName;
+		}).catch(() => undefined);
 		const look = async () => {
 			if (stop || callMode) return;
 			try {
@@ -162,6 +168,8 @@
 					skipIncoming = false;
 					return;
 				}
+				// The call this doctor just placed is reported back here too. It is not a new call to answer.
+				if (ownName && incoming.callerName.trim().toLowerCase() === ownName.trim().toLowerCase()) return;
 				if (stop || callMode || skipIncoming) return;
 				answeredId = incoming.conversationId;
 				answeredName = incoming.callerName;
@@ -175,6 +183,15 @@
 		return () => {
 			stop = true;
 			clearInterval(timer);
+		};
+	});
+
+	// Patients may call only while this page is open, because this is where the call arrives.
+	$effect(() => {
+		if (!apiUrl || !liveToken()) return;
+		void updateProfile({ availableForCall: true }).catch(() => undefined);
+		return () => {
+			void updateProfile({ availableForCall: false }).catch(() => undefined);
 		};
 	});
 
@@ -322,7 +339,7 @@
 	>
 		{#if current}
 			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>

@@ -3,6 +3,7 @@
 	import { isApiError } from '../../lib/api/client';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { endCall, formatDuration, initialCall, markConnected, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord } from '../../lib/portal/call';
+	import { discardPrimedMedia, stopCallMedia, takePrimedMedia } from '../../lib/portal/call-media';
 	import { connectLiveCall, type LiveCall } from '../../lib/portal/live-call';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -41,6 +42,8 @@
 	let remoteVideo = $state<HTMLVideoElement>();
 	let remoteAudio = $state<HTMLMediaElement>();
 	let session = $state<LiveCall | null>(null);
+	/** The call API is not on this server, so the screen runs on its own, the way the demonstration does. */
+	let demoFallback = $state(false);
 	/** Bumps when the screen closes, so a ticket that arrives late is not joined. */
 	let generation = 0;
 
@@ -55,26 +58,54 @@
 		seeing = false;
 	}
 
+	const routeMissing = (caught: unknown) => isApiError(caught) && (caught.status === 0 || caught.status === 404);
+
+	function problemText(caught: unknown): string {
+		const raw = isApiError(caught) && caught.message ? caught.message : caught instanceof Error && caught.message ? caught.message : '';
+		if (/permission denied|notallowed|not allowed/i.test(raw)) return text['call.mic.blocked'];
+		return raw || text['call.failed'];
+	}
+
 	async function beginLive(asked: CallMode) {
 		const mine = generation;
 		try {
 			const ticket = await prepare?.(asked);
-			if (!ticket || mine !== generation) return;
-			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish());
+			if (mine !== generation) {
+				discardPrimedMedia();
+				return;
+			}
+			if (!ticket?.url || !ticket.token) {
+				demoFallback = true;
+				discardPrimedMedia();
+				return;
+			}
+			const media = await takePrimedMedia(ticket.kind);
+			if (mine !== generation) {
+				stopCallMedia(media);
+				return;
+			}
+			if (!media?.getAudioTracks().length) {
+				stopCallMedia(media);
+				note = text['call.mic.blocked'];
+				return;
+			}
+			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, media, () => finish());
 			if (mine !== generation) {
 				live.stop();
 				return;
 			}
 			session = live;
 			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, () => (seeing = true));
-			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
+			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' && media.getVideoTracks().length > 0 }, Date.now());
 		} catch (caught) {
 			if (mine !== generation) return;
-			note = isApiError(caught) && caught.message ? caught.message : caught instanceof Error && caught.message ? caught.message : text['call.failed'];
-			if (call.status === 'connecting' || call.status === 'in-call') {
-				call = endCall(call, Date.now(), name).state;
-				onEnd(null);
+			discardPrimedMedia();
+			if (routeMissing(caught)) {
+				demoFallback = true;
+				return;
 			}
+			// Stay on the screen. Closing at once made a failed call look like it had never opened.
+			note = problemText(caught);
 		}
 	}
 
@@ -84,6 +115,7 @@
 		if (mode && !dialog.open) {
 			note = '';
 			seeing = false;
+			demoFallback = false;
 			call = startCall(initialCall(), mode);
 			dialog.showModal();
 			if (prepare) void beginLive(mode);
@@ -103,7 +135,7 @@
 
 	// Without a LiveKit ticket, a call connects a moment after it starts.
 	$effect(() => {
-		if (prepare || call.status !== 'connecting') return;
+		if ((prepare && !demoFallback) || call.status !== 'connecting') return;
 		const timer = setTimeout(() => (call = markConnected(call, Date.now())), CONNECT_DELAY_MS);
 		return () => clearTimeout(timer);
 	});

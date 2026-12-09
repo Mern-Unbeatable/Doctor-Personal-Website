@@ -70,6 +70,8 @@ export interface ProfileChanges {
 	emergencyContactName?: string;
 	emergencyContactPhone?: string;
 	locale?: 'EN' | 'BN';
+	/** Whether patients may place a call. The messages page turns this on while the doctor is there. */
+	availableForCall?: boolean;
 }
 
 // ---- FAQ ---------------------------------------------------------------------------------------------------------

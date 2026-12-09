@@ -3,6 +3,7 @@
 	import { ArrowLeft, EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { formatDuration, removeMessage, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
+	import { primeCallMedia } from '../../lib/portal/call-media';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
@@ -52,7 +53,7 @@
 	let ask = $state<{ kind: 'chat.delete' | 'chat.clear'; id?: string } | null>(null);
 	let askOpen = $state(false);
 
-	const otherParty = $derived(role === 'patient' ? text['call.doctor'] : partner);
+	const otherParty = $derived(heading || (role === 'patient' ? text['call.doctor'] : partner));
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	// The newest message is always in view.
@@ -137,8 +138,8 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-1.5 min-[425px]:gap-2">
 			{#if onCall}
-				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => onCall('audio')} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
-				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => onCall('video')} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
+				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => (primeCallMedia('audio'), onCall('audio'))} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
+				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => (primeCallMedia('video'), onCall('video'))} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
 			{/if}
 			{#if messages.length > 0 && onCall}
 				<div class="relative">
