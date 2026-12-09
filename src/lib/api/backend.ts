@@ -826,3 +826,12 @@ export interface IncomingCall {
 	kind: 'audio' | 'video';
 	callerName: string;
 }
+
+/** What GET /api/collections/lookup returns. dateText is only a written date; the form uses date. */
+export interface CollectionLookup {
+	patientName: string;
+	patientPhone: string;
+	chamberId: string | null;
+	date: string | null;
+	dateText: string;
+}

@@ -5,7 +5,7 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, IncomingCall } from './backend';
+import type { CallTicket, CollectionLookup, IncomingCall } from './backend';
 import { PATHS } from './paths';
 
 /**
@@ -525,6 +525,10 @@ export const startMessageCall = async (conversationId: string, kind: 'audio' | '
 /** The call waiting for the signed-in person, if someone has rung them. */
 export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
 	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
+
+/** The name, phone, chamber and date that belong to a phone number, for a new collection. */
+export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
+	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
 
 /** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
 export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<void> {

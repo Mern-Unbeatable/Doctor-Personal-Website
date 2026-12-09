@@ -74,6 +74,8 @@ export const PATHS = {
 		messageCall: '/api/messages/call',
 		/** The call waiting for this person, or { incoming: null }. */
 		incomingCall: '/api/messages/incoming-call',
+		/** A patient's name, phone, chamber and date for a collection, looked up by phone. */
+		collectionLookup: '/api/collections/lookup',
 	},
 } as const;
 

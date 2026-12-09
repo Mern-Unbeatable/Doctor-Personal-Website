@@ -143,12 +143,12 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 		})();
 	</script>
 
-	<form method="post" action="/logout" data-backend-url={browserBackendUrl()}>
+	<form method="post" action="/logout" data-backend-url={browserBackendUrl()} class="shrink-0">
 		<button
 			type="submit"
 			data-logout
 			title="Log out"
-			class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60"
+			class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-card-border bg-transparent px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand transition hover:bg-mist/60 lg:in-data-[sidebar=collapsed]:justify-center lg:in-data-[sidebar=collapsed]:px-0"
 		>
 			<DashboardIcon name="logout" class="size-[1.15rem] shrink-0" />
 			<span class={HIDE_WHEN_COLLAPSED}>Log out</span>
