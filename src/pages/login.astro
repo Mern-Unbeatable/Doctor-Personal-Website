@@ -2,6 +2,11 @@
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { browserBackendUrl } from '../lib/auth/backend-server';
+<<<<<<< HEAD
+=======
+import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
+import { loginPath, signupPath } from '../lib/auth-ui/roles';
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 import { uiFor } from '../lib/i18n/ui';
 import { LANGUAGE_COOKIE } from '../lib/i18n/preference';
 import { DASHBOARD_DOCTOR } from '../lib/dashboard/content';
@@ -11,7 +16,14 @@ export const prerender = false;
 // The middleware has already checked the cookie and the compounder list, so a switched-off compounder is not sent round in circles.
 if (Astro.locals.user) return Astro.redirect('/dashboard', 303);
 
+<<<<<<< HEAD
 // Everyone signs in with a phone number and a code: the backend checks them (see PhoneLogin).
+=======
+// Phone number and code is the main way in. Email and password is the other, at /login?method=email.
+// With a backend there is no email and password here, only the phone and code.
+const emailLoginOn = !config?.backendOnly;
+const emailMode = emailLoginOn && (Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST');
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 // Bangla when asked for (?lang=bn) or when the visitor chose it before; the page itself has one address.
 const locale = (Astro.url.searchParams.get('lang') ?? Astro.cookies.get(LANGUAGE_COOKIE)?.value) === 'bn' ? 'bn' : 'en';
 const ui = uiFor(locale);
@@ -53,11 +65,115 @@ const homeHref = locale === 'bn' ? '/bn' : '/';
 				</h1>
 				<p class="m-0 mt-2 text-[0.95rem] text-muted">{text.intro}</p>
 
+<<<<<<< HEAD
 				<div data-login-phone class="mt-6">
 					<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} backendUrl={browserBackendUrl()} />
 				</div>
 
 				<div class="mt-6 flex flex-col gap-4">
+=======
+				{
+					emailMode ? null : (
+						<div data-login-phone class="mt-6">
+							<PhoneLogin client:load locale={locale} text={ui.login} dashboardHref="/dashboard" patientHref={locale === 'bn' ? '/bn/patient' : '/patient'} signupHref={signupHref} backendUrl={browserBackendUrl()} />
+						</div>
+					)
+				}
+
+				<form method="post" action={phoneHref} class:list={['mt-8 flex-col gap-5', emailMode ? 'flex' : 'hidden']} data-login-form hidden={!emailMode}>
+					{
+						error ? (
+							<p
+								role="alert"
+								data-login-error
+								class="m-0 rounded-[0.625rem] border border-brand/30 bg-mist/50 px-4 py-3 text-sm font-medium text-brand"
+							>
+								{error}
+							</p>
+						) : null
+					}
+
+					<label class="flex flex-col gap-2 text-sm font-medium text-ink">
+						{text.emailLabel}
+						<input
+							type="email"
+							name="email"
+							value={email}
+							required
+							autocomplete="username"
+							placeholder={text.emailPlaceholder}
+							class={fieldClass}
+						/>
+					</label>
+
+					<label class="flex flex-col gap-2 text-sm font-medium text-ink">
+						{text.passwordLabel}
+						<span class="relative block">
+							<input
+								type="password"
+								name="password"
+								required
+								autocomplete="current-password"
+								placeholder={text.passwordPlaceholder}
+								data-password-input
+								class:list={[fieldClass, 'pr-20']}
+							/>
+							<button
+								type="button"
+								data-password-toggle
+								data-label-show={text.show}
+								data-label-hide={text.hide}
+								aria-pressed="false"
+								class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-sm font-medium text-brand hover:bg-mist/50"
+							>
+								{text.show}
+							</button>
+						</span>
+					</label>
+
+					<button
+						type="submit"
+						data-login-submit
+						class="mt-1 inline-flex cursor-pointer items-center justify-center rounded-lg border-0 bg-brand px-6 py-3.5 font-body text-base font-medium text-surface transition hover:bg-feature focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+					>
+						{text.submit}
+					</button>
+				</form>
+
+				<div class="mt-6 flex flex-col gap-4">
+					<div aria-hidden="true" hidden={!emailLoginOn} class="flex items-center gap-3 text-xs uppercase tracking-wider text-muted">
+						<span class="h-px flex-1 bg-line"></span>
+						<span>{text.or}</span>
+						<span class="h-px flex-1 bg-line"></span>
+					</div>
+					{
+						emailMode ? (
+							<a href={phoneHref} data-login-use-phone class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-brand/35 bg-surface/70 px-5 py-3 font-body text-[0.95rem] font-medium text-brand no-underline transition hover:border-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+								<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect>
+									<path d="M11 18.5h2"></path>
+								</svg>
+								{text.usePhone}
+							</a>
+						) : emailLoginOn ? (
+							<a href={emailHref} data-login-use-email class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-brand/35 bg-surface/70 px-5 py-3 font-body text-[0.95rem] font-medium text-brand no-underline transition hover:border-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+								<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<rect x="3" y="5" width="18" height="14" rx="2.2"></rect>
+									<path d="m4 7 8 6 8-6"></path>
+								</svg>
+								{text.useEmail}
+							</a>
+						) : null
+					}
+					{
+						emailMode ? null : (
+							<p class="m-0 text-center text-sm text-muted">
+								{ui.login.signup.newHere}
+								<a href={signupHref} data-login-signup class="ml-1 font-medium text-brand no-underline hover:underline">{ui.login.signup.createLink}</a>
+							</p>
+						)
+					}
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 					<a href={homeHref} data-login-home class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-muted no-underline transition hover:text-brand">
 						<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="m15 6-6 6 6 6"></path>

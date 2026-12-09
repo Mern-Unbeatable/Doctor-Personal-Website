@@ -40,7 +40,10 @@
     "@tiptap/starter-kit": "3.33.1",
     "astro": "^7.3.3",
     "axios": "^1.22.0",
+<<<<<<< HEAD
     "livekit-client": "^2.26.2",
+=======
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
     "sanitize-html": "2.18.1",
     "svelte": "^5.57.1",
     "tailwindcss": "^4.3.3",

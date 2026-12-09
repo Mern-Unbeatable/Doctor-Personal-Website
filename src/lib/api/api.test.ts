@@ -2,7 +2,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { PATHS } from './api';
+<<<<<<< HEAD
 import { withQuery } from './paths';
+=======
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 
 function sources(dir: string): string[] {
 	return readdirSync(dir).flatMap((name) => {
@@ -38,6 +41,7 @@ describe('the API is controlled from one place', () => {
 			.map(({ file }) => file);
 		expect(wrote).toEqual([]);
 	});
+<<<<<<< HEAD
 
 	test('the server does not write its own backend address', () => {
 		const own = files.filter(({ file, text }) => file !== 'src/lib/api/paths.ts' && /callBackend\(\s*[`'"]\/api\//.test(text)).map(({ file }) => file);
@@ -50,4 +54,6 @@ describe('the API is controlled from one place', () => {
 		expect(withQuery(PATHS.backend.about, { extra: undefined })).toBe('/api/about');
 		expect(PATHS.backend.blogPost('a b')).toBe('/api/blog/a%20b');
 	});
+=======
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 });

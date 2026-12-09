@@ -1,6 +1,9 @@
 import { createHttp, isApiError } from './client';
 import { getQueryClient } from './query-client';
+<<<<<<< HEAD
 import type { ChamberDay } from '../chambers/convert';
+=======
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 import { authStore, liveToken, type BackendUser } from '../state/auth';
 
 /**
@@ -71,6 +74,7 @@ export interface ProfileChanges {
 	emergencyContactPhone?: string;
 	locale?: 'EN' | 'BN';
 }
+<<<<<<< HEAD
 
 // ---- FAQ ---------------------------------------------------------------------------------------------------------
 
@@ -826,3 +830,5 @@ export interface IncomingCall {
 	kind: 'audio' | 'video';
 	callerName: string;
 }
+=======
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83

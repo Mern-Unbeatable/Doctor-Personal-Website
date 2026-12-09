@@ -18,9 +18,15 @@
 	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
+<<<<<<< HEAD
 	import { fetchProfile, findConversation, incomingMessageCall, startMessageCall, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
+=======
+	import { fetchProfile, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';

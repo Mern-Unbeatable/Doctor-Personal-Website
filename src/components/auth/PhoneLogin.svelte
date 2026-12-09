@@ -8,9 +8,16 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
+<<<<<<< HEAD
 	import { login as backendLogin, startLocalSession } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore } from '../../lib/state/auth';
+=======
+	import { login as backendLogin, phoneLogin, startLocalSession } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
+	import { EMPTY_PROFILE, loadProfile, saveProfile } from '../../lib/portal/profile';
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 
 	interface Props {
 		locale: Locale;
@@ -19,11 +26,20 @@
 		dashboardHref: string;
 		/** The patient's dashboard, already in the page's language. */
 		patientHref: string;
+<<<<<<< HEAD
+=======
+		/** The patient sign-up page, already in the page's language. */
+		signupHref: string;
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 		/** The separate backend that checks the number and the code (set on the server). Empty: this website checks them itself. */
 		backendUrl?: string;
 	}
 
+<<<<<<< HEAD
 	let { locale, text, dashboardHref, patientHref, backendUrl = '' }: Props = $props();
+=======
+	let { locale, text, dashboardHref, patientHref, signupHref, backendUrl = '' }: Props = $props();
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 	const useBackend = backendUrl !== '';
 	if (useBackend) setBackendUrl(backendUrl);
 
@@ -45,6 +61,10 @@
 	/** What the server said when it refused the sign-in (an unknown number, a switched-off account). */
 	let serverError = $state('');
 	let signingIn = $state(false);
+<<<<<<< HEAD
+=======
+	const login = createMutation(() => ({ mutationFn: (code: string) => phoneLogin(phone, code) }), () => getQueryClient());
+>>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
 	/** With a backend: the browser signs in to it directly, then this website opens the dashboard session from the token. */
 	const backendSignIn = createMutation(
 		() => ({
