@@ -518,9 +518,15 @@ export async function findConversation(phone?: string): Promise<{ conversationId
 	return found ? { conversationId: found.conversationId } : null;
 }
 
-/** Asks for a LiveKit room. `kind` is the audio or video button that was pressed. The answer's kind is the one to join. */
-export const startMessageCall = async (conversationId: string, kind: 'audio' | 'video'): Promise<CallTicket> =>
-	(await backend.post<CallTicket>(PATHS.backend.messageCall, { conversationId, kind })).data;
+/**
+ * Asks for a LiveKit room. A patient who starts the call sends only `{ kind }`.
+ * The doctor sends `conversationId` as well. Accepting a call that is already ringing sends that `conversationId` and the same `kind`.
+ * The token is used once to join and is not stored.
+ */
+export async function startMessageCall(body: { kind: 'audio' | 'video'; conversationId?: string }): Promise<CallTicket> {
+	const payload = body.conversationId ? { conversationId: body.conversationId, kind: body.kind } : { kind: body.kind };
+	return (await backend.post<CallTicket>(PATHS.backend.messageCall, payload)).data;
+}
 
 /** The call waiting for the signed-in person, if someone has rung them. */
 export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
