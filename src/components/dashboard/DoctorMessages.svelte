@@ -37,6 +37,8 @@
 	let data = $state<PortalData>(loadPortal(localStorage));
 	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
 	let callMode = $state<CallMode | null>(null);
+	/** True when a patient is ringing, so the screen waits for Receive. */
+	let ringing = $state(false);
 	/** Set when a call is ringing this doctor, so the answer joins that conversation. */
 	let answeredId = $state<string | null>(null);
 	let answeredName = $state('');
@@ -148,13 +150,13 @@
 		if (!answeredId) await updateProfile({ availableForCall: true }).catch(() => undefined);
 		const found = answeredId ? { conversationId: answeredId } : selected ? await findConversation(selected) : null;
 		if (!found) throw new Error(text['call.failed']);
-		const ticket = await startMessageCall(found.conversationId, mode);
+		const ticket = await startMessageCall({ conversationId: found.conversationId, kind: mode });
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While this page is open, a patient's call opens the same call screen.
+	// While this page is open and no call is on screen, a patient's call is checked every 3 seconds.
 	$effect(() => {
-		if (!backendUrl) return;
+		if (!backendUrl || callMode) return;
 		let stop = false;
 		let ownName = '';
 		void fetchProfile().then((profile) => {
@@ -173,13 +175,14 @@
 				if (stop || callMode || skipIncoming) return;
 				answeredId = incoming.conversationId;
 				answeredName = incoming.callerName;
+				ringing = true;
 				callMode = incoming.kind === 'video' ? 'video' : 'audio';
 			} catch {
 				// The next look tries again.
 			}
 		};
 		void look();
-		const timer = setInterval(() => void look(), 4000);
+		const timer = setInterval(() => void look(), 3000);
 		return () => {
 			stop = true;
 			clearInterval(timer);
@@ -339,7 +342,7 @@
 	>
 		{#if current}
 			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
-			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
+			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (ringing = false), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
 					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
@@ -358,4 +361,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (callMode = null))} />
+<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />

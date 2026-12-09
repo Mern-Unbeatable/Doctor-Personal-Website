@@ -297,9 +297,6 @@
 							<span class="wrap-break-word whitespace-pre-wrap">{message.text}</span>
 							<span class={['mt-1 block text-[0.7rem]', mine ? 'text-surface/80' : 'text-muted']}>{mine ? text['chat.you'] : otherParty} &middot; {dateFormat.format(message.at)}</span>
 						</div>
-						<button type="button" data-chat-delete onclick={() => askFor({ kind: 'chat.delete', id: message.id })} class="{ICON_BUTTON} opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-							<Trash2 class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.delete']}</span>
-						</button>
 					</li>
 				{:else}
 					<li class="m-auto font-body text-sm text-muted">{text['chat.empty']}</li>

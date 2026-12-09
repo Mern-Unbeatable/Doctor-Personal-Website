@@ -19,7 +19,7 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
-	import { clearConversation, deletePatientDocument, fetchProfile, findConversation, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
@@ -101,6 +101,8 @@
 	let attachOpen = $state(false);
 	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
 	let callMode = $state<CallMode | null>(null);
+	/** True when the other person is ringing, so the screen waits for Receive. */
+	let ringing = $state(false);
 	/** Set when the doctor is ringing, so the answer joins that conversation. */
 	let answeredId = $state<string | null>(null);
 	/** The caller's name from the incoming call. Empty when this patient placed the call. */
@@ -109,15 +111,14 @@
 	let skipIncoming = false;
 
 	async function prepareCall(mode: CallMode) {
-		const found = answeredId ? { conversationId: answeredId } : await findConversation();
-		if (!found) throw new Error(text['call.failed']);
-		const ticket = await startMessageCall(found.conversationId, mode);
+		// Answering sends the ringing conversation. Starting sends only the kind; the backend already knows this patient.
+		const ticket = answeredId ? await startMessageCall({ conversationId: answeredId, kind: mode }) : await startMessageCall({ kind: mode });
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While the patient is signed in to the backend, the doctor's call opens this same screen.
+	// While Messages is open and no call is on screen, look for the doctor's call every 3 seconds.
 	$effect(() => {
-		if (!useBackend || !liveToken()) return;
+		if (!useBackend || !liveToken() || callMode) return;
 		let stop = false;
 		const look = async () => {
 			if (stop || callMode) return;
@@ -132,20 +133,21 @@
 				if (stop || callMode || skipIncoming) return;
 				answeredId = incoming.conversationId;
 				answeredName = incoming.callerName;
+				ringing = true;
 				callMode = incoming.kind === 'video' ? 'video' : 'audio';
 			} catch {
 				// The next look tries again.
 			}
 		};
 		void look();
-		const timer = setInterval(() => void look(), 4000);
+		const timer = setInterval(() => void look(), 3000);
 		return () => {
 			stop = true;
 			clearInterval(timer);
 		};
 	});
 
-	// The written chat. The same four seconds as the call look, so a reply from the doctor shows up on its own.
+	// The written chat. A reply from the doctor shows up on its own.
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
 		let stop = false;
@@ -553,7 +555,7 @@
 
 		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
 		<section data-portal-section="messages" data-chat-screen hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1 max-lg:fixed max-lg:inset-0 max-lg:z-55 max-lg:h-dvh max-lg:bg-mist-light max-lg:pb-[env(safe-area-inset-bottom)] max-lg:[&>[data-chat-panel]]:rounded-none max-lg:[&>[data-chat-panel]]:bg-surface max-lg:[&>[data-chat-panel]]:border-0 max-lg:[&>[data-chat-panel]]:shadow-none max-lg:[&>[data-chat-panel]]:gap-3 max-lg:[&>[data-chat-panel]]:px-3 max-lg:[&>[data-chat-panel]]:pb-3 max-lg:[&>[data-chat-panel]]:pt-[max(0.75rem,env(safe-area-inset-top))]">
-			<ChatPanel {text} role="patient" partner={phone} heading={doctorName || text['call.doctor']} subtitle={!apiMessages || availableForCall ? text['call.available'] : text['call.unavailable']} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (callMode = mode))} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+			<ChatPanel {text} role="patient" partner={phone} heading={doctorName || text['call.doctor']} subtitle={!apiMessages || availableForCall ? text['call.available'] : text['call.unavailable']} callsEnabled={!apiMessages || availableForCall} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (ringing = false), (callMode = mode))} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
 				{#snippet attach()}
 					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>
@@ -563,7 +565,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (callMode = null))} />
+		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
