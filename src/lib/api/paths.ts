@@ -68,12 +68,23 @@ export const PATHS = {
 		document: (id: string) => `/api/documents/${encodeURIComponent(id)}`,
 		documentFile: (id: string) => `/api/documents/${encodeURIComponent(id)}/file`,
 		documentDownload: (id: string) => `/api/documents/${encodeURIComponent(id)}/download`,
+<<<<<<< HEAD
 		/** Chats, used here to find the conversation a call belongs to. */
 		messages: '/api/messages',
+=======
+		/** Chats. GET is the signed-in person's list or thread. POST sends. DELETE one clears that chat. */
+		messages: '/api/messages',
+		message: (id: string) => `/api/messages/${encodeURIComponent(id)}`,
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 		/** Starts an audio or video call. Body: conversationId and kind ("audio" or "video"). The answer is a LiveKit url and token. */
 		messageCall: '/api/messages/call',
 		/** The call waiting for this person, or { incoming: null }. */
 		incomingCall: '/api/messages/incoming-call',
+<<<<<<< HEAD
+=======
+		/** A patient's name, phone, chamber and date for a collection, looked up by phone. */
+		collectionLookup: '/api/collections/lookup',
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 	},
 } as const;
 

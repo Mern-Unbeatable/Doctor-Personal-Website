@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "name": "doctor-personal-website",
   "type": "module",
@@ -61,3 +62,65 @@
     "vitest": "^5.0.1"
   }
 }
+=======
+{
+  "name": "doctor-personal-website",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "images:responsive": "node scripts/make-responsive-images.mjs",
+    "predev": "npm run images:responsive",
+    "dev": "astro dev",
+    "prebuild": "npm run images:responsive",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "astro": "astro",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "optimize:webp": "node scripts/convert-to-webp.mjs",
+    "check": "astro check",
+    "verify": "npm run check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@astrojs/node": "^11.1.11",
+    "@astrojs/svelte": "^9.0.1",
+    "@fontsource-variable/figtree": "^5.3.0",
+    "@fontsource-variable/noto-sans-bengali": "^5.3.0",
+    "@fontsource/syne": "^5.3.0",
+    "@lucide/svelte": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/svelte-query": "^6.4.7",
+    "@tiptap/core": "3.33.1",
+    "@tiptap/extension-image": "3.33.1",
+    "@tiptap/extensions": "3.33.1",
+    "@tiptap/pm": "3.33.1",
+    "@tiptap/starter-kit": "3.33.1",
+    "astro": "^7.3.3",
+    "axios": "^1.22.0",
+    "livekit-client": "^2.26.2",
+    "sanitize-html": "2.18.1",
+    "svelte": "^5.57.1",
+    "tailwindcss": "^4.3.3",
+    "zustand": "^5.1.0"
+  },
+  "allowScripts": {
+    "esbuild": true
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.2",
+    "@types/sanitize-html": "2.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.1"
+  }
+}
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f

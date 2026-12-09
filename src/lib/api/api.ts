@@ -6,7 +6,11 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
+<<<<<<< HEAD
 import type { CallTicket, IncomingCall } from './backend';
+=======
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientThread } from './backend';
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 import { PATHS } from './paths';
 
 /**
@@ -594,24 +598,83 @@ export const startMessageCall = async (conversationId: string, kind: 'audio' | '
 export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
 	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
 
+<<<<<<< HEAD
 /** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
 export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<void> {
+=======
+/** The signed-in patient's one chat with the doctor. */
+export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
+
+/** The doctor's chat list. */
+export const readDoctorInbox = async (): Promise<DoctorChatSummary[]> =>
+	(await backend.get<{ items?: DoctorChatSummary[] }>(PATHS.backend.messages)).data.items ?? [];
+
+/** One chat, opened by the doctor. */
+export const readConversation = async (conversationId: string): Promise<DoctorChat> =>
+	(await backend.get<DoctorChat>(PATHS.backend.message(conversationId))).data;
+
+/** Sends the text in the message box. A patient sends `{ body }`. A doctor also sends the patient's id. */
+export async function sendChatMessage(body: string, patientId?: string): Promise<void> {
+	await backend.post(PATHS.backend.messages, patientId ? { patientId, body } : { body });
+}
+
+/** Clear chat. There is no call for deleting a single message. */
+export const clearConversation = async (conversationId: string): Promise<void> => {
+	await backend.delete(PATHS.backend.message(conversationId));
+};
+
+/** A chat line in the shape the message list already uses. `createdAtText` is not a field on the screen. */
+export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { id: string; from: 'patient' | 'doctor'; text: string; at: number } {
+	const at = Date.parse(line.createdAt);
+	return {
+		id: line.id,
+		from: line.mine ? viewer : viewer === 'patient' ? 'doctor' : 'patient',
+		text: line.body,
+		at: Number.isNaN(at) ? Date.now() : at,
+	};
+}
+
+/** The name, phone, chamber and date that belong to a phone number, for a new collection. */
+export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
+	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
+
+/** A file sent to one patient. `kind` is the label the form already shows, such as "Prescription". */
+export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<PatientDocumentRecord> {
+	return postDocument(file, name, kind, patientId);
+}
+
+/** A file the signed-in patient sends. The backend already knows who they are, so no patient id is sent. */
+export async function sendOwnDocument(file: File, name: string, kind: string): Promise<PatientDocumentRecord> {
+	return postDocument(file, name, kind);
+}
+
+async function postDocument(file: File, name: string, kind: string, patientId?: string): Promise<PatientDocumentRecord> {
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 	const form = new FormData();
 	form.append('file', file);
 	form.append('name', name);
 	form.append('type', kind);
-	form.append('patientId', patientId);
-	await backend.post(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS });
+	if (patientId) form.append('patientId', patientId);
+	return (await backend.post<PatientDocumentRecord>(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
 }
 
 /** The documents of one patient. */
 export async function listPatientDocuments(patientId: string): Promise<PatientDocumentRecord[]> {
-	const first = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { patientId, page: 1, limit: FAQ_PAGE_SIZE } })).data;
+	return documentPages({ patientId });
+}
+
+/** The signed-in patient's own documents. */
+export async function listOwnDocuments(): Promise<PatientDocumentRecord[]> {
+	return documentPages({});
+}
+
+async function documentPages(params: { patientId?: string }): Promise<PatientDocumentRecord[]> {
+	const first = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { ...params, page: 1, limit: FAQ_PAGE_SIZE } })).data;
 	const items = [...(first.items ?? [])];
 	const total = typeof first.total === 'number' ? first.total : items.length;
 	const limit = first.limit || FAQ_PAGE_SIZE;
 	for (let page = 2; page <= 10 && items.length < total; page += 1) {
-		const next = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { patientId, page, limit } })).data;
+		const next = (await backend.get<PatientDocumentList>(PATHS.backend.documents, { params: { ...params, page, limit } })).data;
 		items.push(...(next.items ?? []));
 		if (!next.items?.length) break;
 	}

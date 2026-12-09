@@ -208,13 +208,9 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	// The net amounts also feed the income figures of the page (this month's card is at least the net).
 	await expect(page.locator('[data-finance-card="month"] [data-finance-amount]')).toContainText('৳');
 
-	// Under the New collection form the compounder sees what is already recorded, in taka.
+	// The new collection form is only the form. Recorded collections stay on the list.
 	await staff.goto('/dashboard/payments/new');
-	const recent = staff.locator('[data-recent-collection]', { hasText: `${MARK} Stacy` });
-	await expect(recent).toHaveCount(1);
-	await expect(recent.locator('[data-recent-amount]')).toContainText('৳1,000');
-	await expect(recent.locator('[data-recent-net]')).toContainText('৳800');
-	await expect(staff.locator('[data-recent-collections]')).not.toContainText('$');
+	await expect(staff.locator('[data-recent-collections]')).toHaveCount(0);
 
 	// The doctor's own list shows both collections with who recorded them.
 	await page.goto('/dashboard/payments');

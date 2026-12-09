@@ -5,7 +5,9 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
-import { adminRequest, deleteRecord, moveRecord, uploadImage as sendImage } from '../lib/api/api';
+import { adminRequest, deleteRecord, lookupCollection, moveRecord, uploadImage as sendImage } from '../lib/api/api';
+import { setBackendUrl } from '../lib/api/backend';
+import { liveToken } from '../lib/state/auth';
 
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 
@@ -806,9 +808,67 @@ function initChargePreview(form: HTMLFormElement): void {
 	update();
 }
 
+/**
+ * A new collection: leaving the phone box asks GET /api/collections/lookup and fills the name, the chamber and the date
+ * when those boxes have not been typed in. Amount and note stay as they are. dateText is not a field.
+ */
+function initCollectionLookup(form: HTMLFormElement): void {
+	if (form.dataset.method !== 'POST' || !form.dataset.action?.endsWith('/payments')) return;
+	const phone = form.querySelector<HTMLInputElement>('[data-field][data-key="patientPhone"] [data-input]');
+	const name = form.querySelector<HTMLInputElement>('[data-field][data-key="patientName"] [data-input]');
+	const date = form.querySelector<HTMLInputElement>('[data-field][data-key="date"] [data-input]');
+	const chamber = form.querySelector<HTMLSelectElement>('[data-field][data-key="source"] [data-input]');
+	if (!phone || !name || !date || !chamber) return;
+	const backendUrl = document.querySelector<HTMLElement>('[data-backend-url]')?.dataset.backendUrl ?? '';
+	if (!backendUrl) return;
+	setBackendUrl(backendUrl);
+	const edited = new Set<string>();
+	let applying = false;
+	let request = 0;
+	const mark = (key: string) => {
+		if (!applying) edited.add(key);
+	};
+	name.addEventListener('input', () => mark('patientName'));
+	date.addEventListener('input', () => mark('date'));
+	chamber.addEventListener('change', () => mark('source'));
+	const fill = (input: HTMLInputElement | HTMLSelectElement, key: string, value: string | null | undefined) => {
+		if (!value || edited.has(key) || input.disabled) return;
+		if (input instanceof HTMLSelectElement && ![...input.options].some((option) => option.value === value)) return;
+		if (input.value === value) return;
+		input.value = value;
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+	};
+	const look = async () => {
+		const typed = phone.value.trim();
+		if (typed.replace(/\D/g, '').length < 10 || !liveToken()) return;
+		const mine = ++request;
+		try {
+			const found = await lookupCollection(typed);
+			if (mine !== request || !form.isConnected) return;
+			applying = true;
+			fill(name, 'patientName', found.patientName);
+			fill(phone, 'patientPhone', found.patientPhone);
+			fill(date, 'date', found.date);
+			fill(chamber, 'source', found.chamberId);
+		} catch {
+			// An unknown number leaves the boxes as they are.
+		} finally {
+			applying = false;
+		}
+	};
+	phone.addEventListener('change', () => {
+		if (!applying) void look();
+	});
+	form.addEventListener('submit', () => {
+		request += 1;
+	});
+}
+
 function initForm(form: HTMLFormElement): void {
 	initNested(form);
 	initChargePreview(form);
+	initCollectionLookup(form);
 	// A new record has its Bangla fields on the page too: the tabs switch between them, and one save adds both.
 	const englishPanel = form.querySelector<HTMLElement>(':scope > [data-en-panel]');
 	const banglaPanel = form.querySelector<HTMLElement>(':scope > [data-bn-panel]');

@@ -823,6 +823,49 @@ export interface CallTicket {
 	token: string;
 }
 
+<<<<<<< HEAD
+=======
+/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. */
+export interface ChatLine {
+	id: string;
+	body: string;
+	mine: boolean;
+	senderName: string;
+	createdAt: string;
+	createdAtText: string;
+}
+
+/** What GET /api/messages returns for a patient: the one chat with the doctor. */
+export interface PatientThread {
+	conversationId: string;
+	doctorName: string;
+	availableForCall: boolean;
+	messages: ChatLine[];
+}
+
+/** One row of the doctor's chat list. */
+export interface DoctorChatSummary {
+	conversationId: string;
+	patientId: string;
+	patientName: string;
+	phone: string;
+	initials: string;
+	lastMessage: string;
+	lastMessageAt: string;
+	lastMessageAtText: string;
+}
+
+/** What GET /api/messages/{conversationId} returns for the doctor. */
+export interface DoctorChat {
+	conversationId: string;
+	patientId: string;
+	patientName: string;
+	phone: string;
+	initials: string;
+	messages: ChatLine[];
+}
+
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 /** What GET /api/messages/incoming-call puts in `incoming` when a call is waiting. */
 export interface IncomingCall {
 	conversationId: string;
@@ -830,5 +873,17 @@ export interface IncomingCall {
 	kind: 'audio' | 'video';
 	callerName: string;
 }
+<<<<<<< HEAD
 =======
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+
+/** What GET /api/collections/lookup returns. dateText is only a written date; the form uses date. */
+export interface CollectionLookup {
+	patientName: string;
+	patientPhone: string;
+	chamberId: string | null;
+	date: string | null;
+	dateText: string;
+}
+>>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f

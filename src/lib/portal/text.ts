@@ -87,6 +87,7 @@ export const PORTAL_EN = {
 	'doc.upload.type': 'Document type',
 	'doc.upload.submit': 'Upload',
 	'doc.upload.success': 'Uploaded. The doctor has been told.',
+	'doc.upload.failed': 'The document was not sent.',
 	'doc.error.noFile': 'Please choose a file first.',
 	'doc.error.type': 'This kind of file is not allowed. Use PDF, JPG, PNG or WebP.',
 	'doc.error.empty': 'This file is empty.',

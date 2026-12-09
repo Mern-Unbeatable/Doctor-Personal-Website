@@ -3,19 +3,20 @@
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { putFile } from '../../lib/portal/file-store';
 	import type { PortalText } from '../../lib/portal/text';
+	import { isApiError } from '../../lib/api/client';
 	import { showToast } from '../../lib/ui/toast';
 
 	/**
 	 * The paperclip in the patient's chat: choose a file, give it a name, and it goes to the doctor as a document (it shows
-	 * in the doctor's Patient Care list, with a card in the chat). MOCK like the rest of the patient dashboard: the file is
-	 * kept in this browser (see lib/portal/store.ts).
+	 * in the documents list, with a card in the chat). The parent sends the file; without a backend it stays in this browser.
 	 */
 	interface Props {
 		text: PortalText;
 		/** The patient's phone number. */
 		patient: string;
 		open: boolean;
-		onSend: (doc: PatientDocument) => void;
+		/** The file goes with the document so the parent can send it to the documents API. */
+		onSend: (doc: PatientDocument, file: File) => void | Promise<void>;
 	}
 
 	let { text, patient, open = $bindable(), onSend }: Props = $props();
@@ -89,7 +90,13 @@
 		const dataUrl = await readAsDataUrl(file);
 		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient, dataUrl }, Date.now());
 		if (!dataUrl) await putFile(doc.id, file);
-		onSend(doc);
+		try {
+			await onSend(doc, file);
+		} catch (caught) {
+			sending = false;
+			error = isApiError(caught) && caught.message ? caught.message : text['doc.upload.failed'];
+			return;
+		}
 		showToast(text['doc.upload.success']);
 		open = false;
 	}
