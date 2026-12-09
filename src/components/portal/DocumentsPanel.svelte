@@ -8,6 +8,7 @@
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 	import { isSampleDocument, sampleFileUrl } from '../../lib/portal/sample-file';
 	import type { DocumentChanges } from '../../lib/portal/store';
+	import { isApiError } from '../../lib/api/client';
 	import { showToast } from '../../lib/ui/toast';
 
 	interface Props {
@@ -19,7 +20,7 @@
 		mode: 'patient' | 'doctor';
 		/** The document shown in the preview box, if any. */
 		previewId?: string | null;
-		onUpload?: (doc: PatientDocument) => void;
+		onUpload?: (doc: PatientDocument, file: File) => void | Promise<void | string>;
 		/** Only the patient can delete. */
 		onDelete?: (id: string) => void;
 		/** Only the patient can change a document: its name, its kind, or the file itself. */
@@ -153,8 +154,14 @@
 			fileUrls = { ...fileUrls, [doc.id]: URL.createObjectURL(file) };
 			asked.add(doc.id);
 		}
-		onUpload?.(doc);
-		onPreview?.(doc.id);
+		let opened: void | string;
+		try {
+			opened = await onUpload?.(doc, file);
+		} catch (caught) {
+			error = isApiError(caught) && caught.message ? caught.message : text['doc.upload.failed'];
+			return;
+		}
+		onPreview?.(opened || doc.id);
 		chosen = null;
 		name = '';
 		error = '';

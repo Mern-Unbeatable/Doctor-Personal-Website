@@ -819,6 +819,46 @@ export interface CallTicket {
 	token: string;
 }
 
+/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. */
+export interface ChatLine {
+	id: string;
+	body: string;
+	mine: boolean;
+	senderName: string;
+	createdAt: string;
+	createdAtText: string;
+}
+
+/** What GET /api/messages returns for a patient: the one chat with the doctor. */
+export interface PatientThread {
+	conversationId: string;
+	doctorName: string;
+	availableForCall: boolean;
+	messages: ChatLine[];
+}
+
+/** One row of the doctor's chat list. */
+export interface DoctorChatSummary {
+	conversationId: string;
+	patientId: string;
+	patientName: string;
+	phone: string;
+	initials: string;
+	lastMessage: string;
+	lastMessageAt: string;
+	lastMessageAtText: string;
+}
+
+/** What GET /api/messages/{conversationId} returns for the doctor. */
+export interface DoctorChat {
+	conversationId: string;
+	patientId: string;
+	patientName: string;
+	phone: string;
+	initials: string;
+	messages: ChatLine[];
+}
+
 /** What GET /api/messages/incoming-call puts in `incoming` when a call is waiting. */
 export interface IncomingCall {
 	conversationId: string;

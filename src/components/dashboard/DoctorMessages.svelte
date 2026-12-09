@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
-	import { findConversation, incomingMessageCall, startMessageCall } from '../../lib/api/api';
+	import { clearConversation, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
+	import { liveToken } from '../../lib/state/auth';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
-	import type { CallMode } from '../../lib/portal/call';
+	import type { CallMode, ChatMessage } from '../../lib/portal/call';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
@@ -44,14 +45,33 @@
 	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
 
 	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
-	const threads = $derived(threadsOf(data.messages, data.notifications, nameOf));
+	const localThreads = $derived(threadsOf(data.messages, data.notifications, nameOf));
+	/** The doctor's list from GET /api/messages. Empty until that answers. */
+	let apiReady = $state(false);
+	let inbox = $state<Awaited<ReturnType<typeof readDoctorInbox>>>([]);
+	let openLines = $state<ChatMessage[]>([]);
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
+	const rows = $derived(
+		apiReady
+			? inbox.map((item) => ({
+					patient: item.phone,
+					name: item.patientName || item.phone,
+					initials: item.initials,
+					unread: 0,
+					last: { text: item.lastMessage, at: Date.parse(item.lastMessageAt) || Date.now(), from: 'patient' as const },
+				}))
+			: localThreads.map((thread) => ({ patient: thread.patient, name: thread.name, initials: '', unread: thread.unread, last: { text: thread.last.text, at: thread.last.at, from: thread.last.from } })),
+	);
 	/** The chats that match what was typed in the search box (a name or a part of the number). */
-	const shownThreads = $derived(threads.filter((thread) => [thread.name, thread.patient].some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))));
-	const isNewChat = $derived(selected !== null && !threads.some((thread) => samePhone(thread.patient, selected ?? '')));
-	const current = $derived(selected === null ? null : { patient: selected, name: nameOf(selected) ?? selected });
-	const messages = $derived(selected === null ? [] : threadMessages(data.messages, selected));
+	const shownThreads = $derived(rows.filter((thread) => [thread.name, thread.patient].some((value) => value.toLowerCase().includes(query.trim().toLowerCase()))));
+	const isNewChat = $derived(selected !== null && !rows.some((thread) => samePhone(thread.patient, selected ?? '')));
+	const current = $derived.by(() => {
+		if (selected === null) return null;
+		const row = rows.find((thread) => samePhone(thread.patient, selected ?? ''));
+		return { patient: selected, name: row?.name ?? nameOf(selected) ?? selected };
+	});
+	const messages = $derived(apiReady ? (selected === null ? [] : openLines) : selected === null ? [] : threadMessages(data.messages, selected));
 
 	const update = (next: PortalData) => {
 		data = next;
@@ -69,7 +89,7 @@
 
 	onMount(() => {
 		// On a wide screen the newest chat is open at once; on a phone the list comes first.
-		if (selected === null && window.matchMedia(PHONE_WIDTH).matches && threads[0]) selected = threads[0].patient;
+		if (selected === null && !apiUrl && window.matchMedia(PHONE_WIDTH).matches && rows[0]) selected = rows[0].patient;
 		const reload = () => (data = loadPortal(localStorage));
 		const onStorage = (event: StorageEvent) => {
 			if (event.key === PORTAL_STORAGE_KEY || event.key === null) reload();
@@ -158,10 +178,76 @@
 		};
 	});
 
-	const write = (next: readonly import('../../lib/portal/call').ChatMessage[]) => {
+	// The chat list and the open chat. A reply from the patient shows up on the same four seconds as a call.
+	$effect(() => {
+		if (!apiUrl || !liveToken()) return;
+		const phone = selected;
+		let stop = false;
+		const pull = async () => {
+			try {
+				const items = await readDoctorInbox();
+				if (stop) return;
+				inbox = items;
+				apiReady = true;
+				if (!phone && window.matchMedia(PHONE_WIDTH).matches && items[0]) {
+					selected = items[0].phone;
+					return;
+				}
+				if (!phone) return;
+				const item = items.find((row) => samePhone(row.phone, phone));
+				if (!item) {
+					openLines = [];
+					return;
+				}
+				const chat = await readConversation(item.conversationId);
+				if (stop) return;
+				const extras = openLines.filter((message) => message.documentId || message.call);
+				openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...extras.filter((message) => !chat.messages.some((line) => line.id === message.id))];
+			} catch {
+				// The list stays as it was.
+			}
+		};
+		void pull();
+		const timer = setInterval(() => void pull(), 4000);
+		return () => {
+			stop = true;
+			clearInterval(timer);
+		};
+	});
+
+	const write = (next: readonly ChatMessage[]) => {
 		if (selected === null) return;
-		update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));
+		if (!apiReady) {
+			update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));
+			return;
+		}
+		void applyChat(selected, next);
 	};
+	/** The message box goes to POST /api/messages. Clear chat goes to DELETE. One message has no delete call, so that button leaves it. */
+	async function applyChat(phone: string, next: readonly ChatMessage[]) {
+		const item = inbox.find((row) => samePhone(row.phone, phone));
+		const textOf = (list: readonly ChatMessage[]) => list.filter((message) => !message.documentId && !message.call);
+		const before = textOf(openLines);
+		const after = textOf(next);
+		if (!item) {
+			update(withMessages(data, withThread(data.messages, phone, next), 'doctor', phone, Date.now()));
+			return;
+		}
+		if (after.length < before.length && after.length > 0) return;
+		if (after.length === 0 && before.length > 0) {
+			openLines = next.filter((message) => message.documentId || message.call);
+			await clearConversation(item.conversationId).catch(() => undefined);
+			return;
+		}
+		const known = new Set(before.map((message) => message.id));
+		const added = after.filter((message) => !known.has(message.id) && message.text.trim());
+		if (added.length === 0) return;
+		openLines = [...after, ...next.filter((message) => message.documentId || message.call)];
+		for (const message of added) await sendChatMessage(message.text.trim(), item.patientId).catch(() => undefined);
+		const chat = await readConversation(item.conversationId).catch(() => null);
+		if (!chat || selected !== phone) return;
+		openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...next.filter((message) => (message.documentId || message.call) && !chat.messages.some((line) => line.id === message.id))];
+	}
 </script>
 
 <div data-doctor-messages class="flex min-h-88 min-w-0 flex-col">
@@ -197,7 +283,7 @@
 						onclick={() => openChat(thread.patient)}
 						class={['flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl border-0 p-2.5 text-left transition', open ? 'bg-mist/70' : 'bg-transparent hover:bg-mist/40']}
 					>
-						<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-body text-sm font-medium text-surface">{initials(thread.name)}</span>
+						<span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-body text-sm font-medium text-surface">{thread.initials || initials(thread.name)}</span>
 						<span class="min-w-0 flex-1">
 							<span class="flex items-baseline justify-between gap-2">
 								<span class={['truncate font-body text-sm text-ink', thread.unread > 0 ? 'font-semibold' : 'font-medium']}>{thread.name}</span>
@@ -213,7 +299,7 @@
 					</button>
 				</li>
 			{:else}
-				{#if query.trim() && threads.length > 0}
+				{#if query.trim() && rows.length > 0}
 					<li data-threads-no-match class="rounded-2xl p-4 text-center font-body text-sm text-muted">No chat matches this search.</li>
 				{:else if !current}
 					<li data-threads-empty class="rounded-2xl p-4 text-center font-body text-sm text-muted">No messages yet. A patient shows up here when they write to you, and stays in the list.</li>

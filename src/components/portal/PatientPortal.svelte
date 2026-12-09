@@ -18,7 +18,8 @@
 	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
-	import { fetchProfile, findConversation, incomingMessageCall, startMessageCall, updateProfile } from '../../lib/api/api';
+	import { isApiError } from '../../lib/api/client';
+	import { clearConversation, deletePatientDocument, fetchProfile, findConversation, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
@@ -26,6 +27,8 @@
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
+	import { toCareDocument } from '../../lib/patients/documents';
+	import { showToast } from '../../lib/ui/toast';
 	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -137,6 +140,30 @@
 		};
 	});
 
+	// The written chat. The same four seconds as the call look, so a reply from the doctor shows up on its own.
+	$effect(() => {
+		if (!useBackend || !liveToken()) return;
+		let stop = false;
+		const load = async () => {
+			try {
+				const thread = await readPatientThread();
+				if (stop) return;
+				conversationId = thread.conversationId;
+				doctorName = thread.doctorName;
+				availableForCall = thread.availableForCall;
+				apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
+			} catch {
+				// The local chat stays until the backend answers.
+			}
+		};
+		void load();
+		const timer = setInterval(() => void load(), 4000);
+		return () => {
+			stop = true;
+			clearInterval(timer);
+		};
+	});
+
 	const update = (next: PortalData) => {
 		data = next;
 		savePortal(localStorage, next);
@@ -144,10 +171,23 @@
 
 	/** What is shown: the sample items in the page's language. `data` is what is saved. */
 	const shown = $derived(locale === 'bn' ? localizeSample(data, text) : data);
-	const documents = $derived(ownItems(shown.documents, phone));
+	/** The patient's documents from GET /api/documents. Null until that answers, and when there is no backend. */
+	let apiDocuments = $state<PatientDocument[] | null>(null);
+	let documentUrls: string[] = [];
+	const documents = $derived(apiDocuments ?? ownItems(shown.documents, phone));
 	const notifications = $derived(ownItems(shown.notifications, phone));
-	/** Only this patient's own chat with the doctor. */
-	const mine = $derived(threadMessages(shown.messages, phone));
+	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
+	let apiMessages = $state<ChatMessage[] | null>(null);
+	let conversationId = $state<string | null>(null);
+	let doctorName = $state('');
+	let availableForCall = $state(true);
+	/** Only this patient's own chat with the doctor. Text comes from the backend; a document or a call card stays in this browser. */
+	const localMine = $derived(threadMessages(shown.messages, phone));
+	const mine = $derived.by(() => {
+		if (!apiMessages) return localMine;
+		const extras = localMine.filter((message) => message.documentId || message.call);
+		return [...apiMessages, ...extras.filter((message) => !apiMessages!.some((line) => line.id === message.id))].sort((a, b) => a.at - b.at);
+	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
@@ -161,8 +201,8 @@
 		return date && time ? { chamber, when: fillTemplate(text['patient.appointment.when'], { date: formatDateLabel(date, locale), time: formatTimeLabel(time, locale) }) } : null;
 	});
 
-	/** The doctor's messages this patient has not read yet: the number on Messages in the menu. */
-	const unreadMessages = $derived(unreadInThread(data.messages, data.notifications, phone, 'patient'));
+	/** The doctor's messages this patient has not read yet: the number on Messages in the menu. The backend has no unread count. */
+	const unreadMessages = $derived(apiMessages ? 0 : unreadInThread(data.messages, data.notifications, phone, 'patient'));
 	const items = $derived(
 		SECTIONS.map((id) => ({
 			id,
@@ -178,15 +218,124 @@
 		if (read !== data.notifications) update({ ...data, notifications: [...read] });
 	});
 
-	/** Uploaded on the Documents page: it is listed under Documents only. */
-	const upload = (doc: PatientDocument) => update(addUpload(data, doc, Date.now()));
-	/** Sent from the chat: it shows in the chat as well, and the doctor gets it as a new message. */
-	const sendInChat = (doc: PatientDocument) => update(addUpload(data, doc, Date.now(), { inChat: true }));
+	/** A newer load replaces one that is still reading files. */
+	let documentLoad = 0;
+	/** The documents route is missing here (the tests' stand-in server), so the file stays in this browser. */
+	const documentsMissing = (caught: unknown) => !isApiError(caught) || caught.status === 0 || caught.status === 404;
+
+	/** The patient's own documents, then each file so View can open it. */
+	async function loadDocuments(alive = () => true) {
+		const ticket = ++documentLoad;
+		const records = await listOwnDocuments();
+		if (!alive() || ticket !== documentLoad) return;
+		const docs = records.map((item) => toCareDocument(item, profile.fullName, phone));
+		apiDocuments = docs;
+		const created: string[] = [];
+		for (const doc of docs) {
+			if (!alive() || ticket !== documentLoad) break;
+			try {
+				const blob = await readPatientDocumentFile(doc.id);
+				if (!alive() || ticket !== documentLoad) break;
+				const url = URL.createObjectURL(blob);
+				created.push(url);
+				apiDocuments = (apiDocuments ?? []).map((item) => (item.id === doc.id ? { ...item, dataUrl: url } : item));
+			} catch {
+				// Download still asks for the file on its own.
+			}
+		}
+		if (!alive() || ticket !== documentLoad) {
+			created.forEach((url) => URL.revokeObjectURL(url));
+			return;
+		}
+		documentUrls.forEach((url) => URL.revokeObjectURL(url));
+		documentUrls = created;
+	}
+
+	$effect(() => {
+		if (!useBackend || !liveToken()) return;
+		let alive = true;
+		void loadDocuments(() => alive).catch(() => undefined);
+		return () => {
+			alive = false;
+			documentUrls.forEach((url) => URL.revokeObjectURL(url));
+			documentUrls = [];
+		};
+	});
+
+	/** Uploaded on the Documents page: it is listed under Documents only. Returns the saved id when the API kept it. */
+	const upload = async (doc: PatientDocument, file?: File): Promise<string | void> => {
+		if (useBackend && liveToken() && file) {
+			try {
+				const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
+				if (!saved?.id) throw new Error(text['doc.upload.failed']);
+				await loadDocuments().catch(() => undefined);
+				return saved.id;
+			} catch (caught) {
+				if (!documentsMissing(caught)) throw caught;
+			}
+		}
+		update(addUpload(data, doc, Date.now()));
+	};
+	/** Sent from the chat: the file goes to the documents API, and the chat keeps its document card. */
+	const sendInChat = async (doc: PatientDocument, file?: File) => {
+		if (useBackend && liveToken() && file) {
+			try {
+				const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
+				if (!saved?.id) throw new Error(text['doc.upload.failed']);
+				const card: ChatMessage = {
+					id: `msg-doc-${saved.id}`,
+					from: 'patient',
+					text: `Sent a document: ${saved.name || doc.name}`,
+					at: Date.now(),
+					patient: phone,
+					documentId: saved.id,
+					documentName: saved.name || doc.name,
+				};
+				update({ ...data, messages: withThread(data.messages, phone, [...threadMessages(data.messages, phone), card]) });
+				await loadDocuments().catch(() => undefined);
+				return;
+			} catch (caught) {
+				if (!documentsMissing(caught)) throw caught;
+			}
+		}
+		update(addUpload(data, doc, Date.now(), { inChat: true }));
+	};
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
+		if (apiMessages) {
+			void applyThread(next);
+			return;
+		}
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
 		update(withMessages(data, withThread(data.messages, phone, next.map((message) => stored.get(message.id) ?? message)), 'patient', phone, Date.now()));
 	};
+	/** Writes the message box to POST /api/messages, and Clear chat to DELETE. One message has no delete call, so that button leaves it. */
+	async function applyThread(next: readonly ChatMessage[]) {
+		const textOf = (list: readonly ChatMessage[]) => list.filter((message) => !message.documentId && !message.call);
+		const before = textOf(apiMessages ?? []);
+		const after = textOf(next);
+		if (after.length < before.length && after.length > 0) return;
+		const refresh = async () => {
+			const thread = await readPatientThread().catch(() => null);
+			if (!thread) return;
+			conversationId = thread.conversationId;
+			doctorName = thread.doctorName;
+			availableForCall = thread.availableForCall;
+			apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
+		};
+		if (after.length === 0 && before.length > 0) {
+			apiMessages = [];
+			if (conversationId) await clearConversation(conversationId).catch(() => undefined);
+			await refresh();
+			return;
+		}
+		const known = new Set(before.map((message) => message.id));
+		const added = after.filter((message) => !known.has(message.id) && message.text.trim());
+		if (added.length === 0) return;
+		apiMessages = after;
+		for (const message of added) await sendChatMessage(message.text.trim()).catch(() => undefined);
+		await refresh();
+	}
 	const saveDetails = async (next: PatientProfile): Promise<boolean> => {
 		// With a backend the details are kept there (it may refuse them); without one they stay in this browser.
 		if (useBackend) {
@@ -202,7 +351,29 @@
 		saveProfile(localStorage, phone, next);
 		return true;
 	};
-	const remove = (id: string) => update(removeDocument(data, id));
+	const remove = async (id: string) => {
+		if (apiDocuments) {
+			await deletePatientDocument(id);
+			apiDocuments = apiDocuments.filter((doc) => doc.id !== id);
+			return;
+		}
+		update(removeDocument(data, id));
+	};
+	async function downloadDocument(doc: PatientDocument) {
+		try {
+			const blob = await readPatientDocumentDownload(doc.id);
+			const url = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = url;
+			link.download = doc.fileName || doc.name;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			URL.revokeObjectURL(url);
+		} catch (caught) {
+			showToast(isApiError(caught) && caught.message ? caught.message : text['doc.error.damaged']);
+		}
+	}
 
 	/** A phone or tablet: there the chat fills the screen. */
 	const SMALL_SCREEN = '(max-width: 63.98rem)';
@@ -359,7 +530,7 @@
 		</section>
 
 		<section data-portal-section="documents" hidden={active !== 'documents'}>
-			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onUpdate={(id, changes) => update(updateDocument(data, id, changes))} onPreview={(id) => (previewId = id)} />
+			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onUpdate={apiDocuments ? undefined : (id, changes) => update(updateDocument(data, id, changes))} onPreview={(id) => (previewId = id)} onDownload={apiDocuments ? downloadDocument : undefined} />
 		</section>
 
 		<section data-portal-section="notifications" hidden={active !== 'notifications'}>
@@ -377,7 +548,7 @@
 
 		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
 		<section data-portal-section="messages" data-chat-screen hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1 max-lg:fixed max-lg:inset-0 max-lg:z-55 max-lg:h-dvh max-lg:bg-mist-light max-lg:pb-[env(safe-area-inset-bottom)] max-lg:[&>[data-chat-panel]]:rounded-none max-lg:[&>[data-chat-panel]]:bg-surface max-lg:[&>[data-chat-panel]]:border-0 max-lg:[&>[data-chat-panel]]:shadow-none max-lg:[&>[data-chat-panel]]:gap-3 max-lg:[&>[data-chat-panel]]:px-3 max-lg:[&>[data-chat-panel]]:pb-3 max-lg:[&>[data-chat-panel]]:pt-[max(0.75rem,env(safe-area-inset-top))]">
-			<ChatPanel {text} role="patient" partner={phone} heading={text['call.doctor']} subtitle={text['call.available']} onCall={(mode) => ((answeredId = null), (callMode = mode))} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+			<ChatPanel {text} role="patient" partner={phone} heading={doctorName || text['call.doctor']} subtitle={apiMessages && !availableForCall ? '' : text['call.available']} onCall={(mode) => ((answeredId = null), (callMode = mode))} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
 				{#snippet attach()}
 					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>

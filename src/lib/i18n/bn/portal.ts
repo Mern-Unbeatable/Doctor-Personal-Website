@@ -83,6 +83,7 @@ export const PORTAL_BN: PortalText = {
 	'doc.upload.type': 'নথির ধরন',
 	'doc.upload.submit': 'আপলোড',
 	'doc.upload.success': 'আপলোড হয়েছে। ডাক্তারকে জানানো হয়েছে।',
+	'doc.upload.failed': 'নথিটি পাঠানো হয়নি।',
 	'doc.error.noFile': 'অনুগ্রহ করে আগে একটি ফাইল বেছে নিন।',
 	'doc.error.type': 'এই ধরনের ফাইল চলবে না। পিডিএফ, জেপিজি, পিএনজি বা ওয়েবপি দিন।',
 	'doc.error.damaged': 'এই ফাইলটি খোলা যাচ্ছে না। এটি নষ্ট হতে পারে, অথবা আসল পিডিএফ বা ছবি নয়।',
