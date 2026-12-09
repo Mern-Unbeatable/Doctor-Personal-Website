@@ -43,6 +43,7 @@
 	let seeing = $state(false);
 	let remoteVideo = $state<HTMLVideoElement>();
 	let remoteAudio = $state<HTMLMediaElement>();
+	let localVideo = $state<HTMLVideoElement>();
 	let session = $state<LiveCall | null>(null);
 	/** The call API is not on this server, so the screen runs on its own, the way the demonstration does. */
 	let demoFallback = $state(false);
@@ -102,14 +103,16 @@
 				note = text['call.mic.blocked'];
 				return;
 			}
-			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, media, () => finish());
+			// The click already allowed the devices. LiveKit opens them with the token: microphone only for audio, microphone and camera for video.
+			stopCallMedia(media);
+			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish());
 			if (mine !== generation) {
 				live.stop();
 				return;
 			}
 			session = live;
-			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, () => (seeing = true));
-			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' && media.getVideoTracks().length > 0 }, Date.now());
+			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, localVideo ?? null, () => (seeing = true));
+			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
 		} catch (caught) {
 			if (mine !== generation) return;
 			discardPrimedMedia();
@@ -257,6 +260,7 @@
 
 	<video bind:this={remoteVideo} data-call-remote autoplay playsinline class={['absolute inset-0 size-full object-cover', seeing ? '' : 'hidden']}></video>
 	<audio bind:this={remoteAudio} data-call-audio autoplay class="sr-only"></audio>
+	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute bottom-28 right-4 z-10 aspect-[3/4] w-28 rounded-2xl object-cover ring-2 ring-surface/40 sm:w-36', inCall && call.mode === 'video' && call.camera ? '' : 'hidden']}></video>
 	<div class="relative flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
 		{#if !seeing}
 			<span class={['grid size-28 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 sm:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">

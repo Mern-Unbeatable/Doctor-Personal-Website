@@ -1,27 +1,24 @@
 import { Room, RoomEvent, Track, type RemoteTrack } from 'livekit-client';
 
 /**
- * Joins the LiveKit room from POST /api/messages/call. The call screen stays the one already on the page;
- * this publishes the microphone (and the camera when the ticket says video) that the click already allowed.
+ * Joins the LiveKit room from POST /api/messages/call. The website only uses the url and the token.
+ * The API does not carry the sound or the picture. An audio token can open the microphone. A video token can also open the camera.
  */
 export interface LiveCall {
 	stop: () => void;
 	setMic: (on: boolean) => Promise<void>;
 	setCamera: (on: boolean) => Promise<void>;
-	/** Plays the other person's sound, and their picture when they send one. */
-	attach: (video: HTMLVideoElement, audio: HTMLMediaElement, onVideo: () => void) => void;
+	/** Plays the other person in the remote elements, and this person's camera in the local one when the call is video. */
+	attach: (remoteVideo: HTMLVideoElement, remoteAudio: HTMLMediaElement, localVideo: HTMLVideoElement | null, onVideo: () => void) => void;
 }
 
-export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', media: MediaStream, onEnded: () => void): Promise<LiveCall> {
+export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void): Promise<LiveCall> {
 	const room = new Room();
 	let closed = false;
 	const waiting: RemoteTrack[] = [];
-	const keep = (track: RemoteTrack) => {
+	room.on(RoomEvent.TrackSubscribed, (track) => {
 		if (track.kind === 'video' || track.kind === 'audio') waiting.push(track);
-	};
-	const mic = media.getAudioTracks()[0];
-	const camera = kind === 'video' ? media.getVideoTracks()[0] : undefined;
-	room.on(RoomEvent.TrackSubscribed, keep);
+	});
 	room.on(RoomEvent.Disconnected, () => {
 		if (!closed) onEnded();
 	});
@@ -30,14 +27,12 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		try {
 			await room.startAudio();
 		} catch {
-			// Remote sound still attaches. Playback can start on the next tap.
+			// The remote audio element can still play after the next tap.
 		}
-		if (mic) await room.localParticipant.publishTrack(mic, { source: Track.Source.Microphone });
-		if (camera) await room.localParticipant.publishTrack(camera, { source: Track.Source.Camera });
-		if (!camera) for (const track of media.getVideoTracks()) track.stop();
+		await room.localParticipant.setMicrophoneEnabled(true);
+		if (kind === 'video') await room.localParticipant.setCameraEnabled(true);
 	} catch (error) {
 		closed = true;
-		for (const track of media.getTracks()) track.stop();
 		room.disconnect();
 		throw error;
 	}
@@ -45,25 +40,24 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		stop() {
 			if (closed) return;
 			closed = true;
-			for (const track of media.getTracks()) track.stop();
 			room.disconnect();
 		},
-		setMic: async (on) => {
-			if (mic) mic.enabled = on;
-		},
-		setCamera: async (on) => {
-			if (camera) camera.enabled = on;
-		},
-		attach(video, audio, onVideo) {
+		setMic: (on) => room.localParticipant.setMicrophoneEnabled(on).then(() => undefined),
+		setCamera: (on) => (kind === 'video' ? room.localParticipant.setCameraEnabled(on).then(() => undefined) : Promise.resolve()),
+		attach(remoteVideo, remoteAudio, localVideo, onVideo) {
 			const play = (track: RemoteTrack) => {
 				if (track.kind === 'video') {
-					track.attach(video);
+					track.attach(remoteVideo);
 					onVideo();
-				} else if (track.kind === 'audio') track.attach(audio);
+				} else if (track.kind === 'audio') track.attach(remoteAudio);
 			};
 			for (const track of waiting) play(track);
 			room.on(RoomEvent.TrackSubscribed, play);
-			room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach());
+			room.on(RoomEvent.TrackUnsubscribed, (track) => {
+				track.detach().forEach((element) => element.remove());
+			});
+			const local = room.localParticipant.getTrackPublication(Track.Source.Camera);
+			if (kind === 'video' && local?.track && localVideo) local.track.attach(localVideo);
 		},
 	};
 }

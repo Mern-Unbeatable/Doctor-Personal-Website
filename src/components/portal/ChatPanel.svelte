@@ -30,6 +30,8 @@
 		onOpenDocument?: (documentId: string) => void;
 		/** When given, the top of the chat looks like a messaging app: the person, and a phone and a video icon that start a call. */
 		onCall?: (mode: CallMode) => void;
+		/** False while the doctor is not available. Answering a call that is already ringing does not use these buttons. */
+		callsEnabled?: boolean;
 		/** A line under the name at the top (who is there, or the number). */
 		subtitle?: string;
 		/** When given, an arrow at the top left goes back to the list of chats (only on a phone or tablet, where the chat fills the screen). */
@@ -37,10 +39,10 @@
 		backLabel?: string;
 	}
 
-	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, subtitle, onBack, backLabel = 'All chats' }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, callsEnabled = true, subtitle, onBack, backLabel = 'All chats' }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
-	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60';
+	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40';
 	const DANGER_GHOST = 'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-300 bg-transparent px-3 py-1.5 font-body text-xs font-medium text-red-700 transition hover:bg-red-50';
 
 	let draft = $state('');
@@ -136,8 +138,8 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-1.5 min-[425px]:gap-2">
 			{#if onCall}
-				<button type="button" data-call-start="audio" title={text['call.startAudio']} onclick={() => (primeCallMedia('audio'), onCall('audio'))} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
-				<button type="button" data-call-start="video" title={text['call.startVideo']} onclick={() => (primeCallMedia('video'), onCall('video'))} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
+				<button type="button" data-call-start="audio" title={text['call.startAudio']} disabled={!callsEnabled} onclick={() => callsEnabled && (primeCallMedia('audio'), onCall('audio'))} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
+				<button type="button" data-call-start="video" title={text['call.startVideo']} disabled={!callsEnabled} onclick={() => callsEnabled && (primeCallMedia('video'), onCall('video'))} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
 			{/if}
 			{#if messages.length > 0 && onCall}
 				<div class="relative">

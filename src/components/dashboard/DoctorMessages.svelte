@@ -150,13 +150,13 @@
 		if (!answeredId) await updateProfile({ availableForCall: true }).catch(() => undefined);
 		const found = answeredId ? { conversationId: answeredId } : selected ? await findConversation(selected) : null;
 		if (!found) throw new Error(text['call.failed']);
-		const ticket = await startMessageCall(found.conversationId, mode);
+		const ticket = await startMessageCall({ conversationId: found.conversationId, kind: mode });
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While this page is open, a patient's call opens the same call screen.
+	// While this page is open and no call is on screen, a patient's call is checked every 3 seconds.
 	$effect(() => {
-		if (!backendUrl) return;
+		if (!backendUrl || callMode) return;
 		let stop = false;
 		let ownName = '';
 		void fetchProfile().then((profile) => {
@@ -182,7 +182,7 @@
 			}
 		};
 		void look();
-		const timer = setInterval(() => void look(), 4000);
+		const timer = setInterval(() => void look(), 3000);
 		return () => {
 			stop = true;
 			clearInterval(timer);
