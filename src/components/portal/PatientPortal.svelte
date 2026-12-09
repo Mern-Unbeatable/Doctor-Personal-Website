@@ -20,6 +20,7 @@
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 	import { fetchProfile, findConversation, incomingMessageCall, startMessageCall, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
@@ -34,6 +35,11 @@
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
 >>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
+=======
+	import { fetchProfile, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { authStore } from '../../lib/state/auth';
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';

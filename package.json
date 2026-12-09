@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 {
   "name": "doctor-personal-website",
   "type": "module",
@@ -42,9 +45,12 @@
     "astro": "^7.3.3",
     "axios": "^1.22.0",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "livekit-client": "^2.26.2",
 =======
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
     "sanitize-html": "2.18.1",
     "svelte": "^5.57.1",
     "tailwindcss": "^4.3.3",
@@ -62,6 +68,7 @@
     "vitest": "^5.0.1"
   }
 }
+<<<<<<< HEAD
 =======
 {
   "name": "doctor-personal-website",
@@ -124,3 +131,5 @@
   }
 }
 >>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b

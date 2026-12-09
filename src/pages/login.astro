@@ -3,7 +3,10 @@ import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { browserBackendUrl } from '../lib/auth/backend-server';
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 import { isSecureRequest, loadAuthConfig } from '../lib/auth/server';
 import { loginPath, signupPath } from '../lib/auth-ui/roles';
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
@@ -23,7 +26,10 @@ if (Astro.locals.user) return Astro.redirect('/dashboard', 303);
 // With a backend there is no email and password here, only the phone and code.
 const emailLoginOn = !config?.backendOnly;
 const emailMode = emailLoginOn && (Astro.url.searchParams.get('method') === 'email' || Astro.request.method === 'POST');
+<<<<<<< HEAD
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 // Bangla when asked for (?lang=bn) or when the visitor chose it before; the page itself has one address.
 const locale = (Astro.url.searchParams.get('lang') ?? Astro.cookies.get(LANGUAGE_COOKIE)?.value) === 'bn' ? 'bn' : 'en';
 const ui = uiFor(locale);

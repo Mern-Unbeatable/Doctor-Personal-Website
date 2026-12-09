@@ -9,10 +9,13 @@
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
 <<<<<<< HEAD
+<<<<<<< HEAD
 	import { login as backendLogin, startLocalSession } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore } from '../../lib/state/auth';
 =======
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	import { login as backendLogin, phoneLogin, startLocalSession } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { authStore } from '../../lib/state/auth';
@@ -30,16 +33,23 @@
 =======
 		/** The patient sign-up page, already in the page's language. */
 		signupHref: string;
+<<<<<<< HEAD
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 		/** The separate backend that checks the number and the code (set on the server). Empty: this website checks them itself. */
 		backendUrl?: string;
 	}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	let { locale, text, dashboardHref, patientHref, backendUrl = '' }: Props = $props();
 =======
 	let { locale, text, dashboardHref, patientHref, signupHref, backendUrl = '' }: Props = $props();
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+	let { locale, text, dashboardHref, patientHref, signupHref, backendUrl = '' }: Props = $props();
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	const useBackend = backendUrl !== '';
 	if (useBackend) setBackendUrl(backendUrl);
 
@@ -64,7 +74,10 @@
 <<<<<<< HEAD
 =======
 	const login = createMutation(() => ({ mutationFn: (code: string) => phoneLogin(phone, code) }), () => getQueryClient());
+<<<<<<< HEAD
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	/** With a backend: the browser signs in to it directly, then this website opens the dashboard session from the token. */
 	const backendSignIn = createMutation(
 		() => ({

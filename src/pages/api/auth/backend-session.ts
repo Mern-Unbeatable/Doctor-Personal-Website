@@ -1,8 +1,11 @@
 import type { APIRoute } from 'astro';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { PATHS } from '../../../lib/api/paths';
 =======
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 import { resolveBackendLogin } from '../../../lib/auth/backend-login';
 import { backendEnabled, callBackend } from '../../../lib/auth/backend-server';
 import { isSecureRequest, loadAuthConfig } from '../../../lib/auth/server';
@@ -31,9 +34,13 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	if (!backendEnabled()) return jsonError(503, 'The backend is not set up.');
 	const config = loadAuthConfig();
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 	if (!config) return jsonError(503, 'Login is not set up yet. Ask the site owner to add the doctor email and password.');
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+	if (!config) return jsonError(503, 'Login is not set up yet. Ask the site owner to add the doctor email and password.');
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	let client = 'unknown';
 	try {
 		client = clientAddress;
@@ -45,10 +52,14 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	const body = (await readJson(request, MAX_PUBLIC_BODY)) as { token?: unknown } | undefined;
 	const token = typeof body?.token === 'string' ? body.token.trim() : '';
 <<<<<<< HEAD
+<<<<<<< HEAD
 	const answer = token ? await callBackend(PATHS.backend.profile, { token }) : { status: 0, data: {} };
 =======
 	const answer = token ? await callBackend('/api/auth/profile', { token }) : { status: 0, data: {} };
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+	const answer = token ? await callBackend('/api/auth/profile', { token }) : { status: 0, data: {} };
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	const profile = answer.data as { role?: unknown; phone?: unknown; profile?: { fullName?: unknown } };
 	if (answer.status !== 200 || typeof profile.role !== 'string' || typeof profile.phone !== 'string') {
 		limiter.fail(client);
@@ -56,10 +67,14 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
 	}
 	const name = typeof profile.profile?.fullName === 'string' ? profile.profile.fullName : '';
 <<<<<<< HEAD
+<<<<<<< HEAD
 	const result = resolveBackendLogin({ role: profile.role, phone: profile.phone, name }, await readCompounders());
 =======
 	const result = resolveBackendLogin({ role: profile.role, phone: profile.phone, name }, await readCompounders(), config.email);
 >>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
+=======
+	const result = resolveBackendLogin({ role: profile.role, phone: profile.phone, name }, await readCompounders(), config.email);
+>>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 	if (!result.ok) return json({ status: 403, body: { error: result.reason === 'inactive' ? REFUSALS.inactive : REFUSALS.unregistered, reason: result.reason } });
 	limiter.reset(client);
 	if (result.role !== 'patient') {
