@@ -1,14 +1,9 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
-<<<<<<< HEAD
-	import { findConversation, incomingMessageCall, startMessageCall } from '../../lib/api/api';
-	import { setBackendUrl } from '../../lib/api/backend';
-=======
 	import { clearConversation, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { liveToken } from '../../lib/state/auth';
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import type { CallMode, ChatMessage } from '../../lib/portal/call';
@@ -183,9 +178,6 @@
 		};
 	});
 
-<<<<<<< HEAD
-	const write = (next: readonly import('../../lib/portal/call').ChatMessage[]) => {
-=======
 	// The chat list and the open chat. A reply from the patient shows up on the same four seconds as a call.
 	$effect(() => {
 		if (!apiUrl || !liveToken()) return;
@@ -224,7 +216,6 @@
 	});
 
 	const write = (next: readonly ChatMessage[]) => {
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 		if (selected === null) return;
 		if (!apiReady) {
 			update(withMessages(data, withThread(data.messages, selected, next), 'doctor', selected, Date.now()));

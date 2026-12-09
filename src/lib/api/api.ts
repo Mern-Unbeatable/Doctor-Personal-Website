@@ -1,17 +1,11 @@
 import { queryOptions } from '@tanstack/svelte-query';
-<<<<<<< HEAD
-<<<<<<< HEAD
 import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
 import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-<<<<<<< HEAD
-import type { CallTicket, IncomingCall } from './backend';
-=======
 import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientThread } from './backend';
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 import { PATHS } from './paths';
 
 /**
@@ -21,59 +15,12 @@ import { PATHS } from './paths';
  */
 
 export { PATHS };
-=======
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
-import { backend, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
-import { asSource, getJson, rawRequest, sendJson, type RawResponse } from './client';
-import { clearSession } from './backend';
-import { getQueryClient } from './query-client';
-import { authStore, liveToken } from '../state/auth';
-
-/**
- * THE one place for the website's API. Every address is in PATHS, every call is a function here, and every call goes through
- * axios (./client.ts for this website's own server, ./backend.ts for the separate backend). A screen imports from this file
- * and never writes a URL or calls fetch itself. To change an address, change it here.
- */
-
-// ---- Addresses ------------------------------------------------------------------------------------------------------
-
-export const PATHS = {
-	/** This website's own server (same address as the pages). */
-	site: {
-		slots: '/api/booking/slots',
-		appointments: '/api/appointments',
-		me: '/api/auth/me',
-		phoneLogin: '/api/auth/phone-login',
-		phoneCheck: '/api/auth/phone-check',
-		phoneSignup: '/api/auth/phone-signup',
-		backendSession: '/api/auth/backend-session',
-		compounders: '/api/admin/compounders',
-		upload: '/api/admin/upload',
-		chat: '/api/admin/chat',
-		/** The dashboard's lists: /api/admin/appointments, /api/admin/appointments/<id>, and so on. */
-		collection: (name: string) => `/api/admin/${name}`,
-		item: (name: string, id: string) => `/api/admin/${name}/${encodeURIComponent(id)}`,
-	},
-	/** The separate backend (its address is BACKEND_API_URL, given to the page by the server). */
-	backend: {
-		login: '/api/auth/login',
-		profile: '/api/auth/profile',
-		logout: '/api/auth/logout',
-	},
-} as const;
-<<<<<<< HEAD
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 
 /** Every query key, so a screen that saves something knows exactly what to refresh. */
 export const queryKeys = {
 	slots: (chamber: string, date: string) => ['booking', 'slots', chamber, date] as const,
 	compounders: () => ['admin', 'compounders'] as const,
 	profile: () => ['backend', 'profile'] as const,
-<<<<<<< HEAD
-<<<<<<< HEAD
 	faqs: (page: number) => ['backend', 'faq', 'list', page] as const,
 	chambers: () => ['backend', 'chambers', 'list'] as const,
 	chamber: (id: string) => ['backend', 'chambers', 'one', id] as const,
@@ -126,14 +73,6 @@ export const CHAMBER_KEY = ['backend', 'chambers'] as const;
 /** Everything read for the FAQ screens: refreshed after a save. */
 export const FAQ_KEY = ['backend', 'faq'] as const;
 
-=======
-} as const;
-
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
-} as const;
-
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 const CHAT_TIMEOUT_MS = 90_000;
 const UPLOAD_TIMEOUT_MS = 60_000;
 
@@ -155,39 +94,11 @@ export interface SavedAppointment {
 /** `url` is only given by a page that saves somewhere else; the website's own address is the default. */
 export const saveAppointment = (request: Record<string, unknown>, url: string = PATHS.site.appointments): Promise<SavedAppointment> => sendJson<SavedAppointment>('post', url, request);
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 // ---- This website's own session (the dashboard's cookie) --------------------------------------------------------------
-=======
-// ---- This website's own sign-in and sign-up -------------------------------------------------------------------------
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
-// ---- This website's own sign-in and sign-up -------------------------------------------------------------------------
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 
 /** Who is signed in to the dashboard (the doctor or a compounder), or nobody: for the navigation bar. */
 export const getMe = (): Promise<{ role?: string | null }> => getJson(PATHS.site.me);
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
-export interface PhoneLoginAnswer {
-	role?: string;
-	phone?: string;
-}
-
-export const phoneLogin = (phone: string, code: string): Promise<PhoneLoginAnswer> => sendJson<PhoneLoginAnswer>('post', PATHS.site.phoneLogin, { phone, code });
-
-export const phoneCheck = (phone: string): Promise<{ exists?: boolean }> => sendJson('post', PATHS.site.phoneCheck, { phone });
-
-export const phoneSignup = (body: { phone: string; name: string; code: string }): Promise<{ phone?: string }> => sendJson('post', PATHS.site.phoneSignup, body);
-
-<<<<<<< HEAD
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 /** After signing in to the backend: this website's server asks the backend who the token belongs to and opens the dashboard's own session. */
 export const startLocalSession = (token: string): Promise<{ role?: string; phone?: string; name?: string }> => sendJson('post', PATHS.site.backendSession, { token });
 
@@ -221,8 +132,6 @@ export async function logout(): Promise<void> {
 /** Query for the signed-in person's profile: it only runs while there is a live token. */
 export const profileQuery = () => queryOptions({ queryKey: queryKeys.profile(), queryFn: fetchProfile, enabled: liveToken() !== null });
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 // ---- FAQ (the separate backend) -------------------------------------------------------------------------------------
 
 export const FAQ_PAGE_SIZE = 50;
@@ -299,10 +208,6 @@ export const deleteReview = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.review(id));
 };
 
-=======
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 
 export const saveCompounders = (compounders: unknown): Promise<unknown> => sendJson('put', PATHS.site.compounders, { compounders });
@@ -337,8 +242,6 @@ export async function uploadImage(file: File): Promise<UploadedImage | string> {
 	if (answer.status === 0) return 'Could not reach the server.';
 	return typeof error === 'string' ? error : 'Upload failed.';
 }
-<<<<<<< HEAD
-<<<<<<< HEAD
 
 // ---- Fees (the separate backend) ------------------------------------------------------------------------------------
 
@@ -623,10 +526,6 @@ export const startMessageCall = async (conversationId: string, kind: 'audio' | '
 export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
 	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
 
-<<<<<<< HEAD
-/** A file the doctor sends to one patient. `kind` is the label the form already shows, such as "Prescription". */
-export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<void> {
-=======
 /** The signed-in patient's one chat with the doctor. */
 export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
 
@@ -674,7 +573,6 @@ export async function sendOwnDocument(file: File, name: string, kind: string): P
 }
 
 async function postDocument(file: File, name: string, kind: string, patientId?: string): Promise<PatientDocumentRecord> {
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 	const form = new FormData();
 	form.append('file', file);
 	form.append('name', name);
@@ -798,7 +696,3 @@ export async function updateExpertise(id: string, changes: ExpertiseChanges, pic
 export const deleteExpertise = async (id: string): Promise<void> => {
 	await backend.delete(PATHS.backend.expertiseItem(id));
 };
-=======
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b

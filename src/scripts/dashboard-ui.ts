@@ -5,13 +5,9 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
-<<<<<<< HEAD
 import { adminRequest, deleteRecord, lookupCollection, moveRecord, uploadImage as sendImage } from '../lib/api/api';
 import { setBackendUrl } from '../lib/api/backend';
 import { liveToken } from '../lib/state/auth';
-=======
-import { adminRequest, deleteRecord, moveRecord, uploadImage as sendImage } from '../lib/api/api';
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 
 type ApiResponse = { ok: boolean; status: number; data: Record<string, unknown> };
 

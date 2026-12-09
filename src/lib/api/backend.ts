@@ -1,12 +1,6 @@
 import { createHttp, isApiError } from './client';
 import { getQueryClient } from './query-client';
-<<<<<<< HEAD
-<<<<<<< HEAD
 import type { ChamberDay } from '../chambers/convert';
-=======
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
 import { authStore, liveToken, type BackendUser } from '../state/auth';
 
 /**
@@ -77,8 +71,6 @@ export interface ProfileChanges {
 	emergencyContactPhone?: string;
 	locale?: 'EN' | 'BN';
 }
-<<<<<<< HEAD
-<<<<<<< HEAD
 
 // ---- FAQ ---------------------------------------------------------------------------------------------------------
 
@@ -827,8 +819,6 @@ export interface CallTicket {
 	token: string;
 }
 
-<<<<<<< HEAD
-=======
 /** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. */
 export interface ChatLine {
 	id: string;
@@ -869,7 +859,6 @@ export interface DoctorChat {
 	messages: ChatLine[];
 }
 
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
 /** What GET /api/messages/incoming-call puts in `incoming` when a call is waiting. */
 export interface IncomingCall {
 	conversationId: string;
@@ -877,10 +866,6 @@ export interface IncomingCall {
 	kind: 'audio' | 'video';
 	callerName: string;
 }
-<<<<<<< HEAD
-=======
->>>>>>> 70fc930255e815e5dea15f10811a3fbae0e75b83
-=======
 
 /** What GET /api/collections/lookup returns. dateText is only a written date; the form uses date. */
 export interface CollectionLookup {
@@ -890,6 +875,3 @@ export interface CollectionLookup {
 	date: string | null;
 	dateText: string;
 }
->>>>>>> f3ae7e4d914939c070a39e6302e5220abc96b14f
-=======
->>>>>>> 33a6d5853229356aa7f5ce646781cd81db80e00b
