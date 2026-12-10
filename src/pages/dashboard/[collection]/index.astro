@@ -10,6 +10,7 @@ import { listRecords } from '../../../lib/store/admin-api';
 import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import SendDocument from '../../../components/dashboard/SendDocument.svelte';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
 import { isPortalPatient } from '../../../lib/portal/patient';
 import { PAGE_SIZE } from '../../../lib/dashboard/pagination';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
@@ -272,7 +273,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 					)}
 				</Panel>
 				<FilterScript />
-				{canSendDocument ? <SendDocument client:only="svelte" /> : null}
+				{canSendDocument ? <SendDocument client:only="svelte" backendUrl={browserBackendUrl()} /> : null}
 			</>
 		)
 	}

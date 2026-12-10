@@ -110,15 +110,25 @@
 		const now = Date.now();
 		if (patientId && backendUrl) {
 			try {
-				await sendPatientDocument(patientId, file, name.trim() || file.name, text[`doc.type.${type}`]);
-				showToast(`Sent "${name.trim() || file.name}" to ${patientName}.`);
+				const saved = await sendPatientDocument(patientId, file, name.trim() || file.name, text[`doc.type.${type}`]);
+				if (inChat && saved?.id) {
+					const sentAt = Date.parse(saved.uploadedAt);
+					const doc = { ...newDocument({ name: saved.name || name, type, file: { name: file.name, type: file.type, size: file.size }, patient: patientPhone, from: 'doctor' }, Number.isNaN(sentAt) ? now : sentAt), id: saved.id };
+					savePortal(localStorage, addDoctorUpload(loadPortal(localStorage), doc, doc.uploadedAt, { inChat: true }));
+				}
+				window.dispatchEvent(new CustomEvent('patient-documents-changed', { detail: { patientId } }));
+				showToast(`Sent "${saved.name || name.trim() || file.name}" to ${patientName}.`);
 				dialog?.close();
 				reset();
+				return;
 			} catch (caught) {
-				sending = false;
-				error = isApiError(caught) && caught.message ? caught.message : 'The document was not sent.';
+				const missing = isApiError(caught) && (caught.status === 0 || caught.status === 404);
+				if (!missing) {
+					sending = false;
+					error = isApiError(caught) && caught.message ? caught.message : 'The document was not sent.';
+					return;
+				}
 			}
-			return;
 		}
 		const dataUrl = await readAsDataUrl(file);
 		const doc = newDocument({ name, type, file: { name: file.name, type: file.type, size: file.size }, patient: patientPhone, dataUrl, from: 'doctor' }, now);

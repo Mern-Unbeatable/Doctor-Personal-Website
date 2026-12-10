@@ -87,9 +87,18 @@
 	const selected = $derived(listed.find((patient) => patient.id === selectedId));
 	let remote = $state<PatientDocument[]>([]);
 	let held: string[] = [];
+	/** Bumped when a document is sent, so the list reads the API again. */
+	let documentsTick = $state(0);
+
+	$effect(() => {
+		const onDocuments = () => (documentsTick += 1);
+		window.addEventListener('patient-documents-changed', onDocuments);
+		return () => window.removeEventListener('patient-documents-changed', onDocuments);
+	});
 
 	$effect(() => {
 		if (!backendUrl) return;
+		void documentsTick;
 		const targets = selected ? [selected] : [...listed];
 		let cancelled = false;
 		const created: string[] = [];
@@ -98,39 +107,39 @@
 				targets.map(async (patient) => {
 					try {
 						const items = await listPatientDocuments(patient.id);
-						return await Promise.all(
-							items.map(async (item) => {
-								const doc = toCareDocument(item, patient.name, patient.phone);
-								let blob: Blob | null = null;
-								try {
-									blob = await readPatientDocumentFile(item.id);
-								} catch {
-									try {
-										blob = await readPatientDocumentDownload(item.id);
-									} catch {
-										blob = null;
-									}
-								}
-								if (blob) {
-									const url = URL.createObjectURL(blob);
-									created.push(url);
-									doc.dataUrl = url;
-								}
-								return doc;
-							}),
-						);
+						return items.map((item) => toCareDocument(item, patient.name, patient.phone));
 					} catch {
-						return [] as PatientDocument[];
+						return null;
 					}
 				}),
 			);
+			if (cancelled) return;
+			const loaded = groups.filter((group): group is PatientDocument[] => group !== null);
+			if (loaded.length === 0 && groups.length > 0) return;
+			remote = loaded.flat();
+			for (const doc of remote) {
+				if (cancelled || doc.dataUrl) continue;
+				let blob: Blob | null = null;
+				try {
+					blob = await readPatientDocumentFile(doc.id);
+				} catch {
+					try {
+						blob = await readPatientDocumentDownload(doc.id);
+					} catch {
+						blob = null;
+					}
+				}
+				if (!blob || cancelled) continue;
+				const url = URL.createObjectURL(blob);
+				created.push(url);
+				remote = remote.map((item) => (item.id === doc.id ? { ...item, dataUrl: url } : item));
+			}
 			if (cancelled) {
 				created.forEach((url) => URL.revokeObjectURL(url));
 				return;
 			}
 			held.forEach((url) => URL.revokeObjectURL(url));
 			held = created;
-			remote = groups.flat();
 		})();
 		return () => {
 			cancelled = true;

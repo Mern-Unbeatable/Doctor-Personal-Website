@@ -592,7 +592,10 @@ async function postDocument(file: File, name: string, kind: string, patientId?: 
 	form.append('name', name);
 	form.append('type', kind);
 	if (patientId) form.append('patientId', patientId);
-	return (await backend.post<PatientDocumentRecord>(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	const data = (await backend.post<PatientDocumentRecord | PatientDocumentRecord[]>(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	const saved = Array.isArray(data) ? data[0] : data;
+	if (!saved?.id) throw new Error('The document was not sent.');
+	return saved;
 }
 
 /** The documents of one patient. */

@@ -1,4 +1,5 @@
 import type { PatientDocumentRecord } from '../api/backend';
+import type { ChatMessage } from '../portal/call';
 import type { DocumentType, PatientDocument } from '../portal/documents';
 import { samePhone } from '../dashboard/care';
 
@@ -25,4 +26,24 @@ export function toCareDocument(record: PatientDocumentRecord, patientName: strin
 		patient: patientName || patientPhone,
 		from: samePhone(record.uploadedByPhone ?? '', patientPhone) ? undefined : 'doctor',
 	};
+}
+
+/** A document as the chat card both sides already draw. The patient uploaded it unless the phone is someone else's. */
+export function documentChatCard(doc: PatientDocument, patientPhone: string): ChatMessage {
+	return {
+		id: `msg-doc-${doc.id}`,
+		from: doc.from === 'doctor' ? 'doctor' : 'patient',
+		text: `Sent a document: ${doc.name}`,
+		at: doc.uploadedAt,
+		patient: patientPhone,
+		documentId: doc.id,
+		documentName: doc.name,
+	};
+}
+
+/** The written lines plus one card per document. A card that is already in the lines is left as it is. */
+export function withDocumentCards(lines: readonly ChatMessage[], docs: readonly PatientDocument[], patientPhone: string): ChatMessage[] {
+	const seen = new Set(lines.map((line) => line.documentId).filter((id): id is string => Boolean(id)));
+	const cards = docs.filter((doc) => !seen.has(doc.id)).map((doc) => documentChatCard(doc, patientPhone));
+	return [...lines, ...cards].sort((a, b) => a.at - b.at);
 }

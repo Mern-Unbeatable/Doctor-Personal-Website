@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
-	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, listPatientDocuments, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { liveToken } from '../../lib/state/auth';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import type { CallMode, ChatMessage } from '../../lib/portal/call';
+	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
+	import type { PatientDocument } from '../../lib/portal/documents';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
@@ -54,6 +56,10 @@
 	let openLines = $state<ChatMessage[]>([]);
 	/** The chat that is open: GET /api/messages/{conversationId}. Sending and clearing use these ids. */
 	let loadedChat = $state<{ conversationId: string; patientId: string } | null>(null);
+	/** Documents of the open chat, from GET /api/documents?patientId=. Each one is a card in the thread. */
+	let chatDocuments = $state<PatientDocument[]>([]);
+	let documentsTick = $state(0);
+	let documentsPhone = '';
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
 	const rows = $derived(
@@ -78,9 +84,12 @@
 	const messages = $derived.by(() => {
 		if (selected === null) return [];
 		if (!apiReady) return threadMessages(data.messages, selected);
-		const savedCalls = threadMessages(data.messages, selected).filter((message) => message.call);
+		const local = threadMessages(data.messages, selected);
+		const savedCalls = local.filter((message) => message.call);
+		const localDocs = local.filter((message) => message.documentId && !chatDocuments.some((doc) => doc.id === message.documentId));
 		const seen = new Set(openLines.map((line) => line.id));
-		return [...openLines, ...savedCalls.filter((message) => !seen.has(message.id))].sort((a, b) => a.at - b.at);
+		const extras = [...savedCalls, ...localDocs].filter((message) => !seen.has(message.id) && !openLines.some((line) => line.documentId && line.documentId === message.documentId));
+		return withDocumentCards([...openLines, ...extras], chatDocuments, selected);
 	});
 
 	const update = (next: PortalData) => {
@@ -104,11 +113,14 @@
 		const onStorage = (event: StorageEvent) => {
 			if (event.key === PORTAL_STORAGE_KEY || event.key === null) reload();
 		};
+		const onDocuments = () => (documentsTick += 1);
 		window.addEventListener(PORTAL_CHANGED_EVENT, reload);
 		window.addEventListener('storage', onStorage);
+		window.addEventListener('patient-documents-changed', onDocuments);
 		return () => {
 			window.removeEventListener(PORTAL_CHANGED_EVENT, reload);
 			window.removeEventListener('storage', onStorage);
+			window.removeEventListener('patient-documents-changed', onDocuments);
 		};
 	});
 
@@ -219,6 +231,7 @@
 	$effect(() => {
 		if (!apiUrl || !liveToken()) return;
 		const phone = selected;
+		void documentsTick;
 		let stop = false;
 		const pull = async () => {
 			try {
@@ -235,6 +248,8 @@
 				if (!item) {
 					openLines = [];
 					loadedChat = null;
+					chatDocuments = [];
+					documentsPhone = '';
 					return;
 				}
 				const chat = await readConversation(item.conversationId);
@@ -242,6 +257,13 @@
 				loadedChat = { conversationId: chat.conversationId, patientId: chat.patientId };
 				const extras = openLines.filter((message) => message.documentId || message.call);
 				openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...extras.filter((message) => !chat.messages.some((line) => line.id === message.id))];
+				if (phone !== documentsPhone) {
+					chatDocuments = [];
+					documentsPhone = phone;
+				}
+				const records = await listPatientDocuments(chat.patientId).catch(() => null);
+				if (stop || !records || selected !== phone) return;
+				chatDocuments = records.map((item) => toCareDocument(item, chat.patientName, chat.phone));
 			} catch {
 				// The list stays as it was.
 			}
@@ -373,7 +395,7 @@
 			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
 			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (ringing = false), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
-					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
+					<button type="button" data-send-document data-in-chat data-id={loadedChat?.patientId ?? inbox.find((row) => samePhone(row.phone, current.patient))?.patientId ?? ''} data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
 					</button>
 				{/snippet}

@@ -18,5 +18,5 @@ const patients = ((await loadPatients(Astro.request.headers.get('cookie'))) ?? (
 <DashboardLayout title={`Messages | ${SITE_BRAND}`} lock>
 	<PageHeader title="Messages" description="Chat with your patients. A patient shows up here when they write to you, and stays in the list." />
 	<DoctorMessages client:only="svelte" {patients} backendUrl={browserBackendUrl()} />
-	<SendDocument client:only="svelte" />
+	<SendDocument client:only="svelte" backendUrl={browserBackendUrl()} />
 </DashboardLayout>

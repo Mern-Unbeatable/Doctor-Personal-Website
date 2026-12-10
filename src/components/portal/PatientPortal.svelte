@@ -27,7 +27,7 @@
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
-	import { toCareDocument } from '../../lib/patients/documents';
+	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
 	import { showToast } from '../../lib/ui/toast';
 	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
@@ -169,6 +169,7 @@
 				availableForCall = thread.availableForCall;
 				ownSenderName = thread.messages.find((line) => line.mine)?.senderName ?? ownSenderName;
 				apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
+				await loadDocuments(() => !stop).catch(() => undefined);
 			} catch {
 				// The local chat stays until the backend answers.
 			}
@@ -204,8 +205,9 @@
 	const localMine = $derived(threadMessages(shown.messages, phone));
 	const mine = $derived.by(() => {
 		if (!apiMessages) return localMine;
-		const extras = localMine.filter((message) => message.documentId || message.call);
-		return [...apiMessages, ...extras.filter((message) => !apiMessages!.some((line) => line.id === message.id))].sort((a, b) => a.at - b.at);
+		const extras = localMine.filter((message) => message.call || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
+		const seen = new Set(apiMessages.map((line) => line.id));
+		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], apiDocuments ?? [], phone);
 	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
@@ -265,11 +267,18 @@
 		const ticket = ++documentLoad;
 		const records = await listOwnDocuments();
 		if (!alive() || ticket !== documentLoad) return;
-		const docs = records.map((item) => toCareDocument(item, profile.fullName, phone));
+		const kept = new Map((apiDocuments ?? []).filter((doc) => doc.dataUrl).map((doc) => [doc.id, doc.dataUrl]));
+		const docs = records.map((item) => {
+			const doc = toCareDocument(item, profile.fullName, phone);
+			const url = kept.get(doc.id);
+			if (url) doc.dataUrl = url;
+			return doc;
+		});
 		apiDocuments = docs;
 		const created: string[] = [];
 		for (const doc of docs) {
 			if (!alive() || ticket !== documentLoad) break;
+			if (doc.dataUrl) continue;
 			try {
 				const blob = await readPatientDocumentFile(doc.id);
 				if (!alive() || ticket !== documentLoad) break;
@@ -284,8 +293,9 @@
 			created.forEach((url) => URL.revokeObjectURL(url));
 			return;
 		}
-		documentUrls.forEach((url) => URL.revokeObjectURL(url));
-		documentUrls = created;
+		const still = new Set((apiDocuments ?? []).map((doc) => doc.dataUrl).filter((url): url is string => Boolean(url)));
+		documentUrls.filter((url) => !still.has(url)).forEach((url) => URL.revokeObjectURL(url));
+		documentUrls = [...still];
 	}
 
 	$effect(() => {
