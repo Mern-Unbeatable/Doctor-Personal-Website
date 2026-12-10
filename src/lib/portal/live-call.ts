@@ -31,12 +31,6 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 	room.on(RoomEvent.ParticipantDisconnected, () => {
 		if (room.remoteParticipants.size === 0) leave();
 	});
-	// The timer starts only once the other person is in the room. Joining alone is not a received call.
-	let ready = false;
-	const answered = () => {
-		if (ready && room.remoteParticipants.size > 0) onAnswered?.();
-	};
-	room.on(RoomEvent.ParticipantConnected, answered);
 	try {
 		await room.connect(url, token);
 		try {
@@ -46,8 +40,6 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		}
 		await room.localParticipant.setMicrophoneEnabled(true);
 		if (kind === 'video') await room.localParticipant.setCameraEnabled(true);
-		ready = true;
-		answered();
 	} catch (error) {
 		closed = true;
 		room.disconnect();
