@@ -107,14 +107,18 @@
 			}
 			// The click already allowed the devices. LiveKit opens them with the token: microphone only for audio, microphone and camera for video.
 			stopCallMedia(media);
-			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish());
+			let timed = false;
+			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish(), () => {
+				if (mine !== generation || timed) return;
+				timed = true;
+				call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
+			});
 			if (mine !== generation) {
 				live.stop();
 				return;
 			}
 			session = live;
 			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, localVideo ?? null, () => (seeing = true));
-			call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
 		} catch (caught) {
 			if (mine !== generation) return;
 			discardPrimedMedia();
