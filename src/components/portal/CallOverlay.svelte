@@ -118,6 +118,8 @@
 				return;
 			}
 			session = live;
+			// The camera and microphone are already open. The clock stays off until the other person joins.
+			if (call.status === 'connecting') call = { ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' };
 			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, localVideo ?? null, () => (seeing = true));
 		} catch (caught) {
 			if (mine !== generation) return;
@@ -289,7 +291,7 @@
 
 	<video bind:this={remoteVideo} data-call-remote autoplay playsinline class={['absolute inset-0 size-full object-cover', seeing ? '' : 'hidden']}></video>
 	<audio bind:this={remoteAudio} data-call-audio autoplay class="sr-only"></audio>
-	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute bottom-28 right-4 z-10 aspect-[3/4] w-28 rounded-2xl object-cover ring-2 ring-surface/40 sm:w-36', inCall && call.mode === 'video' && call.camera ? '' : 'hidden']}></video>
+	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute bottom-28 right-4 z-10 aspect-[3/4] w-28 rounded-2xl object-cover ring-2 ring-surface/40 sm:w-36', call.mode === 'video' && call.camera && (inCall || session) ? '' : 'hidden']}></video>
 	<div class="relative flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
 		{#if !seeing}
 			<span class={['grid size-28 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 sm:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
@@ -317,12 +319,12 @@
 			</div>
 		{:else}
 		<div class="flex items-center justify-center gap-5">
-			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall} onclick={setMic} class={ROUND}>
+			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall && !session} onclick={setMic} class={ROUND}>
 				{#if call.mic}<Mic class="size-6" aria-hidden="true" />{:else}<MicOff class="size-6" aria-hidden="true" />{/if}
 				<span class="sr-only">{call.mic ? text['call.mic.mute'] : text['call.mic.unmute']}</span>
 			</button>
 			{#if call.mode === 'video'}
-				<button type="button" data-call-camera aria-pressed={call.camera} disabled={!inCall} onclick={setCamera} class={ROUND}>
+				<button type="button" data-call-camera aria-pressed={call.camera} disabled={!inCall && !session} onclick={setCamera} class={ROUND}>
 					{#if call.camera}<Video class="size-6" aria-hidden="true" />{:else}<VideoOff class="size-6" aria-hidden="true" />{/if}
 					<span class="sr-only">{call.camera ? text['call.camera.off'] : text['call.camera.on']}</span>
 				</button>
