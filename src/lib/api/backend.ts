@@ -560,6 +560,30 @@ export interface PatientDocumentList {
 	total: number;
 }
 
+/** One row of the recent lists on GET /api/dashboard. The date line is `uploadedAtText`. */
+export interface OverviewDocument {
+	id: string;
+	name: string;
+	type: string;
+	typeText: string;
+	uploadedAtText: string;
+	viewUrl: string;
+	downloadUrl: string;
+}
+
+/** What GET /api/dashboard returns for the signed-in patient. `nextAppointment` is null when none is booked. */
+export interface PatientOverview {
+	role: string;
+	patientName: string;
+	phone: string;
+	nextAppointment: AppointmentRecord | null;
+	prescriptionCount: number;
+	documentCount: number;
+	unreadNotificationCount: number;
+	recentPrescriptions: OverviewDocument[];
+	recentDocuments: OverviewDocument[];
+}
+
 // ---- About page (one record) ------------------------------------------------------------------------------------------
 
 export interface AboutCard {
