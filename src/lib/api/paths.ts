@@ -77,6 +77,8 @@ export const PATHS = {
 		incomingCall: '/api/messages/incoming-call',
 		/** A patient's name, phone, chamber and date for a collection, looked up by phone. */
 		collectionLookup: '/api/collections/lookup',
+		/** The signed-in patient's overview: counts, recent documents and the next appointment. */
+		dashboard: '/api/dashboard',
 	},
 } as const;
 

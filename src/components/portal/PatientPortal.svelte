@@ -19,8 +19,8 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
-	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
-	import { setBackendUrl } from '../../lib/api/backend';
+	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
@@ -209,6 +209,8 @@
 	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
+	/** GET /api/dashboard. Null until it answers, and when there is no backend. */
+	let overview = $state<PatientOverview | null>(null);
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
 
 	/** A sample next appointment: the first open day of the first chamber. */
@@ -222,12 +224,28 @@
 
 	/** The doctor's messages this patient has not read yet: the number on Messages in the menu. The backend has no unread count. */
 	const unreadMessages = $derived(apiMessages ? 0 : unreadInThread(data.messages, data.notifications, phone, 'patient'));
+	const shownUnread = $derived(overview ? overview.unreadNotificationCount : unread);
+	/** The next appointment from the overview, when the backend sent one. The date and time use the appointment fields the clinic list already has. */
+	const overviewVisit = $derived.by(() => {
+		const next = overview?.nextAppointment;
+		if (!next) return null;
+		const date = next.appointmentDateText || '';
+		const time = next.appointmentTimeText || next.appointmentTime || '';
+		if (!date && !time) return null;
+		const chamber = chambers.find((item) => item.id === next.chamberId);
+		const written = typeof next.chamberName === 'string' ? next.chamberName : locale === 'bn' ? next.chamberName?.bn || next.chamberName?.en || '' : next.chamberName?.en || '';
+		return {
+			when: date && time ? fillTemplate(text['patient.appointment.when'], { date, time }) : date || time,
+			place: chamber ? `${chamber.name}, ${chamber.address}` : written,
+		};
+	});
+	const visit = $derived(overview ? overviewVisit : nextAppointment ? { when: nextAppointment.when, place: `${nextAppointment.chamber.name}, ${nextAppointment.chamber.address}` } : null);
 	const items = $derived(
 		SECTIONS.map((id) => ({
 			id,
 			label: text[`patient.nav.${id}`],
 			icon: SECTION_ICONS[id],
-			badge: id === 'notifications' ? unread : id === 'messages' ? unreadMessages : undefined,
+			badge: id === 'notifications' ? shownUnread : id === 'messages' ? unreadMessages : undefined,
 		})),
 	);
 	// Opening the chat reads the doctor's new messages.
@@ -273,6 +291,11 @@
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
 		let alive = true;
+		void readPatientOverview()
+			.then((saved) => {
+				if (alive) overview = saved;
+			})
+			.catch(() => undefined);
 		void loadDocuments(() => alive).catch(() => undefined);
 		return () => {
 			alive = false;
@@ -465,6 +488,19 @@
 	const panel = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-4 xs:p-5';
 </script>
 
+{#snippet overviewRow(doc: OverviewDocument)}
+	<li>
+		<button type="button" onclick={() => viewDocument(doc.id)} class="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-2 text-left transition hover:bg-mist/60">
+			<span class="grid size-9 shrink-0 place-items-center rounded-lg bg-mist text-brand"><FileText class="size-4" aria-hidden="true" /></span>
+			<span class="flex min-w-0 flex-1 flex-col">
+				<span class="truncate font-body text-sm font-medium text-ink">{doc.name}</span>
+				<span class="font-body text-xs text-muted">{doc.uploadedAtText}</span>
+			</span>
+			<ChevronRight class="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+		</button>
+	</li>
+{/snippet}
+
 {#snippet docRow(doc: PatientDocument)}
 	<li>
 		<button type="button" onclick={() => viewDocument(doc.id)} class="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-2 text-left transition hover:bg-mist/60">
@@ -488,28 +524,28 @@
 					<span class={TILE}><CalendarDays class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.next']}</span>
-						<span data-card-value class="font-display text-lg font-semibold leading-snug text-ink">{nextAppointment ? nextAppointment.when : text['patient.card.none']}</span>
+						<span data-card-value class="font-display text-lg font-semibold leading-snug text-ink">{visit ? visit.when : text['patient.card.none']}</span>
 					</div>
 				</div>
 				<div data-patient-card="prescriptions" class={card}>
 					<span class={TILE}><Pill class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.prescriptions']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(prescriptions.length, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(overview ? overview.prescriptionCount : prescriptions.length, locale)}</span>
 					</div>
 				</div>
 				<div data-patient-card="documents" class={card}>
 					<span class={TILE}><Files class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.documents']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(documents.length, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(overview ? overview.documentCount : documents.length, locale)}</span>
 					</div>
 				</div>
 				<div data-patient-card="unread" class={card}>
 					<span class={TILE}><Bell class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.unread']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(unread, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(shownUnread, locale)}</span>
 					</div>
 				</div>
 			</div>
@@ -517,14 +553,14 @@
 			<div data-appointment-card class="{panel} gap-4">
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.appointment.title']}</h2>
-					{#if nextAppointment}<span class="rounded-full bg-mist px-3 py-1 font-body text-xs font-medium text-brand">{text['patient.appointment.sample']}</span>{/if}
+					{#if !overview && nextAppointment}<span class="rounded-full bg-mist px-3 py-1 font-body text-xs font-medium text-brand">{text['patient.appointment.sample']}</span>{/if}
 				</div>
-				{#if nextAppointment}
+				{#if visit}
 					<div class="flex min-w-0 items-start gap-4">
 						<span class={TILE}><CalendarDays class="size-6" aria-hidden="true" /></span>
 						<div class="flex min-w-0 flex-col gap-1">
-							<p class="m-0 font-display text-xl font-semibold leading-snug text-ink">{nextAppointment.when}</p>
-							<p class="m-0 flex items-start gap-1.5 font-body text-sm text-muted"><MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span class="min-w-0">{nextAppointment.chamber.name}, {nextAppointment.chamber.address}</span></p>
+							<p class="m-0 font-display text-xl font-semibold leading-snug text-ink">{visit.when}</p>
+							{#if visit.place}<p class="m-0 flex items-start gap-1.5 font-body text-sm text-muted"><MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span class="min-w-0">{visit.place}</span></p>{/if}
 						</div>
 					</div>
 				{/if}
@@ -535,21 +571,37 @@
 				<div data-recent="prescriptions" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.prescriptions']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-1 p-0">
-						{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
-							{@render docRow(doc)}
+						{#if overview}
+							{#each overview.recentPrescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
+								{@render overviewRow(doc)}
+							{:else}
+								<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
+							{/each}
 						{:else}
-							<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
-						{/each}
+							{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
+								{@render docRow(doc)}
+							{:else}
+								<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
+							{/each}
+						{/if}
 					</ul>
 				</div>
 				<div data-recent="documents" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.documents']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-1 p-0">
-						{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
-							{@render docRow(doc)}
+						{#if overview}
+							{#each overview.recentDocuments.slice(0, RECENT_COUNT) as doc (doc.id)}
+								{@render overviewRow(doc)}
+							{:else}
+								<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
+							{/each}
 						{:else}
-							<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
-						{/each}
+							{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
+								{@render docRow(doc)}
+							{:else}
+								<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
+							{/each}
+						{/if}
 					</ul>
 				</div>
 			</div>

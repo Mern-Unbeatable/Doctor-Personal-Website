@@ -5,7 +5,7 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientThread, SentChat } from './backend';
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientOverview, PatientThread, SentChat } from './backend';
 import { PATHS } from './paths';
 
 /**
@@ -534,6 +534,14 @@ export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
 
 /** The signed-in patient's one chat with the doctor. */
 export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
+
+/** The signed-in patient's overview. The answer is one object, or a list whose first item is that object. */
+export async function readPatientOverview(): Promise<PatientOverview> {
+	const data = (await backend.get<PatientOverview | PatientOverview[]>(PATHS.backend.dashboard)).data;
+	const overview = Array.isArray(data) ? data[0] : data;
+	if (!overview) throw new Error('Empty overview.');
+	return overview;
+}
 
 /** The doctor's chat list. */
 export const readDoctorInbox = async (): Promise<DoctorChatSummary[]> =>

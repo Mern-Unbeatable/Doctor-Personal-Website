@@ -12,7 +12,7 @@ export interface LiveCall {
 	attach: (remoteVideo: HTMLVideoElement, remoteAudio: HTMLMediaElement, localVideo: HTMLVideoElement | null, onVideo: () => void) => void;
 }
 
-export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void): Promise<LiveCall> {
+export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void, onAnswered?: () => void): Promise<LiveCall> {
 	const room = new Room();
 	let closed = false;
 	const waiting: RemoteTrack[] = [];
@@ -31,6 +31,15 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 	room.on(RoomEvent.ParticipantDisconnected, () => {
 		if (room.remoteParticipants.size === 0) leave();
 	});
+	// The clock starts only when the other person's token is in the room. Joining alone does not start it.
+	let ready = false;
+	let told = false;
+	const answered = () => {
+		if (!ready || told || room.remoteParticipants.size === 0) return;
+		told = true;
+		onAnswered?.();
+	};
+	room.on(RoomEvent.ParticipantConnected, answered);
 	try {
 		await room.connect(url, token);
 		try {
@@ -40,6 +49,8 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		}
 		await room.localParticipant.setMicrophoneEnabled(true);
 		if (kind === 'video') await room.localParticipant.setCameraEnabled(true);
+		ready = true;
+		answered();
 	} catch (error) {
 		closed = true;
 		room.disconnect();

@@ -75,7 +75,13 @@
 		const row = rows.find((thread) => samePhone(thread.patient, selected ?? ''));
 		return { patient: selected, name: row?.name ?? nameOf(selected) ?? selected };
 	});
-	const messages = $derived(apiReady ? (selected === null ? [] : openLines) : selected === null ? [] : threadMessages(data.messages, selected));
+	const messages = $derived.by(() => {
+		if (selected === null) return [];
+		if (!apiReady) return threadMessages(data.messages, selected);
+		const savedCalls = threadMessages(data.messages, selected).filter((message) => message.call);
+		const seen = new Set(openLines.map((line) => line.id));
+		return [...openLines, ...savedCalls.filter((message) => !seen.has(message.id))].sort((a, b) => a.at - b.at);
+	});
 
 	const update = (next: PortalData) => {
 		data = next;
