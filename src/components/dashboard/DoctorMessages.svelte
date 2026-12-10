@@ -3,6 +3,7 @@
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
 	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, listPatientDocuments, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
+	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { liveToken } from '../../lib/state/auth';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
@@ -46,6 +47,8 @@
 	let answeredName = $state('');
 	/** After this person hangs up, the same ringing call must not open the screen again. */
 	let skipIncoming = false;
+	/** This doctor's name, so a call they just placed is not shown as a new incoming call. */
+	let selfName = $state('');
 	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
 
 	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
@@ -59,6 +62,9 @@
 	/** Documents of the open chat, from GET /api/documents?patientId=. Each one is a card in the thread. */
 	let chatDocuments = $state<PatientDocument[]>([]);
 	let documentsTick = $state(0);
+	/** Bumped when the socket server pushes, so the open chat and a ringing call are read again at once. */
+	let live = $state(0);
+	let messageSocket: MessageSocket | null = null;
 	let documentsPhone = '';
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
@@ -173,39 +179,51 @@
 		if (!conversationId) throw new Error(text['call.failed']);
 		// Phone sends audio. Camera sends video. The answer's url and token join the room.
 		const ticket = await startMessageCall({ conversationId, kind: mode });
-		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
+		const kind = ticket.kind === 'video' ? ('video' as const) : ('audio' as const);
+		if (!answeredId) messageSocket?.signal(kind, ticket.conversationId || conversationId);
+		return { url: ticket.url, token: ticket.token, kind };
+	}
+
+	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string } | null, own: string) {
+		if (!incoming) {
+			skipIncoming = false;
+			if (ringing) {
+				ringing = false;
+				answeredId = null;
+				answeredName = '';
+				callMode = null;
+			}
+			return;
+		}
+		if (ringing) return;
+		if (own && incoming.callerName.trim().toLowerCase() === own.trim().toLowerCase()) return;
+		if (callMode || skipIncoming) return;
+		answeredId = incoming.conversationId;
+		answeredName = incoming.callerName;
+		ringing = true;
+		callMode = incoming.kind === 'video' ? 'video' : 'audio';
+	}
+
+	function closeCall() {
+		const id = loadedChat?.conversationId ?? answeredId;
+		if (id) messageSocket?.signal(null, id);
+		skipIncoming = true;
+		ringing = false;
+		callMode = null;
 	}
 
 	// While this page is open, a patient's call is checked every 3 seconds. A live call stays; a ring ends when they have hung up.
 	$effect(() => {
 		if (!backendUrl || (callMode && !ringing)) return;
+		void live;
 		let stop = false;
-		let ownName = '';
 		void fetchProfile().then((profile) => {
-			ownName = profile.profile.fullName;
+			selfName = profile.profile.fullName;
 		}).catch(() => undefined);
 		const look = async () => {
 			if (stop || (callMode && !ringing)) return;
 			try {
-				const incoming = await incomingMessageCall();
-				if (!incoming) {
-					skipIncoming = false;
-					if (ringing) {
-						ringing = false;
-						answeredId = null;
-						answeredName = '';
-						callMode = null;
-					}
-					return;
-				}
-				if (ringing) return;
-				// The call this doctor just placed is reported back here too. It is not a new call to answer.
-				if (ownName && incoming.callerName.trim().toLowerCase() === ownName.trim().toLowerCase()) return;
-				if (stop || callMode || skipIncoming) return;
-				answeredId = incoming.conversationId;
-				answeredName = incoming.callerName;
-				ringing = true;
-				callMode = incoming.kind === 'video' ? 'video' : 'audio';
+				applyIncoming(await incomingMessageCall(), selfName);
 			} catch {
 				// The next look tries again.
 			}
@@ -232,6 +250,7 @@
 		if (!apiUrl || !liveToken()) return;
 		const phone = selected;
 		void documentsTick;
+		void live;
 		let stop = false;
 		const pull = async () => {
 			try {
@@ -274,6 +293,24 @@
 			stop = true;
 			clearInterval(timer);
 		};
+	});
+
+	// A push from the socket server reads the same chat again. The four-second read stays for when the socket is quiet.
+	$effect(() => {
+		if (!apiUrl || !liveToken()) return;
+		const link = openMessageSocket(apiUrl, () => {
+			live += 1;
+		}, (incoming) => applyIncoming(incoming, untrack(() => selfName)));
+		messageSocket = link;
+		link.join(untrack(() => loadedChat?.conversationId ?? null));
+		return () => {
+			link.close();
+			if (messageSocket === link) messageSocket = null;
+		};
+	});
+
+	$effect(() => {
+		messageSocket?.join(loadedChat?.conversationId ?? null);
 	});
 
 	const write = (next: readonly ChatMessage[]) => {
@@ -412,4 +449,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={closeCall} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { Mic, MicOff, Phone, PhoneOff, User, Video, VideoOff } from '@lucide/svelte';
 	import { isApiError } from '../../lib/api/client';
 	import { fillTemplate } from '../../lib/auth-ui/format';
@@ -86,27 +87,28 @@
 
 	async function beginLive(asked: CallMode) {
 		const mine = generation;
+		const media = mediaDecided ? keptMedia : await takePrimedMedia(asked);
+		mediaDecided = false;
+		keptMedia = null;
+		if (mine !== generation) {
+			stopCallMedia(media);
+			return;
+		}
+		// The other person is not rung until the microphone (and the camera, for video) is actually open.
+		if (!devicesReady(media, asked)) {
+			stopCallMedia(media);
+			note = text['call.mic.blocked'];
+			return;
+		}
 		try {
 			const ticket = await prepare?.(asked);
 			if (mine !== generation) {
-				discardPrimedMedia();
+				stopCallMedia(media);
 				return;
 			}
 			if (!ticket?.url || !ticket.token) {
 				demoFallback = true;
-				discardPrimedMedia();
-				return;
-			}
-			const media = mediaDecided ? keptMedia : await takePrimedMedia(ticket.kind);
-			mediaDecided = false;
-			keptMedia = null;
-			if (mine !== generation) {
 				stopCallMedia(media);
-				return;
-			}
-			if (!devicesReady(media, ticket.kind)) {
-				stopCallMedia(media);
-				note = text['call.mic.blocked'];
 				return;
 			}
 			// Keep the microphone and camera from the click. LiveKit sends those tracks; it does not ask the browser again.
@@ -123,6 +125,11 @@
 			session = live;
 			// The camera and microphone are already open. The clock stays off until the other person joins.
 			if (call.status === 'connecting') call = { ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' };
+			await tick();
+			if (mine !== generation) {
+				live.stop();
+				return;
+			}
 			if (remoteVideo && remoteAudio) live.attach(remoteVideo, remoteAudio, localVideo ?? null, () => (seeing = true));
 		} catch (caught) {
 			if (mine !== generation) return;
@@ -173,6 +180,12 @@
 			opening = false;
 			if (prepare && !incoming) void beginLive(asked);
 		})();
+	});
+
+	// The local video element is drawn after the session exists. Attach the camera again when it appears.
+	$effect(() => {
+		if (!session || !localVideo || call.mode !== 'video' || !call.camera) return;
+		session.attachLocal(localVideo);
 	});
 
 	// The page behind the screen does not scroll.
@@ -228,6 +241,7 @@
 		waiting = false;
 		note = '';
 		if (!dialog.open) dialog.show();
+		await tick();
 		opening = false;
 		if (!devicesReady(media, asked)) {
 			stopCallMedia(media);

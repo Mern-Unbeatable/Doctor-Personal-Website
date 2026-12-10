@@ -41,7 +41,9 @@ export default defineConfig({
 		inlineStylesheets: 'auto',
 	},
 	vite: {
-		server: backendTarget ? { proxy: { '/__backend': { target: backendTarget, changeOrigin: true, rewrite: (path) => path.replace(/^\/__backend/, '') } } } : undefined,
+		server: backendTarget
+			? { proxy: { '/__backend': { target: backendTarget, changeOrigin: true, ws: true, rewrite: (path) => path.replace(/^\/__backend/, '') } } }
+			: undefined,
 		plugins: [tailwindcss()],
 		build: {
 			cssMinify: true,

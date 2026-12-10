@@ -2,7 +2,14 @@ let primed: Promise<MediaStream | null> | null = null;
 
 function requestMedia(kind: 'audio' | 'video'): Promise<MediaStream | null> {
 	if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return Promise.resolve(null);
-	return navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'video' }).catch(() => null);
+	const ask = () => navigator.mediaDevices.getUserMedia({ audio: true, video: kind === 'video' });
+	// The camera can still be closing from the previous call. One short retry covers that.
+	return ask()
+		.catch(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			return ask();
+		})
+		.catch(() => null);
 }
 
 /**

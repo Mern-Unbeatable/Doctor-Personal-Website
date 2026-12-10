@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { portalDateFormat } from '../../lib/portal/date-format';
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
@@ -21,6 +21,7 @@
 	import { isApiError } from '../../lib/api/client';
 	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
+	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
@@ -113,37 +114,50 @@
 	async function prepareCall(mode: CallMode) {
 		// Answering sends the ringing conversation. Starting sends only the kind; the backend already knows this patient.
 		const ticket = answeredId ? await startMessageCall({ conversationId: answeredId, kind: mode }) : await startMessageCall({ kind: mode });
-		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
+		const kind = ticket.kind === 'video' ? ('video' as const) : ('audio' as const);
+		if (!answeredId) messageSocket?.signal(kind, ticket.conversationId || conversationId || '');
+		return { url: ticket.url, token: ticket.token, kind };
+	}
+
+	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string } | null) {
+		if (!incoming) {
+			skipIncoming = false;
+			if (ringing) {
+				ringing = false;
+				answeredId = null;
+				answeredName = '';
+				callMode = null;
+			}
+			return;
+		}
+		if (ringing) return;
+		const caller = incoming.callerName.trim().toLowerCase();
+		const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
+		if (caller && own) return;
+		if (callMode || skipIncoming) return;
+		answeredId = incoming.conversationId;
+		answeredName = incoming.callerName;
+		ringing = true;
+		callMode = incoming.kind === 'video' ? 'video' : 'audio';
+	}
+
+	function closeCall() {
+		const id = conversationId ?? answeredId;
+		if (id) messageSocket?.signal(null, id);
+		skipIncoming = true;
+		ringing = false;
+		callMode = null;
 	}
 
 	// While Messages is open, look for a call every 3 seconds. A live call stays; a ring ends when the other person has hung up.
 	$effect(() => {
 		if (!useBackend || !liveToken() || (callMode && !ringing)) return;
+		void live;
 		let stop = false;
 		const look = async () => {
 			if (stop || (callMode && !ringing)) return;
 			try {
-				const incoming = await incomingMessageCall();
-				if (!incoming) {
-					skipIncoming = false;
-					if (ringing) {
-						ringing = false;
-						answeredId = null;
-						answeredName = '';
-						callMode = null;
-					}
-					return;
-				}
-				if (ringing) return;
-				// A call this patient just placed comes back with their own name. It is not the doctor ringing.
-				const caller = incoming.callerName.trim().toLowerCase();
-				const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
-				if (caller && own) return;
-				if (stop || callMode || skipIncoming) return;
-				answeredId = incoming.conversationId;
-				answeredName = incoming.callerName;
-				ringing = true;
-				callMode = incoming.kind === 'video' ? 'video' : 'audio';
+				applyIncoming(await incomingMessageCall());
 			} catch {
 				// The next look tries again.
 			}
@@ -159,6 +173,7 @@
 	// The written chat. A reply from the doctor shows up on its own.
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
+		void live;
 		let stop = false;
 		const load = async () => {
 			try {
@@ -182,6 +197,24 @@
 		};
 	});
 
+	// A push from the socket server reads the same chat again. The four-second read stays for when the socket is quiet.
+	$effect(() => {
+		if (!useBackend || !liveToken()) return;
+		const link = openMessageSocket(backendUrl, () => {
+			live += 1;
+		}, (incoming) => applyIncoming(incoming));
+		messageSocket = link;
+		link.join(untrack(() => conversationId));
+		return () => {
+			link.close();
+			if (messageSocket === link) messageSocket = null;
+		};
+	});
+
+	$effect(() => {
+		messageSocket?.join(conversationId);
+	});
+
 	const update = (next: PortalData) => {
 		data = next;
 		savePortal(localStorage, next);
@@ -197,6 +230,9 @@
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
+	/** Bumped when the socket server pushes, so the chat and a ringing call are read again at once. */
+	let live = $state(0);
+	let messageSocket: MessageSocket | null = null;
 	/** The name on this patient's own lines (`senderName` where `mine` is true). An incoming call with that name is their own. */
 	let ownSenderName = $state('');
 	let doctorName = $state('');
@@ -646,7 +682,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={closeCall} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
