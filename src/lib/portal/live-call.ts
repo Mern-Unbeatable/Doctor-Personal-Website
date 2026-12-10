@@ -19,8 +19,17 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 	room.on(RoomEvent.TrackSubscribed, (track) => {
 		if (track.kind === 'video' || track.kind === 'audio') waiting.push(track);
 	});
-	room.on(RoomEvent.Disconnected, () => {
-		if (!closed) onEnded();
+	const leave = () => {
+		if (closed) return;
+		closed = true;
+		onEnded();
+		room.disconnect();
+	};
+	// This side's token ended, or the network dropped.
+	room.on(RoomEvent.Disconnected, leave);
+	// The other person hung up. Their token leaves the room, so this side ends too.
+	room.on(RoomEvent.ParticipantDisconnected, () => {
+		if (room.remoteParticipants.size === 0) leave();
 	});
 	try {
 		await room.connect(url, token);
@@ -40,6 +49,9 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		stop() {
 			if (closed) return;
 			closed = true;
+			room.localParticipant.trackPublications.forEach((publication) => {
+				publication.track?.detach().forEach((element) => element.remove());
+			});
 			room.disconnect();
 		},
 		setMic: (on) => room.localParticipant.setMicrophoneEnabled(on).then(() => undefined),

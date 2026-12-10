@@ -52,6 +52,8 @@
 	let apiReady = $state(false);
 	let inbox = $state<Awaited<ReturnType<typeof readDoctorInbox>>>([]);
 	let openLines = $state<ChatMessage[]>([]);
+	/** The chat that is open: GET /api/messages/{conversationId}. Sending and clearing use these ids. */
+	let loadedChat = $state<{ conversationId: string; patientId: string } | null>(null);
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
 	const rows = $derived(
@@ -148,28 +150,37 @@
 	async function prepareCall(mode: CallMode) {
 		// A patient can answer only while this profile says the doctor is available.
 		if (!answeredId) await updateProfile({ availableForCall: true }).catch(() => undefined);
-		const found = answeredId ? { conversationId: answeredId } : selected ? await findConversation(selected) : null;
-		if (!found) throw new Error(text['call.failed']);
-		const ticket = await startMessageCall({ conversationId: found.conversationId, kind: mode });
+		const row = selected ? inbox.find((item) => samePhone(item.phone, selected ?? '')) : undefined;
+		const conversationId = answeredId ?? loadedChat?.conversationId ?? row?.conversationId ?? (selected ? (await findConversation(selected))?.conversationId : undefined);
+		if (!conversationId) throw new Error(text['call.failed']);
+		// Phone sends audio. Camera sends video. The answer's url and token join the room.
+		const ticket = await startMessageCall({ conversationId, kind: mode });
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While this page is open and no call is on screen, a patient's call is checked every 3 seconds.
+	// While this page is open, a patient's call is checked every 3 seconds. A live call stays; a ring ends when they have hung up.
 	$effect(() => {
-		if (!backendUrl || callMode) return;
+		if (!backendUrl || (callMode && !ringing)) return;
 		let stop = false;
 		let ownName = '';
 		void fetchProfile().then((profile) => {
 			ownName = profile.profile.fullName;
 		}).catch(() => undefined);
 		const look = async () => {
-			if (stop || callMode) return;
+			if (stop || (callMode && !ringing)) return;
 			try {
 				const incoming = await incomingMessageCall();
 				if (!incoming) {
 					skipIncoming = false;
+					if (ringing) {
+						ringing = false;
+						answeredId = null;
+						answeredName = '';
+						callMode = null;
+					}
 					return;
 				}
+				if (ringing) return;
 				// The call this doctor just placed is reported back here too. It is not a new call to answer.
 				if (ownName && incoming.callerName.trim().toLowerCase() === ownName.trim().toLowerCase()) return;
 				if (stop || callMode || skipIncoming) return;
@@ -217,10 +228,12 @@
 				const item = items.find((row) => samePhone(row.phone, phone));
 				if (!item) {
 					openLines = [];
+					loadedChat = null;
 					return;
 				}
 				const chat = await readConversation(item.conversationId);
 				if (stop) return;
+				loadedChat = { conversationId: chat.conversationId, patientId: chat.patientId };
 				const extras = openLines.filter((message) => message.documentId || message.call);
 				openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...extras.filter((message) => !chat.messages.some((line) => line.id === message.id))];
 			} catch {
@@ -243,29 +256,39 @@
 		}
 		void applyChat(selected, next);
 	};
-	/** The message box goes to POST /api/messages. Clear chat goes to DELETE. One message has no delete call, so that button leaves it. */
+	/** The message box goes to POST /api/messages. The three-dot menu clears the chat with DELETE. One message has no delete call. */
 	async function applyChat(phone: string, next: readonly ChatMessage[]) {
 		const item = inbox.find((row) => samePhone(row.phone, phone));
+		const conversationId = loadedChat?.conversationId ?? item?.conversationId;
+		const patientId = loadedChat?.patientId ?? item?.patientId;
 		const textOf = (list: readonly ChatMessage[]) => list.filter((message) => !message.documentId && !message.call);
 		const before = textOf(openLines);
 		const after = textOf(next);
-		if (!item) {
+		if (!conversationId || !patientId) {
 			update(withMessages(data, withThread(data.messages, phone, next), 'doctor', phone, Date.now()));
 			return;
 		}
 		if (after.length < before.length && after.length > 0) return;
 		if (after.length === 0 && before.length > 0) {
 			openLines = next.filter((message) => message.documentId || message.call);
-			await clearConversation(item.conversationId).catch(() => undefined);
+			await clearConversation(conversationId).catch(() => undefined);
 			return;
 		}
 		const known = new Set(before.map((message) => message.id));
 		const added = after.filter((message) => !known.has(message.id) && message.text.trim());
 		if (added.length === 0) return;
 		openLines = [...after, ...next.filter((message) => message.documentId || message.call)];
-		for (const message of added) await sendChatMessage(message.text.trim(), item.patientId).catch(() => undefined);
-		const chat = await readConversation(item.conversationId).catch(() => null);
+		let savedId = conversationId;
+		for (const message of added) {
+			const saved = await sendChatMessage(message.text.trim(), patientId).catch(() => null);
+			if (!saved?.message || selected !== phone) continue;
+			savedId = saved.conversationId || savedId;
+			loadedChat = { conversationId: savedId, patientId };
+			openLines = openLines.map((line) => (line.id === message.id ? toChatMessage(saved.message, 'doctor') : line));
+		}
+		const chat = await readConversation(savedId).catch(() => null);
 		if (!chat || selected !== phone) return;
+		loadedChat = { conversationId: chat.conversationId, patientId: chat.patientId };
 		openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...next.filter((message) => (message.documentId || message.call) && !chat.messages.some((line) => line.id === message.id))];
 	}
 </script>
@@ -361,4 +384,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />

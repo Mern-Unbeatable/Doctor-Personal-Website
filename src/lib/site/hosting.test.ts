@@ -20,12 +20,12 @@ describe('isSecureRequest (cookie "Secure" flag behind a reverse proxy)', () => 
 });
 
 describe('SECURITY_HEADERS (formerly in vercel.json)', () => {
-	test('block sniffing, framing and sensor access, and limit the referrer', () => {
+	test('block sniffing and framing, allow the camera and microphone for a call, and limit the referrer', () => {
 		expect(SECURITY_HEADERS).toEqual({
 			'X-Content-Type-Options': 'nosniff',
 			'Referrer-Policy': 'strict-origin-when-cross-origin',
 			'X-Frame-Options': 'DENY',
-			'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+			'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=()',
 		});
 	});
 });

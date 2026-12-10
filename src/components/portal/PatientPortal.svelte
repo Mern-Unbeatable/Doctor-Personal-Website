@@ -116,20 +116,29 @@
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While Messages is open and no call is on screen, look for the doctor's call every 3 seconds.
+	// While Messages is open, look for a call every 3 seconds. A live call stays; a ring ends when the other person has hung up.
 	$effect(() => {
-		if (!useBackend || !liveToken() || callMode) return;
+		if (!useBackend || !liveToken() || (callMode && !ringing)) return;
 		let stop = false;
 		const look = async () => {
-			if (stop || callMode) return;
+			if (stop || (callMode && !ringing)) return;
 			try {
 				const incoming = await incomingMessageCall();
 				if (!incoming) {
 					skipIncoming = false;
+					if (ringing) {
+						ringing = false;
+						answeredId = null;
+						answeredName = '';
+						callMode = null;
+					}
 					return;
 				}
-				// A call this patient just placed is reported back here too. It is not the doctor ringing.
-				if (profile.fullName && incoming.callerName.trim().toLowerCase() === profile.fullName.trim().toLowerCase()) return;
+				if (ringing) return;
+				// A call this patient just placed comes back with their own name. It is not the doctor ringing.
+				const caller = incoming.callerName.trim().toLowerCase();
+				const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
+				if (caller && own) return;
 				if (stop || callMode || skipIncoming) return;
 				answeredId = incoming.conversationId;
 				answeredName = incoming.callerName;
@@ -158,6 +167,7 @@
 				conversationId = thread.conversationId;
 				doctorName = thread.doctorName;
 				availableForCall = thread.availableForCall;
+				ownSenderName = thread.messages.find((line) => line.mine)?.senderName ?? ownSenderName;
 				apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
 			} catch {
 				// The local chat stays until the backend answers.
@@ -186,6 +196,8 @@
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
+	/** The name on this patient's own lines (`senderName` where `mine` is true). An incoming call with that name is their own. */
+	let ownSenderName = $state('');
 	let doctorName = $state('');
 	let availableForCall = $state(true);
 	/** Only this patient's own chat with the doctor. Text comes from the backend; a document or a call card stays in this browser. */
@@ -316,7 +328,7 @@
 		const stored = new Map(data.messages.map((message) => [message.id, message]));
 		update(withMessages(data, withThread(data.messages, phone, next.map((message) => stored.get(message.id) ?? message)), 'patient', phone, Date.now()));
 	};
-	/** Writes the message box to POST /api/messages, and Clear chat to DELETE. One message has no delete call, so that button leaves it. */
+	/** Writes the message box to POST /api/messages with only `{ body }`. The three-dot menu clears the chat with DELETE. One message has no delete call. */
 	async function applyThread(next: readonly ChatMessage[]) {
 		const textOf = (list: readonly ChatMessage[]) => list.filter((message) => !message.documentId && !message.call);
 		const before = textOf(apiMessages ?? []);
@@ -328,6 +340,7 @@
 			conversationId = thread.conversationId;
 			doctorName = thread.doctorName;
 			availableForCall = thread.availableForCall;
+			ownSenderName = thread.messages.find((line) => line.mine)?.senderName ?? ownSenderName;
 			apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
 		};
 		if (after.length === 0 && before.length > 0) {
@@ -340,7 +353,13 @@
 		const added = after.filter((message) => !known.has(message.id) && message.text.trim());
 		if (added.length === 0) return;
 		apiMessages = after;
-		for (const message of added) await sendChatMessage(message.text.trim()).catch(() => undefined);
+		for (const message of added) {
+			const saved = await sendChatMessage(message.text.trim()).catch(() => null);
+			if (!saved?.message) continue;
+			if (saved.conversationId) conversationId = saved.conversationId;
+			ownSenderName = saved.message.senderName || ownSenderName;
+			apiMessages = (apiMessages ?? []).map((line) => (line.id === message.id ? toChatMessage(saved.message, 'patient') : line));
+		}
 		await refresh();
 	}
 	const saveDetails = async (next: PatientProfile): Promise<boolean> => {
@@ -565,7 +584,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
