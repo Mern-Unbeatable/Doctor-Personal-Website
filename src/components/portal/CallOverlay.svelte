@@ -22,12 +22,14 @@
 		prepare?: (mode: CallMode) => Promise<{ url: string; token: string; kind: CallMode }>;
 		/** Someone is ringing. The screen waits for Receive, because the microphone can only be asked for on that click. */
 		ringing?: boolean;
+		/** The person answered, so this is no longer a ring. The other side hanging up is then handled by the room. */
+		onAnswer?: () => void;
 		onEnd: (record: CallRecord | null) => void;
 		/** The screen can go: the call has ended and its last words were shown. */
 		onClose: () => void;
 	}
 
-	let { text, mode, name, prepare, ringing = false, onEnd, onClose }: Props = $props();
+	let { text, mode, name, prepare, ringing = false, onAnswer, onEnd, onClose }: Props = $props();
 
 	const CONNECT_DELAY_MS = 1200;
 	const ENDED_SHOWN_MS = 900;
@@ -201,6 +203,7 @@
 		if (!mode || !dialog) return;
 		const asked = mode;
 		const mine = generation;
+		if (waiting) onAnswer?.();
 		if (dialog.open) dialog.close();
 		primeCallMedia(asked);
 		const media = await takePrimedMedia(asked);

@@ -116,18 +116,25 @@
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While Messages is open and no call is on screen, look for the doctor's call every 3 seconds.
+	// While Messages is open, look for a call every 3 seconds. A live call stays; a ring ends when the other person has hung up.
 	$effect(() => {
-		if (!useBackend || !liveToken() || callMode) return;
+		if (!useBackend || !liveToken() || (callMode && !ringing)) return;
 		let stop = false;
 		const look = async () => {
-			if (stop || callMode) return;
+			if (stop || (callMode && !ringing)) return;
 			try {
 				const incoming = await incomingMessageCall();
 				if (!incoming) {
 					skipIncoming = false;
+					if (ringing) {
+						ringing = false;
+						answeredId = null;
+						answeredName = '';
+						callMode = null;
+					}
 					return;
 				}
+				if (ringing) return;
 				// A call this patient just placed comes back with their own name. It is not the doctor ringing.
 				const caller = incoming.callerName.trim().toLowerCase();
 				const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
@@ -577,7 +584,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />

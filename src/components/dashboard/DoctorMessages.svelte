@@ -158,22 +158,29 @@
 		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
 	}
 
-	// While this page is open and no call is on screen, a patient's call is checked every 3 seconds.
+	// While this page is open, a patient's call is checked every 3 seconds. A live call stays; a ring ends when they have hung up.
 	$effect(() => {
-		if (!backendUrl || callMode) return;
+		if (!backendUrl || (callMode && !ringing)) return;
 		let stop = false;
 		let ownName = '';
 		void fetchProfile().then((profile) => {
 			ownName = profile.profile.fullName;
 		}).catch(() => undefined);
 		const look = async () => {
-			if (stop || callMode) return;
+			if (stop || (callMode && !ringing)) return;
 			try {
 				const incoming = await incomingMessageCall();
 				if (!incoming) {
 					skipIncoming = false;
+					if (ringing) {
+						ringing = false;
+						answeredId = null;
+						answeredName = '';
+						callMode = null;
+					}
 					return;
 				}
+				if (ringing) return;
 				// The call this doctor just placed is reported back here too. It is not a new call to answer.
 				if (ownName && incoming.callerName.trim().toLowerCase() === ownName.trim().toLowerCase()) return;
 				if (stop || callMode || skipIncoming) return;
@@ -377,4 +384,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
