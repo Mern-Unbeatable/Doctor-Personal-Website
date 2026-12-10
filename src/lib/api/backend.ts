@@ -861,6 +861,12 @@ export interface DoctorChat {
 	messages: ChatLine[];
 }
 
+/** What POST /api/messages returns after a message is saved. */
+export interface SentChat {
+	conversationId: string;
+	message: ChatLine;
+}
+
 /** What GET /api/messages/incoming-call puts in `incoming` when a call is waiting. */
 export interface IncomingCall {
 	conversationId: string;

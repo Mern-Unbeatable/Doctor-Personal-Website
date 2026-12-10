@@ -193,20 +193,42 @@
 		return () => clearTimeout(timer);
 	});
 
-	/** Receive is a real click, so the browser can ask for the microphone and the camera. */
-	function receive() {
-		if (!mode) return;
-		primeCallMedia(mode);
+	/**
+	 * The browser will not show Allow while this screen is a modal on top of the page.
+	 * Close it, ask in this click, then open the screen again.
+	 */
+	async function askInThisClick() {
+		if (!mode || !dialog) return;
+		const asked = mode;
+		const mine = generation;
+		if (dialog.open) dialog.close();
+		primeCallMedia(asked);
+		const media = await takePrimedMedia(asked);
+		if (mine !== generation || mode !== asked || !dialog) {
+			stopCallMedia(media);
+			return;
+		}
+		keptMedia = media;
+		mediaDecided = true;
 		waiting = false;
 		note = '';
-		if (prepare) void beginLive(mode);
+		if (!dialog.open) dialog.showModal();
+		if (!media?.getAudioTracks().length) {
+			stopCallMedia(media);
+			keptMedia = null;
+			note = text['call.mic.blocked'];
+			return;
+		}
+		if (prepare) void beginLive(asked);
+	}
+
+	/** Receive is a real click, so the browser can ask for the microphone and the camera. */
+	function receive() {
+		void askInThisClick();
 	}
 
 	function allowDevices() {
-		if (!mode) return;
-		primeCallMedia(mode);
-		note = '';
-		if (prepare) void beginLive(mode);
+		void askInThisClick();
 	}
 
 	function decline() {

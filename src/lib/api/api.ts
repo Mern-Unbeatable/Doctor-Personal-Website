@@ -5,7 +5,7 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientThread } from './backend';
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientThread, SentChat } from './backend';
 import { PATHS } from './paths';
 
 /**
@@ -543,9 +543,9 @@ export const readDoctorInbox = async (): Promise<DoctorChatSummary[]> =>
 export const readConversation = async (conversationId: string): Promise<DoctorChat> =>
 	(await backend.get<DoctorChat>(PATHS.backend.message(conversationId))).data;
 
-/** Sends the text in the message box. A patient sends `{ body }`. A doctor also sends the patient's id. */
-export async function sendChatMessage(body: string, patientId?: string): Promise<void> {
-	await backend.post(PATHS.backend.messages, patientId ? { patientId, body } : { body });
+/** Sends the text in the message box. A patient sends `{ body }`. A doctor also sends the patient's id. The answer is the saved line. */
+export async function sendChatMessage(body: string, patientId?: string): Promise<SentChat> {
+	return (await backend.post<SentChat>(PATHS.backend.messages, patientId ? { patientId, body } : { body })).data;
 }
 
 /** Clear chat. There is no call for deleting a single message. */
