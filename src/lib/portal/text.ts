@@ -213,7 +213,7 @@ export const PORTAL_EN = {
 	'call.incoming': 'Incoming call',
 	'call.receive': 'Receive',
 	'call.decline': 'Decline',
-	'call.allow': 'Allow microphone',
+	'call.allow': 'Allow microphone and camera',
 	'call.choose': 'How would you like to talk?',
 	'call.video.hint': 'See the doctor face to face',
 	'call.audio.hint': 'Talk by voice, uses less data',

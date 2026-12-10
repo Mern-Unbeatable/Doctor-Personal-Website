@@ -12,7 +12,7 @@ export interface LiveCall {
 	attach: (remoteVideo: HTMLVideoElement, remoteAudio: HTMLMediaElement, localVideo: HTMLVideoElement | null, onVideo: () => void) => void;
 }
 
-export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void, onAnswered?: () => void): Promise<LiveCall> {
+export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void, onAnswered?: () => void, media?: MediaStream | null): Promise<LiveCall> {
 	const room = new Room();
 	let closed = false;
 	const waiting: RemoteTrack[] = [];
@@ -47,12 +47,14 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		} catch {
 			// The remote audio element can still play after the next tap.
 		}
-		await room.localParticipant.setMicrophoneEnabled(true);
-		if (kind === 'video') await room.localParticipant.setCameraEnabled(true);
+		// The click already opened these devices. Publishing those tracks keeps the camera on.
+		// Asking the browser again here is no longer a click, so the Allow prompt never appears and video never joins.
+		await publishGranted(room, kind, media);
 		ready = true;
 		answered();
 	} catch (error) {
 		closed = true;
+		media?.getTracks().forEach((track) => track.stop());
 		room.disconnect();
 		throw error;
 	}
@@ -62,11 +64,12 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 			closed = true;
 			room.localParticipant.trackPublications.forEach((publication) => {
 				publication.track?.detach().forEach((element) => element.remove());
+				publication.track?.stop();
 			});
 			room.disconnect();
 		},
-		setMic: (on) => room.localParticipant.setMicrophoneEnabled(on).then(() => undefined),
-		setCamera: (on) => (kind === 'video' ? room.localParticipant.setCameraEnabled(on).then(() => undefined) : Promise.resolve()),
+		setMic: (on) => setPublished(room, Track.Source.Microphone, on, (enabled) => room.localParticipant.setMicrophoneEnabled(enabled)),
+		setCamera: (on) => (kind === 'video' ? setPublished(room, Track.Source.Camera, on, (enabled) => room.localParticipant.setCameraEnabled(enabled)) : Promise.resolve()),
 		attach(remoteVideo, remoteAudio, localVideo, onVideo) {
 			const play = (track: RemoteTrack) => {
 				if (track.kind === 'video') {
@@ -83,4 +86,21 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 			if (kind === 'video' && local?.track && localVideo) local.track.attach(localVideo);
 		},
 	};
+}
+
+/** Sends the microphone and camera the click already allowed. A second browser ask is not a click, so it never shows Allow. */
+async function publishGranted(room: Room, kind: 'audio' | 'video', media?: MediaStream | null) {
+	const audio = media?.getAudioTracks().find((track) => track.readyState === 'live');
+	const video = kind === 'video' ? media?.getVideoTracks().find((track) => track.readyState === 'live') : undefined;
+	if (audio) await room.localParticipant.publishTrack(audio, { source: Track.Source.Microphone });
+	else await room.localParticipant.setMicrophoneEnabled(true);
+	if (kind !== 'video') return;
+	if (video) await room.localParticipant.publishTrack(video, { source: Track.Source.Camera });
+	else await room.localParticipant.setCameraEnabled(true);
+}
+
+function setPublished(room: Room, source: Track.Source, on: boolean, enable: (on: boolean) => Promise<unknown>) {
+	const publication = room.localParticipant.getTrackPublication(source);
+	if (!publication) return enable(on).then(() => undefined);
+	return (on ? publication.unmute() : publication.mute()).then(() => undefined);
 }
