@@ -36,7 +36,7 @@
 	const TICK_MS = 1000;
 	const MS_PER_SECOND = 1000;
 	const ROUND =
-		'grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-surface/20 text-surface backdrop-blur-sm transition hover:bg-surface/35 aria-pressed:bg-surface aria-pressed:text-brand disabled:cursor-not-allowed disabled:opacity-40';
+		'grid size-12 min-[375px]:size-14 cursor-pointer place-items-center rounded-full border-0 bg-surface/20 text-surface backdrop-blur-sm transition hover:bg-surface/35 aria-pressed:bg-surface aria-pressed:text-brand disabled:cursor-not-allowed disabled:opacity-40';
 
 	let dialog = $state<HTMLDialogElement>();
 	let call = $state(initialCall());
@@ -56,6 +56,10 @@
 	let mediaDecided = false;
 	/** Bumps when the screen closes, so a ticket that arrives late is not joined. */
 	let generation = 0;
+	/** True while this call is already asking the browser for the microphone and camera. */
+	let opening = false;
+
+	const devicesReady = (stream: MediaStream | null, kind: CallMode) => Boolean(stream?.getAudioTracks().length) && (kind !== 'video' || Boolean(stream?.getVideoTracks().length));
 
 	const inCall = $derived(call.status === 'in-call');
 	const shownStatus = $derived(waiting ? text['call.incoming'] : note || statusText);
@@ -100,19 +104,18 @@
 				stopCallMedia(media);
 				return;
 			}
-			if (!media?.getAudioTracks().length) {
+			if (!devicesReady(media, ticket.kind)) {
 				stopCallMedia(media);
 				note = text['call.mic.blocked'];
 				return;
 			}
-			// The click already allowed the devices. LiveKit opens them with the token: microphone only for audio, microphone and camera for video.
-			stopCallMedia(media);
+			// Keep the microphone and camera from the click. LiveKit sends those tracks; it does not ask the browser again.
 			let timed = false;
 			const live = await connectLiveCall(ticket.url, ticket.token, ticket.kind, () => finish(), () => {
 				if (mine !== generation || timed) return;
 				timed = true;
 				call = markConnected({ ...call, mode: ticket.kind, mic: true, camera: ticket.kind === 'video' }, Date.now());
-			});
+			}, media);
 			if (mine !== generation) {
 				live.stop();
 				return;
@@ -141,19 +144,21 @@
 	$effect(() => {
 		if (!dialog) return;
 		if (!mode) {
+			opening = false;
 			if (dialog.open) {
 				dropSession();
 				dialog.close();
 			}
 			return;
 		}
-		if (dialog.open) return;
+		if (dialog.open || opening) return;
 		const asked = mode;
 		const incoming = ringing;
-		let cancel = false;
+		opening = true;
 		void (async () => {
 			const mine = prepare && !incoming ? await takePrimedMedia(asked) : null;
-			if (cancel || !dialog || dialog.open) {
+			if (!dialog || mode !== asked) {
+				opening = false;
 				stopCallMedia(mine);
 				return;
 			}
@@ -164,12 +169,10 @@
 			demoFallback = false;
 			waiting = incoming;
 			call = startCall(initialCall(), asked);
-			dialog.showModal();
+			if (!dialog.open) dialog.show();
+			opening = false;
 			if (prepare && !incoming) void beginLive(asked);
 		})();
-		return () => {
-			cancel = true;
-		};
 	});
 
 	// The page behind the screen does not scroll.
@@ -209,11 +212,14 @@
 		if (!mode || !dialog) return;
 		const asked = mode;
 		const mine = generation;
+		opening = true;
 		if (waiting) onAnswer?.();
+		// A modal covers the browser's Allow prompt. Close it, then ask in this same click.
 		if (dialog.open) dialog.close();
 		primeCallMedia(asked);
 		const media = await takePrimedMedia(asked);
 		if (mine !== generation || mode !== asked || !dialog) {
+			opening = false;
 			stopCallMedia(media);
 			return;
 		}
@@ -221,8 +227,9 @@
 		mediaDecided = true;
 		waiting = false;
 		note = '';
-		if (!dialog.open) dialog.showModal();
-		if (!media?.getAudioTracks().length) {
+		if (!dialog.open) dialog.show();
+		opening = false;
+		if (!devicesReady(media, asked)) {
 			stopCallMedia(media);
 			keptMedia = null;
 			note = text['call.mic.blocked'];
@@ -284,22 +291,27 @@
 		event.preventDefault();
 		finish();
 	}}
-	class="m-0 hidden h-dvh max-h-none w-dvw max-w-none border-0 bg-linear-to-br from-feature to-brand p-0 text-surface open:flex open:flex-col backdrop:bg-ink/60"
+	onkeydown={(event) => {
+		if (event.key !== 'Escape') return;
+		event.preventDefault();
+		finish();
+	}}
+	class="fixed inset-0 z-[80] m-0 hidden h-[100dvh] max-h-[100dvh] w-full max-w-full overflow-hidden border-0 bg-linear-to-br from-feature to-brand p-0 text-surface open:flex open:flex-col"
 >
 	<span class="pointer-events-none absolute -left-16 -top-16 size-72 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 	<span class="pointer-events-none absolute -bottom-20 -right-12 size-80 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 
 	<video bind:this={remoteVideo} data-call-remote autoplay playsinline class={['absolute inset-0 size-full object-cover', seeing ? '' : 'hidden']}></video>
 	<audio bind:this={remoteAudio} data-call-audio autoplay class="sr-only"></audio>
-	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute bottom-28 right-4 z-10 aspect-[3/4] w-28 rounded-2xl object-cover ring-2 ring-surface/40 sm:w-36', call.mode === 'video' && call.camera && (inCall || session) ? '' : 'hidden']}></video>
-	<div class="relative flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
+	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute right-3 bottom-24 z-10 aspect-[3/4] w-16 rounded-2xl object-cover ring-2 ring-surface/40 min-[375px]:w-20 min-[425px]:bottom-28 min-[425px]:w-28 min-[768px]:w-36', call.mode === 'video' && call.camera && (inCall || session) ? '' : 'hidden']}></video>
+	<div class="relative flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center gap-3 px-4 text-center min-[768px]:gap-4">
 		{#if !seeing}
-			<span class={['grid size-28 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 sm:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
-				<User class="size-12" strokeWidth={1.5} />
+			<span class={['grid size-20 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 min-[375px]:size-24 min-[768px]:size-28 min-[1024px]:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
+				<User class="size-10 min-[768px]:size-12" strokeWidth={1.5} />
 			</span>
 		{/if}
-		<h2 class="m-0 font-display text-2xl font-semibold">{name}</h2>
-		<p data-call-status data-status={waiting ? 'incoming' : call.status} role="status" class="m-0 inline-flex items-center gap-2 rounded-full bg-ink/25 px-3.5 py-1.5 font-body text-sm font-medium backdrop-blur-sm">
+		<h2 class="m-0 max-w-full truncate font-display text-xl font-semibold min-[425px]:text-2xl">{name}</h2>
+		<p data-call-status data-status={waiting ? 'incoming' : call.status} role="status" class="m-0 flex w-full max-w-[16rem] flex-wrap items-center justify-center gap-2 text-pretty rounded-2xl bg-ink/25 px-3 py-1.5 text-center font-body text-xs font-medium backdrop-blur-sm min-[375px]:max-w-xs min-[375px]:text-sm min-[768px]:max-w-sm">
 			<span class={['size-2 rounded-full', inCall ? 'bg-emerald-400 motion-safe:animate-pulse' : waiting || call.status === 'connecting' ? 'bg-amber-300 motion-safe:animate-pulse' : 'bg-surface/50']} aria-hidden="true"></span>
 			{shownStatus}
 		</p>
@@ -307,9 +319,9 @@
 		{#if inCall && !call.mic}<p class="m-0 inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 font-body text-xs font-medium"><MicOff class="size-3.5" aria-hidden="true" />{text['call.micOff']}</p>{/if}
 	</div>
 
-	<div class="relative flex flex-col items-center gap-4 pb-10">
+	<div class="relative flex w-full min-w-0 flex-col items-center gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] min-[768px]:gap-4 min-[768px]:pb-10">
 		{#if waiting}
-			<div class="flex items-center justify-center gap-5">
+			<div class="flex max-w-full flex-wrap items-center justify-center gap-3 min-[375px]:gap-5">
 				<button type="button" data-call-decline onclick={decline} class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-red-600 px-5 py-3 font-body text-sm font-medium text-surface transition hover:bg-red-700">
 					<PhoneOff class="size-5" aria-hidden="true" />{text['call.decline']}
 				</button>
@@ -318,7 +330,7 @@
 				</button>
 			</div>
 		{:else}
-		<div class="flex items-center justify-center gap-5">
+		<div class="flex max-w-full flex-wrap items-center justify-center gap-3 min-[375px]:gap-5">
 			<button type="button" data-call-mic aria-pressed={call.mic} disabled={!inCall && !session} onclick={setMic} class={ROUND}>
 				{#if call.mic}<Mic class="size-6" aria-hidden="true" />{:else}<MicOff class="size-6" aria-hidden="true" />{/if}
 				<span class="sr-only">{call.mic ? text['call.mic.mute'] : text['call.mic.unmute']}</span>
@@ -329,13 +341,13 @@
 					<span class="sr-only">{call.camera ? text['call.camera.off'] : text['call.camera.on']}</span>
 				</button>
 			{/if}
-			<button type="button" data-call-end onclick={finish} class="grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-red-600 text-surface transition hover:bg-red-700">
+			<button type="button" data-call-end onclick={finish} class="grid size-12 min-[375px]:size-14 cursor-pointer place-items-center rounded-full border-0 bg-red-600 text-surface transition hover:bg-red-700">
 				<PhoneOff class="size-6" aria-hidden="true" />
 				<span class="sr-only">{text['call.end']}</span>
 			</button>
 		</div>
 		{#if note === text['call.mic.blocked']}
-			<button type="button" data-call-allow onclick={allowDevices} class="cursor-pointer rounded-full border-0 bg-surface px-5 py-2.5 font-body text-sm font-medium text-brand transition hover:bg-mist">{text['call.allow']}</button>
+			<button type="button" data-call-allow onclick={allowDevices} class="max-w-full cursor-pointer rounded-full border-0 bg-surface px-4 py-2.5 text-center font-body text-sm font-medium text-brand transition hover:bg-mist min-[375px]:px-5">{text['call.allow']}</button>
 		{/if}
 		{#if !prepare}<p class="m-0 font-body text-xs text-surface/80">{text['call.demo']}</p>{/if}
 		{/if}

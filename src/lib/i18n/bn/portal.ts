@@ -209,7 +209,7 @@ export const PORTAL_BN: PortalText = {
 	'call.incoming': 'কল আসছে',
 	'call.receive': 'কল ধরুন',
 	'call.decline': 'কাটুন',
-	'call.allow': 'মাইক্রোফোনের অনুমতি দিন',
+	'call.allow': 'মাইক্রোফোন ও ক্যামেরার অনুমতি দিন',
 	'call.choose': 'আপনি কীভাবে কথা বলতে চান?',
 	'call.video.hint': 'ডাক্তারকে সামনাসামনি দেখে কথা বলুন',
 	'call.audio.hint': 'শুধু কণ্ঠে কথা বলুন, কম ডেটা লাগে',
