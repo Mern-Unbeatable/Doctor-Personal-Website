@@ -216,6 +216,29 @@ export function collectionList(data: unknown): { items: PaymentRecord[]; total: 
 /** How many rows to ask for on each page of the collection list. */
 export const COLLECTION_LIMIT = COLLECTION_PAGE;
 
+/** The table shows about one sentence. Anything longer is offered in full. */
+const NOTE_CAP = 72;
+
+function clipAtWord(text: string, max: number): string {
+	if (text.length <= max) return text.trimEnd();
+	const slice = text.slice(0, max);
+	const space = slice.lastIndexOf(' ');
+	return (space > 24 ? slice.slice(0, space) : slice).trimEnd();
+}
+
+/** The note as the table shows it. `more` means the rest is behind Read. */
+export function notePreview(note: string): { text: string; more: boolean } {
+	const clean = note.replace(/\s+/g, ' ').trim();
+	if (!clean) return { text: '', more: false };
+	const mark = clean.search(/[.!?।](?=\s|$)/);
+	const sentence = mark === -1 ? '' : clean.slice(0, mark + 1).trim();
+	const after = mark === -1 ? '' : clean.slice(mark + 1).trim();
+	if (!after && (sentence || clean).length <= NOTE_CAP) return { text: clean, more: false };
+	const source = sentence && sentence.length <= NOTE_CAP ? sentence : clean;
+	const clipped = clipAtWord(source, NOTE_CAP).replace(/[.!?।]+$/, '').trimEnd();
+	return { text: `${clipped}...`, more: true };
+}
+
 /** A payment as an income record: what the doctor keeps (the net amount) for one patient. The charts and cards add these up with the income book. */
 export const paymentIncome = (row: Pick<PaymentRecord, 'date' | 'source' | 'net'>): IncomeRecord => ({ date: row.date, source: row.source, consultations: 1, income: row.net });
 

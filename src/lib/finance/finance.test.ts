@@ -3,6 +3,7 @@ import {
 	bySource,
 	collectionList,
 	financeParams,
+	notePreview,
 	financeSnapshot,
 	filterPayments,
 	NO_PAYMENTS,
@@ -311,6 +312,17 @@ describe('GET /api/finance', () => {
 			note: 'Visit fee',
 		});
 		expect(collectionList({ patientName: 'Talha Mitchell' })).toBeNull();
+	});
+
+	test('a short note stays whole, and a longer one stops after the first sentence', () => {
+		expect(notePreview('Visit fee')).toEqual({ text: 'Visit fee', more: false });
+		expect(notePreview('Paid in cash. Bring the file next week.')).toEqual({ text: 'Paid in cash...', more: true });
+		const long = 'This note has no stop and it keeps going well past the space the table keeps for one line of a note';
+		const preview = notePreview(long);
+		expect(preview.more).toBe(true);
+		expect(preview.text.endsWith('...')).toBe(true);
+		expect(preview.text.length).toBeLessThan(long.length);
+		expect(preview.text.includes('  ')).toBe(false);
 	});
 
 	test('all chambers is sent with no chamberId, because the backend rejects chamberId=all', () => {

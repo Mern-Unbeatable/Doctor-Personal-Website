@@ -11,6 +11,7 @@
 		filterRecords,
 		monthlySeries,
 		paymentTotals,
+		notePreview,
 		paymentsByHospital,
 		periodRange,
 		summarize,
@@ -113,6 +114,16 @@
 	const pageFor = (id: string, total: number) => clampPage(pageOf[id] ?? 1, pageCount(total));
 	const rowsOnPage = (id: string, all: readonly PaymentRecord[]) => all.slice((pageFor(id, all.length) - 1) * PAGE_SIZE, pageFor(id, all.length) * PAGE_SIZE);
 	const goTo = (id: string, page: number) => (pageOf = { ...pageOf, [id]: page });
+	let reading = $state<PaymentRecord | null>(null);
+	let noteDialog = $state<HTMLDialogElement>();
+
+	$effect(() => {
+		if (!noteDialog) return;
+		if (reading && !noteDialog.open) {
+			noteDialog.showModal();
+			noteDialog.querySelector<HTMLButtonElement>('[data-collection-note-close]')?.focus();
+		} else if (!reading && noteDialog.open) noteDialog.close();
+	});
 	const PAGER_BUTTON = 'grid h-9 min-w-9 cursor-pointer place-items-center rounded-lg border px-2.5 font-body text-sm transition';
 
 	const cards = $derived([
@@ -270,12 +281,29 @@
 						<tbody class="block sm:table-row-group">
 							{#each rowsOnPage(group.id, group.rows) as row (row.id)}
 								<tr data-collection-row class="grid grid-cols-3 gap-x-2 gap-y-2 border-t border-line/60 py-3 sm:table-row sm:py-0">
-									<td class="order-2 col-span-3 text-xs text-muted sm:table-cell sm:px-3 sm:py-3 sm:text-sm sm:whitespace-nowrap sm:text-ink sm:order-none">{longDate(row.date)}{#if row.note}<span data-collection-note-short class="sm:hidden"> &middot; {row.note}</span>{/if}</td>
+									<td class="order-2 col-span-3 text-xs text-muted sm:table-cell sm:px-3 sm:py-3 sm:text-sm sm:text-ink sm:order-none">
+										{longDate(row.date)}
+										{#if row.note}
+											{@const preview = notePreview(row.note)}
+											<span data-collection-note-short class="sm:hidden"> &middot; {preview.text}</span>
+											{#if preview.more}
+												<button type="button" data-collection-note-more class="ml-1 cursor-pointer border-0 bg-transparent p-0 font-body text-xs font-medium text-brand hover:underline sm:hidden" onclick={() => (reading = row)}>Read</button>
+											{/if}
+										{/if}
+									</td>
 									<th scope="row" class="order-1 col-span-3 flex min-w-0 flex-col font-medium sm:table-cell sm:px-3 sm:py-3">
 										<span data-collection-patient class="block wrap-break-word">{row.patientName}</span>
 										{#if row.patientPhone}<span class="block text-xs font-normal text-muted">{row.patientPhone}</span>{/if}
 									</th>
-									<td data-collection-note class="hidden px-3 py-3 text-muted sm:table-cell">{row.note}</td>
+									<td data-collection-note class="hidden max-w-56 px-3 py-3 text-muted sm:table-cell">
+										{#if row.note}
+											{@const preview = notePreview(row.note)}
+											<span class="wrap-break-word">{preview.text}</span>
+											{#if preview.more}
+												<button type="button" data-collection-note-more class="ml-1 cursor-pointer border-0 bg-transparent p-0 font-body text-sm font-medium text-brand hover:underline" onclick={() => (reading = row)}>Read</button>
+											{/if}
+										{/if}
+									</td>
 									<td data-collection-amount class="order-3 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Collected</span>{money(row.amount)}</td>
 									<td data-collection-charge class="order-4 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Charge</span>{money(row.charge)}</td>
 									<td data-collection-net class="order-5 flex flex-col font-medium sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Net</span>{money(row.net)}</td>
@@ -307,3 +335,29 @@
 		{/each}
 	</section>
 </div>
+
+<dialog
+	bind:this={noteDialog}
+	data-collection-note-dialog
+	aria-labelledby="collection-note-title"
+	onclose={() => (reading = null)}
+	class="m-auto w-[min(92vw,28rem)] rounded-3xl border-0 bg-surface p-0 text-ink shadow-[0_24px_60px_rgb(20_20_20/0.3)] backdrop:bg-ink/50 backdrop:backdrop-blur-[2px]"
+>
+	<div class="flex flex-col gap-3 p-6">
+		<h2 id="collection-note-title" class="m-0 font-display text-xl font-semibold">Note</h2>
+		{#if reading}
+			<p class="m-0 font-body text-sm text-muted">{reading.patientName}</p>
+			<p data-collection-note-full class="m-0 max-h-[50vh] overflow-y-auto font-body text-sm leading-relaxed whitespace-pre-wrap text-ink">{reading.note}</p>
+		{/if}
+	</div>
+	<div class="flex justify-end border-t border-line px-6 py-4">
+		<button
+			type="button"
+			data-collection-note-close
+			onclick={() => noteDialog?.close()}
+			class="cursor-pointer rounded-lg border border-card-border bg-transparent px-5 py-2.5 font-body text-sm font-medium text-brand transition hover:bg-mist/60"
+		>
+			Close
+		</button>
+	</div>
+</dialog>
