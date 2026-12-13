@@ -258,6 +258,26 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	html:has(dialog[open]) body {
 		overflow: hidden;
 	}
+	/*
+	 * The lock above removes the scroll the sticky sidebar hangs from, so a scrolled page
+	 * pulls the sidebar up and leaves a gap under it. Hold it to the window only while a dialog is open.
+	 * The column width is still --sidebar-w, so the section beside it does not move.
+	 */
+	@media (min-width: 64rem) {
+		/* Keep the section in the second column even when the sidebar is pinned over the first. */
+		[data-dashboard-content] {
+			grid-column: 2;
+		}
+		html:has(dialog[open]) [data-dashboard-sidebar] {
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 30;
+			width: var(--sidebar-w);
+			height: 100dvh;
+		}
+	}
 
 	/*
 	 * No visible scrollbars in the dashboard, so the layout never changes width between pages. Everything still
