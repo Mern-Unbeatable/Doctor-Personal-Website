@@ -561,7 +561,6 @@ const payments: AdminConfig<PaymentEntry> = {
 		{ label: 'Collected', value: (entry) => money(entry.amount) },
 		{ label: 'Hospital charge', value: (entry) => money(entry.charge) },
 		{ label: 'Net', value: (entry) => money(entry.net) },
-		{ label: 'Recorded by', value: (entry) => entry.compounderName },
 	],
 	searchText: (entry) => `${entry.date} ${entry.hospital} ${entry.patientName} ${entry.patientPhone} ${entry.compounderName} ${entry.note}`,
 };

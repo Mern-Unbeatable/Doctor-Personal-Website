@@ -212,9 +212,10 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await staff.goto('/dashboard/payments/new');
 	await expect(staff.locator('[data-recent-collections]')).toHaveCount(0);
 
-	// The doctor's own list shows both collections with who recorded them.
+	// The doctor's list shows the saved amounts. The API has no recorded-by name, so that column is not on the table.
 	await page.goto('/dashboard/payments');
-	await expect(page.locator('[data-record-row]', { hasText: `${MARK} Stacy` })).toContainText('Compounder');
+	await expect(page.getByRole('columnheader', { name: 'Recorded by' })).toHaveCount(0);
+	await expect(page.locator('[data-record-row]', { hasText: `${MARK} Stacy` })).toContainText('1,000');
 
 	// Changing the hospital's charge afterwards leaves these two as they were saved.
 	await setChamberRule(page, 'fixed', '999');

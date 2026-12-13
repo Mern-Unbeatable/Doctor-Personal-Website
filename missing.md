@@ -45,28 +45,23 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-Finance শেষ। Postman-এর `GET /api/finance` আর `GET /api/collections` সাইটে লাগানো। কার্ড, চার্ট, চেম্বার টেবিল, কালেকশনের মোট, আর সারি (তারিখ, রোগী, ফোন, চেম্বার, Note, Collected, Charge, Net) API থেকে আসে। `GET /api/collections/lookup` আগে থেকেই আছে। ইনকাম এন্ট্রির কোনো API এই JSON-এ নেই।
+Postman-এর বাকি HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections, রোগীর Dashboard। Income entries সেকশন সাইট থেকে সরানো। এই JSON-এ ইনকামের কোনো API নেই।
 
-Collections পেজের লাল ডিলিট আইকন `DELETE /api/collections/{{collectionId}}` কল করে। সারির `id` সেই `collectionId`। Postman-এ রেসপন্স খালি, তাই সাইট বডি পড়ে না। সফল স্ট্যাটাস হলে সারি চলে যায়।
+Finance শেষ। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
 
-**+ New collection** এর Add collection `POST /api/collections` কল করে। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। Postman-এ রেসপন্স খালি, তাই সাইট বডি পড়ে না। সফল হলে তালিকায় ফিরে আসে।
+Collections:
 
-`POST` বডি:
+- তালিকা `GET /api/collections`। লাইভ `total: 3`, Talha123 Mitchell, amount `1000`, hospitalAmount `200`, netAmount `800`।
+- তালিকার সার্চ ঘর লোড করা সারির ভিতরে খোঁজে। `GET /api/collections/lookup?phone=` শুধু নতুন কালেকশন ফর্মের ফোন ঘর ছেড়ে দিলে।
+- **+ New collection** `POST /api/collections`। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইট বডি না পড়ে তালিকা আবার লোড করে।
+- লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
+- পেন্সিলের আপডেট API এই JSON-এ নেই। `PATCH` বা `PUT /api/collections` নেই।
 
-```json
-{
-  "date": "12/08/2026",
-  "chamberId": "...",
-  "patientName": "Talha123 Mitchell",
-  "patientPhone": "01712345670",
-  "amount": 1000,
-  "note": "Visit fee"
-}
-```
+চেম্বার চার্জ আবার দেখা (সাইন-ইন করা `GET /api/chambers`): একটা `hospitalCharge: "FIXED"`, `hospitalChargeText: "Fixed amount for each patient"`, `hospitalChargeAmount: 200`। অন্যটা `hospitalCharge: "NONE"`, `hospitalChargeText: "No charge"`, `hospitalChargeAmount: 0`। Percentage (`PERCENT`) এই রেসপন্সে নেই। সাইনের বাইরে একই লিস্টে চার্জ ফিল্ডই আসে না। Percentage তাই এই ওয়েবসাইটের নিজের ফাইলে থাকে। Postman-এর চেম্বার আপডেট শুধু `FIXED` আর `hospitalChargeAmount` পাঠায়।
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 
-JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance শেষ। Collections-এর সেভ ও ডিলিট আইকন API-তে লাগানো।
+JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance শেষ। Collections-এর সেভ, সার্চ ও ডিলিট API-তে লাগানো।
 
 ## রোগী ড্যাশবোর্ড
 
@@ -76,4 +71,4 @@ Login, Profile, Messages, Documents এবং Overview (`GET /api/dashboard`) �
 
 বাকি:
 
-- Notifications-এর কোনো API এই JSON-এ নেই। তালিকা এখনো লোকাল। Overview-এর `unreadNotificationCount` শুধু মেনুতে সংখ্যা দেয়।
+- Notifications-এর কোনো API এই JSON-এ নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল। Overview-এর `unreadNotificationCount` শুধু মেনুতে সংখ্যা দেয়।
