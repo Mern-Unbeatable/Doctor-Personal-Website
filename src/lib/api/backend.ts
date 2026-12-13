@@ -137,9 +137,11 @@ export interface ChamberRecord {
 	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;
-	/** "FIXED" when the hospital takes a set amount. Missing when it takes nothing. */
+	/** "FIXED" per patient, "PERCENT" for 0 to 100, or "NONE". Only on a signed-in read. */
 	hospitalCharge?: string | null;
-	/** That amount, as a number. */
+	/** The same rule in words, for example "Fixed amount for each patient" or "No charge". */
+	hospitalChargeText?: string | null;
+	/** The fixed amount. 0 when there is no charge. */
 	hospitalChargeAmount?: number | null;
 }
 

@@ -41,8 +41,10 @@ export function chargeNumber(text: string): number {
 export function ruleOf(chamber: { chargeType?: string; hospitalCharge?: string } | undefined): ChargeRule {
 	if (!chamber || !isChargeType(chamber.chargeType) || chamber.chargeType === 'none') return NO_CHARGE;
 	const value = chargeNumber(chamber.hospitalCharge ?? '');
-	if (!Number.isFinite(value) || value <= 0) return NO_CHARGE;
-	return { type: chamber.chargeType, value: chamber.chargeType === 'percent' ? Math.min(value, MAX_PERCENT) : value };
+	if (!Number.isFinite(value) || value < 0) return NO_CHARGE;
+	if (chamber.chargeType === 'percent') return { type: 'percent', value: Math.min(value, MAX_PERCENT) };
+	if (value <= 0) return NO_CHARGE;
+	return { type: chamber.chargeType, value };
 }
 
 /** The money the hospital takes from one payment, to the cent. */
@@ -85,8 +87,11 @@ export function chargeProblems(type: unknown, value: unknown): Record<string, st
 	const number = chargeNumber(text);
 	if (!text) return { hospitalCharge: type === 'fixed' ? 'Enter the amount the hospital takes for each patient.' : 'Enter the percentage the hospital takes.' };
 	if (!Number.isFinite(number)) return { hospitalCharge: 'Use a number with at most two digits after the point.' };
+	if (type === 'percent') {
+		if (text.startsWith('-') || number < 0 || number > MAX_PERCENT) return { hospitalCharge: 'A percentage is a number from 0 to 100.' };
+		return {};
+	}
 	if (number <= 0) return { hospitalCharge: 'Enter more than 0, or choose No charge.' };
-	if (type === 'percent' && number > MAX_PERCENT) return { hospitalCharge: 'A percentage cannot be more than 100.' };
 	return {};
 }
 

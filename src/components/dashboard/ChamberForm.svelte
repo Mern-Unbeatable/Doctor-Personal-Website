@@ -11,8 +11,8 @@
 	import { pictureProblem, resizePicture } from '../../lib/images/resize';
 
 	/**
-	 * Add or change a chamber. The names, address, fee, days, hours, picture and fixed hospital charge are kept by the backend.
-	 * A percentage has no API value, so that one rule stays on this website.
+	 * Add or change a chamber. The names, address, fee, days, hours, picture and hospital charge are kept by the backend.
+	 * A percentage is PATCH hospitalCharge "PERCENT" with hospitalChargeAmount from 0 to 100.
 	 */
 	interface Props {
 		backendUrl: string;
@@ -91,7 +91,7 @@
 					const extra = changesFromForm(chamber, form);
 					if (Object.keys(extra).length > 0) chamber = await updateChamber(chamber.id, extra);
 				}
-				// A percentage is not in the API. A fixed amount and "no charge" are, so the copy on this website is cleared.
+				// The charge itself is on the PATCH above. This copy is only for a list that leaves the charge off.
 				if (form.chargeType === 'percent' && (chargeChanged(form, charge) || id === null)) {
 					await saveChamberCharge(chamber.id, { chargeType: form.chargeType, hospitalCharge: form.hospitalCharge });
 				} else if (form.chargeType !== 'percent') {

@@ -13,7 +13,7 @@
 
 	/**
 	 * The doctor's chambers. They are kept by the backend: this list reads them there (axios + TanStack Query) and the arrows, the
-	 * pencil and the bin change them there. A fixed hospital charge is on the chamber. A percentage stays on this website.
+	 * pencil and the bin change them there. A fixed amount and a percentage (0 to 100) are on the chamber.
 	 */
 	interface Props {
 		backendUrl: string;

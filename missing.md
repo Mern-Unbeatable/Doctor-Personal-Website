@@ -45,7 +45,7 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-Postman-এর বাকি HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections, রোগীর Dashboard। Income entries সেকশন সাইট থেকে সরানো। এই JSON-এ ইনকামের কোনো API নেই।
+Postman-এর বাকি HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections, রোগীর Dashboard। Income-এর আলাদা API এই JSON-এ নেই। `/dashboard/income` লোকাল JSON। Finance-এর All income / Add income বাটন বন্ধ।
 
 Finance শেষ। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
 
@@ -57,7 +57,7 @@ Collections:
 - লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
 - পেন্সিলের আপডেট API এই JSON-এ নেই। `PATCH` বা `PUT /api/collections` নেই।
 
-চেম্বার চার্জ আবার দেখা (সাইন-ইন করা `GET /api/chambers`): একটা `hospitalCharge: "FIXED"`, `hospitalChargeText: "Fixed amount for each patient"`, `hospitalChargeAmount: 200`। অন্যটা `hospitalCharge: "NONE"`, `hospitalChargeText: "No charge"`, `hospitalChargeAmount: 0`। Percentage (`PERCENT`) এই রেসপন্সে নেই। সাইনের বাইরে একই লিস্টে চার্জ ফিল্ডই আসে না। Percentage তাই এই ওয়েবসাইটের নিজের ফাইলে থাকে। Postman-এর চেম্বার আপডেট শুধু `FIXED` আর `hospitalChargeAmount` পাঠায়।
+চেম্বার চার্জ (সাইন-ইন করা `GET` / `PATCH /api/chambers/{{id}}`): `hospitalCharge` `"NONE"`, `"FIXED"` (টাকা), অথবা `"PERCENT"` (`hospitalChargeAmount` 0 থেকে 100)। সাইনের বাইরের লিস্টে চার্জ ফিল্ড আসে না।
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 

@@ -24,6 +24,9 @@ describe('the hospital charge rule', () => {
 		expect(chargeFor(rule, 1000)).toBe(200);
 		expect(chargeFor(rule, 750)).toBe(150);
 		expect(chargeFor({ type: 'percent', value: 12.5 }, 333)).toBe(41.63);
+		expect(ruleOf({ chargeType: 'percent', hospitalCharge: '0' })).toEqual({ type: 'percent', value: 0 });
+		expect(ruleOf({ chargeType: 'percent', hospitalCharge: '100' })).toEqual({ type: 'percent', value: 100 });
+		expect(chargeFor(ruleOf({ chargeType: 'percent', hospitalCharge: '0' }), 1000)).toBe(0);
 	});
 
 	test('no charge takes nothing, and the net is what is left, to the cent', () => {
@@ -56,8 +59,11 @@ describe('the hospital charge rule', () => {
 		expect(chargeProblems('fixed', '200')).toEqual({});
 		expect(chargeProblems('fixed', '0')).toHaveProperty('hospitalCharge');
 		expect(chargeProblems('fixed', '12.345')).toHaveProperty('hospitalCharge');
+		expect(chargeProblems('percent', '0')).toEqual({});
 		expect(chargeProblems('percent', '20')).toEqual({});
+		expect(chargeProblems('percent', '100')).toEqual({});
 		expect(chargeProblems('percent', '101')).toHaveProperty('hospitalCharge');
+		expect(chargeProblems('percent', '-1')).toHaveProperty('hospitalCharge');
 		expect(chargeProblems('percent', 'many')).toHaveProperty('hospitalCharge');
 	});
 });
