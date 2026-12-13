@@ -45,11 +45,13 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-JSON-এ আছে, সাইটে এখনো লাগানো হয়নি। ফিন্যান্স পেজ এখনো লোকাল ইনকাম ও পেমেন্ট পড়ে। `paths.ts`-এ এই ঠিকানাগুলো নেই।
+`GET /api/finance` সাইটে লাগানো আছে। চেম্বার ও সময় (`?period=today|week|month`, `?chamberId=`) বদলালে আবার এই কল হয়। কার্ড, চার্ট, চেম্বার টেবিল এবং কালেকশনের তিনটি মোট (`collected`, `hospital`, `net`) এই রেসপন্স থেকে আসে।
 
-- `GET /api/finance` — `?period=today`, `?period=week`, `?chamberId=`
-- `POST /api/collections`
-- `GET /api/collections`
+`GET /api/collections` সাইটে লাগানো আছে। সারি: তারিখ (`date`), রোগীর নাম, ফোন, চেম্বার (`chamberName`), Note (`note`), Collected (`amount`), Charge (`hospitalAmount`), Net (`netAmount`). তালিকা নিজে ফিল্টার করে না, তাই পেজ Finance-এর `periodStart`/`periodEnd` আর চেম্বার দিয়ে বাছে। Recorded by আর নেই। Note সেই ঘর।
+
+বাকি:
+
+- `POST /api/collections` — বডি আছে, সেভের পরের রেসপন্স নেই
 - `DELETE /api/collections/{{collectionId}}`
 
 `GET /api/collections/lookup` করা আছে।
@@ -69,7 +71,7 @@ JSON-এ আছে, সাইটে এখনো লাগানো হয়ন
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 
-JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে, তাই ওপরের Finance আর Collections-ই বাকি।
+JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance-এর `GET /api/finance` একই পেজে চলে। Collections-এর সেভ, লিস্ট ও ডিলিট এখনো বাকি।
 
 ## রোগী ড্যাশবোর্ড
 

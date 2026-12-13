@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
 	bySource,
+	collectionList,
+	financeParams,
+	financeSnapshot,
 	filterPayments,
 	NO_PAYMENTS,
 	paymentIncome,
@@ -205,5 +208,114 @@ describe('patient collections', () => {
 
 	test('a payment counts as one patient and its net amount in the income charts', () => {
 		expect(paymentIncome(rows[0]!)).toEqual({ date: '2026-12-02', source: 'popular-clinic', consultations: 1, income: 800 });
+	});
+});
+
+describe('GET /api/finance', () => {
+	const answer = {
+		currency: 'BDT',
+		hasIncome: true,
+		chamberId: 'all',
+		chambers: [
+			{ id: 'all', name: { en: 'All chambers', bn: 'সব চেম্বার' } },
+			{ id: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729', name: { bn: 'পপুলার ক্লিনিক', en: 'Popular Clinic' } },
+			{ id: 'online', name: { en: 'Online video', bn: 'অনলাইন ভিডিও' } },
+		],
+		summary: { today: 0, week: 800, month: 800 },
+		daily: [{ date: '2026-12-08', day: 8, amount: 800 }],
+		weekly: [{ start: '2026-12-07', end: '2026-12-13', label: 'Dec 7', amount: 800 }],
+		monthly: [{ start: '2026-12-01', end: '2026-12-13', label: 'Dec', amount: 800 }],
+		incomeByChamber: {
+			label: 'Dec 1 - Dec 13',
+			items: [
+				{ id: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729', name: { en: 'Popular Clinic', bn: 'পপুলার ক্লিনিক' }, amount: 800 },
+				{ id: 'online', name: { en: 'Online video', bn: 'অনলাইন ভিডিও' }, amount: 0 },
+			],
+		},
+		period: 'month',
+		periodStart: '2026-12-01',
+		periodEnd: '2026-12-13',
+		periodLabel: 'Dec 1 - Dec 13',
+		chamberIncome: [
+			{ id: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729', name: { en: 'Popular Clinic', bn: 'পপুলার ক্লিনিক' }, consultations: 1, income: 800 },
+			{ id: 'online', name: { en: '', bn: 'অনলাইন ভিডিও' }, consultations: 0, income: 0 },
+			{ id: 'all', name: { en: 'All chambers', bn: 'সব চেম্বার' }, consultations: 1, income: 800 },
+		],
+		collections: { collected: 1000, hospital: 200, net: 800 },
+	};
+
+	test('cards, charts, the chamber table and the collection totals come from the answer', () => {
+		const snapshot = financeSnapshot(answer);
+		expect(snapshot).toMatchObject({
+			hasIncome: true,
+			chamberId: 'all',
+			period: 'month',
+			periodStart: '2026-12-01',
+			periodEnd: '2026-12-13',
+			periodLabel: 'Dec 1 - Dec 13',
+			summary: { today: 0, week: 800, month: 800 },
+			collections: { collected: 1000, hospital: 200, net: 800 },
+			total: { consultations: 1, income: 800 },
+		});
+		expect(snapshot!.chambers.map((item) => item.id)).toEqual(['8b17d0eb-6fe6-407e-bc51-ce1dbe102729', 'online']);
+		expect(snapshot!.chambers[0]!.name).toBe('Popular Clinic');
+		expect(snapshot!.rows.map((row) => row.id)).toEqual(['8b17d0eb-6fe6-407e-bc51-ce1dbe102729', 'online']);
+		expect(snapshot!.rows[1]!.name).toBe('অনলাইন ভিডিও');
+		expect(snapshot!.daily).toEqual([{ key: '2026-12-08', label: '8', value: 800 }]);
+		expect(snapshot!.weekly).toEqual([{ key: '2026-12-07', label: 'Dec 7', value: 800 }]);
+		expect(snapshot!.monthly).toEqual([{ key: '2026-12-01', label: 'Dec', value: 800 }]);
+		expect(snapshot!.byChamber[0]).toEqual({ key: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729', label: 'Popular Clinic', value: 800 });
+	});
+
+	test('anything that is not the finance answer is left out', () => {
+		expect(financeSnapshot(null)).toBeNull();
+		expect(financeSnapshot({ message: 'Not found.' })).toBeNull();
+	});
+
+	test('a collection row uses the list fields, and there is no recorded-by name', () => {
+		const page = collectionList({
+			items: [{
+				id: '5eabdc62-fd34-48c2-af1b-74548b80c4ee',
+				date: '2026-12-08',
+				dateText: '12/08/2026',
+				chamberId: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729',
+				chamberName: { bn: 'পপুলার ক্লিনিক', en: 'Popular Clinic' },
+				patientName: 'Talha123 Mitchell',
+				patientPhone: '+8801712345670',
+				amount: 1000,
+				hospitalAmount: 200,
+				netAmount: 800,
+				currency: 'BDT',
+				note: 'Visit fee',
+				createdAt: '2026-12-09T09:03:38.072Z',
+			}],
+			page: 1,
+			limit: 10,
+			total: 1,
+			collected: 1000,
+			hospital: 200,
+			net: 800,
+		});
+		expect(page).toMatchObject({ total: 1 });
+		expect(page!.items[0]).toMatchObject({
+			id: '5eabdc62-fd34-48c2-af1b-74548b80c4ee',
+			date: '2026-12-08',
+			source: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729',
+			hospital: 'Popular Clinic',
+			patientName: 'Talha123 Mitchell',
+			patientPhone: '+8801712345670',
+			amount: 1000,
+			charge: 200,
+			net: 800,
+			compounderName: '',
+			note: 'Visit fee',
+		});
+		expect(collectionList({ patientName: 'Talha Mitchell' })).toBeNull();
+	});
+
+	test('all chambers is sent with no chamberId, because the backend rejects chamberId=all', () => {
+		expect(financeParams({ period: 'today', chamberId: 'all' })).toEqual({ period: 'today' });
+		expect(financeParams({ period: 'month' })).toEqual({ period: 'month' });
+		expect(financeParams({ period: 'week', chamberId: 'online' })).toEqual({ period: 'week', chamberId: 'online' });
 	});
 });

@@ -1,30 +1,32 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
-import DashboardIcon from '../../components/dashboard/DashboardIcon.astro';
 import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte';
 import { ONLINE_SOURCE_NAME, paymentIncome, sourcesFor, type PaymentRecord } from '../../lib/finance/finance';
 import { CURRENCY_SIGN } from '../../lib/finance/charge';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { readChambers } from '../../lib/chambers/backend';
-import { editingEnabled, readIncome, readPayments } from '../../lib/store/server';
-import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
+import { loadCollections, loadFinance } from '../../lib/finance/server';
+import { readIncome, readPayments } from '../../lib/store/server';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
 
 export const prerender = false;
 
+const cookie = Astro.request.headers.get('cookie');
+const report = await loadFinance(cookie);
 const entries = await readIncome();
 const collected = await readPayments();
 // A hospital that is no longer a chamber still keeps its name, so its money is never left out.
 const sources = sourcesFor(await readChambers(), ONLINE_SOURCE_NAME, [...entries, ...collected.map((payment) => ({ source: payment.source, sourceName: payment.hospital }))]);
-const payments: PaymentRecord[] = collected.map(({ id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt }) => ({
+const localPayments: PaymentRecord[] = collected.map(({ id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt }) => ({
 	id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt,
 }));
+// With the finance API, the rows are the collection list. Otherwise they stay the local book.
+const listed = report ? await loadCollections(cookie) : null;
+const payments = report ? (listed ?? []) : localPayments;
 // The charts and cards add up the income book and what is left of every collection (its net amount).
-const records = [...entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income })), ...payments.map(paymentIncome)];
+const records = [...entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income })), ...localPayments.map(paymentIncome)];
 /** Every amount is in taka. */
 const currency = CURRENCY_SIGN;
-const user = Astro.locals.user;
-// A compounder sees Add income only when the doctor gave them adding in Finance.
-const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminApi(user.permissions, 'POST', '/api/admin/income'));
 ---
 
 <DashboardLayout title={`Finance | ${SITE_BRAND}`}>
@@ -33,27 +35,11 @@ const canAdd = editingEnabled() && (user?.role !== 'compounder' || mayUseAdminAp
 			<h1 class="m-0 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-tight text-ink">Finance</h1>
 			<p class="m-0 text-[0.95rem] text-muted">Income by day, week and month, for every chamber and for online visits. It is added up from the entries you make and from what the compounders collect, after the hospital charge.</p>
 		</div>
-		<span class="flex flex-wrap items-center gap-3">
-			<a
-				href="/dashboard/income"
-				data-finance-entries
-				class="inline-flex items-center gap-2 rounded-lg border border-card-border bg-transparent px-4 py-2 text-sm font-medium text-brand no-underline transition hover:bg-mist/60"
-			>
-				All income entries ({entries.length})
-			</a>
-			{
-				canAdd ? (
-					<a
-						href="/dashboard/income/new"
-						data-finance-add
-						class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline transition hover:bg-feature"
-					>
-						<DashboardIcon name="plus" class="size-4" />
-						Add income
-					</a>
-				) : null
-			}
-		</span>
+		{/*
+			All income entries and Add income stay off until those lists have an API.
+			<a href="/dashboard/income" data-finance-entries>All income entries</a>
+			<a href="/dashboard/income/new" data-finance-add>Add income</a>
+		*/}
 	</header>
-	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} payments={payments} />
+	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} payments={payments} {report} backendUrl={browserBackendUrl()} />
 </DashboardLayout>

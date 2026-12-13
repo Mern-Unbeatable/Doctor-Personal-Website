@@ -6,6 +6,7 @@ import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
 import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientOverview, PatientThread, SentChat } from './backend';
+import { financeParams, financeSnapshot, type FinanceQuery, type FinanceSnapshot } from '../finance/finance';
 import { PATHS } from './paths';
 
 /**
@@ -575,6 +576,14 @@ export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { i
 /** The name, phone, chamber and date that belong to a phone number, for a new collection. */
 export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
 	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
+
+/** The finance page: cards, charts, chamber table and collection totals. `period` and `chamberId` are the filters on that page. */
+export async function readFinance(query: FinanceQuery = {}): Promise<FinanceSnapshot> {
+	const data = (await backend.get<unknown>(PATHS.backend.finance, { params: financeParams(query) })).data;
+	const snapshot = financeSnapshot(data);
+	if (!snapshot) throw new Error('Finance did not come back.');
+	return snapshot;
+}
 
 /** A file sent to one patient. `kind` is the label the form already shows, such as "Prescription". */
 export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<PatientDocumentRecord> {

@@ -186,7 +186,7 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await expect(mine.filter({ hasText: `${MARK} Stacy` })).toContainText('800');
 	await expect(staff.locator('[data-delete]')).toHaveCount(0);
 
-	// The doctor's Finance page: totals, then the hospital with its patients and the compounder.
+	// The doctor's Finance page: totals, then the hospital with its patients and the note.
 	await page.goto('/dashboard/finance');
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-finance-period-tab="month"]').click();
@@ -201,7 +201,7 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	const rows = hospital.locator('[data-collection-row]');
 	await expect(rows).toHaveCount(2);
 	const stacy = rows.filter({ hasText: `${MARK} Stacy` });
-	await expect(stacy.locator('[data-collection-by]')).toHaveText('Compounder');
+	await expect(stacy.locator('[data-collection-note]')).toHaveText('');
 	await expect(stacy.locator('[data-collection-amount]')).toContainText('৳1,000');
 	await expect(stacy.locator('[data-collection-charge]')).toContainText('৳200');
 	await expect(stacy.locator('[data-collection-net]')).toContainText('৳800');
