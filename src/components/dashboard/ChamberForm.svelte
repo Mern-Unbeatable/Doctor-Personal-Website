@@ -121,10 +121,15 @@
 			window.location.assign('/dashboard/chambers');
 		} catch (error) {
 			const status = isApiError(error) ? (error.isNetworkError ? 0 : error.status) : 0;
-			// The private charge was refused (422): say which field.
-			const fields = isApiError(error) ? ((error.data as { errors?: Record<string, string> }).errors ?? {}) : {};
-			if (status === 422 && fields.hospitalCharge) {
-				errors = { ...errors, hospitalCharge: fields.hospitalCharge };
+			const raw = isApiError(error) ? (error.data as { errors?: Record<string, unknown> }).errors : undefined;
+			const said = (key: string): string => {
+				const value = raw?.[key];
+				if (typeof value === 'string') return value;
+				return Array.isArray(value) && typeof value[0] === 'string' ? value[0] : '';
+			};
+			const refused = said('hospitalChargeAmount') || said('hospitalCharge') || (status === 422 && form.chargeType === 'percent' && isApiError(error) ? error.message : '');
+			if (status === 422 && refused) {
+				errors = { ...errors, hospitalCharge: refused };
 				tab = 'en';
 				return;
 			}

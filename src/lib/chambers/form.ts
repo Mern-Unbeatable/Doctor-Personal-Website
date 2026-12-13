@@ -99,8 +99,7 @@ export function changesFromForm(record: ChamberRecord, form: ChamberForm): Chamb
 	if (next.closesAt !== record.closesAt) changes.closesAt = next.closesAt;
 	const saved = chargeFromApi(record);
 	if (form.chargeType === 'fixed' || form.chargeType === 'percent') {
-		const raw = chargeNumber(form.hospitalCharge);
-		const amount = form.chargeType === 'percent' && Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : raw;
+		const amount = chargeNumber(form.hospitalCharge);
 		const same = saved?.chargeType === form.chargeType && chargeNumber(saved.hospitalCharge) === amount;
 		if (!same) {
 			changes.hospitalCharge = form.chargeType === 'fixed' ? 'FIXED' : 'PERCENT';

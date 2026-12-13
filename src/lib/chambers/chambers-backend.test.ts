@@ -138,5 +138,6 @@ describe('the chamber form', () => {
 		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '0' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 0 });
 		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '20' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 20 });
 		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '100' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 100 });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '120' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 120 });
 	});
 });
