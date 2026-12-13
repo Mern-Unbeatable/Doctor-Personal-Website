@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
 	bySource,
+	collectionBody,
 	collectionList,
 	financeParams,
 	notePreview,
@@ -312,6 +313,24 @@ describe('GET /api/finance', () => {
 			note: 'Visit fee',
 		});
 		expect(collectionList({ patientName: 'Talha Mitchell' })).toBeNull();
+	});
+
+	test('a new collection is sent as the API body, with the day written MM/DD/YYYY', () => {
+		expect(collectionBody({
+			date: '2026-12-08',
+			source: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729',
+			patientName: ' Talha123 Mitchell ',
+			patientPhone: '01712345670',
+			amount: '1000',
+			note: ' Visit fee ',
+		})).toEqual({
+			date: '12/08/2026',
+			chamberId: '8b17d0eb-6fe6-407e-bc51-ce1dbe102729',
+			patientName: 'Talha123 Mitchell',
+			patientPhone: '01712345670',
+			amount: 1000,
+			note: 'Visit fee',
+		});
 	});
 
 	test('a short note stays whole, and a longer one stops after the first sentence', () => {

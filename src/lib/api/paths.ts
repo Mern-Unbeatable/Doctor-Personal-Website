@@ -79,6 +79,8 @@ export const PATHS = {
 		finance: '/api/finance',
 		/** Collections: GET the list ({ items, page, limit, total }). The list is not filtered by period or chamber. */
 		collections: '/api/collections',
+		/** Removes one collection. DELETE, no body. */
+		collection: (id: string) => `/api/collections/${encodeURIComponent(id)}`,
 		/** A patient's name, phone, chamber and date for a collection, looked up by phone. */
 		collectionLookup: '/api/collections/lookup',
 		/** The signed-in patient's overview: counts, recent documents and the next appointment. */

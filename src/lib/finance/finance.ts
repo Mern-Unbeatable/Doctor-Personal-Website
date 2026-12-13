@@ -216,6 +216,28 @@ export function collectionList(data: unknown): { items: PaymentRecord[]; total: 
 /** How many rows to ask for on each page of the collection list. */
 export const COLLECTION_LIMIT = COLLECTION_PAGE;
 
+/** The body POST /api/collections asks for. The form keeps the day as YYYY-MM-DD; this API asks for MM/DD/YYYY. */
+export function collectionBody(values: { date?: unknown; source?: unknown; patientName?: unknown; patientPhone?: unknown; amount?: unknown; note?: unknown }): {
+	date: string;
+	chamberId: string;
+	patientName: string;
+	patientPhone: string;
+	amount: number;
+	note: string;
+} {
+	const raw = typeof values.date === 'string' ? values.date.trim() : '';
+	const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+	const amount = typeof values.amount === 'number' ? values.amount : Number(values.amount);
+	return {
+		date: iso ? `${iso[2]}/${iso[3]}/${iso[1]}` : raw,
+		chamberId: typeof values.source === 'string' ? values.source : '',
+		patientName: typeof values.patientName === 'string' ? values.patientName.trim() : '',
+		patientPhone: typeof values.patientPhone === 'string' ? values.patientPhone.trim() : '',
+		amount: Number.isFinite(amount) ? amount : 0,
+		note: typeof values.note === 'string' ? values.note.trim() : '',
+	};
+}
+
 /** The table shows about one sentence. Anything longer is offered in full. */
 const NOTE_CAP = 72;
 

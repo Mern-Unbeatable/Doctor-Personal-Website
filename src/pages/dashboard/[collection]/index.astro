@@ -15,6 +15,7 @@ import { isPortalPatient } from '../../../lib/portal/patient';
 import { PAGE_SIZE } from '../../../lib/dashboard/pagination';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 import { readCompounders } from '../../../lib/staff/server-store';
+import { loadCollections } from '../../../lib/finance/server';
 
 export const prerender = false;
 
@@ -22,8 +23,32 @@ const config = getAdminConfig(Astro.params.collection ?? '');
 if (!config) Astro.response.status = 404;
 
 let items = config ? await listRecords(config.name) : [];
-// A compounder sees only the collections they recorded themselves.
-if (config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
+// The Collections list comes from GET /api/collections, so the bin can send that row's id.
+let collectionsFromApi = false;
+if (config?.name === 'payments') {
+	const listed = await loadCollections(Astro.request.headers.get('cookie'));
+	if (listed) {
+		collectionsFromApi = true;
+		items = listed
+			.map((row) => ({
+				id: row.id,
+				date: row.date,
+				source: row.source,
+				hospital: row.hospital,
+				patientName: row.patientName,
+				patientPhone: row.patientPhone,
+				amount: row.amount,
+				charge: row.charge,
+				net: row.net,
+				compounderName: row.compounderName,
+				note: row.note,
+				createdAt: row.createdAt,
+			}))
+			.sort((a, b) => b.createdAt - a.createdAt);
+	}
+}
+// A compounder sees only the collections they recorded themselves. The API list has no recorded-by id, so it is not filtered here.
+if (!collectionsFromApi && config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
 	const me = (await readCompounders()).find((compounder) => compounder.phone === Astro.locals.user?.phone);
 	items = items.filter((entry) => entry.compounderId === me?.id);
 }
@@ -242,6 +267,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 																type="button"
 																data-delete
 																data-collection={config.name}
+																data-backend-delete={collectionsFromApi ? 'collections' : undefined}
 																data-id={item.id}
 																data-name={name}
 																data-singular={config.singular}

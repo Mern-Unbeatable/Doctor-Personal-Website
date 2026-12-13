@@ -577,6 +577,28 @@ export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { i
 export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
 	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
 
+/** POST /api/collections. The saved response is empty, so only the status is read. */
+export async function createCollection(body: { date: string; chamberId: string; patientName: string; patientPhone: string; amount: number; note: string }): Promise<RawResponse> {
+	try {
+		const answer = await backend.post(PATHS.backend.collections, body);
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { ...(problem?.data ?? {}), error: problem?.message || 'Could not save.' } };
+	}
+}
+
+/** DELETE /api/collections/{{collectionId}}. The saved response is empty, so only the status is read. */
+export async function deleteCollection(id: string): Promise<RawResponse> {
+	try {
+		const answer = await backend.delete(PATHS.backend.collection(id));
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { error: problem?.message || 'Could not delete.' } };
+	}
+}
+
 /** The finance page: cards, charts, chamber table and collection totals. `period` and `chamberId` are the filters on that page. */
 export async function readFinance(query: FinanceQuery = {}): Promise<FinanceSnapshot> {
 	const data = (await backend.get<unknown>(PATHS.backend.finance, { params: financeParams(query) })).data;

@@ -49,5 +49,6 @@ describe('the API is controlled from one place', () => {
 		expect(withQuery(PATHS.backend.faq, { page: 1, limit: 4, onHomePage: 'true' })).toBe('/api/faq?page=1&limit=4&onHomePage=true');
 		expect(withQuery(PATHS.backend.about, { extra: undefined })).toBe('/api/about');
 		expect(PATHS.backend.blogPost('a b')).toBe('/api/blog/a%20b');
+		expect(PATHS.backend.collection('a b')).toBe('/api/collections/a%20b');
 	});
 });

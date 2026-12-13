@@ -45,18 +45,13 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-`GET /api/finance` সাইটে লাগানো আছে। চেম্বার ও সময় (`?period=today|week|month`, `?chamberId=`) বদলালে আবার এই কল হয়। কার্ড, চার্ট, চেম্বার টেবিল এবং কালেকশনের তিনটি মোট (`collected`, `hospital`, `net`) এই রেসপন্স থেকে আসে।
+Finance শেষ। Postman-এর `GET /api/finance` আর `GET /api/collections` সাইটে লাগানো। কার্ড, চার্ট, চেম্বার টেবিল, কালেকশনের মোট, আর সারি (তারিখ, রোগী, ফোন, চেম্বার, Note, Collected, Charge, Net) API থেকে আসে। `GET /api/collections/lookup` আগে থেকেই আছে। ইনকাম এন্ট্রির কোনো API এই JSON-এ নেই।
 
-`GET /api/collections` সাইটে লাগানো আছে। সারি: তারিখ (`date`), রোগীর নাম, ফোন, চেম্বার (`chamberName`), Note (`note`), Collected (`amount`), Charge (`hospitalAmount`), Net (`netAmount`). তালিকা নিজে ফিল্টার করে না, তাই পেজ Finance-এর `periodStart`/`periodEnd` আর চেম্বার দিয়ে বাছে। Recorded by আর নেই। Note সেই ঘর।
+Collections পেজের লাল ডিলিট আইকন `DELETE /api/collections/{{collectionId}}` কল করে। সারির `id` সেই `collectionId`। Postman-এ রেসপন্স খালি, তাই সাইট বডি পড়ে না। সফল স্ট্যাটাস হলে সারি চলে যায়।
 
-বাকি:
+**+ New collection** এর Add collection `POST /api/collections` কল করে। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। Postman-এ রেসপন্স খালি, তাই সাইট বডি পড়ে না। সফল হলে তালিকায় ফিরে আসে।
 
-- `POST /api/collections` — বডি আছে, সেভের পরের রেসপন্স নেই
-- `DELETE /api/collections/{{collectionId}}`
-
-`GET /api/collections/lookup` করা আছে।
-
-`POST /api/collections` বডি:
+`POST` বডি:
 
 ```json
 {
@@ -71,7 +66,7 @@
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 
-JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance-এর `GET /api/finance` একই পেজে চলে। Collections-এর সেভ, লিস্ট ও ডিলিট এখনো বাকি।
+JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance শেষ। Collections-এর সেভ ও ডিলিট আইকন API-তে লাগানো।
 
 ## রোগী ড্যাশবোর্ড
 
