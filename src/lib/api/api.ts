@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
-import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges, type CompounderBody, type CompounderRecord } from './backend';
+import { ApiError, asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
@@ -212,6 +212,38 @@ export const deleteReview = async (id: string): Promise<void> => {
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 
 export const saveCompounders = (compounders: unknown): Promise<unknown> => sendJson('put', PATHS.site.compounders, { compounders });
+
+/** Adds one compounder. Body is fullName, phone and email only. */
+export const createCompounder = async (body: CompounderBody): Promise<CompounderRecord> => {
+	const data = (await backend.post<CompounderRecord | { item?: CompounderRecord; compounder?: CompounderRecord }>(PATHS.backend.compounders, body)).data;
+	if (data && typeof data === 'object' && 'id' in data && typeof data.id === 'string' && data.id) return data;
+	const wrapped = data as { item?: CompounderRecord; compounder?: CompounderRecord };
+	const found = wrapped.item ?? wrapped.compounder;
+	if (found?.id) return found;
+	throw new ApiError(0, {}, 'The compounder was not added.');
+};
+
+const compounderList = (data: CompounderRecord[] | { items?: CompounderRecord[] }): CompounderRecord[] => {
+	if (Array.isArray(data)) return data;
+	return Array.isArray(data.items) ? data.items : [];
+};
+
+/** The doctor's compounders. */
+export const listCompounders = async (): Promise<CompounderRecord[]> => compounderList((await backend.get<CompounderRecord[] | { items?: CompounderRecord[] }>(PATHS.backend.compounders)).data);
+
+/** One compounder, including the area switches when the backend sends them. */
+export const getCompounder = async (id: string): Promise<CompounderRecord> => (await backend.get<CompounderRecord>(PATHS.backend.compounder(id))).data;
+
+/** Changes the name, phone and email. The chamber is not sent. */
+export const updateCompounderInfo = async (id: string, body: CompounderBody): Promise<CompounderRecord> => (await backend.patch<CompounderRecord>(PATHS.backend.compounder(id), body)).data;
+
+/** Active or inactive. */
+export const updateCompounderStatus = async (id: string, status: 'active' | 'inactive'): Promise<CompounderRecord> =>
+	(await backend.patch<CompounderRecord>(PATHS.backend.compounderStatus(id), { status })).data;
+
+/** Saves the 14 area switches. */
+export const updateCompounderPermissions = async (id: string, permissions: { area: string; allowed: boolean }[]): Promise<CompounderRecord> =>
+	(await backend.patch<CompounderRecord>(PATHS.backend.compounderPermissions(id), { permissions })).data;
 
 /** A call the dashboard's own script makes (saves, deletes, moves). It never throws: read `ok` and `status`. */
 export const adminRequest = (method: 'get' | 'post' | 'put' | 'delete', url: string, body?: unknown): Promise<RawResponse> => rawRequest(method, url, body);

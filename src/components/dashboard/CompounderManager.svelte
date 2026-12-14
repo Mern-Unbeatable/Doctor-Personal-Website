@@ -1,9 +1,14 @@
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
 	import { createMutation } from '@tanstack/svelte-query';
-	import { saveCompounders } from '../../lib/api/api';
+	import { createCompounder, getCompounder, listCompounders, saveCompounders, updateCompounderInfo, updateCompounderPermissions, updateCompounderStatus } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
+	import { attachApiIds, isActiveStatus, permissionPayload, permissionsFromApi } from '../../lib/staff/api-map';
+	import { compounderApiErrors, compounderCreateBody } from '../../lib/staff/create-body';
 	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
 	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
@@ -23,9 +28,12 @@
 		initial: Compounder[];
 		/** The hospitals (chambers) a compounder can be assigned to. */
 		hospitals?: readonly { id: string; label: string }[];
+		/** The backend address. A new compounder is posted there. */
+		backendUrl: string;
 	}
 
-	let { initial, hospitals = [] }: Props = $props();
+	let { initial, hospitals = [], backendUrl }: Props = $props();
+	setBackendUrl(untrack(() => backendUrl));
 	const hospitalName = (id: string | undefined) => hospitals.find((hospital) => hospital.id === id)?.label;
 
 	const FIELD =
@@ -40,6 +48,21 @@
 
 	let list = $state<Compounder[]>(initial);
 	let saveFailed = $state(false);
+	let problem = $state('');
+	let creating = $state(false);
+	const serverId = (item: Compounder) => item.apiId || item.id;
+	const refused = (error: unknown) => (isApiError(error) && error.status === 404 ? 'This compounder is not on the server.' : isApiError(error) && error.message ? error.message : 'Could not save. Please try again.');
+
+	onMount(() => {
+		if (!backendUrl) return;
+		void listCompounders()
+			.then((records) => {
+				list = attachApiIds(list, records);
+			})
+			.catch(() => {
+				/* The page already has its list. */
+			});
+	});
 	let editing = $state<{ id: string | null; input: CompounderInput } | null>(null);
 	let errors = $state<CompounderErrors>({});
 	let openId = $state<string | null>(null);
@@ -108,21 +131,77 @@
 		errors = {};
 	}
 
-	function save(event: SubmitEvent) {
+	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		if (!editing) return;
-		const result = editing.id ? updateCompounder(list, editing.id, editing.input) : addCompounder(list, editing.input, Date.now());
+		if (!editing || creating) return;
+		const current = editing;
+		const result = current.id ? updateCompounder(list, current.id, current.input) : addCompounder(list, current.input, Date.now());
 		if (!result.ok) {
 			errors = result.errors;
 			return;
 		}
-		commit(result.list);
-		if (!editing.id) {
-			openId = result.value.id;
-			draft = null;
+		if (current.id) {
+			creating = true;
+			saveFailed = false;
+			problem = '';
+			try {
+				const existing = list.find((item) => item.id === current.id);
+				await updateCompounderInfo(
+					existing?.apiId || current.id,
+					compounderCreateBody({
+						name: result.value.name,
+						phone: result.value.phone,
+						email: result.value.email,
+						countryCode: current.input.countryCode,
+					}),
+				);
+				const person: Compounder = { ...result.value, apiId: existing?.apiId, chamberId: existing?.chamberId };
+				if (!person.chamberId) delete person.chamberId;
+				await commit(result.list.map((item) => (item.id === result.value.id ? person : item)));
+				editing = null;
+				errors = {};
+			} catch (error) {
+				const found = isApiError(error) ? compounderApiErrors(error.data, error.message) : {};
+				if (found.name || found.phone || found.email) errors = found;
+				else {
+					saveFailed = true;
+					problem = refused(error);
+				}
+			} finally {
+				creating = false;
+			}
+			return;
 		}
-		editing = null;
-		errors = {};
+		creating = true;
+		saveFailed = false;
+		try {
+			const created = await createCompounder(
+				compounderCreateBody({
+					name: result.value.name,
+					phone: result.value.phone,
+					email: result.value.email,
+					countryCode: current.input.countryCode,
+				}),
+			);
+			const person: Compounder = { ...result.value, id: created.id };
+			delete person.chamberId;
+			const next = result.list.map((item) => (item.id === result.value.id ? person : item));
+			list = next;
+			openId = person.id;
+			draft = null;
+			editing = null;
+			errors = {};
+			savedNote = true;
+			clearTimeout(noteTimer);
+			noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
+			await persist(next);
+		} catch (error) {
+			const found = isApiError(error) ? compounderApiErrors(error.data, error.message) : {};
+			if (found.name || found.phone || found.email) errors = found;
+			else saveFailed = true;
+		} finally {
+			creating = false;
+		}
 	}
 
 	const accessCount = (item: Compounder) => accessibleModules(item.permissions).length;
@@ -132,14 +211,47 @@
 		savedNote = false;
 	}
 
+	async function changeActive(item: Compounder, on: boolean) {
+		if (creating) return;
+		const before = list;
+		list = setCompounderActive(list, item.id, on);
+		saveFailed = false;
+		problem = '';
+		creating = true;
+		try {
+			await updateCompounderStatus(serverId(item), on ? 'active' : 'inactive');
+			savedNote = true;
+			clearTimeout(noteTimer);
+			noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
+			await persist(list);
+		} catch (error) {
+			list = before;
+			saveFailed = true;
+			problem = refused(error);
+		} finally {
+			creating = false;
+		}
+	}
+
 	async function savePermissions(item: Compounder) {
-		if (!draft) return;
+		if (!draft || creating) return;
 		const next = draft;
+		creating = true;
+		saveFailed = false;
+		problem = '';
+		try {
+			await updateCompounderPermissions(serverId(item), permissionPayload(next));
+		} catch (error) {
+			saveFailed = true;
+			problem = refused(error);
+			creating = false;
+			window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: 'Permissions not saved', kind: 'error', detail: problem } }));
+			return;
+		}
+		creating = false;
 		await commit(setCompounderPermissions(list, item.id, next));
 		const count = accessibleModules(next).length;
-		const detail = saveFailed
-			? 'Nothing was changed. Check your connection and try again.'
-			: `${item.name} can now use ${count} of ${PERMISSION_MODULES.length} areas.`;
+		const detail = saveFailed ? 'Nothing was changed. Check your connection and try again.' : `${item.name} can now use ${count} of ${PERMISSION_MODULES.length} areas.`;
 		window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: saveFailed ? 'Permissions not saved' : 'Permissions saved', kind: saveFailed ? 'error' : 'success', detail } }));
 		if (!saveFailed) draft = null;
 	}
@@ -201,11 +313,31 @@
 		else closeProfile();
 	}
 
-	function openProfile(item: Compounder) {
-		openId = openId === item.id ? null : item.id;
+	async function openProfile(item: Compounder) {
+		const next = openId === item.id ? null : item.id;
+		openId = next;
 		leaving = false;
 		draft = null;
 		savedNote = false;
+		saveFailed = false;
+		problem = '';
+		if (!next) return;
+		try {
+			const record = await getCompounder(serverId(item));
+			const permissions = permissionsFromApi(record);
+			list = list.map((person) =>
+				person.id === item.id
+					? {
+							...person,
+							apiId: record.id || person.apiId,
+							active: record.status ? isActiveStatus(record.status) : person.active,
+							...(permissions ? { permissions } : {}),
+						}
+					: person,
+			);
+		} catch {
+			/* The switches already on the page stay. */
+		}
 	}
 </script>
 
@@ -254,11 +386,13 @@
 						{/each}
 					</select>
 					<span class="font-body text-xs text-muted">The chamber (hospital) this compounder records patient payments for. They can record collections for it only, and its hospital charge is taken off automatically.</span>
+					<span class="font-body text-xs text-muted">Chamber is not saved. The server does not take a chamber.</span>
 				</label>
 			</div>
 			<div class="flex flex-wrap gap-2">
-				<button type="submit" data-compounder-save class={PRIMARY}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
+				<button type="submit" data-compounder-save class={PRIMARY} disabled={creating}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
 				<button type="button" onclick={() => (editing = null)} class={BUTTON}>Cancel</button>
+				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">{problem || 'Could not save. Please try again.'}</span>{/if}
 			</div>
 		</form>
 	{/if}
@@ -310,7 +444,7 @@
 						<h2 class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight text-ink">{opened.name}</h2>
 						<p class="m-0 wrap-break-word font-body text-sm text-muted">{opened.phone}{opened.email ? ` · ${opened.email}` : ''}</p>
 						<label class="mt-2 inline-flex w-fit cursor-pointer items-center gap-2.5 font-body text-sm font-medium text-ink">
-							<input type="checkbox" role="switch" data-compounder-active checked={opened.active} onchange={(event) => commit(setCompounderActive(list, opened.id, event.currentTarget.checked))} class={SWITCH} />
+							<input type="checkbox" role="switch" data-compounder-active checked={opened.active} disabled={creating} onchange={(event) => changeActive(opened, event.currentTarget.checked)} class={SWITCH} />
 							{opened.active ? 'Active' : 'Inactive'}
 						</label>
 					</div>
@@ -341,6 +475,7 @@
 									<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 										<span class="wrap-break-word font-body text-sm font-semibold text-ink">{MODULE_LABELS[id]}</span>
 										<span class="font-body text-xs text-muted">{MODULE_HINTS[id]}</span>
+										{#if id === 'settings'}<span class="font-body text-xs text-muted">Clinic Settings is not saved. The server does not take this area.</span>{/if}
 										{#if can(shown, id, 'view') && !hasFullAccess(shown, id)}
 											<span data-permission-limited={id} class="mt-1 w-fit rounded-full bg-mist px-2 py-0.5 text-xs font-normal text-muted">Some actions only</span>
 										{/if}
@@ -357,7 +492,7 @@
 					<button type="button" data-permissions-undo disabled={!dirty} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
 					{#if dirty}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
 					<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
-					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
+					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">{problem || 'Could not save. Please try again.'}</span>{/if}
 				</footer>
 
 				{#if leaving}

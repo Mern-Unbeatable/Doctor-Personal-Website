@@ -957,6 +957,48 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 			return send(response, 200, found);
 		}
 	}
+	const compounderOne = /^\/api\/compounders\/([^/]+)(\/status|\/permissions)?$/.exec(url.pathname);
+	if (compounderOne && method === 'PATCH') {
+		if (refuseWrite(request, response)) return;
+		const body = await readBody(request);
+		const tail = compounderOne[2] ?? '';
+		if (tail === '/status') {
+			if (body.status !== 'active' && body.status !== 'inactive') return send(response, 400, { message: 'status is not valid.' });
+			return send(response, 200, { id: decodeURIComponent(compounderOne[1]!), status: body.status });
+		}
+		if (tail === '/permissions') {
+			if (!Array.isArray(body.permissions)) return send(response, 400, { message: 'permissions is not valid.' });
+			return send(response, 200, { id: decodeURIComponent(compounderOne[1]!), permissions: body.permissions });
+		}
+		if (typeof body.fullName !== 'string' || !body.fullName.trim()) return send(response, 400, { message: 'fullName is required.' });
+		return send(response, 200, {
+			id: decodeURIComponent(compounderOne[1]!),
+			fullName: body.fullName.trim(),
+			phone: typeof body.phone === 'string' ? body.phone : '',
+			email: typeof body.email === 'string' ? body.email : '',
+			status: 'active',
+		});
+	}
+
+	if (url.pathname === '/api/compounders' && method === 'POST') {
+		if (refuseWrite(request, response)) return;
+		const body = await readBody(request);
+		if (typeof body.fullName !== 'string' || !body.fullName.trim()) return send(response, 400, { message: 'fullName is required.' });
+		if (typeof body.phone !== 'string' || !body.phone.trim()) return send(response, 400, { message: 'phone is required.' });
+		counter += 1;
+		return send(response, 201, {
+			id: `cmp-api-${counter}`,
+			fullName: body.fullName.trim(),
+			phone: body.phone,
+			countryCode: '+880',
+			email: typeof body.email === 'string' ? body.email : '',
+			status: 'active',
+			enabledCount: 0,
+			areaCount: 0,
+			createdAt: new Date().toISOString(),
+		});
+	}
+
 	return send(response, 404, { message: 'Not found.' });
 }
 

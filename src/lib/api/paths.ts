@@ -85,6 +85,14 @@ export const PATHS = {
 		collectionLookup: '/api/collections/lookup',
 		/** The signed-in patient's overview: counts, recent documents and the next appointment. */
 		dashboard: '/api/dashboard',
+		/** Compounders: GET the list, POST a new one. The body is fullName, phone and email. There is no chamber. */
+		compounders: '/api/compounders',
+		/** One compounder: GET (for the permission switches), PATCH the name, phone and email. */
+		compounder: (id: string) => `/api/compounders/${encodeURIComponent(id)}`,
+		/** Active or inactive. Body is { status: "active" | "inactive" }. */
+		compounderStatus: (id: string) => `/api/compounders/${encodeURIComponent(id)}/status`,
+		/** The 14 area switches. Body is { permissions: [{ area, allowed }] }. */
+		compounderPermissions: (id: string) => `/api/compounders/${encodeURIComponent(id)}/permissions`,
 	},
 } as const;
 

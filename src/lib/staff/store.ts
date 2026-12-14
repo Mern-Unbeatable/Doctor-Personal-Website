@@ -25,6 +25,8 @@ export interface Compounder {
 	chamberId?: string;
 	/** Which areas the doctor could tick when this compounder was last saved. An older list is given the areas added since (see parseCompounders). */
 	permissionsVersion?: number;
+	/** The id the backend uses, when this row was also saved there. */
+	apiId?: string;
 }
 
 export interface CompounderInput {

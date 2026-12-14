@@ -901,6 +901,28 @@ export interface IncomingCall {
 	callerName: string;
 }
 
+/** POST /api/compounders. Only these three. The chamber is not part of this body. */
+export interface CompounderBody {
+	fullName: string;
+	phone: string;
+	email: string;
+}
+
+/** One compounder as the backend returns them. */
+export interface CompounderRecord {
+	id: string;
+	fullName: string;
+	phone: string;
+	countryCode?: string;
+	email?: string | null;
+	status?: string;
+	/** Area switches. Each one is on or off. Clinic Settings is not one of these. */
+	permissions?: { area: string; allowed: boolean }[];
+	enabledCount?: number;
+	areaCount?: number;
+	createdAt?: string;
+}
+
 /** What GET /api/collections/lookup returns. dateText is only a written date; the form uses date. */
 export interface CollectionLookup {
 	patientName: string;
