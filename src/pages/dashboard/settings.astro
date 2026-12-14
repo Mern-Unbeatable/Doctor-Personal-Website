@@ -10,6 +10,9 @@ import { CLINIC_FIELDS } from '../../lib/dashboard/admin-config';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
 import { SITE_BRAND } from '../../lib/site/nav';
 import type { SocialLinks } from '../../lib/store/collections';
+import { backendEnabled } from '../../lib/auth/backend-server';
+import { fetchSettingsRecord } from '../../lib/settings/backend';
+import { socialsFromApi } from '../../lib/settings/convert';
 import { editingEnabled, readFresh } from '../../lib/store/server';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
@@ -17,14 +20,18 @@ export const prerender = false;
 
 const email = Astro.locals.doctor?.email ?? '';
 const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
-// The social links are still the website's own; everything else on this page is kept by the backend.
-const saved = await readFresh<Partial<SocialLinks>>('clinic');
-const socials: SocialLinks = { contactSocials: saved.contactSocials ?? [], footerSocials: saved.footerSocials ?? [] };
+// Contact page and Footer come from GET /api/settings `socialLinks`. The local file is only used when that backend is off.
+const record = backendEnabled() ? await fetchSettingsRecord() : null;
+const saved = backendEnabled() ? null : await readFresh<Partial<SocialLinks>>('clinic');
+const socials: SocialLinks = record
+	? socialsFromApi(record.socialLinks, 'en')
+	: { contactSocials: saved?.contactSocials ?? [], footerSocials: saved?.footerSocials ?? [] };
 const user = Astro.locals.user;
 const isCompounder = user?.role === 'compounder';
 // A compounder may save only when the doctor gave editing in Clinic Settings; the doctor's own account card stays the doctor's.
 const mayChange = !isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/clinic');
-const canEditSocials = editingEnabled() && mayChange;
+const socialsUnavailable = backendEnabled() && !record;
+const canEditSocials = editingEnabled() && mayChange && !socialsUnavailable;
 
 const SOCIAL_SECTIONS: readonly FormSection[] = [
 	{ id: 'social', title: 'Social links', description: 'The links shown on the contact page and in the footer of every page.', icon: 'users', keys: ['contactSocials', 'footerSocials'], tabLabels: ['Contact page', 'Footer'] },
@@ -78,7 +85,9 @@ const SOCIAL_SECTIONS: readonly FormSection[] = [
 
 		<div data-social-links class="flex flex-col gap-3">
 			{
-				!canEditSocials ? (
+				socialsUnavailable ? (
+					<p data-readonly-note class="m-0 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">The social links could not be loaded. Refresh the page before saving, so an empty list is not sent.</p>
+				) : !canEditSocials ? (
 					<p data-readonly-note class="m-0 rounded-2xl bg-mist px-5 py-4 text-sm text-brand">
 						{editingEnabled() ? 'You can look at the social links. Only the doctor can give you permission to change them.' : 'This site is running on a read-only host, so editing is turned off here.'}
 					</p>

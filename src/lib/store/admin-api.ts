@@ -9,6 +9,8 @@ import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../fin
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import { readCompounders } from '../staff/server-store';
 import { getOnlineSchedule } from '../settings/backend';
+import { socialsToApi } from '../settings/convert';
+import { doctorToken } from '../patients/server';
 import { fetchServiceItems, getServiceNames } from '../services-page/backend';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import { PATHS, withQuery } from '../api/paths';
@@ -256,13 +258,23 @@ export async function deleteRecord(name: string, id: string): Promise<ApiResult>
 	});
 }
 
-/** Saves the social links (the rest of the clinic settings is saved in the backend by the dashboard itself). */
-export async function saveClinicSettings(body: unknown): Promise<ApiResult> {
+/** Saves the social links. With a backend they go to PUT /api/settings as `socialLinks`. Otherwise they stay in the website's own file. */
+export async function saveClinicSettings(body: unknown, cookie: string | null = null): Promise<ApiResult> {
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const { value, errors } = cleanValue(CLINIC_FIELDS, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
+	const links: SocialLinks = socialsFromForm(value);
+	if (backendEnabled()) {
+		const token = doctorToken(cookie);
+		if (!token) return fail(401, 'Your sign-in has ended. Please sign in again.');
+		const answer = await callBackend(PATHS.backend.settings, { method: 'PUT', token, body: { socialLinks: socialsToApi(links) } });
+		if (answer.status !== 200 && answer.status !== 201) {
+			const message = typeof answer.data.message === 'string' ? answer.data.message : 'Could not save the social links.';
+			return fail(answer.status || 502, message);
+		}
+		return ok({ item: links });
+	}
 	return withCollection('clinic', async () => {
-		const links: SocialLinks = socialsFromForm(value);
 		await writeCollection('clinic', links);
 		return ok({ item: links });
 	});

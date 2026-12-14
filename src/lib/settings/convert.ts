@@ -1,9 +1,10 @@
-import type { SettingsRecord } from '../api/backend';
+import type { SettingsChanges, SettingsRecord } from '../api/backend';
 import { dayNumbers } from '../chambers/convert';
 import { SLOT_MINUTES, type WeeklySchedule } from '../chambers/content';
 import type { FeePlan } from '../fees/content';
 import type { Locale } from '../i18n/locale';
 import { pick } from '../fees/convert';
+import type { Social, SocialLinks } from '../store/collections';
 
 /** Pure conversions between what the backend keeps for the clinic settings and what the pages show. */
 
@@ -33,6 +34,38 @@ export function toClinicView(record: SettingsRecord | null, locale: Locale): Cli
 /** When the online video consultation can be booked. No days without saved settings (nothing can be booked). */
 export function toOnlineSchedule(record: SettingsRecord | null): WeeklySchedule {
 	return { days: dayNumbers(record?.onlineOpenDays ?? []), from: record?.onlineOpensAt ?? '10:00', to: record?.onlineClosesAt ?? '17:00', slotMinutes: SLOT_MINUTES };
+}
+
+const NETWORK_TO_ID: Record<string, string> = { X: 'x', TWITTER: 'x', FACEBOOK: 'facebook', INSTAGRAM: 'instagram', YOUTUBE: 'youtube', LINKEDIN: 'linkedin' };
+const ID_TO_NETWORK: Record<string, string> = { x: 'X', facebook: 'FACEBOOK', instagram: 'INSTAGRAM', youtube: 'YOUTUBE', linkedin: 'LINKEDIN' };
+
+/** Contact page and footer icons from `socialLinks`. `CONTACT` is the contact page, `FOOTER` is the footer. */
+export function socialsFromApi(links: SettingsRecord['socialLinks'] | undefined, locale: Locale): SocialLinks {
+	const contactSocials: Social[] = [];
+	const footerSocials: Social[] = [];
+	for (const link of [...(links ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)) {
+		const placement = link.placement.trim().toUpperCase();
+		const item: Social = {
+			id: NETWORK_TO_ID[link.network.trim().toUpperCase()] ?? link.network.trim().toLowerCase(),
+			label: pick(link.label, locale) || link.network,
+			href: link.url.trim(),
+		};
+		if (!item.href) continue;
+		if (placement === 'FOOTER') footerSocials.push(item);
+		else if (placement === 'CONTACT') contactSocials.push(item);
+	}
+	return { contactSocials, footerSocials };
+}
+
+/** The form's two lists as the settings body. A save replaces the whole `socialLinks` list. */
+export function socialsToApi(links: SocialLinks): NonNullable<SettingsChanges['socialLinks']> {
+	const row = (item: Social, placement: 'CONTACT' | 'FOOTER') => ({
+		placement,
+		network: ID_TO_NETWORK[item.id] ?? item.id.trim().toUpperCase(),
+		label: { en: item.label.trim(), bn: '' },
+		url: item.href.trim(),
+	});
+	return [...links.contactSocials.map((item) => row(item, 'CONTACT')), ...links.footerSocials.map((item) => row(item, 'FOOTER'))];
 }
 
 /** The fee shown for the online video consultation: the price of every online plan the website shows ("৳600 / ৳800 / ৳1000"). */

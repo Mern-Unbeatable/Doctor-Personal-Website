@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { FeePlan } from '../fees/content';
-import { toClinicView, toOnlineSchedule, onlineFeeText } from './convert';
+import { toClinicView, toOnlineSchedule, onlineFeeText, socialsFromApi, socialsToApi } from './convert';
 import { changesFor, emptySettingsForm, formFromSettings, fullBody, settingsProblemText, validateSettings } from './form';
 import { SETTINGS_RECORD } from './sample';
 
@@ -23,6 +23,22 @@ describe('the settings as a page shows them', () => {
 	test('without saved settings every part is empty and nothing can be booked online', () => {
 		expect(toClinicView(null, 'en')).toEqual({ email: '', phone: '', location: [], hours: [], schedule: [] });
 		expect(toOnlineSchedule(null).days).toEqual([]);
+	});
+
+	test('social links split by placement, and a save sends them back as socialLinks', () => {
+		const links = socialsFromApi(
+			[
+				{ id: '1', placement: 'FOOTER', network: 'FACEBOOK', label: { bn: '', en: 'Facebook' }, url: 'https://facebook.com/clinic', sortOrder: 0 },
+				{ id: '2', placement: 'CONTACT', network: 'INSTAGRAM', label: { bn: '', en: 'Instagram' }, url: 'https://instagram.com/clinic', sortOrder: 1 },
+			],
+			'en',
+		);
+		expect(links.footerSocials).toEqual([{ id: 'facebook', label: 'Facebook', href: 'https://facebook.com/clinic' }]);
+		expect(links.contactSocials).toEqual([{ id: 'instagram', label: 'Instagram', href: 'https://instagram.com/clinic' }]);
+		expect(socialsToApi(links)).toEqual([
+			{ placement: 'CONTACT', network: 'INSTAGRAM', label: { en: 'Instagram', bn: '' }, url: 'https://instagram.com/clinic' },
+			{ placement: 'FOOTER', network: 'FACEBOOK', label: { en: 'Facebook', bn: '' }, url: 'https://facebook.com/clinic' },
+		]);
 	});
 
 	test('the online hours are the days as numbers and the times', () => {
@@ -53,7 +69,7 @@ describe('the settings form', () => {
 			{ line: { en: 'San Francisco, CA', bn: '' } },
 		]);
 		expect(changesFor('hours', form)).toEqual({ openingHours: [{ daysLabel: { en: 'Mon - Fri', bn: 'সোম - শুক্র' }, hoursLabel: { en: '10:00 AM - 05:00 PM', bn: '' } }] });
-		expect(changesFor('online', form)).toEqual({ onlineOpenDays: ['MONDAY', 'WEDNESDAY', 'FRIDAY'], onlineOpensAt: '10:00', onlineClosesAt: '17:00' });
+		expect(changesFor('online', form)).toEqual({ onlineOpenDays: ['MONDAY', 'WEDNESDAY', 'FRIDAY'], onlineOpensAt: '10:00 AM', onlineClosesAt: '05:00 PM' });
 	});
 
 	test('the first save sends every part', () => {

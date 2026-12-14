@@ -114,6 +114,8 @@ describe('on a read-only host', () => {
 
 describe('social links', () => {
 	test('saving replaces the social links', async () => {
+		// This file path is the fallback. With a backend, the same save is PUT /api/settings.
+		vi.stubEnv('BACKEND_API_URL', '');
 		const result = await saveClinicSettings({ contactSocials: [{ id: 'x', label: 'X', href: 'https://x.com/clinic' }], footerSocials: [] });
 		expect(result.status).toBe(200);
 		const saved = await readFresh<{ contactSocials: { href: string }[]; footerSocials: unknown[] }>('clinic');
@@ -122,6 +124,7 @@ describe('social links', () => {
 	});
 
 	test('a link without an address is rejected', async () => {
+		vi.stubEnv('BACKEND_API_URL', '');
 		expect((await saveClinicSettings({ contactSocials: [{ id: 'x', label: 'X', href: '' }], footerSocials: [] })).status).toBe(422);
 	});
 });

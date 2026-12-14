@@ -292,19 +292,28 @@ export const deleteFee = async (id: string): Promise<void> => {
 
 // ---- Settings (the separate backend) --------------------------------------------------------------------------------
 
+/** The saved settings, or null when none were saved yet (the backend answers 404). A one-item list is the same record. */
+const settingsRecord = (data: SettingsRecord | SettingsRecord[] | null | undefined): SettingsRecord => {
+	const record = Array.isArray(data) ? data[0] : data;
+	if (!record || typeof record.clinicEmail !== 'string') throw new Error('Settings were not returned.');
+	return record;
+};
+
 /** The saved settings, or null when none were saved yet (the backend answers 404). */
 export const getSettings = async (): Promise<SettingsRecord | null> => {
 	try {
-		return (await backend.get<SettingsRecord>(PATHS.backend.settings)).data;
+		const data = (await backend.get<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings)).data;
+		const record = Array.isArray(data) ? data[0] : data;
+		return record && typeof record.clinicEmail === 'string' ? record : null;
 	} catch (error) {
 		if (isApiError(error) && error.status === 404) return null;
 		throw error;
 	}
 };
 
-export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => (await backend.post<SettingsRecord>(PATHS.backend.settings, body)).data;
+export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => settingsRecord((await backend.post<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings, body)).data);
 
-export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => (await backend.put<SettingsRecord>(PATHS.backend.settings, changes)).data;
+export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => settingsRecord((await backend.put<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings, changes)).data);
 
 // ---- Services (the separate backend) --------------------------------------------------------------------------------
 

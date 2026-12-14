@@ -67,7 +67,7 @@ export function formFromSettings(record: SettingsRecord): SettingsForm {
 			timingEn: text(row.timingLabel.en),
 			timingBn: text(row.timingLabel.bn),
 		})),
-		online: { days: Object.fromEntries(WEEKDAY_KEYS.map((key, index) => [key, numbers.includes(index)])) as Record<Weekday, boolean>, from: record.onlineOpensAt, to: record.onlineClosesAt },
+		online: { days: Object.fromEntries(WEEKDAY_KEYS.map((key, index) => [key, numbers.includes(index)])) as Record<Weekday, boolean>, from: clock24(record.onlineOpensAt), to: clock24(record.onlineClosesAt) },
 	};
 }
 
@@ -115,7 +115,26 @@ export function changesFor(section: SettingsSection, form: SettingsForm): Settin
 	if (section === 'hours') return { openingHours: form.hours.map((row) => ({ daysLabel: pair(row.daysEn, row.daysBn), hoursLabel: pair(row.hoursEn, row.hoursBn) })) };
 	if (section === 'timing') return { appointmentTimings: form.timings.map((row) => ({ daysLabel: pair(row.daysEn, row.daysBn), placeLabel: pair(row.placeEn, row.placeBn), timingLabel: pair(row.timingEn, row.timingBn) })) };
 	const schedule = onlineSchedule(form);
-	return { onlineOpenDays: dayNames(schedule.days), onlineOpensAt: schedule.from, onlineClosesAt: schedule.to };
+	return { onlineOpenDays: dayNames(schedule.days), onlineOpensAt: clock12(schedule.from), onlineClosesAt: clock12(schedule.to) };
+}
+
+/** The time box wants 24 hours. The saved value may already be "10:00", or "10:00 AM" from the settings body. */
+function clock24(value: string): string {
+	const ampm = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(value.trim());
+	if (!ampm) return value.trim();
+	let hour = Number(ampm[1]) % 12;
+	if (ampm[3]!.toUpperCase() === 'PM') hour += 12;
+	return `${String(hour).padStart(2, '0')}:${ampm[2]}`;
+}
+
+/** What PUT /api/settings asks for: "10:00" -> "10:00 AM", "17:00" -> "05:00 PM". */
+function clock12(value: string): string {
+	const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+	if (!match) return value.trim();
+	const hour = Number(match[1]);
+	const suffix = hour >= 12 ? 'PM' : 'AM';
+	const h12 = hour % 12 || 12;
+	return `${String(h12).padStart(2, '0')}:${match[2]} ${suffix}`;
 }
 
 /** Everything at once: the first time the settings are saved. */

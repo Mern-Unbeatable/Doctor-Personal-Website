@@ -73,7 +73,7 @@
 	/** The part the Save button saves (the social links have their own form). */
 	const current = $derived<SettingsSection>(section === 'social' ? 'contact' : section);
 
-	// The social links are a form of their own on the page (kept by the website): they open from this tab row too.
+	// The social links are a form of their own on this page (saved as socialLinks): they open from this tab row too.
 	$effect(() => {
 		const social = document.querySelector<HTMLElement>('[data-social-links]');
 		if (social) social.style.display = !first && section !== 'social' ? 'none' : '';

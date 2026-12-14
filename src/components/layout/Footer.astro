@@ -5,12 +5,12 @@ import { getUi } from '../../lib/i18n/ui';
 import * as footerBase from '../../lib/footer/content';
 import { footerBn } from '../../lib/i18n/bn/pages';
 import { SITE_CONTAINER } from '../../lib/ui/classes';
-import { getSocials } from '../../lib/store/collections';
+import { getClinic } from '../../lib/settings/backend';
 import PaymentLogos from '../sections/PaymentLogos.astro';
 const { FOOTER_COLUMNS, FOOTER_CONNECT, FOOTER_COPYRIGHT_SUFFIX, FOOTER_LAYOUT, FOOTER_PROFILE } = content(Astro, footerBase, footerBn);
 const locale = getLocale(Astro);
 const ui = getUi(Astro);
-const FOOTER_SOCIALS = getSocials(locale).footerSocials;
+const FOOTER_SOCIALS = (await getClinic(locale)).footerSocials;
 
 const year = 2026;
 

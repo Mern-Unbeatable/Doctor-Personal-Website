@@ -291,6 +291,8 @@ export interface SettingsChanges {
 	onlineOpensAt?: string;
 	onlineClosesAt?: string;
 	appointmentTimings?: { daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual }[];
+	/** Replaces the whole list. `placement` is `CONTACT` or `FOOTER`. `network` is `X`, `FACEBOOK`, `INSTAGRAM`, `YOUTUBE` or `LINKEDIN`. */
+	socialLinks?: { placement: string; network: string; label: Bilingual; url: string; sortOrder?: number }[];
 }
 
 // ---- Services ---------------------------------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ export const backendEnabled = (): boolean => backendUrl() !== '';
 export const browserBackendUrl = (): string => (backendEnabled() && import.meta.env.DEV ? '/__backend' : backendUrl());
 
 /** One call to the backend. Never throws: a backend that cannot be reached comes back as status 0. */
-export async function callBackend(path: string, init: { method?: string; token?: string; body?: unknown } = {}): Promise<{ status: number; data: Record<string, unknown> }> {
+export async function callBackend(path: string, init: { method?: string; token?: string; body?: unknown; unwrapList?: boolean } = {}): Promise<{ status: number; data: Record<string, unknown> }> {
 	try {
 		const response = await fetch(`${backendUrl()}${path}`, {
 			method: init.method ?? 'GET',
@@ -30,7 +30,8 @@ export async function callBackend(path: string, init: { method?: string; token?:
 			signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS),
 		});
 		const data = (await response.json().catch(() => ({}))) as unknown;
-		return { status: response.status, data: typeof data === 'object' && data !== null && !Array.isArray(data) ? (data as Record<string, unknown>) : {} };
+		const record = init.unwrapList && Array.isArray(data) ? data[0] : data;
+		return { status: response.status, data: typeof record === 'object' && record !== null && !Array.isArray(record) ? (record as Record<string, unknown>) : {} };
 	} catch {
 		return { status: 0, data: {} };
 	}
