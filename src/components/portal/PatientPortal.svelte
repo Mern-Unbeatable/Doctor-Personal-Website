@@ -241,7 +241,7 @@
 	const localMine = $derived(threadMessages(shown.messages, phone));
 	const mine = $derived.by(() => {
 		if (!apiMessages) return localMine;
-		const extras = localMine.filter((message) => message.call || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
+		const extras = localMine.filter((message) => (message.call && !apiMessages.some((line) => line.call)) || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
 		const seen = new Set(apiMessages.map((line) => line.id));
 		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], apiDocuments ?? [], phone);
 	});

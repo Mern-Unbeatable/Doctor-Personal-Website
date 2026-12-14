@@ -558,12 +558,18 @@ export async function findConversation(phone?: string): Promise<{ conversationId
  */
 export async function startMessageCall(body: { kind: 'audio' | 'video'; conversationId?: string }): Promise<CallTicket> {
 	const payload = body.conversationId ? { conversationId: body.conversationId, kind: body.kind } : { kind: body.kind };
-	return (await backend.post<CallTicket>(PATHS.backend.messageCall, payload)).data;
+	const data = (await backend.post<CallTicket | CallTicket[]>(PATHS.backend.messageCall, payload)).data;
+	const ticket = Array.isArray(data) ? data[0] : data;
+	if (!ticket?.url || !ticket.token) throw new Error('The call did not start.');
+	return ticket;
 }
 
 /** The call waiting for the signed-in person, if someone has rung them. */
-export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
-	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
+export async function incomingMessageCall(): Promise<IncomingCall | null> {
+	const data = (await backend.get<{ incoming: IncomingCall | null } | { incoming: IncomingCall | null }[]>(PATHS.backend.incomingCall)).data;
+	const record = Array.isArray(data) ? data[0] : data;
+	return record?.incoming ?? null;
+}
 
 /** The signed-in patient's one chat with the doctor. */
 export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
@@ -594,14 +600,25 @@ export const clearConversation = async (conversationId: string): Promise<void> =
 	await backend.delete(PATHS.backend.message(conversationId));
 };
 
+/** A finished call on a chat line. The backend name is `durationSec`. `mode` is audio or video; `kind` is accepted as the same word. */
+function callCard(line: ChatLine): { mode: 'audio' | 'video'; durationSec: number } | undefined {
+	const call = line.call;
+	if (!call || typeof call.durationSec !== 'number' || !Number.isFinite(call.durationSec)) return undefined;
+	const mode = call.mode === 'video' || call.kind === 'video' ? 'video' : call.mode === 'audio' || call.kind === 'audio' ? 'audio' : null;
+	if (!mode) return undefined;
+	return { mode, durationSec: Math.max(0, Math.round(call.durationSec)) };
+}
+
 /** A chat line in the shape the message list already uses. `createdAtText` is not a field on the screen. */
-export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { id: string; from: 'patient' | 'doctor'; text: string; at: number } {
+export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { id: string; from: 'patient' | 'doctor'; text: string; at: number; call?: { mode: 'audio' | 'video'; durationSec: number } } {
 	const at = Date.parse(line.createdAt);
+	const call = callCard(line);
 	return {
 		id: line.id,
 		from: line.mine ? viewer : viewer === 'patient' ? 'doctor' : 'patient',
 		text: line.body,
 		at: Number.isNaN(at) ? Date.now() : at,
+		...(call ? { call } : {}),
 	};
 }
 

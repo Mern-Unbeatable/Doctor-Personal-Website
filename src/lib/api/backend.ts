@@ -847,7 +847,7 @@ export interface CallTicket {
 	token: string;
 }
 
-/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. */
+/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. A finished call carries `call.mode` and `call.durationSec`. */
 export interface ChatLine {
 	id: string;
 	body: string;
@@ -855,6 +855,7 @@ export interface ChatLine {
 	senderName: string;
 	createdAt: string;
 	createdAtText: string;
+	call?: { mode?: 'audio' | 'video'; kind?: 'audio' | 'video'; durationSec?: number } | null;
 }
 
 /** What GET /api/messages returns for a patient: the one chat with the doctor. */

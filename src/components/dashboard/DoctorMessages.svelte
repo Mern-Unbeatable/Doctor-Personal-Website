@@ -91,7 +91,7 @@
 		if (selected === null) return [];
 		if (!apiReady) return threadMessages(data.messages, selected);
 		const local = threadMessages(data.messages, selected);
-		const savedCalls = local.filter((message) => message.call);
+		const savedCalls = openLines.some((line) => line.call) ? [] : local.filter((message) => message.call);
 		const localDocs = local.filter((message) => message.documentId && !chatDocuments.some((doc) => doc.id === message.documentId));
 		const seen = new Set(openLines.map((line) => line.id));
 		const extras = [...savedCalls, ...localDocs].filter((message) => !seen.has(message.id) && !openLines.some((line) => line.documentId && line.documentId === message.documentId));

@@ -1,26 +1,19 @@
 # Missing
 
-যা এখনো বাকি। করা API এখানে নেই।
+যা এখনো বাকি। করা API এখানে নেই। Socket.IO বাকি না। রাউট নেই, পেছনে চলে।
 
-## Socket.IO — প্রথম অগ্রাধিকার
+এখন বাকি:
 
-ডাক্তার ও রোগী, দুই ড্যাশবোর্ডেই Socket.IO ক্লায়েন্ট আছে। লাইভ API `GET /socket.io/?EIO=4&transport=polling` এখনো **404** দেয়, তাই কানেকশন টিকে না। চ্যাট ও ইনকামিং কল ততক্ষণ সাধারণ HTTP রিডে চলে।
-
-ব্যাকএন্ডে যা লাগবে:
-
-- ঠিকানা: `https://doctor-api.maktechgroup.tech`, পাথ `/socket.io/`, Engine.IO 4। আগে polling, পরে websocket।
-- হ্যান্ডশেক `auth`: `{ "token": "<HTTP-এর সেই Bearer JWT>" }`।
-- ওয়েবসাইটের ডোমেইন CORS ও websocket-এ অ্যালাউ।
-- ওয়েবসাইট যা পাঠায়: `conversation:join` ও `conversation:leave` (`conversationId` স্ট্রিং এবং `{ conversationId }`), কল শুরু `call:ring` `{ conversationId, kind }` (`audio` বা `video`), কল কাটা `call:ended` `{ conversationId }`।
-- অন্য পাশে পুশ: নতুন মেসেজে যেকোনো ইভেন্ট হলে ওয়েবসাইট থ্রেড আবার পড়ে। ইনকামিং কল `GET /api/messages/incoming-call` এর মতো `{ conversationId, room, kind, callerName }`, অথবা `{ "incoming": { ... } }`। রিং বন্ধ `{ "incoming": null }`। ইভেন্টের নাম `call:ring`, `call:incoming`, `call:started`, অথবা `incoming-call`। কল শেষ `call:ended`, `call:cancelled`, `call:hangup`, অথবা `call:declined`।
-- `callerName` খালি থাকলে ওয়েবসাইট রিং বাজায় না।
-- `POST /api/messages/call` ও `GET /api/messages/incoming-call` আগের মতো থাকবে। সকেট শুধু তাৎক্ষণিক পুশ।
+- Income। আলাদা API নেই। `/dashboard/income` লোকাল। Finance-এর Add income বন্ধ।
+- Collections-এর পেন্সিল। `PATCH /api/collections/{{collectionId}}` Postman-এ আছে। সাইটে লাগানো নেই।
+- Compounders-এর Chamber। API নেই।
+- Notifications। API নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল।
 
 ## Messages — কল কার্ড
 
-নতুন API না। রোগীর `GET /api/messages` এবং ডাক্তারের `GET /api/messages/{{conversationId}}` — দুই জায়গার `messages` আইটেমের ভিতরে `call` যোগ হবে। ব্যাকএন্ড দিলে ডাক্তার ও রোগীর চ্যাটে এই কার্ড লাগাতে হবে।
+কল শুরু `POST /api/messages/call`। ডাক্তার পাঠায় `conversationId` আর `kind` (`video` বা `audio`)। রোগী শুরুতে শুধু `kind`। উত্তর: `conversationId`, `room`, `kind`, `url`, `token`। টোকেন সেভ হয় না। ইনকামিং `GET /api/messages/incoming-call` এর `incoming`: `conversationId`, `room`, `kind`, `callerName`।
 
-এখন কল কার্ড শুধু এই ব্রাউজারের লোকাল তালিকায়। `ChatLine`-এ `call` নেই, তাই API-র লাইন থেকে কার্ড আসে না। স্ক্রিনে `message.call` থাকলে কার্ড দেখানোর জায়গা আছে।
+রোগীর `GET /api/messages` এবং ডাক্তারের `GET /api/messages/{{conversationId}}` — লাইনে `call.mode` আর `call.durationSec` থাকলে চ্যাটে কার্ড দেখায়। `durationSec` ব্যাকএন্ডের নাম।
 
 আগে থেকেই আছে: `id`, `body`, `mine`, `senderName`, `createdAt`, `createdAtText`। এগুলো দিয়ে `You` বা নাম, আর নিচের তারিখ হয়।
 
@@ -45,7 +38,7 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-Postman-এর বাকি HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections, রোগীর Dashboard। Income-এর আলাদা API এই JSON-এ নেই। `/dashboard/income` লোকাল JSON। Finance-এর All income / Add income বাটন বন্ধ।
+Postman-এর HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections-এর লিস্ট, নতুন ও ডিলিট, রোগীর Dashboard। Collections-এর পেন্সিল (`PATCH`) এখনো লাগানো নেই। Income-এর আলাদা API এই JSON-এ নেই। `/dashboard/income` লোকাল JSON। Finance-এর All income / Add income বাটন বন্ধ।
 
 Finance শেষ। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
 
@@ -55,9 +48,11 @@ Collections:
 - তালিকার সার্চ ঘর লোড করা সারির ভিতরে খোঁজে। `GET /api/collections/lookup?phone=` শুধু নতুন কালেকশন ফর্মের ফোন ঘর ছেড়ে দিলে।
 - **+ New collection** `POST /api/collections`। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইট বডি না পড়ে তালিকা আবার লোড করে।
 - লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
-- পেন্সিলের আপডেট API এই JSON-এ নেই। `PATCH` বা `PUT /api/collections` নেই।
+- পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। লেটেস্ট Postman-এ আছে। সাইটের পেন্সিল এখনো লাগানো নেই।
 
 চেম্বার চার্জ (সাইন-ইন করা `GET` / `PATCH /api/chambers/{{id}}`): `hospitalCharge` `"NONE"`, `"FIXED"` (টাকা), অথবা `"PERCENT"` (`hospitalChargeAmount` 0 থেকে 100)। সাইনের বাইরের লিস্টে চার্জ ফিল্ড আসে না।
+
+Compounders: Chamber ছাড়া সব ফিল্ড ব্যাকএন্ডে যায়। Name, Phone, Email তৈরি ও এডিটে যায়। Active `active` বা `inactive`। ১৪টা সুইচ Save-এ `area` আর `allowed`। **Chamber**-এর API নেই। ফর্মে আছে, সেভ হয় না।
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 
