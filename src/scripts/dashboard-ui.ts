@@ -990,7 +990,8 @@ function initForm(form: HTMLFormElement): void {
 			if (next === 'reload') window.location.reload();
 			else {
 				const openTab = form.querySelector<HTMLElement>('[data-settings-tab][aria-selected="true"]')?.dataset.settingsTab;
-				const dest = openTab && next?.includes('section=social') && !next.includes('tab=') ? `${next}&tab=${encodeURIComponent(openTab)}` : next;
+				let dest = openTab && next?.includes('section=social') && !next.includes('tab=') ? `${next}&tab=${encodeURIComponent(openTab)}` : next;
+				if (dest && new URLSearchParams(window.location.search).get('lang') === 'bn' && !dest.includes('lang=')) dest += `${dest.includes('?') ? '&' : '?'}lang=bn`;
 				goTo(dest ?? '/dashboard');
 			}
 			return;

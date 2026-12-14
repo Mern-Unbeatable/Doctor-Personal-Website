@@ -46,9 +46,23 @@
 		online: 'The days and hours patients can book a video call. The fee comes from the online plans on the Fees page.',
 	};
 
-	let language = $state<'en' | 'bn'>('en');
-	const askedSection = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('section');
+	const asked = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+	const askedSection = asked.get('section');
+	let language = $state<'en' | 'bn'>(asked.get('lang') === 'bn' ? 'bn' : 'en');
 	let section = $state<SettingsSection | 'social'>(askedSection === 'social' || askedSection === 'hours' || askedSection === 'timing' || askedSection === 'online' || askedSection === 'contact' ? askedSection : 'contact');
+
+	/** Keeps the open tab in the address, so a save that reloads the page comes back to this tab. */
+	function rememberPlace(nextSection: SettingsSection | 'social' = section, nextLanguage: 'en' | 'bn' = language) {
+		section = nextSection;
+		language = nextLanguage;
+		const params = new URLSearchParams(window.location.search);
+		params.set('section', nextSection);
+		if (nextLanguage === 'bn') params.set('lang', 'bn');
+		else params.delete('lang');
+		if (nextSection !== 'social') params.delete('tab');
+		const query = params.toString();
+		history.replaceState(null, '', query ? `${location.pathname}?${query}` : location.pathname);
+	}
 	let form = $state<SettingsForm>(emptySettingsForm());
 	let errors = $state<SettingsErrors>({});
 	let loaded = $state(false);
@@ -100,7 +114,7 @@
 		errors = Object.assign({}, ...parts.map((part) => validateSettings(part, form)));
 		const bad = SETTINGS_SECTIONS.find((part) => parts.includes(part) && Object.keys(validateSettings(part, form)).length > 0);
 		if (bad) {
-			section = bad;
+			rememberPlace(bad);
 			return;
 		}
 		try {
@@ -108,6 +122,7 @@
 			saved = record;
 			form = formFromSettings(record);
 			await client().invalidateQueries({ queryKey: SETTINGS_KEY });
+			rememberPlace(section);
 			toast('Settings saved', 'success');
 		} catch (error) {
 			toast('Settings not saved', 'error', settingsProblemText(isApiError(error) ? (error.isNetworkError ? 0 : error.status) : 0, isApiError(error) ? error.message : ''));
@@ -129,16 +144,16 @@
 		{:else}
 			<div role="tablist" aria-label="Settings section" data-settings-sections class="flex flex-wrap gap-2">
 				{#each SETTINGS_SECTIONS as part (part)}
-					<button type="button" role="tab" data-settings-section-tab={part} aria-selected={section === part} onclick={() => (section = part)} class={['cursor-pointer rounded-lg border px-4 py-2 text-sm transition', section === part ? 'border-brand bg-brand font-medium text-surface' : 'border-card-border bg-transparent text-ink hover:bg-mist/60']}>{TITLES[part]}</button>
+					<button type="button" role="tab" data-settings-section-tab={part} aria-selected={section === part} onclick={() => rememberPlace(part)} class={['cursor-pointer rounded-lg border px-4 py-2 text-sm transition', section === part ? 'border-brand bg-brand font-medium text-surface' : 'border-card-border bg-transparent text-ink hover:bg-mist/60']}>{TITLES[part]}</button>
 				{/each}
-				<button type="button" role="tab" data-settings-section-tab="social" aria-selected={section === 'social'} onclick={() => (section = 'social')} class={['cursor-pointer rounded-lg border px-4 py-2 text-sm transition', section === 'social' ? 'border-brand bg-brand font-medium text-surface' : 'border-card-border bg-transparent text-ink hover:bg-mist/60']}>Social links</button>
+				<button type="button" role="tab" data-settings-section-tab="social" aria-selected={section === 'social'} onclick={() => rememberPlace('social')} class={['cursor-pointer rounded-lg border px-4 py-2 text-sm transition', section === 'social' ? 'border-brand bg-brand font-medium text-surface' : 'border-card-border bg-transparent text-ink hover:bg-mist/60']}>Social links</button>
 			</div>
 		{/if}
 
 		{#if !onSocial}
 		<div role="tablist" aria-label="Language of this content" data-language-tabs class="inline-flex w-fit rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
-			<button type="button" role="tab" data-language-tab="en" aria-selected={language === 'en'} onclick={() => (language = 'en')} class={['cursor-pointer rounded-lg border-0 px-4 py-2 text-sm transition', language === 'en' ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60']}>English</button>
-			<button type="button" role="tab" data-language-tab="bn" lang="bn" aria-selected={language === 'bn'} onclick={() => (language = 'bn')} class={['cursor-pointer rounded-lg border-0 px-4 py-2 text-sm transition', language === 'bn' ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60']}>বাংলা (Bangla)</button>
+			<button type="button" role="tab" data-language-tab="en" aria-selected={language === 'en'} onclick={() => rememberPlace(section, 'en')} class={['cursor-pointer rounded-lg border-0 px-4 py-2 text-sm transition', language === 'en' ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60']}>English</button>
+			<button type="button" role="tab" data-language-tab="bn" lang="bn" aria-selected={language === 'bn'} onclick={() => rememberPlace(section, 'bn')} class={['cursor-pointer rounded-lg border-0 px-4 py-2 text-sm transition', language === 'bn' ? 'bg-brand font-medium text-surface' : 'bg-transparent text-ink hover:bg-mist/60']}>বাংলা (Bangla)</button>
 		</div>
 
 		{/if}
