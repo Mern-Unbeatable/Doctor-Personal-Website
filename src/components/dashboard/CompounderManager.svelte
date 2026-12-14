@@ -10,12 +10,11 @@
 	import { attachApiIds, isActiveStatus, permissionPayload, permissionsFromApi } from '../../lib/staff/api-map';
 	import { compounderApiErrors, compounderCreateBody } from '../../lib/staff/create-body';
 	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
-	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
+	import { can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
 		addCompounder,
 		setCompounderActive,
 		setCompounderPermissions,
-		FULL_ACCESS_PERMISSIONS,
 		updateCompounder,
 		type Compounder,
 		type CompounderErrors,
@@ -204,7 +203,9 @@
 		}
 	}
 
-	const accessCount = (item: Compounder) => accessibleModules(item.permissions).length;
+	/** The 14 areas the server stores. Clinic Settings is not one of them. */
+	const AREAS = MODULE_GROUPS.flatMap((group) => group.modules);
+	const accessCount = (item: Compounder) => AREAS.filter((id) => can(item.permissions, id, 'view')).length;
 
 	function toggleModule(module: ModuleId, on: boolean) {
 		draft = setModule(shown, module, on);
@@ -250,20 +251,10 @@
 		}
 		creating = false;
 		await commit(setCompounderPermissions(list, item.id, next));
-		const count = accessibleModules(next).length;
-		const detail = saveFailed ? 'Nothing was changed. Check your connection and try again.' : `${item.name} can now use ${count} of ${PERMISSION_MODULES.length} areas.`;
+		const count = AREAS.filter((id) => can(next, id, 'view')).length;
+		const detail = saveFailed ? 'Nothing was changed. Check your connection and try again.' : `${item.name} can now use ${count} of ${AREAS.length} areas.`;
 		window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: saveFailed ? 'Permissions not saved' : 'Permissions saved', kind: saveFailed ? 'error' : 'success', detail } }));
 		if (!saveFailed) draft = null;
-	}
-
-	/** Every area at once, or none: the buttons at the top of the permissions window. */
-	function selectAll() {
-		draft = { ...FULL_ACCESS_PERMISSIONS };
-		savedNote = false;
-	}
-	function clearAll() {
-		draft = {};
-		savedNote = false;
 	}
 
 	const initialsOf = (name: string) =>
@@ -346,7 +337,7 @@
 <div class="flex min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="m-0 max-w-2xl font-body text-sm text-muted">
-			Add your assistants and choose what each one can see and do. A new compounder starts with every area closed. Press Permissions to switch on what they may use, one area at a time or all at once. Only you add compounders and give permissions.
+			Add your assistants and choose what each one can see and do. A new compounder starts with every area closed. Press Permissions to switch on what they may use, one area at a time. Only you add compounders and give permissions.
 		</p>
 		<button type="button" data-compounder-add onclick={startAdd} class={PRIMARY}>Add compounder</button>
 	</div>
@@ -412,7 +403,7 @@
 						</span>
 					</div>
 					<span data-compounder-phone class="font-body text-sm text-ink">{item.phone}</span>
-					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {PERMISSION_MODULES.length} areas</span>
+					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {AREAS.length} areas</span>
 					<span data-compounder-hospital-name class="font-body text-sm text-muted">Chamber: {hospitalName(item.chamberId) ?? 'none yet (cannot record collections)'}</span>
 				</div>
 				<div class="flex flex-wrap gap-2">
@@ -426,8 +417,8 @@
 	</ul>
 
 	{#if opened}
-		{@const total = PERMISSION_MODULES.length}
-		{@const count = accessibleModules(shown).length}
+		{@const total = AREAS.length}
+		{@const count = AREAS.filter((id) => can(shown, id, 'view')).length}
 		<div class="fixed inset-0 z-55">
 			<button type="button" data-permissions-backdrop tabindex="-1" aria-label="Close" onclick={closeProfile} transition:fade={{ duration: 150 }} class="absolute inset-0 m-0 cursor-default border-0 bg-ink/45 p-0 backdrop-blur-[2px]"></button>
 			<section
@@ -454,13 +445,7 @@
 				</header>
 
 				<div class="flex flex-col gap-3 border-b border-card-border/40 bg-mist-light/40 px-5 py-4 xs:px-7">
-					<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-						<p class="m-0 font-body text-sm text-muted"><strong data-permissions-count class="font-display text-lg font-semibold text-ink">{count}</strong> of {total} areas switched on</p>
-						<div class="flex flex-wrap gap-2">
-							<button type="button" data-permissions-all disabled={count === total} onclick={selectAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Select all</button>
-							<button type="button" data-permissions-none disabled={count === 0} onclick={clearAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
-						</div>
-					</div>
+					<p class="m-0 font-body text-sm text-muted"><strong data-permissions-count class="font-display text-lg font-semibold text-ink">{count}</strong> of {total} areas switched on</p>
 					<div class="h-1.5 w-full overflow-hidden rounded-full bg-card-border/40" aria-hidden="true">
 						<div class="h-full rounded-full bg-brand transition-[width] duration-300" style={`width: ${(count / total) * 100}%`}></div>
 					</div>
@@ -475,7 +460,6 @@
 									<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 										<span class="wrap-break-word font-body text-sm font-semibold text-ink">{MODULE_LABELS[id]}</span>
 										<span class="font-body text-xs text-muted">{MODULE_HINTS[id]}</span>
-										{#if id === 'settings'}<span class="font-body text-xs text-muted">Clinic Settings is not saved. The server does not take this area.</span>{/if}
 										{#if can(shown, id, 'view') && !hasFullAccess(shown, id)}
 											<span data-permission-limited={id} class="mt-1 w-fit rounded-full bg-mist px-2 py-0.5 text-xs font-normal text-muted">Some actions only</span>
 										{/if}
@@ -489,7 +473,6 @@
 
 				<footer class="flex flex-wrap items-center gap-3 border-t border-card-border/40 bg-surface px-5 py-4 xs:px-7">
 					<button type="button" data-permissions-save disabled={!dirty} onclick={() => savePermissions(opened)} class="{PRIMARY} disabled:cursor-not-allowed disabled:opacity-50">Save</button>
-					<button type="button" data-permissions-undo disabled={!dirty} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
 					{#if dirty}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
 					<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
 					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">{problem || 'Could not save. Please try again.'}</span>{/if}

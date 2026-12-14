@@ -96,7 +96,7 @@ export function validateCompounder(input: CompounderInput, others: readonly Comp
 
 const newId = (): string => `cmp-${Math.random().toString(RADIX).slice(2, 2 + ID_RANDOM_LENGTH)}`;
 
-/** A new compounder starts with every area closed: the doctor ticks what they may use (or presses Select all). */
+/** A new compounder starts with every area closed: the doctor ticks what they may use. */
 export function addCompounder(list: readonly Compounder[], input: CompounderInput, now: number): CompounderResult {
 	const checked = validateCompounder(input, list);
 	if (!checked.ok) return checked;
