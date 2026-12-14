@@ -4,6 +4,7 @@ import {
 	BOOK_APPOINTMENT_LAYOUT,
 	BOOK_APPOINTMENT_PAGE_PATH,
 	BOOK_APPOINTMENT_SCHEDULE,
+	BOOK_APPOINTMENT_FORM_HEADING,
 	BOOK_APPOINTMENT_TITLE,
 } from './content';
 
@@ -11,6 +12,7 @@ describe('book appointment content', () => {
 	test('exposes Schedule a check-up page path and title', () => {
 		expect(BOOK_APPOINTMENT_PAGE_PATH).toBe('/book-appointment');
 		expect(BOOK_APPOINTMENT_TITLE).toBe('Schedule a check-up');
+		expect(BOOK_APPOINTMENT_FORM_HEADING).toBe('Book Appointment');
 		expect(BOOK_APPOINTMENT_LAYOUT.sectionId).toBe('book-appointment');
 	});
 

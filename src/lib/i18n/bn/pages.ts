@@ -74,6 +74,7 @@ export const contactBn: Loose<typeof Contact> = {
 
 export const bookBn: Loose<typeof Book> = {
 	BOOK_APPOINTMENT_TITLE: 'স্বাস্থ্য পরীক্ষার সময় নিন',
+	BOOK_APPOINTMENT_FORM_HEADING: 'অ্যাপয়েন্টমেন্ট বুক করুন',
 	BOOK_APPOINTMENT_IMAGE: { alt: 'ক্লিনিক ভিজিটে রোগীর হাতে কাগজ তুলে দিচ্ছেন চিকিৎসক' },
 	BOOK_APPOINTMENT_SCHEDULE: {
 		heading: 'অ্যাপয়েন্টমেন্টের সময়সূচি',
