@@ -626,10 +626,23 @@ export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { i
 export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
 	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
 
+type CollectionBody = { date: string; chamberId: string; patientName: string; patientPhone: string; amount: number; note: string };
+
 /** POST /api/collections. The saved response is empty, so only the status is read. */
-export async function createCollection(body: { date: string; chamberId: string; patientName: string; patientPhone: string; amount: number; note: string }): Promise<RawResponse> {
+export async function createCollection(body: CollectionBody): Promise<RawResponse> {
 	try {
 		const answer = await backend.post(PATHS.backend.collections, body);
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { ...(problem?.data ?? {}), error: problem?.message || 'Could not save.' } };
+	}
+}
+
+/** PATCH /api/collections/{{collectionId}}. The same fields as a new collection. The saved response is empty, so only the status is read. */
+export async function updateCollection(id: string, body: CollectionBody): Promise<RawResponse> {
+	try {
+		const answer = await backend.patch(PATHS.backend.collection(id), body);
 		return { ok: true, status: answer.status, data: {} };
 	} catch (error) {
 		const problem = isApiError(error) ? error : null;

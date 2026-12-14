@@ -4,8 +4,6 @@
 
 এখন বাকি:
 
-- Income। আলাদা API নেই। `/dashboard/income` লোকাল। Finance-এর Add income বন্ধ।
-- Collections-এর পেন্সিল। `PATCH /api/collections/{{collectionId}}` Postman-এ আছে। সাইটে লাগানো নেই।
 - Compounders-এর Chamber। API নেই।
 - Notifications। API নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল।
 
@@ -38,9 +36,9 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-Postman-এর HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections-এর লিস্ট, নতুন ও ডিলিট, রোগীর Dashboard। Collections-এর পেন্সিল (`PATCH`) এখনো লাগানো নেই। Income-এর আলাদা API এই JSON-এ নেই। `/dashboard/income` লোকাল JSON। Finance-এর All income / Add income বাটন বন্ধ।
+Postman-এর HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections-এর লিস্ট, নতুন ও ডিলিট, রোগীর Dashboard। Collections-এর পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি নতুন কালেকশনের মতো: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`।
 
-Finance শেষ। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
+Finance শেষ। `All income entries` আর `Add income` কমেন্ট করা আছে। বাকি না। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
 
 Collections:
 
@@ -48,7 +46,7 @@ Collections:
 - তালিকার সার্চ ঘর লোড করা সারির ভিতরে খোঁজে। `GET /api/collections/lookup?phone=` শুধু নতুন কালেকশন ফর্মের ফোন ঘর ছেড়ে দিলে।
 - **+ New collection** `POST /api/collections`। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইট বডি না পড়ে তালিকা আবার লোড করে।
 - লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
-- পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। লেটেস্ট Postman-এ আছে। সাইটের পেন্সিল এখনো লাগানো নেই।
+- পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইটে লাগানো।
 
 চেম্বার চার্জ (সাইন-ইন করা `GET` / `PATCH /api/chambers/{{id}}`): `hospitalCharge` `"NONE"`, `"FIXED"` (টাকা), অথবা `"PERCENT"` (`hospitalChargeAmount` 0 থেকে 100)। সাইনের বাইরের লিস্টে চার্জ ফিল্ড আসে না।
 

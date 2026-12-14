@@ -40,6 +40,8 @@ interface Props {
 	banglaFields?: readonly Field[];
 	/** A form for a payment: each hospital's charge rule, so the box under the fields shows the charge and the net amount as the amount is typed. */
 	chargeRules?: Record<string, { type: string; value: number; currency: string }>;
+	/** This collection came from the backend, so Save sends PATCH /api/collections/{{id}}. */
+	backendCollection?: boolean;
 }
 
 const {
@@ -58,6 +60,7 @@ const {
 	visiblePart,
 	banglaFields,
 	chargeRules,
+	backendCollection = false,
 } = Astro.props;
 const banglaValues = banglaFields ? mergeHeld(banglaFields, emptyValue(banglaFields)) : {};
 
@@ -82,6 +85,7 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 	data-saved-message={savedMessage}
 	data-language={language}
 	data-charge-rules={chargeRules ? JSON.stringify(chargeRules) : undefined}
+	data-backend-collection={backendCollection ? 'true' : undefined}
 	novalidate
 	class="flex flex-col gap-5"
 >

@@ -5,7 +5,7 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
-import { adminRequest, createCollection, deleteCollection, deleteRecord, lookupCollection, moveRecord, uploadImage as sendImage } from '../lib/api/api';
+import { adminRequest, createCollection, deleteCollection, deleteRecord, lookupCollection, moveRecord, updateCollection, uploadImage as sendImage } from '../lib/api/api';
 import { collectionBody } from '../lib/finance/finance';
 import { setBackendUrl } from '../lib/api/backend';
 import { liveToken } from '../lib/state/auth';
@@ -166,15 +166,17 @@ async function api(method: string, url: string, body?: unknown): Promise<ApiResp
 }
 
 /**
- * A new collection goes to POST /api/collections. Null means that address is not on this backend (the local save still runs).
+ * A new collection goes to POST /api/collections. The pencil saves with PATCH /api/collections/{{id}} and the same fields.
+ * Null means that address is not on this backend (the local save still runs).
  * The saved response has no body, so a success is only the status.
  */
-async function saveCollection(enabled: boolean, values: Record<string, unknown>): Promise<ApiResponse | null> {
+async function saveCollection(enabled: boolean, id: string | null, values: Record<string, unknown>): Promise<ApiResponse | null> {
 	if (!enabled) return null;
 	const backendUrl = document.querySelector<HTMLElement>('[data-backend-url]')?.dataset.backendUrl ?? '';
 	if (!backendUrl) return null;
 	setBackendUrl(backendUrl);
-	const answer = await createCollection(collectionBody(values));
+	const body = collectionBody(values);
+	const answer = id ? await updateCollection(id, body) : await createCollection(body);
 	if (answer.status === 404) return null;
 	if (answer.status === 401) window.location.href = '/login';
 	return answer;
@@ -955,7 +957,9 @@ function initForm(form: HTMLFormElement): void {
 		submit.textContent = 'Saving...';
 
 		const method = form.dataset.method ?? 'POST';
-		const newCollection = method === 'POST' && (form.dataset.action ?? '').endsWith('/payments');
+		const action = form.dataset.action ?? '';
+		const newCollection = method === 'POST' && action.endsWith('/payments');
+		const editedCollection = form.dataset.backendCollection === 'true' ? action.match(/\/payments\/([^/?]+)$/)?.[1] : undefined;
 		if (banglaPanel) {
 			matchBanglaRows(form, banglaPanel);
 			// The shared fields of the open tab are the ones last changed: the other panel takes them.
@@ -963,7 +967,7 @@ function initForm(form: HTMLFormElement): void {
 		}
 		const bangla = banglaPanel ? readScope(banglaPanel) : undefined;
 		const english = bangla ? fillFromBangla(readScope(form), bangla) : readScope(form);
-		let result = await saveCollection(newCollection, english);
+		let result = await saveCollection(newCollection || Boolean(editedCollection), editedCollection ? decodeURIComponent(editedCollection) : null, english);
 		if (!result) result = await api(method, form.dataset.action!, english);
 		const newId = result.ok ? (result.data as { id?: unknown }).id : undefined;
 		if (result.ok && bangla && hasText(bangla) && typeof newId === 'string') {
