@@ -210,6 +210,8 @@ const fieldsOf = (section: FormSection) => section.keys.map((key) => fields.find
 			for (const button of buttons) button.setAttribute('aria-selected', String(button.dataset.settingsTab === key));
 			for (const panel of panels) panel.hidden = panel.dataset.settingsTabPanel !== key;
 		};
+		const asked = new URLSearchParams(window.location.search).get('tab');
+		if (asked && buttons.some((button) => button.dataset.settingsTab === asked)) show(asked);
 		for (const [index, button] of buttons.entries()) {
 			button.addEventListener('click', () => show(button.dataset.settingsTab ?? ''));
 			button.addEventListener('keydown', (event) => {

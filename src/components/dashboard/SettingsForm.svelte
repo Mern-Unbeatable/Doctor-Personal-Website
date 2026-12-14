@@ -47,7 +47,8 @@
 	};
 
 	let language = $state<'en' | 'bn'>('en');
-	let section = $state<SettingsSection | 'social'>('contact');
+	const askedSection = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('section');
+	let section = $state<SettingsSection | 'social'>(askedSection === 'social' || askedSection === 'hours' || askedSection === 'timing' || askedSection === 'online' || askedSection === 'contact' ? askedSection : 'contact');
 	let form = $state<SettingsForm>(emptySettingsForm());
 	let errors = $state<SettingsErrors>({});
 	let loaded = $state(false);

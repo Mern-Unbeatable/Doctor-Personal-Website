@@ -988,7 +988,11 @@ function initForm(form: HTMLFormElement): void {
 			flash(form.dataset.savedMessage ?? 'Saved.');
 			const next = form.dataset.afterSave;
 			if (next === 'reload') window.location.reload();
-			else goTo(next ?? '/dashboard');
+			else {
+				const openTab = form.querySelector<HTMLElement>('[data-settings-tab][aria-selected="true"]')?.dataset.settingsTab;
+				const dest = openTab && next?.includes('section=social') && !next.includes('tab=') ? `${next}&tab=${encodeURIComponent(openTab)}` : next;
+				goTo(dest ?? '/dashboard');
+			}
 			return;
 		}
 		const errors = result.data.errors as Record<string, string> | undefined;

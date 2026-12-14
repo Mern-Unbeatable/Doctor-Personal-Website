@@ -98,7 +98,7 @@ const SOCIAL_SECTIONS: readonly FormSection[] = [
 				values={socials}
 				action="/api/admin/clinic"
 				method="PUT"
-				afterSave="reload"
+				afterSave="/dashboard/settings?section=social"
 				savedMessage="Social links saved."
 				submitLabel="Save social links"
 				disabled={!canEditSocials}
