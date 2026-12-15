@@ -43,6 +43,8 @@
 		booking?: { chambers: readonly Chamber[]; onlineFee: string; onlineSchedule: WeeklySchedule; text: BookingText; locale: Locale; phoneLabel: string };
 		/** The places the doctor sees patients, for the short contact form's "Chamber" dropdown. Left out: no dropdown. */
 		chamberList?: { items: readonly { id: string; name: string }[]; label: string; placeholder: string };
+		/** Lets the message grow so this card ends level with the column beside it. */
+		matchColumn?: boolean;
 	}
 
 	let {
@@ -55,6 +57,7 @@
 		saveUrl = PATHS.site.appointments,
 		booking = undefined,
 		chamberList = undefined,
+		matchColumn = false,
 	}: Props = $props();
 
 	/** The cells of the booking grid, in the order they are read. The booking choices (BookingFields) come between the service and the message. */
@@ -215,7 +218,7 @@
 
 <!-- Without JS the browser falls back to a plain mailto submission. -->
 <form
-	class={['flex min-h-0 flex-1 flex-col', booking ? 'gap-5' : 'gap-6']}
+	class={['flex min-h-0 flex-1 flex-col', booking ? 'gap-5' : 'gap-6', matchColumn && 'h-full']}
 	action="mailto:{email}"
 	method="post"
 	enctype="text/plain"
@@ -227,7 +230,7 @@
 		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 	</div>
 
-	<div class={booking ? 'grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2' : 'contents'}>
+	<div class={booking ? ['grid min-h-0 grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2', matchColumn && 'flex-1 md:grid-rows-[auto_auto_auto_auto_auto_minmax(5rem,1fr)]'] : 'contents'}>
 	<div class={cell('name')}>
 	<label class="sr-only" for="{idPrefix}-name">{labels.namePlaceholder}</label>
 	<input
@@ -404,7 +407,7 @@
 		name="message"
 		rows={booking ? 2 : 4}
 		placeholder={labels.messagePlaceholder}
-		class="{FORM_FIELD_CLASS} {booking ? 'min-h-20' : 'min-h-32 flex-1'} resize-none"
+		class="{FORM_FIELD_CLASS} {matchColumn ? 'h-full min-h-20' : booking ? 'min-h-20' : 'min-h-32 flex-1'} resize-none"
 	></textarea>
 	</div>
 

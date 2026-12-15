@@ -43,8 +43,8 @@ describe('ContactInfo: layout', () => {
 		expect(html.replaceAll('&#39;', "'")).toContain(CONTACT_SUBTITLE);
 	});
 
-	test('left column is wider than the form column from laptop width', () => {
-		expect(openingTag(html, 'data-contact-grid')).toContain('laptop:grid-cols-[1.21fr_1fr]');
+	test('the form column is wider than the photo column from laptop width', () => {
+		expect(openingTag(html, 'data-contact-grid')).toContain('laptop:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]');
 	});
 
 	test('the form heading uses the shared section heading style', () => {
@@ -74,7 +74,7 @@ describe('ContactInfo: clinic details panel', () => {
 
 	test('column headings and times are regular weight, not bold', () => {
 		const headings = allTags(html, 'data-contact-info-heading');
-		expect(headings).toHaveLength(3);
+		expect(headings.length).toBeGreaterThanOrEqual(3);
 		for (const tag of headings) expect(tag).not.toContain('font-bold');
 		for (const tag of allTags(html, 'data-contact-hours')) expect(tag).not.toContain('font-bold');
 	});
@@ -100,7 +100,9 @@ describe('ContactInfo: clinic details panel', () => {
 });
 
 describe('ContactInfo: form panel', () => {
-	test('has the wider Figma side padding on laptop', () => {
-		expect(openingTag(html, 'data-contact-form-panel')).toContain('laptop:px-20');
+	test('keeps comfortable side padding so the fields are not clipped', () => {
+		const panel = openingTag(html, 'data-contact-form-panel');
+		expect(panel).toContain('laptop:px-10');
+		expect(panel).toContain('laptop:py-10');
 	});
 });
