@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Image, Upload } from '@lucide/svelte';
 	import { onDestroy, untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { CASE_STUDY_KEY, createCaseStudy, getCaseStudy, queryKeys, updateCaseStudy } from '../../lib/api/api';
@@ -149,7 +150,7 @@
 					<img src={shown} alt="" class="size-full object-cover" />
 				{:else}
 					<span class="flex flex-col items-center gap-1.5 text-muted">
-						<svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" /></svg>
+						<Image class="size-7" strokeWidth={1.6} aria-hidden="true" />
 						<span class="hidden text-xs sm:inline">No picture yet</span>
 					</span>
 				{/if}
@@ -160,7 +161,7 @@
 				{#if preparing === slot}<span class="text-xs font-medium text-brand" role="status">Preparing the picture...</span>{/if}
 			</div>
 			<label class={['inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition sm:w-auto', shown ? 'border border-card-border bg-transparent text-brand hover:bg-mist/60' : 'border border-brand bg-brand text-surface hover:bg-feature']}>
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>
+				<Upload class="size-4" strokeWidth={2} aria-hidden="true" />
 				{shown ? 'Change photo' : 'Upload photo'}
 				<input type="file" accept="image/jpeg,image/png,image/webp" aria-label={label} class="sr-only" onchange={(event) => { const input = event.currentTarget as HTMLInputElement; void choose(slot, input.files?.[0]); input.value = ''; }} />
 			</label>

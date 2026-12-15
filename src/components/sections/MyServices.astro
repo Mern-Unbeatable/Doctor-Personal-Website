@@ -2,6 +2,7 @@
 import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import { content } from '../../lib/i18n/use';
+import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as servicesBase from '../../lib/services/content';
 import { servicesBn } from '../../lib/i18n/bn/pages';
@@ -63,15 +64,7 @@ const ui = getUi(Astro);
 							aria-label={ui.carousel.previousServices}
 							data-carousel-prev
 						>
-							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path
-									d="M15 6 9 12l6 6"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
+							<ChevronLeft class="size-8" strokeWidth={1.5} aria-hidden="true" />
 						</button>
 						<button
 							type="button"
@@ -79,15 +72,7 @@ const ui = getUi(Astro);
 							aria-label={ui.carousel.nextServices}
 							data-carousel-next
 						>
-							<svg class="size-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path
-									d="m9 6 6 6-6 6"
-									stroke="currentColor"
-									stroke-width="1.5"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
+							<ChevronRight class="size-8" strokeWidth={1.5} aria-hidden="true" />
 						</button>
 					</div>
 				</div>

@@ -5,6 +5,7 @@ import { getLocale } from '../../lib/i18n/locale';
 import { content } from '../../lib/i18n/use';
 import AppointmentForm from '../ui/AppointmentForm.svelte';
 import SocialIcon from '../ui/SocialIcon.svelte';
+import { Calendar, ChevronDown, Clock } from '@lucide/svelte';
 import * as contactBase from '../../lib/contact/content';
 import { contactBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
@@ -74,7 +75,7 @@ const ui = getUi(Astro);
 												{chambers.map((chamber) => <option value={chamber.id} class="bg-feature text-ink">{chamber.name}</option>)}
 											</select>
 											<span class="select-chevron pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
-												<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+												<ChevronDown class="size-4" strokeWidth={1.75} aria-hidden="true" />
 											</span>
 										</div>
 										<div class="grid">
@@ -82,11 +83,11 @@ const ui = getUi(Astro);
 											<div data-chamber-hours={chamber.id} data-active={String(index === 0)} aria-hidden={index === 0 ? undefined : 'true'} class="col-start-1 row-start-1 min-w-0 self-start rounded-2xl data-[active=false]:invisible border border-white/20 bg-white/10 p-3.5">
 												<div class="flex flex-nowrap items-center justify-between gap-3">
 													<p class="m-0 flex items-center gap-2.5 font-body text-[0.9375rem] font-medium leading-snug text-white">
-														<svg viewBox="0 0 24 24" class="size-4 shrink-0 text-white/80" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+														<Calendar class="size-4 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
 														<span class="whitespace-nowrap">{describeDays(chamber.schedule.days, locale)}</span>
 													</p>
 													<p data-contact-hours class="m-0 flex items-center gap-2.5 font-body text-base font-normal leading-snug text-white">
-														<svg viewBox="0 0 24 24" class="size-4 shrink-0 text-white/80" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+														<Clock class="size-4 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
 														<span class="whitespace-nowrap">{describeOpening(chamber.schedule, locale)}</span>
 													</p>
 												</div>

@@ -3,6 +3,7 @@
  * The doctor's assistant: a round chat button in the bottom right corner of the dashboard that opens the chat window.
  * Shown to the doctor only (DashboardLayout decides); the API checks it again.
  */
+import { MessageCircle, X } from '@lucide/svelte';
 import AssistantPanel from './AssistantPanel.svelte';
 import { ADMIN_CHAT } from '../../lib/chat/text';
 import { DASHBOARD_DOCTOR } from '../../lib/dashboard/content';
@@ -17,13 +18,8 @@ const text = ADMIN_CHAT;
 	title={text.chat}
 	class="fixed right-4 bottom-4 z-50 grid size-14 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface shadow-[0_10px_28px_rgb(54_86_95/0.32)] transition duration-300 hover:bg-feature hover:shadow-[0_14px_34px_rgb(54_86_95/0.38)] focus-visible:outline focus-visible:outline-offset-3 focus-visible:outline-brand xs:right-5 xs:bottom-5 lg:right-16 lg:bottom-16"
 >
-	<svg data-assistant-icon-open viewBox="0 0 24 24" class="col-start-1 row-start-1 size-6.5 transition duration-300" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-		<path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5z"></path>
-		<path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"></path>
-	</svg>
-	<svg data-assistant-icon-close viewBox="0 0 24 24" class="col-start-1 row-start-1 size-6 transition duration-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-		<path d="M6 6l12 12M18 6 6 18"></path>
-	</svg>
+	<MessageCircle data-assistant-icon-open class="col-start-1 row-start-1 size-6.5 transition duration-300" strokeWidth={1.8} aria-hidden="true" />
+	<X data-assistant-icon-close class="col-start-1 row-start-1 size-6 transition duration-300" strokeWidth={2} aria-hidden="true" />
 </button>
 
 <AssistantPanel client:idle text={text} pathPrefix="" avatar={DASHBOARD_DOCTOR.avatar} />

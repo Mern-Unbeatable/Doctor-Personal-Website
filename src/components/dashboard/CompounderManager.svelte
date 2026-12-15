@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { X, TriangleAlert } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
@@ -440,7 +441,7 @@
 						</label>
 					</div>
 					<button type="button" bind:this={closeButton} data-permissions-close aria-label="Close" onclick={closeProfile} class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border/60 bg-transparent text-ink transition hover:bg-mist/60">
-						<svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+						<X class="size-4" strokeWidth={2} aria-hidden="true" />
 					</button>
 				</header>
 
@@ -482,7 +483,7 @@
 					<div data-permissions-confirm role="alertdialog" aria-modal="true" aria-labelledby="permissions-confirm-title" aria-describedby="permissions-confirm-text" transition:fade={{ duration: 120 }} class="absolute inset-0 z-10 grid place-items-center bg-ink/40 p-5 backdrop-blur-[1px] sm:rounded-l-3xl">
 						<div in:fly={{ y: 12, duration: 160 }} class="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-surface p-6 shadow-2xl">
 							<span aria-hidden="true" class="grid size-11 place-items-center rounded-full bg-mist text-brand">
-								<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+								<TriangleAlert class="size-5" strokeWidth={2} />
 							</span>
 							<div class="flex flex-col gap-1.5">
 								<h3 id="permissions-confirm-title" class="m-0 font-display text-lg font-semibold text-ink">Save your changes?</h3>
