@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { FeeRecord } from '../api/backend';
 import { priceLabel, toFeePlan } from './convert';
-import { bodyFromForm, changesFromForm, emptyFeeForm, formFromFee, priceOf, validateFeeForm } from './form';
+import { bodyFromForm, changesFromForm, emptyFeeForm, feeEditorHref, feeListFilter, feeListHref, formFromFee, priceOf, validateFeeForm } from './form';
 
 const record: FeeRecord = {
 	id: 'f1',
@@ -86,6 +86,17 @@ describe('the fee form', () => {
 			includedItems: [{ en: 'Video call', bn: 'ভিডিও কল' }, { en: 'Notes', bn: '' }],
 			buttonText: { en: 'Book Appointment', bn: 'অ্যাপয়েন্টমেন্ট বুক করুন' },
 		});
+	});
+
+	test('saving a fee returns to the tab that was open', () => {
+		expect(feeListFilter('')).toBe('all');
+		expect(feeListFilter('?filter=OFFLINE')).toBe('OFFLINE');
+		expect(feeListFilter('?filter=ONLINE')).toBe('ONLINE');
+		expect(feeListFilter('?filter=other')).toBe('all');
+		expect(feeListHref('all')).toBe('/dashboard/fees');
+		expect(feeListHref('OFFLINE')).toBe('/dashboard/fees?filter=OFFLINE');
+		expect(feeEditorHref('basic', 'ONLINE')).toBe('/dashboard/fees/basic?filter=ONLINE');
+		expect(feeEditorHref(null, 'all')).toBe('/dashboard/fees/new');
 	});
 
 	test('editing sends only what changed, and a cleared description is sent as null', () => {

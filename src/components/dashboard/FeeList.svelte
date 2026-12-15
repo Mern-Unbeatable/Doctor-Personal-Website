@@ -6,7 +6,7 @@
 	import { setBackendUrl, type FeeRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { feeProblemText } from '../../lib/fees/form';
+	import { feeEditorHref, feeListFilter, feeListHref, feeProblemText, type FeeListFilter } from '../../lib/fees/form';
 
 	/** The consultation fees. They are kept by the backend: this list reads them there (all of them, with the doctor token) and the bin deletes there. */
 	interface Props {
@@ -25,7 +25,20 @@
 	const CELL = 'tbl:table-cell tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:align-middle';
 
 	let search = $state('');
-	let filter = $state<"all" | "OFFLINE" | "ONLINE">("all");
+	let filter = $state<FeeListFilter>(feeListFilter(window.location.search));
+
+	// The New button sits outside this list. It carries the open tab, so a new plan comes back to the same one.
+	$effect(() => {
+		document.querySelectorAll<HTMLAnchorElement>('[data-new-record]').forEach((link) => {
+			link.href = feeEditorHref(null, filter);
+		});
+	});
+
+	function chooseFilter(value: FeeListFilter) {
+		filter = value;
+		const next = feeListHref(value);
+		if (`${window.location.pathname}${window.location.search}` !== next) history.replaceState(history.state, '', next);
+	}
 	let deleting = $state<FeeRecord | null>(null);
 
 	const fees = createQuery(() => ({ queryKey: queryKeys.fees(), queryFn: listFees }), client);
@@ -66,14 +79,14 @@
 		<div data-empty-state class="flex flex-col items-center gap-3 px-4 py-10 text-center">
 			<h2 class="m-0 font-display text-xl font-semibold text-ink">No fee plans yet</h2>
 			<p class="m-0 max-w-md text-sm text-muted">When you add one, it appears here and on your website.</p>
-			{#if can.create}<a href="/dashboard/fees/new" class="mt-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline hover:bg-feature">Add the first fee plan</a>{/if}
+			{#if can.create}<a href={feeEditorHref(null, filter)} class="mt-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-surface no-underline hover:bg-feature">Add the first fee plan</a>{/if}
 		</div>
 	{:else}
 		<div class="flex flex-wrap items-center gap-3">
 			<input type="search" data-fee-search bind:value={search} placeholder="Search fees" aria-label="Search fees" class="w-full max-w-xs rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20" />
 			<div role="group" aria-label="Show" class="inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
 				{#each [["all", "All"], ["OFFLINE", "Offline"], ["ONLINE", "Online"]] as [value, label] (value)}
-					<button type="button" data-fee-filter={value} aria-pressed={filter === value} onclick={() => (filter = value as typeof filter)} class={["cursor-pointer rounded-lg border-0 px-3.5 py-1.5 text-sm transition", filter === value ? "bg-brand font-medium text-surface" : "bg-transparent text-ink hover:bg-mist/60"]}>{label}</button>
+					<button type="button" data-fee-filter={value} aria-pressed={filter === value} onclick={() => chooseFilter(value as FeeListFilter)} class={["cursor-pointer rounded-lg border-0 px-3.5 py-1.5 text-sm transition", filter === value ? "bg-brand font-medium text-surface" : "bg-transparent text-ink hover:bg-mist/60"]}>{label}</button>
 				{/each}
 			</div>
 		</div>
@@ -103,7 +116,7 @@
 							<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 tbl:mt-0 tbl:table-cell tbl:whitespace-nowrap tbl:border-t-0 tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:text-right tbl:align-middle">
 								<span class="inline-flex items-center gap-1">
 									{#if can.change}
-										<a href={`/dashboard/fees/${encodeURIComponent(item.id)}`} data-edit aria-label={`Edit ${item.name.en}`} title="Edit" class="{ICON} no-underline">
+										<a href={feeEditorHref(item.id, filter)} data-edit aria-label={`Edit ${item.name.en}`} title="Edit" class="{ICON} no-underline">
 											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
 										</a>
 									{/if}
