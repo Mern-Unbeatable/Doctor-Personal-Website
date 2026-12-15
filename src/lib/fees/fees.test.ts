@@ -47,6 +47,13 @@ describe('toFeePlan', () => {
 		expect(plan.cta).toEqual({ label: 'অ্যাপয়েন্টমেন্ট বুক করুন', href: '/bn/book-appointment' });
 	});
 
+	test('the included heading stays the fixed website line for offline and online', () => {
+		const heading = { en: 'Included', bn: 'অন্তর্ভুক্ত' };
+		expect(toFeePlan({ ...record, listHeading: heading }, 'en').includesLabel).toBe("What's included:");
+		expect(toFeePlan({ ...record, type: 'ONLINE', listHeading: heading }, 'en').includesLabel).toBe("What's included:");
+		expect(toFeePlan({ ...record, listHeading: heading }, 'bn').includesLabel).toBe('যা যা থাকছে:');
+	});
+
 	test('a plan the doctor hides is inactive, and an online one is online', () => {
 		expect(toFeePlan({ ...record, showOnWebsite: false }, 'en').active).toBe(false);
 		expect(toFeePlan({ ...record, type: 'ONLINE' }, 'en').category).toBe('online');
