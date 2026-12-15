@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Calendar, ChevronDown, Stethoscope } from '@lucide/svelte';
+	import { Calendar, ChevronDown, Clock, Stethoscope } from '@lucide/svelte';
 	import ArrowUpRight from './ArrowUpRight.svelte';
 	import BookingFields from './BookingFields.svelte';
 	import { formatDateLabel, formatTimeLabel } from '../../lib/booking/availability';
@@ -20,7 +20,7 @@
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { FORM_FIELD_CLASS } from '../../lib/ui/classes';
 	import { createMutation } from '@tanstack/svelte-query';
-	import { PATHS, saveAppointment } from '../../lib/api/api';
+	import { PATHS, getSlots, saveAppointment } from '../../lib/api/api';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
 
@@ -63,8 +63,15 @@
 
 	const phoneLabel = $derived(booking?.phoneLabel ?? labels.phonePlaceholder);
 	let dateFocused = $state(false);
+	/** The short form's date and chamber, so the time list can be loaded from the slots API. */
+	let pickedDate = $state('');
+	let pickedChamber = $state('');
+	let timeChoices = $state<{ time: string; label: string }[]>([]);
+	let timesMessage = $state('');
 	let errors = $state<AppointmentErrors>({});
 	let sent = $state<'' | 'saved' | 'email'>('');
+	/** What the appointment API said when it refused the form. */
+	let serverError = $state('');
 	/** The serial number and time given to the visitor when the booking was saved. */
 	let given = $state<{ serial: number; date: string; time: string } | null>(null);
 	// Saving the request on the website is one mutation: the button is off while it runs.
@@ -77,6 +84,35 @@
 
 	/** The booking choices as the form holds them (hidden fields), turned into what the doctor will read. */
 	/** The number box takes only the digits the chosen country's numbers have (also when the country is changed). */
+	/** Free times for the chamber and day the visitor picked. The value is the API clock ("10:00"). */
+	async function refreshTimes(date: string, chamber: string) {
+		pickedDate = date;
+		pickedChamber = chamber;
+		timeChoices = [];
+		timesMessage = '';
+		if (booking || !chamberList) return;
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !chamber) {
+			timesMessage = labels.timeWaiting;
+			return;
+		}
+		try {
+			const body = await getSlots(chamber, date);
+			timeChoices = (body.slots ?? []).filter((slot) => slot.available !== false && slot.time).map((slot) => ({ time: slot.time, label: slot.timeText || slot.time }));
+			timesMessage = timeChoices.length === 0 ? labels.timeEmpty : '';
+		} catch {
+			timesMessage = labels.timeEmpty;
+		}
+	}
+
+	/** The other box may already have a value, so each change reads both from the form. */
+	function timesFor(event: Event, which: 'date' | 'chamber') {
+		const field = event.currentTarget as HTMLInputElement;
+		const form = field.form;
+		const date = which === 'date' ? field.value : String((form?.elements.namedItem('date') as HTMLInputElement | null)?.value ?? '');
+		const chamber = which === 'chamber' ? field.value : String((form?.elements.namedItem('chamberChoice') as HTMLSelectElement | null)?.value ?? '');
+		refreshTimes(date, chamber);
+	}
+
 	function limitPhone(event: Event) {
 		const form = (event.currentTarget as HTMLElement).closest('form');
 		const country = form?.elements.namedItem('phoneCountry') as HTMLSelectElement | null;
@@ -118,6 +154,7 @@
 		errors = validateAppointment(request, messages, !booking);
 		if (phone.problem) errors.phone = messages?.phoneInvalid ?? 'Please enter a valid phone number.';
 		sent = '';
+		serverError = '';
 		given = null;
 		let readyToSend = Object.keys(errors).length === 0;
 		if (booking) {
@@ -129,11 +166,15 @@
 			request.time = choices.time;
 			request.message = [choices.details, request.message.trim()].filter(Boolean).join('\n\n');
 		}
+		// The short contact form sends the chosen chamber and one of its API times. The message stays the note.
+		if (!booking) {
+			const chosenChamber = String(data.get('chamberChoice') ?? '');
+			if (chosenChamber) request.chamber = chosenChamber;
+			request.time = String(data.get('time') ?? '');
+			if (chosenChamber && !request.time) errors = { ...errors, time: labels.timeRequired };
+			readyToSend = readyToSend && !errors.time;
+		}
 		if (!readyToSend) return;
-
-		// The short form: the place the visitor chose goes in front of the message so the doctor reads it.
-		const place = chamberList?.items.find((item) => item.id === String(data.get('chamberChoice') ?? ''));
-		if (place && chamberList) request.message = [`${chamberList.label}: ${place.name}`, request.message.trim()].filter(Boolean).join('\n\n');
 
 		// 1) Save the request on the website so the doctor sees it in the dashboard.
 		try {
@@ -142,6 +183,10 @@
 			sent = 'saved';
 			form.reset();
 			attempted = {};
+			pickedDate = '';
+			pickedChamber = '';
+			timeChoices = [];
+			timesMessage = labels.timeWaiting;
 			resetCount += 1;
 			return;
 		} catch (error) {
@@ -149,6 +194,11 @@
 			if (booking && isApiError(error) && error.status === 409) {
 				window.dispatchEvent(new CustomEvent(BOOKING_TAKEN_EVENT, { detail: error.code ?? booking.text.serial.takenNow }));
 				given = null;
+				return;
+			}
+			// The appointment API refused these fields. Stay on the form and say why.
+			if (isApiError(error) && (error.status === 400 || error.status === 409 || error.status === 422)) {
+				serverError = error.message;
 				return;
 			}
 			/* offline or no server storage: fall through to email */
@@ -268,6 +318,7 @@
 			type={dateFocused ? 'date' : 'text'}
 			placeholder={labels.datePlaceholder}
 			onfocus={() => (dateFocused = true)}
+			onchange={(event) => timesFor(event, 'date')}
 			onblur={(e) => {
 				if (!e.currentTarget.value) dateFocused = false;
 			}}
@@ -282,7 +333,7 @@
 	{#if chamberList && !booking}
 		<div class="relative shrink-0">
 			<label class="sr-only" for="{idPrefix}-chamber">{chamberList.label}</label>
-			<select id="{idPrefix}-chamber" name="chamberChoice" data-chamber-choice class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12">
+			<select id="{idPrefix}-chamber" name="chamberChoice" data-chamber-choice onchange={(event) => timesFor(event, 'chamber')} class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12">
 				<option value="" selected class="bg-feature text-ink">{chamberList.placeholder}</option>
 				{#each chamberList.items as item (item.id)}
 					<option value={item.id} class="bg-feature text-ink">{item.name}</option>
@@ -291,6 +342,28 @@
 			<span class="select-chevron pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
 				<ChevronDown class="size-5" strokeWidth={1.75} />
 			</span>
+		</div>
+		<div class="relative shrink-0">
+			<label class="sr-only" for="{idPrefix}-time">{labels.timePlaceholder}</label>
+			<select
+				id="{idPrefix}-time"
+				name="time"
+				data-contact-time
+				aria-invalid={errors.time ? 'true' : undefined}
+				aria-describedby={errors.time || timesMessage ? `${idPrefix}-time-error` : undefined}
+				class="{FORM_FIELD_CLASS} cursor-pointer appearance-none pr-12"
+			>
+				<option value="" selected class="bg-feature text-ink">{timeChoices.length ? labels.timePlaceholder : timesMessage || labels.timeWaiting}</option>
+				{#each timeChoices as choice (choice.time)}
+					<option value={choice.time} class="bg-feature text-ink">{choice.label}</option>
+				{/each}
+			</select>
+			<span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden="true">
+				<Clock class="size-5" strokeWidth={1.75} />
+			</span>
+			{#if errors.time}
+				<p id="{idPrefix}-time-error" class="m-0 mt-1.5 text-sm text-white" role="alert">{errors.time}</p>
+			{/if}
 		</div>
 	{/if}
 
@@ -345,6 +418,9 @@
 		{sending ? labels.sendingLabel : labels.submitLabel}
 		<ArrowUpRight class="size-4" />
 	</button>
+	{#if serverError}
+		<p class="m-0 text-sm text-white" role="alert">{serverError}</p>
+	{/if}
 
 	<!-- Screen-reader live region stays in the DOM; the visible note only appears once sent. -->
 	<p class="sr-only" role="status" aria-live="polite">

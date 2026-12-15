@@ -82,6 +82,8 @@ const UPLOAD_TIMEOUT_MS = 60_000;
 export interface SlotsAnswer {
 	taken?: string[];
 	full?: boolean;
+	/** The day's appointment times from the slots API. `time` is 24-hour ("10:00"); `timeText` is what the form shows. */
+	slots?: { time: string; timeText?: string; available?: boolean }[];
 }
 
 export const getSlots = (chamber: string, date: string): Promise<SlotsAnswer> => getJson<SlotsAnswer>(PATHS.site.slots, { params: { chamber, date } });

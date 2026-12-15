@@ -485,7 +485,8 @@ export interface AppointmentBody {
 	phone: string;
 	email?: string;
 	serviceId: string;
-	chamberId: string;
+	/** A clinic visit sends the chamber. An online video omits it. */
+	chamberId?: string;
 	appointmentDate: string;
 	appointmentTime: string;
 	notes?: string;
