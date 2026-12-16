@@ -259,12 +259,7 @@
 
 		{#each hospitals as group (group.id)}
 			<div data-collections-hospital data-source={group.id} class="flex min-w-0 flex-col gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-3 xs:p-4">
-				<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-					<h3 data-collections-hospital-name class="m-0 font-display text-base font-semibold text-ink">{group.name}</h3>
-					<p data-collections-hospital-total class="m-0 font-body text-sm text-muted">
-						{numbers.format(group.count)} {group.count === 1 ? 'patient' : 'patients'} &middot; Collected <strong class="text-ink">{money(group.collected)}</strong> &middot; Charge <strong class="text-ink">{money(group.charge)}</strong> &middot; Net <strong class="text-ink">{money(group.net)}</strong>
-					</p>
-				</div>
+				<h3 data-collections-hospital-name class="m-0 font-display text-base font-semibold text-ink">{group.name}</h3>
 				<!-- A table from 640px up; on a phone every collection is a card with its three amounts side by side. -->
 				<div class="min-w-0 sm:overflow-x-auto">
 					<table class="block w-full border-collapse text-left font-body text-sm text-ink sm:table sm:min-w-160">
@@ -273,9 +268,9 @@
 								<th scope="col" class="px-3 py-2 font-medium">Date</th>
 								<th scope="col" class="px-3 py-2 font-medium">Patient</th>
 								<th scope="col" class="px-3 py-2 font-medium">Note</th>
-								<th scope="col" class="px-3 py-2 text-right font-medium">Collected</th>
-								<th scope="col" class="px-3 py-2 text-right font-medium">Charge</th>
-								<th scope="col" class="px-3 py-2 text-right font-medium">Net</th>
+								<th scope="col" class="px-3 py-2 font-medium">Collected</th>
+								<th scope="col" class="px-3 py-2 font-medium">Charge</th>
+								<th scope="col" class="px-3 py-2 font-medium">Net</th>
 							</tr>
 						</thead>
 						<tbody class="block sm:table-row-group">
@@ -304,9 +299,9 @@
 											{/if}
 										{/if}
 									</td>
-									<td data-collection-amount class="order-3 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Collected</span>{money(row.amount)}</td>
-									<td data-collection-charge class="order-4 flex flex-col sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Charge</span>{money(row.charge)}</td>
-									<td data-collection-net class="order-5 flex flex-col font-medium sm:table-cell sm:px-3 sm:py-3 sm:text-right"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Net</span>{money(row.net)}</td>
+									<td data-collection-amount class="order-3 flex flex-col sm:table-cell sm:px-3 sm:py-3"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Collected</span>{money(row.amount)}</td>
+									<td data-collection-charge class="order-4 flex flex-col sm:table-cell sm:px-3 sm:py-3"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Charge</span>{money(row.charge)}</td>
+									<td data-collection-net class="order-5 flex flex-col font-medium sm:table-cell sm:px-3 sm:py-3"><span class="text-[0.68rem] uppercase tracking-wide text-muted sm:hidden">Net</span>{money(row.net)}</td>
 								</tr>
 							{/each}
 						</tbody>

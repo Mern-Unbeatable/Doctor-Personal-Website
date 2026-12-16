@@ -194,10 +194,8 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await expect(section).toBeVisible();
 	const hospital = section.locator('[data-collections-hospital]', { hasText: HOSPITAL });
 	await expect(hospital).toHaveCount(1);
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('2 patients');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳1,500');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳400');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳1,100');
+	await expect(hospital.locator('[data-collections-hospital-name]')).toHaveText(HOSPITAL);
+	await expect(hospital.locator('[data-collections-hospital-total]')).toHaveCount(0);
 	const rows = hospital.locator('[data-collection-row]');
 	await expect(rows).toHaveCount(2);
 	const stacy = rows.filter({ hasText: `${MARK} Stacy` });
