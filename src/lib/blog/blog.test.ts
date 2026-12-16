@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { hasBanglaBody, paragraphsToHtml, splitTitle, toBlogPost, toBlogSummary } from './convert';
-import { changesFromForm, emptyBlogForm, emptyImage, formFromBlog, sectionsChanged, sectionsOf, textOf, validateBlogForm } from './form';
+import { changesFromForm, emptyBlogForm, emptyImage, emptyText, formFromBlog, sectionsChanged, sectionsOf, textOf, validateBlogForm } from './form';
 import { SAMPLE_BLOG_RECORDS } from './sample';
 
 const record = () => structuredClone(SAMPLE_BLOG_RECORDS[0]!);
@@ -75,9 +75,12 @@ describe('the blog form', () => {
 
 	test('the title is the two lines together, the sections go to the backend in its shapes', () => {
 		const form = { ...emptyBlogForm(), titleLeadEn: ' Heart health ', titleRestEn: 'A lighter line', titleLeadBn: 'হৃদ্‌স্বাস্থ্য', date: '2027-02-10' };
-		form.images = [{ ...emptyImage(), headingEn: 'What to watch', itemsEn: 'One\nTwo', itemsBn: 'এক', after: '2', side: 'Left' }];
+		form.images = [{ ...emptyImage(), headingEn: 'What to watch', itemsEn: 'One\nTwo', itemsBn: 'এক', after: '9', side: 'Left' }];
 		expect(textOf(form).title).toEqual({ en: 'Heart health\nA lighter line', bn: 'হৃদ্‌স্বাস্থ্য' });
-		expect(sectionsOf(form).imageSections[0]).toMatchObject({ after: 2, imageSide: 'Left', items: [{ en: 'One', bn: 'এক' }, { en: 'Two', bn: '' }] });
+		expect(sectionsOf(form).imageSections[0]).toMatchObject({ after: 1, imageSide: 'Left', items: [{ en: 'One', bn: 'এক' }, { en: 'Two', bn: '' }] });
+		form.texts.push(emptyText());
+		form.images.push(emptyImage());
+		expect(sectionsOf(form).imageSections.map((section) => section.after)).toEqual([1, 2]);
 	});
 
 	test('a new post needs its texts, the main picture and a picture for every image section', () => {

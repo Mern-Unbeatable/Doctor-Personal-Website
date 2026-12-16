@@ -6,7 +6,7 @@
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { pictureProblem, resizePicture } from '../../lib/images/resize';
-	import { blogProblemText, changesFromForm, emptyBlogForm, emptyImage, emptyList, emptyText, formFromBlog, sectionsChanged, sectionsOf, textOf, validateBlogForm, type BlogForm, type BlogFormErrors, type ImageRow } from '../../lib/blog/form';
+	import { blogProblemText, changesFromForm, emptyBlogForm, emptyImage, emptyList, emptyText, formFromBlog, placeAfter, sectionsChanged, sectionsOf, textOf, validateBlogForm, type BlogForm, type BlogFormErrors, type ImageRow } from '../../lib/blog/form';
 
 	/** Add or change a blog post. The text (in both languages), the date and the pictures are kept by the backend. */
 	interface Props {
@@ -156,6 +156,12 @@
 		const [row] = list.splice(index, 1);
 		list.splice(index + by, 0, row!);
 	}
+
+	/** Image rows that show on the page straight after this text section. */
+	const imagesAfter = (textIndex: number) => form.images.map((_, index) => index).filter((index) => placeAfter(index, form.texts.length) === textIndex + 1);
+
+	/** List rows that show on the page straight after this text section. */
+	const listsAfter = (textIndex: number) => form.lists.map((_, index) => index).filter((index) => placeAfter(index, form.texts.length) === textIndex + 1);
 </script>
 
 {#snippet rowTools(list: unknown[], index: number, kind: string, onMoved?: () => void)}
@@ -220,56 +226,48 @@
 					{#if errors.introEn}<span data-error data-blog-field-error="introEn" role="alert" class="text-sm font-medium text-ink">{errors.introEn}</span>{/if}
 				</label>
 
-				<div class="flex flex-col gap-3" data-blog-group="texts">
+				<div class="flex flex-col gap-3" data-blog-group="page">
 					<span class={LABEL}>Text sections *</span>
-					{#each form.texts as row, index (index)}
+					{#each form.texts as row, textIndex (textIndex)}
 						<div data-blog-row="text" class={CARD}>
 							<label class="flex flex-col gap-1.5"><span class={LABEL}>Heading *</span><input data-blog-text-heading bind:value={row.headingEn} class={FIELD} /></label>
 							<label class="flex flex-col gap-1.5"><span class={LABEL}>Text *</span><textarea data-blog-text-body bind:value={row.bodyEn} rows="5" class="{FIELD} resize-y"></textarea><span class={HINT}>Press Enter twice for a new paragraph.</span></label>
-							{@render rowTools(form.texts, index, 'text')}
-							{#if errors[`text.${index}`]}<span data-blog-field-error={`text.${index}`} role="alert" class="text-sm font-medium text-ink">{errors[`text.${index}`]}</span>{/if}
+							{@render rowTools(form.texts, textIndex, 'text')}
+							{#if errors[`text.${textIndex}`]}<span data-blog-field-error={`text.${textIndex}`} role="alert" class="text-sm font-medium text-ink">{errors[`text.${textIndex}`]}</span>{/if}
 						</div>
+						{#each imagesAfter(textIndex) as index (index)}
+							<div data-blog-row="image" class={CARD}>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Heading *</span><input data-blog-heading bind:value={form.images[index].headingEn} class={FIELD} /></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Lead-in sentence</span><input data-blog-lead bind:value={form.images[index].leadEn} class={FIELD} /></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>List items</span><textarea data-blog-items bind:value={form.images[index].itemsEn} rows="4" class="{FIELD} resize-y"></textarea><span class={HINT}>One item per line.</span></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Closing sentence</span><input data-blog-closing bind:value={form.images[index].closingEn} class={FIELD} /></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Picture side</span><select data-blog-side bind:value={form.images[index].side} class={FIELD}><option value="Right">Right</option><option value="Left">Left</option></select></label>
+								<div class="flex flex-wrap items-center gap-4 rounded-2xl border border-card-border/50 p-3">
+									<div class="grid h-20 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-mist text-xs text-muted">{#if sectionPicture(index, form.images[index])}<img data-blog-section-photo src={sectionPicture(index, form.images[index])} alt="" class="size-full object-cover" />{:else}No picture{/if}</div>
+									<span class="min-w-0 flex-1 font-body text-sm font-medium text-ink">Picture of this section *</span>
+									<input type="file" aria-label="Picture of this section" data-image-file data-blog-section-file accept="image/jpeg,image/png,image/webp" class="sr-only" id={`blog-section-file-${index}`} tabindex="-1" onchange={(event) => chooseSection(index, event.currentTarget.files?.[0])} />
+									<label for={`blog-section-file-${index}`} data-blog-section-upload class="{PRIMARY} inline-block">Upload picture</label>
+								</div>
+								{@render rowTools(form.images, index, 'image', forgetPreviews)}
+								{#if errors[`image.${index}`]}<span data-blog-field-error={`image.${index}`} role="alert" class="text-sm font-medium text-ink">{errors[`image.${index}`]}</span>{/if}
+							</div>
+						{/each}
+						{#each listsAfter(textIndex) as index (index)}
+							<div data-blog-row="list" class={CARD}>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Heading *</span><input data-blog-heading bind:value={form.lists[index].headingEn} class={FIELD} /></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Lead-in sentence</span><input data-blog-lead bind:value={form.lists[index].leadEn} class={FIELD} /></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>List items</span><textarea data-blog-items bind:value={form.lists[index].itemsEn} rows="4" class="{FIELD} resize-y"></textarea><span class={HINT}>One item per line.</span></label>
+								<label class="flex flex-col gap-1.5"><span class={LABEL}>Closing sentence</span><input data-blog-closing bind:value={form.lists[index].closingEn} class={FIELD} /></label>
+								{@render rowTools(form.lists, index, 'list')}
+								{#if errors[`list.${index}`]}<span data-blog-field-error={`list.${index}`} role="alert" class="text-sm font-medium text-ink">{errors[`list.${index}`]}</span>{/if}
+							</div>
+						{/each}
 					{/each}
 					{#if errors.texts}<span data-blog-field-error="texts" role="alert" class="text-sm font-medium text-ink">{errors.texts}</span>{/if}
 					<button type="button" data-blog-add="text" class="{BUTTON} w-fit" onclick={() => form.texts.push(emptyText())}>Add a text section</button>
-				</div>
-
-				<div class="flex flex-col gap-3" data-blog-group="images">
 					<span class={LABEL}>Image + list sections</span>
-					{#each form.images as row, index (index)}
-						<div data-blog-row="image" class={CARD}>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Show after text section number (1 = the first)</span><input type="number" min="1" data-blog-after bind:value={row.after} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Heading *</span><input data-blog-heading bind:value={row.headingEn} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Lead-in sentence</span><input data-blog-lead bind:value={row.leadEn} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>List items</span><textarea data-blog-items bind:value={row.itemsEn} rows="4" class="{FIELD} resize-y"></textarea><span class={HINT}>One item per line.</span></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Closing sentence</span><input data-blog-closing bind:value={row.closingEn} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Picture side</span><select data-blog-side bind:value={row.side} class={FIELD}><option value="Right">Right</option><option value="Left">Left</option></select></label>
-							<div class="flex flex-wrap items-center gap-4 rounded-2xl border border-card-border/50 p-3">
-								<div class="grid h-20 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-mist text-xs text-muted">{#if sectionPicture(index, row)}<img data-blog-section-photo src={sectionPicture(index, row)} alt="" class="size-full object-cover" />{:else}No picture{/if}</div>
-								<span class="min-w-0 flex-1 font-body text-sm font-medium text-ink">Picture of this section *</span>
-								<input type="file" aria-label="Picture of this section" data-image-file data-blog-section-file accept="image/jpeg,image/png,image/webp" class="sr-only" id={`blog-section-file-${index}`} tabindex="-1" onchange={(event) => chooseSection(index, event.currentTarget.files?.[0])} />
-								<label for={`blog-section-file-${index}`} data-blog-section-upload class="{PRIMARY} inline-block">Upload picture</label>
-							</div>
-							{@render rowTools(form.images, index, 'image', forgetPreviews)}
-							{#if errors[`image.${index}`]}<span data-blog-field-error={`image.${index}`} role="alert" class="text-sm font-medium text-ink">{errors[`image.${index}`]}</span>{/if}
-						</div>
-					{/each}
 					<button type="button" data-blog-add="image" class="{BUTTON} w-fit" onclick={() => form.images.push(emptyImage())}>Add an image section</button>
-				</div>
-
-				<div class="flex flex-col gap-3" data-blog-group="lists">
 					<span class={LABEL}>List sections</span>
-					{#each form.lists as row, index (index)}
-						<div data-blog-row="list" class={CARD}>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Show after text section number (1 = the first)</span><input type="number" min="1" data-blog-after bind:value={row.after} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Heading *</span><input data-blog-heading bind:value={row.headingEn} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Lead-in sentence</span><input data-blog-lead bind:value={row.leadEn} class={FIELD} /></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>List items</span><textarea data-blog-items bind:value={row.itemsEn} rows="4" class="{FIELD} resize-y"></textarea><span class={HINT}>One item per line.</span></label>
-							<label class="flex flex-col gap-1.5"><span class={LABEL}>Closing sentence</span><input data-blog-closing bind:value={row.closingEn} class={FIELD} /></label>
-							{@render rowTools(form.lists, index, 'list')}
-							{#if errors[`list.${index}`]}<span data-blog-field-error={`list.${index}`} role="alert" class="text-sm font-medium text-ink">{errors[`list.${index}`]}</span>{/if}
-						</div>
-					{/each}
 					<button type="button" data-blog-add="list" class="{BUTTON} w-fit" onclick={() => form.lists.push(emptyList())}>Add a list section</button>
 				</div>
 				{#if notice}<span data-blog-notice role="alert" class="text-sm font-medium text-ink">{notice}</span>{/if}

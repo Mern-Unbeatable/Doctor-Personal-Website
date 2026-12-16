@@ -95,10 +95,13 @@ export const textOf = (form: BlogForm): BlogText => ({ title: titleOf(form), pub
 
 const block = (row: ListRow): BlogListBlock => ({ after: Math.max(1, Math.floor(Number(row.after)) || 1), heading: pair(row.headingEn, row.headingBn), body: pair(row.leadEn, row.leadBn), items: pairs(row.itemsEn, row.itemsBn), closingText: pair(row.closingEn, row.closingBn) });
 
+/** The first block follows text section 1, the second follows text section 2. Extra blocks stay on the last text section, so they still show. */
+export const placeAfter = (index: number, textCount: number) => Math.min(index + 1, Math.max(1, textCount));
+
 export const sectionsOf = (form: BlogForm): BlogSections => ({
 	textSections: form.texts.map((row) => ({ heading: pair(row.headingEn, row.headingBn), body: pair(row.bodyEn, row.bodyBn) })),
-	imageSections: form.images.map((row): BlogImageBlock => ({ ...block(row), imageSide: row.side })),
-	listSections: form.lists.map(block),
+	imageSections: form.images.map((row, index): BlogImageBlock => ({ ...block(row), after: placeAfter(index, form.texts.length), imageSide: row.side })),
+	listSections: form.lists.map((row, index) => ({ ...block(row), after: placeAfter(index, form.texts.length) })),
 });
 
 /** What is wrong with the form, by field. A new post also needs its main picture and a picture for every image section. */
