@@ -75,6 +75,18 @@ const seedNotes = (): Note[] => [
 	{ id: 'ntf-sample-lab', type: 'document-uploaded', read: true, createdAt: '2026-10-18T09:30:00.000Z', documentId: 'doc-sample-lab', documentName: 'Blood sugar report', patientPhone: '+8801712345678' },
 ];
 let notes: Note[] = seedNotes();
+/** One copy per patient token, so two tests never mark or delete each other's list. A doctor token uses `notes`. */
+const patientNotes = new Map<string, Note[]>();
+const patientSeed = (): Note[] => [
+	{ id: 'ntf-sample-rx', type: 'prescription-ready', read: false, createdAt: '2026-10-20T09:30:00.000Z', documentId: 'doc-sample-rx', documentName: 'Prescription, October visit', patientPhone: '+8801680092067' },
+];
+function notesOf(token: string): { items: Note[]; role: string; replace: (next: Note[]) => void } {
+	if (token.startsWith('e2e-patient-')) {
+		if (!patientNotes.has(token)) patientNotes.set(token, patientSeed().map((item) => ({ ...item })));
+		return { items: patientNotes.get(token)!, role: 'PATIENT', replace: (next) => patientNotes.set(token, next) };
+	}
+	return { items: notes, role: 'CLINIC', replace: (next) => (notes = next) };
+}
 
 interface Chamber {
 	id: string;
@@ -1012,33 +1024,37 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 	}
 	if (url.pathname === '/api/notifications' && method === 'GET') {
 		if (refuseWrite(request, response, true)) return;
-		return send(response, 200, { items: notes, role: 'CLINIC', unreadCount: notes.filter((item) => !item.read).length });
+		const box = notesOf(tokenOf(request));
+		return send(response, 200, { items: box.items, role: box.role, unreadCount: box.items.filter((item) => !item.read).length });
 	}
 	if (url.pathname === '/api/notifications/read-all' && method === 'POST') {
 		if (refuseWrite(request, response)) return;
 		await readBody(request);
-		for (const item of notes) item.read = true;
+		const box = notesOf(tokenOf(request));
+		for (const item of box.items) item.read = true;
 		return send(response, 200, { unreadCount: 0 });
 	}
 	const noteRead = /^\/api\/notifications\/([^/]+)\/read$/.exec(url.pathname);
 	if (noteRead && method === 'PATCH') {
 		if (refuseWrite(request, response)) return;
 		await readBody(request);
-		const found = notes.find((item) => item.id === decodeURIComponent(noteRead[1]!));
+		const box = notesOf(tokenOf(request));
+		const found = box.items.find((item) => item.id === decodeURIComponent(noteRead[1]!));
 		if (!found) return send(response, 404, { message: 'Notification not found.' });
 		found.read = true;
 		return send(response, 200, found);
 	}
 	const noteOne = /^\/api\/notifications\/([^/]+)$/.exec(url.pathname);
 	if (noteOne && (method === 'GET' || method === 'DELETE')) {
-		const found = notes.find((item) => item.id === decodeURIComponent(noteOne[1]!));
+		const box = notesOf(tokenOf(request));
+		const found = box.items.find((item) => item.id === decodeURIComponent(noteOne[1]!));
 		if (method === 'GET') {
 			if (refuseWrite(request, response, true)) return;
 			return found ? send(response, 200, found) : send(response, 404, { message: 'Notification not found.' });
 		}
 		if (refuseWrite(request, response)) return;
 		if (!found) return send(response, 404, { message: 'Notification not found.' });
-		notes = notes.filter((item) => item.id !== found.id);
+		box.replace(box.items.filter((item) => item.id !== found.id));
 		return send(response, 200, { message: 'Notification deleted.' });
 	}
 

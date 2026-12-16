@@ -38,7 +38,7 @@ export function roleOfNumber(number: string): TestRole {
 /** Opens the page as that role is signed in. `language` decides which patient dashboard address is opened. */
 export async function signInAs(page: Page, role: TestRole, options: { language?: 'en' | 'bn'; open?: boolean; backendToken?: string } = {}): Promise<void> {
 	// A token of its own for every sign-in: the stand-in backend keeps a profile per token (see mock-backend.ts).
-	const { language = 'en', open = true, backendToken = `e2e-token-${Math.random().toString(36).slice(2)}` } = options;
+	const { language = 'en', open = true, backendToken = `e2e-${role}-${Math.random().toString(36).slice(2)}` } = options;
 	if (role === 'patient') {
 		const session = JSON.stringify(createMockSession('patient', PATIENT_PHONE, Date.now()));
 		await page.addInitScript(([key, value]) => sessionStorage.setItem(key!, value!), [MOCK_SESSION_KEY, session]);

@@ -254,7 +254,7 @@ export const updateCompounderPermissions = async (id: string, permissions: { are
 /** Everything read for the notification screen and the menu count: refreshed after a read or a delete. */
 export const NOTIFICATION_KEY = ['backend', 'notifications'] as const;
 
-/** The signed-in person's notifications. */
+/** The signed-in person's notifications. The bearer token is whoever is signed in: the doctor's on the clinic pages, the patient's on the patient dashboard. */
 export const listNotifications = async (): Promise<NotificationList> => notificationList((await backend.get(PATHS.backend.notifications)).data);
 
 /** One notification. */

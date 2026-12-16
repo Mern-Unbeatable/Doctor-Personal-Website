@@ -65,4 +65,8 @@ describe('one notification for the panel', () => {
 	test('a row with no words and no document still has a sentence', () => {
 		expect(clinicNotification({ id: 'n3' }).text).toBe('Notification');
 	});
+
+	test('the patient page keeps the same row as the patient\'s', () => {
+		expect(clinicNotification({ id: 'n4', type: 'prescription-ready', read: false, documentName: 'Prescription, October visit' }, 'patient').for).toBe('patient');
+	});
 });

@@ -1,5 +1,5 @@
 import type { NotificationList, NotificationRecord } from '../api/backend';
-import type { NotificationKind, PortalNotification } from '../portal/notifications';
+import type { Audience, NotificationKind, PortalNotification } from '../portal/notifications';
 
 const KINDS: readonly NotificationKind[] = ['document-uploaded', 'document-sent', 'prescription-ready', 'message'];
 
@@ -36,8 +36,8 @@ export function notificationList(data: unknown): NotificationList {
 	return { items, unreadCount, ...(typeof record?.role === 'string' ? { role: record.role } : {}) };
 }
 
-/** One API notification as the notifications panel already shows it. The list is already the signed-in person's. */
-export function clinicNotification(record: NotificationRecord): PortalNotification {
+/** One API notification as the notifications panel already shows it. The list is already the signed-in person's, so `audience` is whoever is looking. */
+export function clinicNotification(record: NotificationRecord, audience: Audience = 'doctor'): PortalNotification {
 	const documentId = pick(record, 'documentId');
 	const documentName = pick(record, 'documentName') ?? pick(record, 'name');
 	const patient = pick(record, 'patientPhone') ?? pick(record, 'phone') ?? pick(record, 'patient') ?? pick(record, 'patientName');
@@ -48,7 +48,7 @@ export function clinicNotification(record: NotificationRecord): PortalNotificati
 	const text = phrase ?? (documentName || (kind === 'message' && patient) ? undefined : 'Notification');
 	return {
 		id: record.id,
-		for: 'doctor',
+		for: audience,
 		kind,
 		at: Number.isNaN(at) ? Date.now() : at,
 		read: notificationIsRead(record),
