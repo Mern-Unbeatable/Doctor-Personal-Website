@@ -41,6 +41,15 @@ describe('a blog post as the pages show it', () => {
 });
 
 describe('the blog form', () => {
+	test('a list section with no closing line still fills the form', () => {
+		const post = record();
+		post.listSections[0]!.closingText = null;
+		const form = formFromBlog(post);
+		expect(form.titleLeadEn).toBe(post.title.en.split('\n')[0]);
+		expect(form.lists[0]!.closingEn).toBe('');
+		expect(form.date).toBe(post.publishedOn);
+	});
+
 	test('the saved post fills the form, and an unchanged form changes nothing', () => {
 		const post = record();
 		const form = formFromBlog(post);

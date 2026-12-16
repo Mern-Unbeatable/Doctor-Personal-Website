@@ -690,7 +690,7 @@ export interface BlogListBlock {
 	heading: Bilingual;
 	body: Bilingual;
 	items: Bilingual[];
-	closingText: Bilingual;
+	closingText: Bilingual | null;
 }
 
 export type BlogImageSide = 'Left' | 'Right';

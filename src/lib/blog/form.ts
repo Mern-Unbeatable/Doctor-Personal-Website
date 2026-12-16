@@ -60,16 +60,17 @@ const pairs = (en: string, bn: string): Bilingual[] => {
 	const bangla = rawLines(bn);
 	return rawLines(en).map((line, index) => ({ en: line, bn: bangla[index] ?? '' })).filter((item) => item.en !== '');
 };
-const lead = (title: Bilingual, key: 'en' | 'bn') => (title[key] ?? '').split(/\r?\n/)[0] ?? '';
-const rest = (title: Bilingual, key: 'en' | 'bn') => (title[key] ?? '').split(/\r?\n/).slice(1).join(' ');
-const bySort = <T extends { sortOrder: number }>(items: readonly T[]): T[] => [...items].sort((a, b) => a.sortOrder - b.sortOrder);
+const line = (text: Bilingual | null | undefined, key: 'en' | 'bn') => text?.[key] ?? '';
+const lead = (title: Bilingual | null | undefined, key: 'en' | 'bn') => line(title, key).split(/\r?\n/)[0] ?? '';
+const rest = (title: Bilingual | null | undefined, key: 'en' | 'bn') => line(title, key).split(/\r?\n/).slice(1).join(' ');
+const bySort = <T extends { sortOrder: number }>(items: readonly T[] | null | undefined): T[] => [...(items ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
 
 const listRow = (section: BlogRecord['listSections'][number]): ListRow => ({
-	after: String(section.after),
-	headingEn: section.heading.en, headingBn: section.heading.bn,
-	leadEn: section.body.en, leadBn: section.body.bn,
-	itemsEn: joined(section.items, 'en'), itemsBn: joined(section.items, 'bn'),
-	closingEn: section.closingText.en, closingBn: section.closingText.bn,
+	after: String(section.after ?? 1),
+	headingEn: line(section.heading, 'en'), headingBn: line(section.heading, 'bn'),
+	leadEn: line(section.body, 'en'), leadBn: line(section.body, 'bn'),
+	itemsEn: joined(section.items ?? [], 'en'), itemsBn: joined(section.items ?? [], 'bn'),
+	closingEn: line(section.closingText, 'en'), closingBn: line(section.closingText, 'bn'),
 });
 
 export function formFromBlog(record: BlogRecord): BlogForm {
@@ -77,8 +78,8 @@ export function formFromBlog(record: BlogRecord): BlogForm {
 		titleLeadEn: lead(record.title, 'en'), titleLeadBn: lead(record.title, 'bn'),
 		titleRestEn: rest(record.title, 'en'), titleRestBn: rest(record.title, 'bn'),
 		date: record.publishedOn,
-		introEn: record.introduction.en, introBn: record.introduction.bn,
-		texts: bySort(record.textSections).map((section) => ({ headingEn: section.heading.en, headingBn: section.heading.bn, bodyEn: section.body.en, bodyBn: section.body.bn })),
+		introEn: line(record.introduction, 'en'), introBn: line(record.introduction, 'bn'),
+		texts: bySort(record.textSections).map((section) => ({ headingEn: line(section.heading, 'en'), headingBn: line(section.heading, 'bn'), bodyEn: line(section.body, 'en'), bodyBn: line(section.body, 'bn') })),
 		images: bySort(record.imageSections).map((section) => ({ ...listRow(section), side: section.imageSide === 'LEFT' ? 'Left' : 'Right', file: null, url: section.imageUrl })),
 		lists: bySort(record.listSections).map(listRow),
 	};
