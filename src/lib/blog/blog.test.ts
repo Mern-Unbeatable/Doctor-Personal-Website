@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { hasBanglaBody, paragraphsToHtml, splitTitle, toBlogPost, toBlogSummary } from './convert';
-import { changesFromForm, emptyBlogForm, emptyImage, emptyText, formFromBlog, sectionsChanged, sectionsOf, textOf, validateBlogForm } from './form';
+import { changesFromForm, emptyBlogForm, emptyImage, emptyText, formFromBlog, placeAfter, sectionsChanged, sectionsOf, settleOpenText, textOf, validateBlogForm } from './form';
 import { SAMPLE_BLOG_RECORDS } from './sample';
 
 const record = () => structuredClone(SAMPLE_BLOG_RECORDS[0]!);
@@ -78,9 +78,13 @@ describe('the blog form', () => {
 		form.images = [{ ...emptyImage(), headingEn: 'What to watch', itemsEn: 'One\nTwo', itemsBn: 'এক', after: '9', side: 'Left' }];
 		expect(textOf(form).title).toEqual({ en: 'Heart health\nA lighter line', bn: 'হৃদ্‌স্বাস্থ্য' });
 		expect(sectionsOf(form).imageSections[0]).toMatchObject({ after: 1, imageSide: 'Left', items: [{ en: 'One', bn: 'এক' }, { en: 'Two', bn: '' }] });
+		form.texts[0] = { ...emptyText(), headingEn: 'First', bodyEn: 'Done' };
+		form.texts.push({ ...emptyText(), headingEn: 'Second', bodyEn: 'Done' });
+		form.images.push({ ...emptyImage(), after: '2' }, { ...emptyImage(), after: '2' });
 		form.texts.push(emptyText());
-		form.images.push(emptyImage());
-		expect(sectionsOf(form).imageSections.map((section) => section.after)).toEqual([1, 2]);
+		settleOpenText(form);
+		expect(form.images.map((row) => row.after)).toEqual(['1', '2', '2']);
+		expect(placeAfter(2, form.texts.length)).toBe(3);
 	});
 
 	test('a new post needs its texts, the main picture and a picture for every image section', () => {
