@@ -6,7 +6,7 @@ import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
 import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, NotificationList, NotificationRecord, PatientOverview, PatientThread, SentChat } from './backend';
-import { notificationList } from '../notifications/from-api';
+import { notificationList, notificationOne } from '../notifications/from-api';
 import { financeParams, financeSnapshot, type FinanceQuery, type FinanceSnapshot } from '../finance/finance';
 import { PATHS } from './paths';
 
@@ -257,8 +257,8 @@ export const NOTIFICATION_KEY = ['backend', 'notifications'] as const;
 /** The signed-in person's notifications. The bearer token is whoever is signed in: the doctor's on the clinic pages, the patient's on the patient dashboard. */
 export const listNotifications = async (): Promise<NotificationList> => notificationList((await backend.get(PATHS.backend.notifications)).data);
 
-/** One notification. */
-export const getNotification = async (id: string): Promise<NotificationRecord> => (await backend.get<NotificationRecord>(PATHS.backend.notification(id))).data;
+/** One notification. The bearer token is whoever is signed in. The body is the row, or a one-item array of that row. */
+export const getNotification = async (id: string): Promise<NotificationRecord> => notificationOne((await backend.get(PATHS.backend.notification(id))).data);
 
 /** Marks one notification read. PATCH, no body. */
 export const markNotificationRead = async (id: string): Promise<void> => {

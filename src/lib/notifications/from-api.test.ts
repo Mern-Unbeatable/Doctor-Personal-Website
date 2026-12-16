@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { clinicNotification, notificationList } from './from-api';
+import { clinicNotification, notificationList, notificationOne } from './from-api';
 
 describe('notification list from the API', () => {
 	test('keeps the unread total and drops a row with no id', () => {
@@ -13,6 +13,36 @@ describe('notification list from the API', () => {
 		expect(list.items).toHaveLength(1);
 	});
 
+	test('a one-item array is the list, and title and body are both languages', () => {
+		const list = notificationList([
+			{
+				role: 'PATIENT',
+				unreadCount: 1,
+				items: [
+					{
+						id: '9b2019c4-dcfd-4638-915b-dec5d85c0270',
+						type: 'GENERAL',
+						title: { bn: 'নতুন বার্তা', en: 'New message' },
+						body: { bn: 'Thank you for telling me. Please keep the daily log.', en: 'Thank you for telling me. Please keep the daily log.' },
+						documentId: null,
+						viewUrl: null,
+						read: false,
+						createdAt: '2026-12-15T04:50:21.571Z',
+						createdAtText: 'Dec 15, 2026, 10:50 AM',
+					},
+				],
+			},
+		]);
+		expect(list.role).toBe('PATIENT');
+		expect(list.unreadCount).toBe(1);
+		expect(list.items).toHaveLength(1);
+		const item = clinicNotification(list.items[0]!, 'patient', 'bn');
+		expect(item.read).toBe(false);
+		expect(item.text).toBe('নতুন বার্তা. Thank you for telling me. Please keep the daily log.');
+		expect(item.at).toBe(Date.parse('2026-12-15T04:50:21.571Z'));
+		expect(item.documentId).toBeUndefined();
+	});
+
 	test('an array is a list, and unread is counted from the rows', () => {
 		const list = notificationList([
 			{ id: 'n1', isRead: false },
@@ -20,6 +50,30 @@ describe('notification list from the API', () => {
 		]);
 		expect(list.unreadCount).toBe(1);
 		expect(list.items.map((item) => item.id)).toEqual(['n1', 'n2']);
+	});
+});
+
+describe('one notification from GET /api/notifications/{id}', () => {
+	test('a one-item array is the row, with both languages', () => {
+		const record = notificationOne([
+			{
+				id: '9b2019c4-dcfd-4638-915b-dec5d85c0270',
+				type: 'GENERAL',
+				title: { bn: 'নতুন বার্তা', en: 'New message' },
+				body: { bn: 'Thank you for telling me. Please keep the daily log.', en: 'Thank you for telling me. Please keep the daily log.' },
+				documentId: null,
+				viewUrl: null,
+				read: false,
+				createdAt: '2026-12-15T04:50:21.571Z',
+				createdAtText: 'Dec 15, 2026, 10:50 AM',
+			},
+		]);
+		expect(record.id).toBe('9b2019c4-dcfd-4638-915b-dec5d85c0270');
+		expect(clinicNotification(record, 'patient').text).toBe('New message. Thank you for telling me. Please keep the daily log.');
+	});
+
+	test('a plain object is the row too', () => {
+		expect(notificationOne({ id: 'n1', read: true }).id).toBe('n1');
 	});
 });
 

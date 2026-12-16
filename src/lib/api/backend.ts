@@ -913,13 +913,13 @@ export interface CompounderBody {
 	chamberId?: string | null;
 }
 
-/** One notification as GET /api/notifications returns it inside `items`. */
+/** One notification as GET /api/notifications returns it inside `items`. `title` and `body` are both languages. */
 export interface NotificationRecord {
 	id: string;
-	title?: string;
-	message?: string;
-	body?: string;
-	text?: string;
+	title?: string | Bilingual;
+	message?: string | Bilingual;
+	body?: string | Bilingual;
+	text?: string | Bilingual;
 	content?: string;
 	type?: string;
 	kind?: string;
@@ -927,8 +927,10 @@ export interface NotificationRecord {
 	isRead?: boolean;
 	readAt?: string | null;
 	createdAt?: string;
+	createdAtText?: string;
 	documentId?: string | null;
 	documentName?: string | null;
+	viewUrl?: string | null;
 	patientName?: string | null;
 	patientPhone?: string | null;
 	phone?: string | null;
@@ -937,7 +939,7 @@ export interface NotificationRecord {
 	data?: Record<string, unknown> | null;
 }
 
-/** GET /api/notifications. `unreadCount` is the signed-in person's unread total. */
+/** GET /api/notifications. The body is this object, or a one-item array of it. `unreadCount` is the signed-in person's unread total. */
 export interface NotificationList {
 	items: NotificationRecord[];
 	role?: string;

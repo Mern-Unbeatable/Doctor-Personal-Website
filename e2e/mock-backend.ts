@@ -1050,7 +1050,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 		const found = box.items.find((item) => item.id === decodeURIComponent(noteOne[1]!));
 		if (method === 'GET') {
 			if (refuseWrite(request, response, true)) return;
-			return found ? send(response, 200, found) : send(response, 404, { message: 'Notification not found.' });
+			return found ? send(response, 200, [found]) : send(response, 404, { message: 'Notification not found.' });
 		}
 		if (refuseWrite(request, response)) return;
 		if (!found) return send(response, 404, { message: 'Notification not found.' });

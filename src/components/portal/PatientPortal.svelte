@@ -20,11 +20,11 @@
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
 	import { clearConversation, deleteNotification, deletePatientDocument, fetchProfile, getNotification, incomingMessageCall, listNotifications, listOwnDocuments, markAllNotificationsRead, markNotificationRead, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
-	import { setBackendUrl, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
+	import { setBackendUrl, type NotificationRecord, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
 	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
-	import { markAllRead, markRead, removeNotification, unreadCount, type PortalNotification } from '../../lib/portal/notifications';
+	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { clinicNotification, notificationProblemText } from '../../lib/notifications/from-api';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
@@ -229,10 +229,11 @@
 	const documents = $derived(apiDocuments ?? ownItems(shown.documents, phone));
 	/** Wait while the signed-in patient's list is loading. No token: the sample in this browser stays. */
 	let notesMode = $state<'wait' | 'api' | 'local'>(useBackend ? 'wait' : 'local');
-	let apiNotes = $state<PortalNotification[] | null>(null);
+	let apiRecords = $state<NotificationRecord[] | null>(null);
 	let apiUnread = $state<number | null>(null);
+	const apiNotes = $derived((apiRecords ?? []).map((item) => clinicNotification(item, 'patient', locale)));
 	const localNotifications = $derived(ownItems(shown.notifications, phone));
-	const notifications = $derived(notesMode === 'api' ? (apiNotes ?? []) : localNotifications);
+	const notifications = $derived(notesMode === 'api' ? apiNotes : localNotifications);
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
@@ -343,7 +344,7 @@
 	async function loadNotes(alive = () => true) {
 		const list = await listNotifications();
 		if (!alive()) return;
-		apiNotes = list.items.map((item) => clinicNotification(item, 'patient'));
+		apiRecords = list.items;
 		apiUnread = list.unreadCount;
 		notesMode = 'api';
 	}

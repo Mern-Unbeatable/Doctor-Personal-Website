@@ -95,7 +95,7 @@ export const PATHS = {
 		compounderPermissions: (id: string) => `/api/compounders/${encodeURIComponent(id)}/permissions`,
 		/** Notifications for the signed-in person. GET the list ({ items, role, unreadCount }). There is no create. */
 		notifications: '/api/notifications',
-		/** One notification. GET, or DELETE (no body). */
+		/** One notification. GET returns the row, or a one-item array of that row. DELETE has no body. */
 		notification: (id: string) => `/api/notifications/${encodeURIComponent(id)}`,
 		/** Marks one read. PATCH, no body. */
 		notificationRead: (id: string) => `/api/notifications/${encodeURIComponent(id)}/read`,
