@@ -66,7 +66,7 @@
 	);
 
 	const toast = (message: string, kind: 'success' | 'error', detail?: string) => window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message, kind, detail } }));
-	const blank = (): CaseSectionForm => ({ headingEn: '', headingBn: '', bodyEn: '', moreEn: '', bodyBn: '', moreBn: '' });
+	const blank = (): CaseSectionForm => ({ headingEn: '', headingBn: '', bodyEn: '', bodyBn: '' });
 
 	/** The picture is made smaller here (at most 2000 pixels wide, WebP) and only then kept to be sent with the case study. */
 	async function choose(slot: 'main' | 'plan', file: File | undefined) {
@@ -179,12 +179,10 @@
 		</div>
 		{#if tab === 'en'}
 			<label class="flex flex-col gap-2"><span class={LABEL}>Heading *</span><input bind:value={section.headingEn} class={FIELD} /></label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>Text *</span><textarea bind:value={section.bodyEn} rows="4" class="{FIELD} resize-y"></textarea></label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>More</span><textarea bind:value={section.moreEn} rows="3" class="{FIELD} resize-y"></textarea></label>
+			<label class="flex flex-col gap-2"><span class={LABEL}>Text *</span><textarea bind:value={section.bodyEn} rows="6" class="{FIELD} resize-y"></textarea><span class="text-xs text-muted">Press Enter twice for a new paragraph.</span></label>
 		{:else}
 			<label class="flex flex-col gap-2"><span class={LABEL}>শিরোনাম</span><span class="text-xs text-muted" lang="en">English: {section.headingEn || '-'}</span><input bind:value={section.headingBn} class={FIELD} /></label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>লেখা</span><textarea bind:value={section.bodyBn} rows="4" class="{FIELD} resize-y"></textarea></label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>আরও</span><textarea bind:value={section.moreBn} rows="3" class="{FIELD} resize-y"></textarea></label>
+			<label class="flex flex-col gap-2"><span class={LABEL}>লেখা</span><textarea bind:value={section.bodyBn} rows="6" class="{FIELD} resize-y"></textarea></label>
 		{/if}
 	</div>
 {/snippet}
