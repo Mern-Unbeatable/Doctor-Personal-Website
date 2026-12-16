@@ -5,7 +5,8 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientOverview, PatientThread, SentChat } from './backend';
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, NotificationList, NotificationRecord, PatientOverview, PatientThread, SentChat } from './backend';
+import { notificationList } from '../notifications/from-api';
 import { financeParams, financeSnapshot, type FinanceQuery, type FinanceSnapshot } from '../finance/finance';
 import { PATHS } from './paths';
 
@@ -47,6 +48,7 @@ export const queryKeys = {
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
 	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
+	notifications: () => ['backend', 'notifications', 'list'] as const,
 } as const;
 
 /** Everything read for the review screens: refreshed after a save. */
@@ -246,6 +248,32 @@ export const updateCompounderStatus = async (id: string, status: 'active' | 'ina
 /** Saves the 14 area switches. */
 export const updateCompounderPermissions = async (id: string, permissions: { area: string; allowed: boolean }[]): Promise<CompounderRecord> =>
 	(await backend.patch<CompounderRecord>(PATHS.backend.compounderPermissions(id), { permissions })).data;
+
+// ---- Notifications (the separate backend) ---------------------------------------------------------------------------
+
+/** Everything read for the notification screen and the menu count: refreshed after a read or a delete. */
+export const NOTIFICATION_KEY = ['backend', 'notifications'] as const;
+
+/** The signed-in person's notifications. */
+export const listNotifications = async (): Promise<NotificationList> => notificationList((await backend.get(PATHS.backend.notifications)).data);
+
+/** One notification. */
+export const getNotification = async (id: string): Promise<NotificationRecord> => (await backend.get<NotificationRecord>(PATHS.backend.notification(id))).data;
+
+/** Marks one notification read. PATCH, no body. */
+export const markNotificationRead = async (id: string): Promise<void> => {
+	await backend.patch(PATHS.backend.notificationRead(id));
+};
+
+/** Marks every notification read. POST, no body. */
+export const markAllNotificationsRead = async (): Promise<void> => {
+	await backend.post(PATHS.backend.notificationsReadAll);
+};
+
+/** Removes one notification. DELETE, no body. */
+export const deleteNotification = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.notification(id));
+};
 
 /** A call the dashboard's own script makes (saves, deletes, moves). It never throws: read `ok` and `status`. */
 export const adminRequest = (method: 'get' | 'post' | 'put' | 'delete', url: string, body?: unknown): Promise<RawResponse> => rawRequest(method, url, body);

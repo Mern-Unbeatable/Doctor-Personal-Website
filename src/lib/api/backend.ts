@@ -913,6 +913,37 @@ export interface CompounderBody {
 	chamberId?: string | null;
 }
 
+/** One notification as GET /api/notifications returns it inside `items`. */
+export interface NotificationRecord {
+	id: string;
+	title?: string;
+	message?: string;
+	body?: string;
+	text?: string;
+	content?: string;
+	type?: string;
+	kind?: string;
+	read?: boolean;
+	isRead?: boolean;
+	readAt?: string | null;
+	createdAt?: string;
+	documentId?: string | null;
+	documentName?: string | null;
+	patientName?: string | null;
+	patientPhone?: string | null;
+	phone?: string | null;
+	patient?: string | null;
+	conversationId?: string | null;
+	data?: Record<string, unknown> | null;
+}
+
+/** GET /api/notifications. `unreadCount` is the signed-in person's unread total. */
+export interface NotificationList {
+	items: NotificationRecord[];
+	role?: string;
+	unreadCount: number;
+}
+
 /** One compounder as the backend returns them. */
 export interface CompounderRecord {
 	id: string;

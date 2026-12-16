@@ -93,6 +93,14 @@ export const PATHS = {
 		compounderStatus: (id: string) => `/api/compounders/${encodeURIComponent(id)}/status`,
 		/** The 14 area switches. Body is { permissions: [{ area, allowed }] }. */
 		compounderPermissions: (id: string) => `/api/compounders/${encodeURIComponent(id)}/permissions`,
+		/** Notifications for the signed-in person. GET the list ({ items, role, unreadCount }). There is no create. */
+		notifications: '/api/notifications',
+		/** One notification. GET, or DELETE (no body). */
+		notification: (id: string) => `/api/notifications/${encodeURIComponent(id)}`,
+		/** Marks one read. PATCH, no body. */
+		notificationRead: (id: string) => `/api/notifications/${encodeURIComponent(id)}/read`,
+		/** Marks every notification read. POST, no body. */
+		notificationsReadAll: '/api/notifications/read-all',
 	},
 } as const;
 
