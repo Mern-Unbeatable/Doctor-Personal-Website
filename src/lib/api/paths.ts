@@ -85,7 +85,7 @@ export const PATHS = {
 		collectionLookup: '/api/collections/lookup',
 		/** The signed-in patient's overview: counts, recent documents and the next appointment. */
 		dashboard: '/api/dashboard',
-		/** Compounders: GET the list, POST a new one. The body is fullName, phone and email. There is no chamber. */
+		/** Compounders: GET the list, POST a new one. The body is fullName, phone, email and chamberId. */
 		compounders: '/api/compounders',
 		/** One compounder: GET (for the permission switches), PATCH the name, phone and email. */
 		compounder: (id: string) => `/api/compounders/${encodeURIComponent(id)}`,

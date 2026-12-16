@@ -215,7 +215,7 @@ export const deleteReview = async (id: string): Promise<void> => {
 
 export const saveCompounders = (compounders: unknown): Promise<unknown> => sendJson('put', PATHS.site.compounders, { compounders });
 
-/** Adds one compounder. Body is fullName, phone and email only. */
+/** Adds one compounder. Body is fullName, phone, email and, when chosen, chamberId. */
 export const createCompounder = async (body: CompounderBody): Promise<CompounderRecord> => {
 	const data = (await backend.post<CompounderRecord | { item?: CompounderRecord; compounder?: CompounderRecord }>(PATHS.backend.compounders, body)).data;
 	if (data && typeof data === 'object' && 'id' in data && typeof data.id === 'string' && data.id) return data;
@@ -236,7 +236,7 @@ export const listCompounders = async (): Promise<CompounderRecord[]> => compound
 /** One compounder, including the area switches when the backend sends them. */
 export const getCompounder = async (id: string): Promise<CompounderRecord> => (await backend.get<CompounderRecord>(PATHS.backend.compounder(id))).data;
 
-/** Changes the name, phone and email. The chamber is not sent. */
+/** Changes the name, phone, email and chamber. `chamberId: null` clears the chamber. */
 export const updateCompounderInfo = async (id: string, body: CompounderBody): Promise<CompounderRecord> => (await backend.patch<CompounderRecord>(PATHS.backend.compounder(id), body)).data;
 
 /** Active or inactive. */

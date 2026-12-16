@@ -66,7 +66,7 @@ export function permissionsFromApi(record: { permissions?: unknown }): Permissio
 	return permissions;
 }
 
-/** One row from the backend. The chamber is not part of it. */
+/** One row from the backend, including the chamber when one is assigned. */
 export function compounderFromApi(record: CompounderRecord): Compounder {
 	return {
 		id: record.id,
@@ -78,6 +78,7 @@ export function compounderFromApi(record: CompounderRecord): Compounder {
 		permissions: permissionsFromApi(record) ?? {},
 		createdAt: record.createdAt ? Date.parse(record.createdAt) || Date.now() : Date.now(),
 		permissionsVersion: PERMISSIONS_VERSION,
+		...(record.chamberId ? { chamberId: record.chamberId } : {}),
 	};
 }
 
@@ -92,11 +93,14 @@ export function attachApiIds(local: readonly Compounder[], records: readonly Com
 		if (!found) return item;
 		used.add(found.id);
 		const permissions = permissionsFromApi(found);
+		const chamberId = 'chamberId' in found ? found.chamberId || undefined : item.chamberId;
+		const { chamberId: _previous, ...kept } = item;
 		return {
-			...item,
+			...kept,
 			apiId: found.id,
 			active: isActiveStatus(found.status),
 			...(permissions ? { permissions } : {}),
+			...(chamberId ? { chamberId } : {}),
 		};
 	});
 	for (const record of records) {

@@ -146,16 +146,18 @@
 			problem = '';
 			try {
 				const existing = list.find((item) => item.id === current.id);
-				await updateCompounderInfo(
+				const saved = await updateCompounderInfo(
 					existing?.apiId || current.id,
 					compounderCreateBody({
 						name: result.value.name,
 						phone: result.value.phone,
 						email: result.value.email,
 						countryCode: current.input.countryCode,
+						chamberId: result.value.chamberId ?? null,
 					}),
 				);
-				const person: Compounder = { ...result.value, apiId: existing?.apiId, chamberId: existing?.chamberId };
+				const chamberId = saved.chamberId || result.value.chamberId;
+				const person: Compounder = { ...result.value, apiId: existing?.apiId, ...(chamberId ? { chamberId } : {}) };
 				if (!person.chamberId) delete person.chamberId;
 				await commit(result.list.map((item) => (item.id === result.value.id ? person : item)));
 				editing = null;
@@ -181,10 +183,12 @@
 					phone: result.value.phone,
 					email: result.value.email,
 					countryCode: current.input.countryCode,
+					chamberId: result.value.chamberId ?? null,
 				}),
 			);
-			const person: Compounder = { ...result.value, id: created.id };
-			delete person.chamberId;
+			const chamberId = created.chamberId || result.value.chamberId;
+			const person: Compounder = { ...result.value, id: created.id, ...(chamberId ? { chamberId } : {}) };
+			if (!person.chamberId) delete person.chamberId;
 			const next = result.list.map((item) => (item.id === result.value.id ? person : item));
 			list = next;
 			openId = person.id;
@@ -378,7 +382,6 @@
 						{/each}
 					</select>
 					<span class="font-body text-xs text-muted">The chamber (hospital) this compounder records patient payments for. They can record collections for it only, and its hospital charge is taken off automatically.</span>
-					<span class="font-body text-xs text-muted">Chamber is not saved. The server does not take a chamber.</span>
 				</label>
 			</div>
 			<div class="flex flex-wrap gap-2">

@@ -905,11 +905,12 @@ export interface IncomingCall {
 	callerName: string;
 }
 
-/** POST /api/compounders. Only these three. The chamber is not part of this body. */
+/** POST and PATCH /api/compounders. `chamberId: null` clears the chamber. */
 export interface CompounderBody {
 	fullName: string;
 	phone: string;
 	email: string;
+	chamberId?: string | null;
 }
 
 /** One compounder as the backend returns them. */
@@ -919,6 +920,7 @@ export interface CompounderRecord {
 	phone: string;
 	countryCode?: string;
 	email?: string | null;
+	chamberId?: string | null;
 	status?: string;
 	/** Area switches. Each one is on or off. Clinic Settings is not one of these. */
 	permissions?: { area: string; allowed: boolean }[];
