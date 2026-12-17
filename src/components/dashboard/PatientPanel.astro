@@ -1,4 +1,5 @@
 ---
+import { ChevronDown } from '@lucide/svelte';
 import { DASHBOARD_DAY_FILTERS } from '../../lib/dashboard/content';
 import type { OverviewData, OverviewRow } from '../../lib/dashboard/overview';
 
@@ -46,18 +47,7 @@ const details = consultation
 				>
 					{DASHBOARD_DAY_FILTERS.map((filter) => <option value={filter.value}>{filter.label}</option>)}
 				</select>
-				<svg
-					viewBox="0 0 20 20"
-					aria-hidden="true"
-					class="select-chevron pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<path d="m5 8 5 5 5-5"></path>
-				</svg>
+				<ChevronDown aria-hidden="true" class="select-chevron pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" strokeWidth={2} />
 			</label>
 		</div>
 		<ul

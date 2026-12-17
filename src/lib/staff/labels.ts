@@ -38,9 +38,8 @@ export const MODULE_HINTS: Record<ModuleId, string> = {
 	settings: 'Contact details, booking table and online fee.',
 };
 
-/** The areas in groups, in the order the Compounders page shows them. Every area is in exactly one group. */
+/** The areas on the Compounders page, in order. Clinic Settings is not shown: the server has no area for it. */
 export const MODULE_GROUPS: readonly { id: string; label: string; modules: readonly ModuleId[] }[] = [
 	{ id: 'clinic', label: 'Clinic work', modules: ['appointments', 'patients', 'collections', 'documents', 'messages', 'finance'] },
 	{ id: 'website', label: 'Website content', modules: ['blog', 'about', 'website', 'packages', 'fees', 'chambers', 'reviews', 'faq'] },
-	{ id: 'account', label: 'Account', modules: ['settings'] },
 ];

@@ -152,9 +152,10 @@ test.describe('compounders: permissions', () => {
 	});
 
 	test('every area the doctor can hand out is there, and nothing that belongs to the doctor alone', async ({ page }) => {
-		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews', 'finance', 'messages', 'settings']) {
+		for (const module of ['appointments', 'patients', 'blog', 'about', 'faq', 'website', 'packages', 'fees', 'documents', 'chambers', 'reviews', 'finance', 'messages']) {
 			await expect(area(page, module), module).toBeVisible();
 		}
+		await expect(area(page, 'settings')).toHaveCount(0);
 		for (const closed of ['compounders', 'account']) {
 			await expect(area(page, closed), closed).toHaveCount(0);
 		}
@@ -162,43 +163,41 @@ test.describe('compounders: permissions', () => {
 
 	test('each area is one tick, with no line of actions under it', async ({ page }) => {
 		await expect(page.locator('[data-compounder-profile] [data-permission]')).toHaveCount(0);
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(15);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]')).toHaveCount(14);
 	});
 
-	test('the compounder from the settings starts with every area ticked except Finance, Messages and Clinic Settings', async ({ page }) => {
+	test('the compounder from the settings starts with every area ticked except Finance and Messages', async ({ page }) => {
 		rmSync(compounderFile, { force: true });
 		await openProfile(page);
 		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(12);
-		for (const off of ['finance', 'messages', 'settings']) await expect(area(page, off), off).not.toBeChecked();
+		for (const off of ['finance', 'messages']) await expect(area(page, off), off).not.toBeChecked();
+		await expect(area(page, 'settings')).toHaveCount(0);
 		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('12');
 	});
 
-	test('the permissions open in a side window with the areas in groups, a count, and Select all / Clear all at the top', async ({ page }) => {
+	test('the permissions open in a side window with the areas in groups and a count', async ({ page }) => {
 		const profile = page.locator('[data-compounder-profile]');
 		await expect(profile).toHaveAttribute('role', 'dialog');
-		for (const group of ['clinic', 'website', 'account']) await expect(profile.locator(`[data-permission-group="${group}"]`)).toBeVisible();
-		await expect(profile.locator('[data-permission-group] input[data-permission-module]')).toHaveCount(15);
-		// The doctor gave every area in the settings of this test.
-		await expect(page.locator('[data-permissions-count]')).toHaveText('15');
-		await expect(page.locator('[data-permissions-all]')).toBeDisabled();
-		await page.locator('[data-permissions-none]').click();
-		await expect(page.locator('[data-permissions-count]')).toHaveText('0');
-		await expect(page.locator('[data-permissions-none]')).toBeDisabled();
-		await expect(profile.locator('input[data-permission-module]:checked')).toHaveCount(0);
-		// Nothing is saved yet: the list behind the window still says 15.
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('15');
-		await area(page, 'appointments').check();
-		await area(page, 'collections').check();
-		await expect(page.locator('[data-permissions-count]')).toHaveText('2');
+		for (const group of ['clinic', 'website']) await expect(profile.locator(`[data-permission-group="${group}"]`)).toBeVisible();
+		await expect(profile.locator('[data-permission-group="account"]')).toHaveCount(0);
+		await expect(profile.locator('[data-permission-group] input[data-permission-module]')).toHaveCount(14);
+		await expect(page.locator('[data-permissions-all], [data-permissions-none], [data-permissions-undo]')).toHaveCount(0);
+		// The doctor gave every area in the settings of this test. Clinic Settings is not on this window.
+		await expect(page.locator('[data-permissions-count]')).toHaveText('14');
+		await area(page, 'appointments').uncheck();
+		await area(page, 'collections').uncheck();
+		await expect(page.locator('[data-permissions-count]')).toHaveText('12');
+		// Nothing is saved yet: the list behind the window still says 14.
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('14');
 		await savePermissions(page);
 		await expect(page.locator('[data-compounder-saved]')).toHaveText('Saved');
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('2');
-		await page.locator('[data-permissions-all]').click();
-		await expect(page.locator('[data-permissions-count]')).toHaveText('15');
-		await expect(profile.locator('input[data-permission-module]:checked')).toHaveCount(15);
-		await expect(page.locator('[data-permissions-all]')).toBeDisabled();
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('12');
+		await area(page, 'appointments').check();
+		await area(page, 'collections').check();
+		await expect(page.locator('[data-permissions-count]')).toHaveText('14');
+		await expect(profile.locator('input[data-permission-module]:checked')).toHaveCount(14);
 		await savePermissions(page);
-		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('15');
+		await expect(page.locator('[data-compounder-row]').first().locator('[data-compounder-access-count]')).toHaveText('14');
 	});
 
 	test('the window closes with the close button, the backdrop or Escape, and asks before it drops unsaved ticks', async ({ page }) => {
@@ -245,11 +244,11 @@ test.describe('compounders: permissions', () => {
 		expect(browserAlerts).toBe(0);
 	});
 
-	test('ticking everything and then clearing it again leaves nothing to save, and closing asks nothing', async ({ page }) => {
+	test('ticking an area off and then back on leaves nothing to save, and closing asks nothing', async ({ page }) => {
 		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
-		await page.locator('[data-permissions-none]').click();
+		await area(page, 'faq').uncheck();
 		await expect(page.locator('[data-permissions-save]')).toBeEnabled();
-		await page.locator('[data-permissions-all]').click();
+		await area(page, 'faq').check();
 		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
 		await expect(page.locator('[data-permissions-unsaved]')).toHaveCount(0);
 		await page.locator('[data-permissions-close]').click();
@@ -258,22 +257,17 @@ test.describe('compounders: permissions', () => {
 	});
 
 	test('ticking everything gives every area in full', async ({ page }) => {
-		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(15);
+		await expect(page.locator('[data-compounder-profile] input[data-permission-module]:checked')).toHaveCount(14);
 		await expect(page.locator('[data-permission-limited]')).toHaveCount(0);
 	});
 
-	test('nothing is saved until Save is pressed, and Undo changes puts the ticks back', async ({ page }) => {
+	test('nothing is saved until Save is pressed', async ({ page }) => {
 		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
 		await area(page, 'faq').uncheck();
 		await expect(page.locator('[data-permissions-unsaved]')).toBeVisible();
 		await expect(page.locator('[data-permissions-save]')).toBeEnabled();
 		await openProfile(page);
 		await expect(area(page, 'faq')).toBeChecked();
-
-		await area(page, 'faq').uncheck();
-		await page.locator('[data-permissions-undo]').click();
-		await expect(area(page, 'faq')).toBeChecked();
-		await expect(page.locator('[data-permissions-save]')).toBeDisabled();
 	});
 
 	test('unticking an area and pressing Save takes the whole area away, and the server remembers it', async ({ page }) => {
@@ -284,7 +278,7 @@ test.describe('compounders: permissions', () => {
 		// A toast says so, with what the compounder can use now.
 		const toast = page.locator('[data-toast="success"]');
 		await expect(toast).toContainText('Permissions saved');
-		await expect(toast).toContainText('can now use 14 of 15 areas');
+		await expect(toast).toContainText('can now use 13 of 14 areas');
 		await toast.getByRole('button', { name: 'Dismiss' }).click();
 		await expect(toast).toHaveCount(0);
 		await openProfile(page);

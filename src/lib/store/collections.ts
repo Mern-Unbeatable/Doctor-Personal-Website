@@ -107,8 +107,8 @@ export function hasBanglaBody(name: TranslatedCollection, id: string): boolean {
 export type Social = { id: string; label: string; href: string };
 
 /**
- * The social links, the one part of the clinic settings the website still keeps itself. The email, phone, addresses,
- * opening hours, appointment table and the online hours are kept by the backend (see lib/settings/backend.ts).
+ * Social link lists for the contact page and the footer. When the backend is on, the icons come from `socialLinks`
+ * on GET /api/settings (see getClinic). This file is only the fallback while that backend is off.
  */
 export type SocialLinks = {
 	contactSocials: Social[];

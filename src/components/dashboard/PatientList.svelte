@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Video, Hospital, Users } from '@lucide/svelte';
 	import { inGroup, initialsOf, searchPatients, type CareFilter, type CarePatient } from '../../lib/dashboard/care';
 
 	/**
@@ -82,11 +83,11 @@
 			>
 				<span class="hidden size-11 shrink-0 place-items-center rounded-xl bg-mist text-brand group-aria-pressed:bg-surface/15 group-aria-pressed:text-surface sm:grid" aria-hidden="true">
 					{#if item.id === 'online'}
-						<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3" /></svg>
+						<Video class="size-5" strokeWidth={1.75} />
 					{:else if item.id === 'offline'}
-						<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M12 8v3M10.5 9.5h3" /></svg>
+						<Hospital class="size-5" strokeWidth={1.75} />
 					{:else}
-						<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" /></svg>
+						<Users class="size-5" strokeWidth={1.75} />
 					{/if}
 				</span>
 				<span class="flex min-w-0 flex-col leading-tight">

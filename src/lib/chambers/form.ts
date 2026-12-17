@@ -28,11 +28,15 @@ export const emptyChamberForm = (): ChamberForm => ({ nameEn: '', nameBn: '', ad
 const amountText = (amount: number): string => (Number.isInteger(amount) ? String(amount) : String(amount));
 
 /**
- * The hospital charge the chamber record already holds. "FIXED" is the fixed amount on the form.
- * Nothing here means the record does not say, so a charge kept beside it can still be used.
+ * The hospital charge on a signed-in chamber.
+ * "FIXED" plus `hospitalChargeAmount` is the taka for each patient.
+ * "PERCENT" plus `hospitalChargeAmount` is 0 to 100.
+ * "NONE" is no charge. A missing field leaves room for a charge kept beside it.
  */
 export function chargeFromApi(record: { hospitalCharge?: string | null; hospitalChargeAmount?: number | null }): { chargeType: ChargeType; hospitalCharge: string } | null {
 	const kind = (record.hospitalCharge ?? '').trim().toUpperCase();
+	if (!kind) return null;
+	if (kind === 'NONE' || kind === 'NO_CHARGE') return { chargeType: 'none', hospitalCharge: '' };
 	if (kind !== 'FIXED' && kind !== 'PERCENT' && kind !== 'PERCENTAGE') return null;
 	const amount = record.hospitalChargeAmount;
 	return { chargeType: kind === 'FIXED' ? 'fixed' : 'percent', hospitalCharge: typeof amount === 'number' && Number.isFinite(amount) ? amountText(amount) : '' };
@@ -94,14 +98,14 @@ export function changesFromForm(record: ChamberRecord, form: ChamberForm): Chamb
 	if (next.opensAt !== record.opensAt) changes.opensAt = next.opensAt;
 	if (next.closesAt !== record.closesAt) changes.closesAt = next.closesAt;
 	const saved = chargeFromApi(record);
-	if (form.chargeType === 'fixed') {
+	if (form.chargeType === 'fixed' || form.chargeType === 'percent') {
 		const amount = chargeNumber(form.hospitalCharge);
-		if (saved?.chargeType !== 'fixed' || chargeNumber(saved.hospitalCharge) !== amount) {
-			changes.hospitalCharge = 'FIXED';
+		const same = saved?.chargeType === form.chargeType && chargeNumber(saved.hospitalCharge) === amount;
+		if (!same) {
+			changes.hospitalCharge = form.chargeType === 'fixed' ? 'FIXED' : 'PERCENT';
 			changes.hospitalChargeAmount = amount;
 		}
-	} else if (saved) {
-		// No charge clears it. A percentage is not a value this API accepts, so a saved fixed amount is cleared too.
+	} else if (saved && saved.chargeType !== 'none') {
 		changes.hospitalCharge = null;
 		changes.hospitalChargeAmount = null;
 	}

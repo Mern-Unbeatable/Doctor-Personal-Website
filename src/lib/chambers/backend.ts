@@ -11,9 +11,9 @@ export { toChamber };
 
 /**
  * Server-only. The chambers come from the separate backend (GET /api/chambers, open to everyone), read on the server so a page
- * arrives with them in it. A fixed hospital charge comes back on the chamber (`hospitalCharge`, `hospitalChargeAmount`).
- * A percentage has no API value, so that rule stays on this website (see ./charges.ts). Either way it is only put back on
- * for the dashboard, the finance pages and the payments. The public pages never receive it.
+ * arrives with them in it. A signed-in read includes the hospital charge: "FIXED" or "PERCENT" (0 to 100) with
+ * `hospitalChargeAmount`, or "NONE". A public list leaves those fields off. The charge is only put back on for the
+ * dashboard, the finance pages and the payments. The public pages never receive it.
  */
 
 const PAGE_SIZE = 50;

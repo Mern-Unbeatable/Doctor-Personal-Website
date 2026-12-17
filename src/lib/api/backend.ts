@@ -137,9 +137,11 @@ export interface ChamberRecord {
 	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;
-	/** "FIXED" when the hospital takes a set amount. Missing when it takes nothing. */
+	/** "FIXED" per patient, "PERCENT" for 0 to 100, or "NONE". Only on a signed-in read. */
 	hospitalCharge?: string | null;
-	/** That amount, as a number. */
+	/** The same rule in words, for example "Fixed amount for each patient" or "No charge". */
+	hospitalChargeText?: string | null;
+	/** The fixed amount. 0 when there is no charge. */
 	hospitalChargeAmount?: number | null;
 }
 
@@ -162,10 +164,11 @@ export interface ChamberBody {
 	closesAt: string;
 }
 
-/** A change. The hospital charge is sent on its own keys; null clears it. */
+/** A change. The hospital charge is sent on its own keys; null clears it. `imageUrl: null` removes the picture. */
 export type ChamberChanges = Partial<ChamberBody> & {
 	hospitalCharge?: string | null;
 	hospitalChargeAmount?: number | null;
+	imageUrl?: null;
 };
 
 // ---- Reviews -----------------------------------------------------------------------------------------------------
@@ -289,6 +292,8 @@ export interface SettingsChanges {
 	onlineOpensAt?: string;
 	onlineClosesAt?: string;
 	appointmentTimings?: { daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual }[];
+	/** Replaces the whole list. `placement` is `CONTACT` or `FOOTER`. `network` is `X`, `FACEBOOK`, `INSTAGRAM`, `YOUTUBE` or `LINKEDIN`. */
+	socialLinks?: { placement: string; network: string; label: Bilingual; url: string; sortOrder?: number }[];
 }
 
 // ---- Services ---------------------------------------------------------------------------------------------------------
@@ -481,7 +486,8 @@ export interface AppointmentBody {
 	phone: string;
 	email?: string;
 	serviceId: string;
-	chamberId: string;
+	/** A clinic visit sends the chamber. An online video omits it. */
+	chamberId?: string;
 	appointmentDate: string;
 	appointmentTime: string;
 	notes?: string;
@@ -685,7 +691,7 @@ export interface BlogListBlock {
 	heading: Bilingual;
 	body: Bilingual;
 	items: Bilingual[];
-	closingText: Bilingual;
+	closingText: Bilingual | null;
 }
 
 export type BlogImageSide = 'Left' | 'Right';
@@ -845,7 +851,7 @@ export interface CallTicket {
 	token: string;
 }
 
-/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. */
+/** One line in a chat. `mine` is the signed-in person. `createdAtText` is only a written time; the screen formats `createdAt`. A finished call carries `call.mode` and `call.durationSec`. */
 export interface ChatLine {
 	id: string;
 	body: string;
@@ -853,6 +859,7 @@ export interface ChatLine {
 	senderName: string;
 	createdAt: string;
 	createdAtText: string;
+	call?: { mode?: 'audio' | 'video'; kind?: 'audio' | 'video'; durationSec?: number } | null;
 }
 
 /** What GET /api/messages returns for a patient: the one chat with the doctor. */
@@ -897,6 +904,63 @@ export interface IncomingCall {
 	room: string;
 	kind: 'audio' | 'video';
 	callerName: string;
+}
+
+/** POST and PATCH /api/compounders. `chamberId: null` clears the chamber. */
+export interface CompounderBody {
+	fullName: string;
+	phone: string;
+	email: string;
+	chamberId?: string | null;
+}
+
+/** One notification as GET /api/notifications returns it inside `items`. `title` and `body` are both languages. */
+export interface NotificationRecord {
+	id: string;
+	title?: string | Bilingual;
+	message?: string | Bilingual;
+	body?: string | Bilingual;
+	text?: string | Bilingual;
+	content?: string;
+	type?: string;
+	kind?: string;
+	read?: boolean;
+	isRead?: boolean;
+	readAt?: string | null;
+	createdAt?: string;
+	createdAtText?: string;
+	documentId?: string | null;
+	documentName?: string | null;
+	viewUrl?: string | null;
+	patientName?: string | null;
+	patientPhone?: string | null;
+	phone?: string | null;
+	patient?: string | null;
+	conversationId?: string | null;
+	data?: Record<string, unknown> | null;
+}
+
+/** GET /api/notifications. The body is this object, or a one-item array of it. `unreadCount` is the signed-in person's unread total. */
+export interface NotificationList {
+	items: NotificationRecord[];
+	role?: string;
+	unreadCount: number;
+}
+
+/** One compounder as the backend returns them. */
+export interface CompounderRecord {
+	id: string;
+	fullName: string;
+	phone: string;
+	countryCode?: string;
+	email?: string | null;
+	chamberId?: string | null;
+	status?: string;
+	/** Area switches. Each one is on or off. Clinic Settings is not one of these. */
+	permissions?: { area: string; allowed: boolean }[];
+	enabledCount?: number;
+	areaCount?: number;
+	createdAt?: string;
 }
 
 /** What GET /api/collections/lookup returns. dateText is only a written date; the form uses date. */

@@ -15,6 +15,8 @@ export interface PortalNotification {
 	documentName?: string;
 	/** The patient it is about. */
 	patient?: string;
+	/** Words from the API, when the notification is not one of the built-in kinds. */
+	text?: string;
 }
 
 /** An upload tells the doctor and confirms to the patient. Both start unread. */

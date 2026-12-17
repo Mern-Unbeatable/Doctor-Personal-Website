@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MOCK_BACKEND_URL } from './mock-backend';
 import { signInAs } from './sign-in';
 
 /**
@@ -657,17 +658,15 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 		await expect(page.locator('[data-upload-zone]')).toHaveCount(0);
 		await expect(page.locator('[data-doc-delete]')).toHaveCount(0);
 
-		// the Notifications tab is gone from Patient Care: it is its own item in the menu
+		// the Notifications tab is gone from Patient Care: it is its own item in the menu, and it reads the backend
 		await expect(page.locator('[data-care-tab="notifications"]')).toHaveCount(0);
 		await page.locator('[data-dashboard-sidebar]').getByRole('link', { name: 'Notifications', exact: true }).click();
 		await expect(page).toHaveURL(/\/dashboard\/notifications$/);
 		await expect(page.locator('[data-dashboard-page-header] h1')).toHaveText('Notifications');
 		await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
-		const unread = page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' });
-		await expect(unread).toHaveCount(1);
-		await expect(page.locator('[data-dashboard-sidebar] [data-nav-badge="notifications"]')).toBeVisible();
-		await unread.locator('[data-notification-mark]').click();
-		await expect(page.locator('[data-notification][data-read="false"]', { hasText: 'ECG picture' })).toHaveCount(0);
+		const saved = page.locator('[data-notification]', { hasText: 'Blood sugar report' });
+		await expect(saved).toBeVisible();
+		await expect(saved).toHaveAttribute('data-read', 'true');
 	});
 
 	test('a click on a patient card shows only that patient\'s documents, and Show all brings everyone back', async ({ page }) => {
@@ -712,12 +711,8 @@ test.describe('the doctor sees what the patient does (Patient Care page)', () =>
 	});
 
 	test('the doctor menu shows the number of new patient notifications on Notifications, and it goes when they are read', async ({ page }) => {
-		await signInAsPatient(page);
-		await tab(page, 'documents').click();
-		await page.locator('[data-upload-input]').setInputFiles({ name: 'lab.png', mimeType: 'image/png', buffer: PNG });
-		await page.locator('[data-upload-name]').fill('Lab picture');
-		await page.locator('[data-upload-submit]').click();
-		await expect(page.locator('[data-upload-success]')).toBeVisible();
+		const seeded = await page.request.post(`${MOCK_BACKEND_URL}/__notifications`, { data: { message: 'Lab picture', documentName: 'Lab picture', read: false } });
+		expect(seeded.ok()).toBe(true);
 
 		await signInAs(page, 'doctor');
 		await expect(page).toHaveURL(/\/dashboard$/);

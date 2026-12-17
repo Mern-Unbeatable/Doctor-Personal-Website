@@ -9,9 +9,12 @@ import { CURRENCY_SIGN, hospitalNameOf, ruleOf, type HospitalInfo } from '../fin
 import { ONLINE_SOURCE_ID, ONLINE_SOURCE_NAME } from '../finance/finance';
 import { readCompounders } from '../staff/server-store';
 import { getOnlineSchedule } from '../settings/backend';
+import { socialsToApi } from '../settings/convert';
+import { doctorToken } from '../patients/server';
 import { fetchServiceItems, getServiceNames } from '../services-page/backend';
 import { backendEnabled, callBackend } from '../auth/backend-server';
 import { PATHS, withQuery } from '../api/paths';
+import { slotsFor } from '../booking/availability';
 import { clockToApiTime } from '../appointments/convert';
 import type { Appointment, SocialLinks } from './collections';
 import { editingEnabled, readFresh, withCollection, writeCollection } from './server';
@@ -51,18 +54,26 @@ export async function slotAvailability(placeId: string, date: string): Promise<A
 	if (backendEnabled() && placeId && placeId !== ONLINE_PLACE_ID) {
 		const answer = await callBackend(withQuery(PATHS.backend.appointmentSlots, { date, chamberId: placeId }));
 		if (answer.status === 200 && Array.isArray(answer.data.slots)) {
-			const slots = (answer.data.slots as { time?: unknown; available?: unknown }[]).filter((slot) => typeof slot.time === 'string');
-			const taken = slots.filter((slot) => slot.available === false).map((slot) => slot.time as string);
+			const slots = (answer.data.slots as { time?: unknown; timeText?: unknown; available?: unknown }[])
+				.filter((slot) => typeof slot.time === 'string')
+				.map((slot) => ({
+					time: slot.time as string,
+					timeText: typeof slot.timeText === 'string' ? slot.timeText : clockToApiTime(slot.time as string),
+					available: slot.available !== false,
+				}));
+			const taken = slots.filter((slot) => !slot.available).map((slot) => slot.time);
 			const open = answer.data.open !== false;
 			const full = !open || (slots.length > 0 && taken.length === slots.length);
-			return ok({ open, total: slots.length, taken, full });
+			return ok({ open, total: slots.length, taken, full, slots });
 		}
 	}
 	const place = (await bookablePlaces()).find((item) => item.id === placeId);
 	if (!place) return fail(404, 'Unknown chamber.');
 	const items = await readFresh<Appointment[]>('appointments');
 	const state = dayBooking(place.schedule, timesTaken(items, place.id, date));
-	return ok({ open: isOpenOn(place.schedule, date), total: state.total, taken: state.taken, full: state.full });
+	const open = isOpenOn(place.schedule, date);
+	const slots = open ? slotsFor(place.schedule).map((time) => ({ time, timeText: clockToApiTime(time), available: !state.taken.includes(time) })) : [];
+	return ok({ open, total: state.total, taken: state.taken, full: state.full, slots });
 }
 
 /** Who is saving: the doctor, or a compounder (found by the phone number they signed in with). */
@@ -256,13 +267,23 @@ export async function deleteRecord(name: string, id: string): Promise<ApiResult>
 	});
 }
 
-/** Saves the social links (the rest of the clinic settings is saved in the backend by the dashboard itself). */
-export async function saveClinicSettings(body: unknown): Promise<ApiResult> {
+/** Saves the social links. With a backend they go to PUT /api/settings as `socialLinks`. Otherwise they stay in the website's own file. */
+export async function saveClinicSettings(body: unknown, cookie: string | null = null): Promise<ApiResult> {
 	if (!editingEnabled()) return fail(403, READ_ONLY);
 	const { value, errors } = cleanValue(CLINIC_FIELDS, body);
 	if (Object.keys(errors).length > 0) return fail(422, 'Please fix the highlighted fields.', { errors });
+	const links: SocialLinks = socialsFromForm(value);
+	if (backendEnabled()) {
+		const token = doctorToken(cookie);
+		if (!token) return fail(401, 'Your sign-in has ended. Please sign in again.');
+		const answer = await callBackend(PATHS.backend.settings, { method: 'PUT', token, body: { socialLinks: socialsToApi(links) } });
+		if (answer.status !== 200 && answer.status !== 201) {
+			const message = typeof answer.data.message === 'string' ? answer.data.message : 'Could not save the social links.';
+			return fail(answer.status || 502, message);
+		}
+		return ok({ item: links });
+	}
 	return withCollection('clinic', async () => {
-		const links: SocialLinks = socialsFromForm(value);
 		await writeCollection('clinic', links);
 		return ok({ item: links });
 	});
@@ -286,7 +307,9 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 	if (time && !request.date) errors.date = 'Please choose a date.';
 	if (Object.keys(errors).length > 0) return fail(422, 'Please check your details.', { errors });
 
-	if (backendEnabled() && time && chamberId && chamberId !== ONLINE_PLACE_ID) {
+	// Offline sends the chamber. Online video sends the same booking with the chamber left out.
+	const offline = chamberId !== '' && chamberId !== ONLINE_PLACE_ID;
+	if (backendEnabled() && (offline || chamberId === ONLINE_PLACE_ID)) {
 		const service = (await fetchServiceItems()).find((item) => item.name.en === request.service || item.name.bn === request.service);
 		if (service) {
 			const answer = await callBackend(PATHS.backend.appointments, {
@@ -296,9 +319,9 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 					phone: typeof request.phone === 'string' ? request.phone.trim() : '',
 					email: request.email.trim(),
 					serviceId: service.id,
-					chamberId,
+					...(offline ? { chamberId } : {}),
 					appointmentDate: request.date,
-					appointmentTime: clockToApiTime(time),
+					...(time ? { appointmentTime: clockToApiTime(time) } : {}),
 					notes: request.message.trim(),
 				},
 			});
@@ -308,8 +331,8 @@ export async function createWebsiteAppointment(request: AppointmentRequest & { w
 				return ok({ id: String(answer.data.id ?? ''), ...(serial ? { serial, time, date: request.date, place: named?.en ?? place?.name ?? '' } : {}) }, 201);
 			}
 			if (answer.status === 400 || answer.status === 409 || answer.status === 422) {
-				const message = typeof answer.data.message === 'string' ? answer.data.message : 'That time is no longer free.';
-				return fail(answer.status === 422 ? 422 : 409, message, { code: 'taken', errors: { time: message } });
+				const message = typeof answer.data.message === 'string' ? answer.data.message : time ? 'That time is no longer free.' : 'The appointment was not saved.';
+				return fail(answer.status === 422 ? 422 : answer.status === 400 ? 400 : 409, message, { code: time ? 'taken' : 'rejected', ...(time ? { errors: { time: message } } : { errors: { message } }) });
 			}
 		}
 	}

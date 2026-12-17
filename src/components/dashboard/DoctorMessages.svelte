@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { ArrowLeft, MessageCircle, Paperclip, Search } from '@lucide/svelte';
-	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { clearConversation, fetchProfile, findConversation, incomingMessageCall, listPatientDocuments, readConversation, readDoctorInbox, sendChatMessage, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
+	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { liveToken } from '../../lib/state/auth';
 	import CallOverlay from '../portal/CallOverlay.svelte';
 	import ChatPanel from '../portal/ChatPanel.svelte';
 	import type { CallMode, ChatMessage } from '../../lib/portal/call';
+	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
+	import type { PatientDocument } from '../../lib/portal/documents';
 	import { samePhone } from '../../lib/portal/patient';
 	import { PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY, loadPortal, savePortal, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
@@ -44,6 +47,8 @@
 	let answeredName = $state('');
 	/** After this person hangs up, the same ringing call must not open the screen again. */
 	let skipIncoming = false;
+	/** This doctor's name, so a call they just placed is not shown as a new incoming call. */
+	let selfName = $state('');
 	let selected = $state<string | null>(new URLSearchParams(window.location.search).get('patient'));
 
 	const nameOf = (phone: string) => patients.find((patient) => samePhone(patient.phone, phone))?.name;
@@ -54,6 +59,13 @@
 	let openLines = $state<ChatMessage[]>([]);
 	/** The chat that is open: GET /api/messages/{conversationId}. Sending and clearing use these ids. */
 	let loadedChat = $state<{ conversationId: string; patientId: string } | null>(null);
+	/** Documents of the open chat, from GET /api/documents?patientId=. Each one is a card in the thread. */
+	let chatDocuments = $state<PatientDocument[]>([]);
+	let documentsTick = $state(0);
+	/** Bumped when the socket server pushes, so the open chat and a ringing call are read again at once. */
+	let live = $state(0);
+	let messageSocket: MessageSocket | null = null;
+	let documentsPhone = '';
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
 	const rows = $derived(
@@ -78,9 +90,12 @@
 	const messages = $derived.by(() => {
 		if (selected === null) return [];
 		if (!apiReady) return threadMessages(data.messages, selected);
-		const savedCalls = threadMessages(data.messages, selected).filter((message) => message.call);
+		const local = threadMessages(data.messages, selected);
+		const savedCalls = openLines.some((line) => line.call) ? [] : local.filter((message) => message.call);
+		const localDocs = local.filter((message) => message.documentId && !chatDocuments.some((doc) => doc.id === message.documentId));
 		const seen = new Set(openLines.map((line) => line.id));
-		return [...openLines, ...savedCalls.filter((message) => !seen.has(message.id))].sort((a, b) => a.at - b.at);
+		const extras = [...savedCalls, ...localDocs].filter((message) => !seen.has(message.id) && !openLines.some((line) => line.documentId && line.documentId === message.documentId));
+		return withDocumentCards([...openLines, ...extras], chatDocuments, selected);
 	});
 
 	const update = (next: PortalData) => {
@@ -104,11 +119,14 @@
 		const onStorage = (event: StorageEvent) => {
 			if (event.key === PORTAL_STORAGE_KEY || event.key === null) reload();
 		};
+		const onDocuments = () => (documentsTick += 1);
 		window.addEventListener(PORTAL_CHANGED_EVENT, reload);
 		window.addEventListener('storage', onStorage);
+		window.addEventListener('patient-documents-changed', onDocuments);
 		return () => {
 			window.removeEventListener(PORTAL_CHANGED_EVENT, reload);
 			window.removeEventListener('storage', onStorage);
+			window.removeEventListener('patient-documents-changed', onDocuments);
 		};
 	});
 
@@ -161,39 +179,51 @@
 		if (!conversationId) throw new Error(text['call.failed']);
 		// Phone sends audio. Camera sends video. The answer's url and token join the room.
 		const ticket = await startMessageCall({ conversationId, kind: mode });
-		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
+		const kind = ticket.kind === 'video' ? ('video' as const) : ('audio' as const);
+		if (!answeredId) messageSocket?.signal(kind, ticket.conversationId || conversationId);
+		return { url: ticket.url, token: ticket.token, kind };
+	}
+
+	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string } | null, own: string) {
+		if (!incoming) {
+			skipIncoming = false;
+			if (ringing) {
+				ringing = false;
+				answeredId = null;
+				answeredName = '';
+				callMode = null;
+			}
+			return;
+		}
+		if (ringing) return;
+		if (own && incoming.callerName.trim().toLowerCase() === own.trim().toLowerCase()) return;
+		if (callMode || skipIncoming) return;
+		answeredId = incoming.conversationId;
+		answeredName = incoming.callerName;
+		ringing = true;
+		callMode = incoming.kind === 'video' ? 'video' : 'audio';
+	}
+
+	function closeCall() {
+		const id = loadedChat?.conversationId ?? answeredId;
+		if (id) messageSocket?.signal(null, id);
+		skipIncoming = true;
+		ringing = false;
+		callMode = null;
 	}
 
 	// While this page is open, a patient's call is checked every 3 seconds. A live call stays; a ring ends when they have hung up.
 	$effect(() => {
 		if (!backendUrl || (callMode && !ringing)) return;
+		void live;
 		let stop = false;
-		let ownName = '';
 		void fetchProfile().then((profile) => {
-			ownName = profile.profile.fullName;
+			selfName = profile.profile.fullName;
 		}).catch(() => undefined);
 		const look = async () => {
 			if (stop || (callMode && !ringing)) return;
 			try {
-				const incoming = await incomingMessageCall();
-				if (!incoming) {
-					skipIncoming = false;
-					if (ringing) {
-						ringing = false;
-						answeredId = null;
-						answeredName = '';
-						callMode = null;
-					}
-					return;
-				}
-				if (ringing) return;
-				// The call this doctor just placed is reported back here too. It is not a new call to answer.
-				if (ownName && incoming.callerName.trim().toLowerCase() === ownName.trim().toLowerCase()) return;
-				if (stop || callMode || skipIncoming) return;
-				answeredId = incoming.conversationId;
-				answeredName = incoming.callerName;
-				ringing = true;
-				callMode = incoming.kind === 'video' ? 'video' : 'audio';
+				applyIncoming(await incomingMessageCall(), selfName);
 			} catch {
 				// The next look tries again.
 			}
@@ -219,6 +249,8 @@
 	$effect(() => {
 		if (!apiUrl || !liveToken()) return;
 		const phone = selected;
+		void documentsTick;
+		void live;
 		let stop = false;
 		const pull = async () => {
 			try {
@@ -235,6 +267,8 @@
 				if (!item) {
 					openLines = [];
 					loadedChat = null;
+					chatDocuments = [];
+					documentsPhone = '';
 					return;
 				}
 				const chat = await readConversation(item.conversationId);
@@ -242,6 +276,13 @@
 				loadedChat = { conversationId: chat.conversationId, patientId: chat.patientId };
 				const extras = openLines.filter((message) => message.documentId || message.call);
 				openLines = [...chat.messages.map((line) => toChatMessage(line, 'doctor')), ...extras.filter((message) => !chat.messages.some((line) => line.id === message.id))];
+				if (phone !== documentsPhone) {
+					chatDocuments = [];
+					documentsPhone = phone;
+				}
+				const records = await listPatientDocuments(chat.patientId).catch(() => null);
+				if (stop || !records || selected !== phone) return;
+				chatDocuments = records.map((item) => toCareDocument(item, chat.patientName, chat.phone));
 			} catch {
 				// The list stays as it was.
 			}
@@ -252,6 +293,24 @@
 			stop = true;
 			clearInterval(timer);
 		};
+	});
+
+	// A push from the socket server reads the same chat again. The four-second read stays for when the socket is quiet.
+	$effect(() => {
+		if (!apiUrl || !liveToken()) return;
+		const link = openMessageSocket(apiUrl, () => {
+			live += 1;
+		}, (incoming) => applyIncoming(incoming, untrack(() => selfName)));
+		messageSocket = link;
+		link.join(untrack(() => loadedChat?.conversationId ?? null));
+		return () => {
+			link.close();
+			if (messageSocket === link) messageSocket = null;
+		};
+	});
+
+	$effect(() => {
+		messageSocket?.join(loadedChat?.conversationId ?? null);
 	});
 
 	const write = (next: readonly ChatMessage[]) => {
@@ -373,7 +432,7 @@
 			<button type="button" data-thread-back-wide onclick={closeChat} class="{BUTTON} self-start max-lg:hidden min-[1280px]:hidden"><ArrowLeft class="size-3.5" aria-hidden="true" />All chats</button>
 			<ChatPanel {text} role="doctor" partner={current.name} heading={current.name} subtitle={current.patient} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (ringing = false), (callMode = mode))} onBack={closeChat} tall {messages} onMessages={write} onOpenDocument={(id) => window.location.assign(`/dashboard/patient-care?doc=${encodeURIComponent(id)}`)}>
 				{#snippet attach()}
-					<button type="button" data-send-document data-in-chat data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
+					<button type="button" data-send-document data-in-chat data-id={loadedChat?.patientId ?? inbox.find((row) => samePhone(row.phone, current.patient))?.patientId ?? ''} data-phone={current.patient} data-name={current.name} title="Attach a document" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">Attach a document</span>
 					</button>
 				{/snippet}
@@ -390,4 +449,4 @@
 </div>
 </div>
 
-<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+<CallOverlay {text} mode={callMode} {ringing} name={answeredName || current?.name || ''} prepare={backendUrl ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && selected !== null && update(withCall(data, record, 'doctor', selected))} onClose={closeCall} />

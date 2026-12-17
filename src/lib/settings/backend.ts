@@ -5,24 +5,26 @@ import type { WeeklySchedule } from '../chambers/content';
 import { getFeePlans } from '../fees/backend';
 import type { Locale } from '../i18n/locale';
 import { getSocials, type SocialLinks } from '../store/collections';
-import { onlineFeeText, toClinicView, toOnlineSchedule, type ClinicView } from './convert';
+import { onlineFeeText, socialsFromApi, toClinicView, toOnlineSchedule, type ClinicView } from './convert';
 
 /**
  * Server-only. The clinic settings come from the separate backend (GET /api/settings, no token), read on the server so the
- * page arrives with them in it. The social links are still the website's own (see getSocials). The online fee is the price
- * of the online plans on the Fees list.
+ * page arrives with them in it. Social icons are `socialLinks` on that same answer (`CONTACT` on the contact page, `FOOTER` in the footer).
+ * The online fee is the price of the online plans on the Fees list.
  */
 
 export async function fetchSettingsRecord(): Promise<SettingsRecord | null> {
 	if (!backendEnabled()) return null;
-	const answer = await callBackend(PATHS.backend.settings);
+	const answer = await callBackend(PATHS.backend.settings, { unwrapList: true });
 	const item = answer.data as Partial<SettingsRecord>;
 	return answer.status === 200 && typeof item.clinicEmail === 'string' && Array.isArray(item.addresses) ? (item as SettingsRecord) : null;
 }
 
-/** The contact details and tables (from the backend) with the social links (the website's own). */
+/** Contact details, tables and social icons, all from GET /api/settings. */
 export async function getClinic(locale: Locale = 'en'): Promise<ClinicView & SocialLinks> {
-	return { ...toClinicView(await fetchSettingsRecord(), locale), ...getSocials(locale) };
+	const record = await fetchSettingsRecord();
+	const socials = record ? socialsFromApi(record.socialLinks, locale) : backendEnabled() ? { contactSocials: [], footerSocials: [] } : getSocials(locale);
+	return { ...toClinicView(record, locale), ...socials };
 }
 
 /** The hours the online video consultation can be booked. */

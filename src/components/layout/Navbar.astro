@@ -1,4 +1,5 @@
 ---
+import { ChevronRight, LayoutGrid, Menu, UserRound, X } from '@lucide/svelte';
 import { content } from '../../lib/i18n/use';
 import Container from './Container.astro';
 import ButtonLink from '../ui/ButtonLink.svelte';
@@ -119,10 +120,7 @@ function isActiveNav(href: string) {
 					data-login-trigger
 					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline shadow-[0_6px_16px_rgb(54_86_95/0.3)] transition hover:bg-feature motion-safe:hover:-translate-y-px max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
 				>
-					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<circle cx="12" cy="8" r="4"></circle>
-						<path d="M4 20a8 8 0 0 1 16 0"></path>
-					</svg>
+					<UserRound class="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
 					<!-- On tablet widths only the icon fits next to the links, the language switch and Contact; the name stays for screen readers. -->
 					<span class="max-[1199px]:sr-only">{login.trigger}</span>
 				</a>
@@ -135,12 +133,7 @@ function isActiveNav(href: string) {
 					data-patient-href={patientHref}
 					class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-brand px-3.5 text-sm font-normal leading-none text-surface no-underline shadow-[0_6px_16px_rgb(54_86_95/0.3)] transition hover:bg-feature motion-safe:hover:-translate-y-px max-md:hidden max-[1199px]:px-2.5 xs:px-4 xs:text-base laptop:h-11 laptop:px-5"
 				>
-					<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<rect x="3" y="3" width="7" height="7" rx="1"></rect>
-						<rect x="14" y="3" width="7" height="7" rx="1"></rect>
-						<rect x="3" y="14" width="7" height="7" rx="1"></rect>
-						<rect x="14" y="14" width="7" height="7" rx="1"></rect>
-					</svg>
+					<LayoutGrid class="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
 					<span class="max-[1199px]:sr-only">{login.dashboardLink}</span>
 				</a>
 
@@ -163,12 +156,8 @@ function isActiveNav(href: string) {
 					data-label-close={ui.nav.closeMenu}
 					class="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-brand-soft bg-transparent text-ink transition hover:bg-brand hover:text-surface aria-expanded:border-brand aria-expanded:bg-brand aria-expanded:text-surface md:hidden"
 				>
-					<svg viewBox="0 0 24 24" class="size-5 group-aria-expanded:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-						<path d="M4 7h16M4 12h16M4 17h16"></path>
-					</svg>
-					<svg viewBox="0 0 24 24" class="hidden size-5 group-aria-expanded:block" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-						<path d="M6 6l12 12M18 6 6 18"></path>
-					</svg>
+					<Menu class="size-5 group-aria-expanded:hidden" strokeWidth={1.8} aria-hidden="true" />
+					<X class="hidden size-5 group-aria-expanded:block" strokeWidth={1.8} aria-hidden="true" />
 				</button>
 			</div>
 
@@ -196,9 +185,7 @@ function isActiveNav(href: string) {
 									data-astro-prefetch
 								>
 									{link.label}
-									<svg viewBox="0 0 24 24" class:list={['size-4 shrink-0', active ? 'opacity-90' : 'opacity-40']} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<path d="m9 6 6 6-6 6"></path>
-									</svg>
+									<ChevronRight class:list={['size-4 shrink-0', active ? 'opacity-90' : 'opacity-40']} strokeWidth={2} aria-hidden="true" />
 								</a>
 							);
 						})

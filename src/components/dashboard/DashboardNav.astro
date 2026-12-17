@@ -157,10 +157,9 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 </div>
 
 <script>
-	import { logout as backendLogout } from '../../lib/api/api';
+	import { listNotifications, logout as backendLogout } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
-	import { authStore } from '../../lib/state/auth';
-	import { unreadCount } from '../../lib/portal/notifications';
+	import { authStore, liveToken } from '../../lib/state/auth';
 
 	// Logging out also ends the backend's token (it forgets it) before the page's own logout goes ahead.
 	for (const form of document.querySelectorAll<HTMLFormElement>('form[action="/logout"]')) {
@@ -176,35 +175,44 @@ const BADGES: Record<string, string> = { '/dashboard/notifications': 'notificati
 	import { loadPortal, PORTAL_CHANGED_EVENT, PORTAL_STORAGE_KEY } from '../../lib/portal/store';
 	import { unreadForDoctor } from '../../lib/portal/threads';
 
-	// A patient's upload or message is kept in this browser (the demonstration), so the number is read from there:
-	// on every page, and again whenever it changes, in this tab or another.
+	// Messages still live in this browser. The notification count is the backend's unreadCount.
 	const MOST_SHOWN = 99;
 
-	function showUnread() {
-		const counts: Record<string, number> = { notifications: 0, messages: 0 };
-		try {
-			const data = loadPortal(localStorage);
-			counts.notifications = unreadCount(data.notifications, 'doctor');
-			// Every message the doctor has not read, like a messaging app (not the number of chats).
-			counts.messages = unreadForDoctor(data.messages, data.notifications);
-		} catch {
-			/* storage blocked: no badge */
-		}
+	function paint(counts: Record<string, number>) {
 		for (const badge of document.querySelectorAll<HTMLElement>('[data-nav-badge]')) {
 			const unread = counts[badge.dataset.navBadge ?? ''] ?? 0;
 			badge.hidden = unread === 0;
-			// Nothing in it while hidden, so the menu item's text is only its name.
 			badge.textContent = unread === 0 ? '' : unread > MOST_SHOWN ? `${MOST_SHOWN}+` : String(unread);
-			// The link keeps its own name; the count is its description.
 			const link = badge.closest('a');
 			if (unread === 0) link?.removeAttribute('aria-description');
 			else link?.setAttribute('aria-description', `${unread} unread`);
 		}
 	}
 
+	async function showUnread() {
+		const counts: Record<string, number> = { notifications: 0, messages: 0 };
+		try {
+			const data = loadPortal(localStorage);
+			counts.messages = unreadForDoctor(data.messages, data.notifications);
+		} catch {
+			/* storage blocked: no message badge */
+		}
+		const form = document.querySelector<HTMLFormElement>('form[action="/logout"]');
+		if (form?.dataset.backendUrl && liveToken()) {
+			setBackendUrl(form.dataset.backendUrl);
+			try {
+				counts.notifications = (await listNotifications()).unreadCount;
+			} catch {
+				/* the menu still opens; the count stays at none */
+			}
+		}
+		paint(counts);
+	}
+
 	showUnread();
-	window.addEventListener(PORTAL_CHANGED_EVENT, showUnread);
+	window.addEventListener(PORTAL_CHANGED_EVENT, () => void showUnread());
+	window.addEventListener('notifications-changed', () => void showUnread());
 	window.addEventListener('storage', (event) => {
-		if (event.key === PORTAL_STORAGE_KEY || event.key === null) showUnread();
+		if (event.key === PORTAL_STORAGE_KEY || event.key === null) void showUnread();
 	});
 </script>

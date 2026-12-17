@@ -186,7 +186,7 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await expect(mine.filter({ hasText: `${MARK} Stacy` })).toContainText('800');
 	await expect(staff.locator('[data-delete]')).toHaveCount(0);
 
-	// The doctor's Finance page: totals, then the hospital with its patients and the compounder.
+	// The doctor's Finance page: totals, then the hospital with its patients and the note.
 	await page.goto('/dashboard/finance');
 	await page.waitForFunction(() => document.querySelectorAll('astro-island[ssr]').length === 0);
 	await page.locator('[data-finance-period-tab="month"]').click();
@@ -194,14 +194,12 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await expect(section).toBeVisible();
 	const hospital = section.locator('[data-collections-hospital]', { hasText: HOSPITAL });
 	await expect(hospital).toHaveCount(1);
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('2 patients');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳1,500');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳400');
-	await expect(hospital.locator('[data-collections-hospital-total]')).toContainText('৳1,100');
+	await expect(hospital.locator('[data-collections-hospital-name]')).toHaveText(HOSPITAL);
+	await expect(hospital.locator('[data-collections-hospital-total]')).toHaveCount(0);
 	const rows = hospital.locator('[data-collection-row]');
 	await expect(rows).toHaveCount(2);
 	const stacy = rows.filter({ hasText: `${MARK} Stacy` });
-	await expect(stacy.locator('[data-collection-by]')).toHaveText('Compounder');
+	await expect(stacy.locator('[data-collection-note]')).toHaveText('');
 	await expect(stacy.locator('[data-collection-amount]')).toContainText('৳1,000');
 	await expect(stacy.locator('[data-collection-charge]')).toContainText('৳200');
 	await expect(stacy.locator('[data-collection-net]')).toContainText('৳800');
@@ -212,9 +210,10 @@ test('end to end: the compounder records a patient payment, the hospital charge 
 	await staff.goto('/dashboard/payments/new');
 	await expect(staff.locator('[data-recent-collections]')).toHaveCount(0);
 
-	// The doctor's own list shows both collections with who recorded them.
+	// The doctor's list shows the saved amounts. The API has no recorded-by name, so that column is not on the table.
 	await page.goto('/dashboard/payments');
-	await expect(page.locator('[data-record-row]', { hasText: `${MARK} Stacy` })).toContainText('Compounder');
+	await expect(page.getByRole('columnheader', { name: 'Recorded by' })).toHaveCount(0);
+	await expect(page.locator('[data-record-row]', { hasText: `${MARK} Stacy` })).toContainText('1,000');
 
 	// Changing the hospital's charge afterwards leaves these two as they were saved.
 	await setChamberRule(page, 'fixed', '999');

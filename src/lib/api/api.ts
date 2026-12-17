@@ -1,11 +1,13 @@
 import { queryOptions } from '@tanstack/svelte-query';
-import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges } from './backend';
-import { asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
+import { backend, type ExpertiseBlock, type ExpertiseChanges, type ExpertiseList, type ExpertisePictures, type ExpertiseRecord, type ExpertiseText, type VideoBody, type VideoChanges, type VideoList, type VideoRecord, type BlogChanges, type BlogList, type BlogPictures, type BlogRecord, type BlogSections, type BlogText, type AboutChanges, type AboutPictures, type AboutRecord, type AboutText, type ServiceBody, type ServiceChanges, type ServiceList, type ServicePictures, type ServiceRecord, type SettingsChanges, type SettingsRecord, type FeeBody, type FeeChanges, type FeeList, type FeeRecord, type ReviewBody, type ReviewChanges, type ReviewList, type ReviewRecord, type ChamberBody, type ChamberChanges, type ChamberList, type ChamberRecord, type FaqBody, type FaqChanges, type FaqList, type FaqRecord, type CaseStudyBody, type CaseStudyChanges, type CaseStudyList, type CaseStudyPictures, type CaseStudyRecord, type AppointmentBody, type AppointmentChanges, type AppointmentList, type AppointmentRecord, type PatientBody, type PatientChanges, type PatientDocumentList, type PatientDocumentRecord, type PatientList, type PatientRecord, type LoginAnswer, type Profile, type ProfileChanges, type CompounderBody, type CompounderRecord } from './backend';
+import { ApiError, asSource, createHttp, getJson, isApiError, rawRequest, sendJson, type RawResponse } from './client';
 import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientOverview, PatientThread, SentChat } from './backend';
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, NotificationList, NotificationRecord, PatientOverview, PatientThread, SentChat } from './backend';
+import { notificationList, notificationOne } from '../notifications/from-api';
+import { financeParams, financeSnapshot, type FinanceQuery, type FinanceSnapshot } from '../finance/finance';
 import { PATHS } from './paths';
 
 /**
@@ -46,6 +48,7 @@ export const queryKeys = {
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
 	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
+	notifications: () => ['backend', 'notifications', 'list'] as const,
 } as const;
 
 /** Everything read for the review screens: refreshed after a save. */
@@ -81,6 +84,8 @@ const UPLOAD_TIMEOUT_MS = 60_000;
 export interface SlotsAnswer {
 	taken?: string[];
 	full?: boolean;
+	/** The day's appointment times from the slots API. `time` is 24-hour ("10:00"); `timeText` is what the form shows. */
+	slots?: { time: string; timeText?: string; available?: boolean }[];
 }
 
 export const getSlots = (chamber: string, date: string): Promise<SlotsAnswer> => getJson<SlotsAnswer>(PATHS.site.slots, { params: { chamber, date } });
@@ -175,9 +180,11 @@ export async function createChamber(body: ChamberBody, picture?: File | null): P
 	return picture ? sendPicture(created.id, picture) : created;
 }
 
-export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null): Promise<ChamberRecord> {
+/** A change: the text as JSON (only what changed), the picture in its own request. `removePicture` sends `{ imageUrl: null }`. */
+export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null, removePicture = false): Promise<ChamberRecord> {
 	let saved: ChamberRecord | undefined;
-	if (Object.keys(changes).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), changes)).data;
+	const json: ChamberChanges = { ...changes, ...(removePicture && !picture ? { imageUrl: null } : {}) };
+	if (Object.keys(json).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), json)).data;
 	if (picture) saved = await sendPicture(id, picture);
 	return saved ?? (await getChamber(id));
 }
@@ -211,6 +218,64 @@ export const deleteReview = async (id: string): Promise<void> => {
 // ---- Dashboard ------------------------------------------------------------------------------------------------------
 
 export const saveCompounders = (compounders: unknown): Promise<unknown> => sendJson('put', PATHS.site.compounders, { compounders });
+
+/** Adds one compounder. Body is fullName, phone, email and, when chosen, chamberId. */
+export const createCompounder = async (body: CompounderBody): Promise<CompounderRecord> => {
+	const data = (await backend.post<CompounderRecord | { item?: CompounderRecord; compounder?: CompounderRecord }>(PATHS.backend.compounders, body)).data;
+	if (data && typeof data === 'object' && 'id' in data && typeof data.id === 'string' && data.id) return data;
+	const wrapped = data as { item?: CompounderRecord; compounder?: CompounderRecord };
+	const found = wrapped.item ?? wrapped.compounder;
+	if (found?.id) return found;
+	throw new ApiError(0, {}, 'The compounder was not added.');
+};
+
+const compounderList = (data: CompounderRecord[] | { items?: CompounderRecord[] }): CompounderRecord[] => {
+	if (Array.isArray(data)) return data;
+	return Array.isArray(data.items) ? data.items : [];
+};
+
+/** The doctor's compounders. */
+export const listCompounders = async (): Promise<CompounderRecord[]> => compounderList((await backend.get<CompounderRecord[] | { items?: CompounderRecord[] }>(PATHS.backend.compounders)).data);
+
+/** One compounder, including the area switches when the backend sends them. */
+export const getCompounder = async (id: string): Promise<CompounderRecord> => (await backend.get<CompounderRecord>(PATHS.backend.compounder(id))).data;
+
+/** Changes the name, phone, email and chamber. `chamberId: null` clears the chamber. */
+export const updateCompounderInfo = async (id: string, body: CompounderBody): Promise<CompounderRecord> => (await backend.patch<CompounderRecord>(PATHS.backend.compounder(id), body)).data;
+
+/** Active or inactive. */
+export const updateCompounderStatus = async (id: string, status: 'active' | 'inactive'): Promise<CompounderRecord> =>
+	(await backend.patch<CompounderRecord>(PATHS.backend.compounderStatus(id), { status })).data;
+
+/** Saves the 14 area switches. */
+export const updateCompounderPermissions = async (id: string, permissions: { area: string; allowed: boolean }[]): Promise<CompounderRecord> =>
+	(await backend.patch<CompounderRecord>(PATHS.backend.compounderPermissions(id), { permissions })).data;
+
+// ---- Notifications (the separate backend) ---------------------------------------------------------------------------
+
+/** Everything read for the notification screen and the menu count: refreshed after a read or a delete. */
+export const NOTIFICATION_KEY = ['backend', 'notifications'] as const;
+
+/** The signed-in person's notifications. The bearer token is whoever is signed in: the doctor's on the clinic pages, the patient's on the patient dashboard. */
+export const listNotifications = async (): Promise<NotificationList> => notificationList((await backend.get(PATHS.backend.notifications)).data);
+
+/** One notification. The bearer token is whoever is signed in. The body is the row, or a one-item array of that row. */
+export const getNotification = async (id: string): Promise<NotificationRecord> => notificationOne((await backend.get(PATHS.backend.notification(id))).data);
+
+/** Marks one notification read. PATCH, no body. */
+export const markNotificationRead = async (id: string): Promise<void> => {
+	await backend.patch(PATHS.backend.notificationRead(id));
+};
+
+/** Marks every notification read. POST, no body. */
+export const markAllNotificationsRead = async (): Promise<void> => {
+	await backend.post(PATHS.backend.notificationsReadAll);
+};
+
+/** Removes one notification. DELETE, no body. */
+export const deleteNotification = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.notification(id));
+};
 
 /** A call the dashboard's own script makes (saves, deletes, moves). It never throws: read `ok` and `status`. */
 export const adminRequest = (method: 'get' | 'post' | 'put' | 'delete', url: string, body?: unknown): Promise<RawResponse> => rawRequest(method, url, body);
@@ -259,19 +324,28 @@ export const deleteFee = async (id: string): Promise<void> => {
 
 // ---- Settings (the separate backend) --------------------------------------------------------------------------------
 
+/** The saved settings, or null when none were saved yet (the backend answers 404). A one-item list is the same record. */
+const settingsRecord = (data: SettingsRecord | SettingsRecord[] | null | undefined): SettingsRecord => {
+	const record = Array.isArray(data) ? data[0] : data;
+	if (!record || typeof record.clinicEmail !== 'string') throw new Error('Settings were not returned.');
+	return record;
+};
+
 /** The saved settings, or null when none were saved yet (the backend answers 404). */
 export const getSettings = async (): Promise<SettingsRecord | null> => {
 	try {
-		return (await backend.get<SettingsRecord>(PATHS.backend.settings)).data;
+		const data = (await backend.get<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings)).data;
+		const record = Array.isArray(data) ? data[0] : data;
+		return record && typeof record.clinicEmail === 'string' ? record : null;
 	} catch (error) {
 		if (isApiError(error) && error.status === 404) return null;
 		throw error;
 	}
 };
 
-export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => (await backend.post<SettingsRecord>(PATHS.backend.settings, body)).data;
+export const createSettings = async (body: SettingsChanges): Promise<SettingsRecord> => settingsRecord((await backend.post<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings, body)).data);
 
-export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => (await backend.put<SettingsRecord>(PATHS.backend.settings, changes)).data;
+export const updateSettings = async (changes: SettingsChanges): Promise<SettingsRecord> => settingsRecord((await backend.put<SettingsRecord | SettingsRecord[]>(PATHS.backend.settings, changes)).data);
 
 // ---- Services (the separate backend) --------------------------------------------------------------------------------
 
@@ -525,12 +599,18 @@ export async function findConversation(phone?: string): Promise<{ conversationId
  */
 export async function startMessageCall(body: { kind: 'audio' | 'video'; conversationId?: string }): Promise<CallTicket> {
 	const payload = body.conversationId ? { conversationId: body.conversationId, kind: body.kind } : { kind: body.kind };
-	return (await backend.post<CallTicket>(PATHS.backend.messageCall, payload)).data;
+	const data = (await backend.post<CallTicket | CallTicket[]>(PATHS.backend.messageCall, payload)).data;
+	const ticket = Array.isArray(data) ? data[0] : data;
+	if (!ticket?.url || !ticket.token) throw new Error('The call did not start.');
+	return ticket;
 }
 
 /** The call waiting for the signed-in person, if someone has rung them. */
-export const incomingMessageCall = async (): Promise<IncomingCall | null> =>
-	(await backend.get<{ incoming: IncomingCall | null }>(PATHS.backend.incomingCall)).data.incoming ?? null;
+export async function incomingMessageCall(): Promise<IncomingCall | null> {
+	const data = (await backend.get<{ incoming: IncomingCall | null } | { incoming: IncomingCall | null }[]>(PATHS.backend.incomingCall)).data;
+	const record = Array.isArray(data) ? data[0] : data;
+	return record?.incoming ?? null;
+}
 
 /** The signed-in patient's one chat with the doctor. */
 export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
@@ -561,20 +641,74 @@ export const clearConversation = async (conversationId: string): Promise<void> =
 	await backend.delete(PATHS.backend.message(conversationId));
 };
 
+/** A finished call on a chat line. The backend name is `durationSec`. `mode` is audio or video; `kind` is accepted as the same word. */
+function callCard(line: ChatLine): { mode: 'audio' | 'video'; durationSec: number } | undefined {
+	const call = line.call;
+	if (!call || typeof call.durationSec !== 'number' || !Number.isFinite(call.durationSec)) return undefined;
+	const mode = call.mode === 'video' || call.kind === 'video' ? 'video' : call.mode === 'audio' || call.kind === 'audio' ? 'audio' : null;
+	if (!mode) return undefined;
+	return { mode, durationSec: Math.max(0, Math.round(call.durationSec)) };
+}
+
 /** A chat line in the shape the message list already uses. `createdAtText` is not a field on the screen. */
-export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { id: string; from: 'patient' | 'doctor'; text: string; at: number } {
+export function toChatMessage(line: ChatLine, viewer: 'patient' | 'doctor'): { id: string; from: 'patient' | 'doctor'; text: string; at: number; call?: { mode: 'audio' | 'video'; durationSec: number } } {
 	const at = Date.parse(line.createdAt);
+	const call = callCard(line);
 	return {
 		id: line.id,
 		from: line.mine ? viewer : viewer === 'patient' ? 'doctor' : 'patient',
 		text: line.body,
 		at: Number.isNaN(at) ? Date.now() : at,
+		...(call ? { call } : {}),
 	};
 }
 
 /** The name, phone, chamber and date that belong to a phone number, for a new collection. */
 export const lookupCollection = async (phone: string): Promise<CollectionLookup> =>
 	(await backend.get<CollectionLookup>(PATHS.backend.collectionLookup, { params: { phone } })).data;
+
+type CollectionBody = { date: string; chamberId: string; patientName: string; patientPhone: string; amount: number; note: string };
+
+/** POST /api/collections. The saved response is empty, so only the status is read. */
+export async function createCollection(body: CollectionBody): Promise<RawResponse> {
+	try {
+		const answer = await backend.post(PATHS.backend.collections, body);
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { ...(problem?.data ?? {}), error: problem?.message || 'Could not save.' } };
+	}
+}
+
+/** PATCH /api/collections/{{collectionId}}. The same fields as a new collection. The saved response is empty, so only the status is read. */
+export async function updateCollection(id: string, body: CollectionBody): Promise<RawResponse> {
+	try {
+		const answer = await backend.patch(PATHS.backend.collection(id), body);
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { ...(problem?.data ?? {}), error: problem?.message || 'Could not save.' } };
+	}
+}
+
+/** DELETE /api/collections/{{collectionId}}. The saved response is empty, so only the status is read. */
+export async function deleteCollection(id: string): Promise<RawResponse> {
+	try {
+		const answer = await backend.delete(PATHS.backend.collection(id));
+		return { ok: true, status: answer.status, data: {} };
+	} catch (error) {
+		const problem = isApiError(error) ? error : null;
+		return { ok: false, status: problem?.status ?? 0, data: { error: problem?.message || 'Could not delete.' } };
+	}
+}
+
+/** The finance page: cards, charts, chamber table and collection totals. `period` and `chamberId` are the filters on that page. */
+export async function readFinance(query: FinanceQuery = {}): Promise<FinanceSnapshot> {
+	const data = (await backend.get<unknown>(PATHS.backend.finance, { params: financeParams(query) })).data;
+	const snapshot = financeSnapshot(data);
+	if (!snapshot) throw new Error('Finance did not come back.');
+	return snapshot;
+}
 
 /** A file sent to one patient. `kind` is the label the form already shows, such as "Prescription". */
 export async function sendPatientDocument(patientId: string, file: File, name: string, kind: string): Promise<PatientDocumentRecord> {
@@ -592,7 +726,10 @@ async function postDocument(file: File, name: string, kind: string, patientId?: 
 	form.append('name', name);
 	form.append('type', kind);
 	if (patientId) form.append('patientId', patientId);
-	return (await backend.post<PatientDocumentRecord>(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	const data = (await backend.post<PatientDocumentRecord | PatientDocumentRecord[]>(PATHS.backend.documents, form, { timeout: UPLOAD_TIMEOUT_MS })).data;
+	const saved = Array.isArray(data) ? data[0] : data;
+	if (!saved?.id) throw new Error('The document was not sent.');
+	return saved;
 }
 
 /** The documents of one patient. */

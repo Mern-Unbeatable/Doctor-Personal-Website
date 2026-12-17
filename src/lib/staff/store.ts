@@ -25,6 +25,8 @@ export interface Compounder {
 	chamberId?: string;
 	/** Which areas the doctor could tick when this compounder was last saved. An older list is given the areas added since (see parseCompounders). */
 	permissionsVersion?: number;
+	/** The id the backend uses, when this row was also saved there. */
+	apiId?: string;
 }
 
 export interface CompounderInput {
@@ -94,7 +96,7 @@ export function validateCompounder(input: CompounderInput, others: readonly Comp
 
 const newId = (): string => `cmp-${Math.random().toString(RADIX).slice(2, 2 + ID_RANDOM_LENGTH)}`;
 
-/** A new compounder starts with every area closed: the doctor ticks what they may use (or presses Select all). */
+/** A new compounder starts with every area closed: the doctor ticks what they may use. */
 export function addCompounder(list: readonly Compounder[], input: CompounderInput, now: number): CompounderResult {
 	const checked = validateCompounder(input, list);
 	if (!checked.ok) return checked;

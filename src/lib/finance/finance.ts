@@ -184,8 +184,237 @@ export const paymentTotals = (rows: readonly PaymentRecord[]): PaymentTotals => 
 export const filterPayments = (rows: readonly PaymentRecord[], source: SourceFilter, range?: DateRange): PaymentRecord[] =>
 	rows.filter((row) => (source === 'all' || row.source === source) && (!range || (row.date >= range.from && row.date <= range.to)));
 
+const COLLECTION_PAGE = 50;
+
+/** One page of GET /api/collections, or null when this is not that answer. The list has no "recorded by" name. */
+export function collectionList(data: unknown): { items: PaymentRecord[]; total: number } | null {
+	const body = asRecord(data);
+	if (!body || !Array.isArray(body.items)) return null;
+	const items = asList(body.items).flatMap((item): PaymentRecord[] => {
+		const id = typeof item.id === 'string' ? item.id : '';
+		const date = typeof item.date === 'string' ? item.date : '';
+		if (!id || !date) return [];
+		const created = typeof item.createdAt === 'string' ? Date.parse(item.createdAt) : 0;
+		return [{
+			id,
+			date,
+			source: typeof item.chamberId === 'string' ? item.chamberId : '',
+			hospital: englishName(item.chamberName),
+			patientName: typeof item.patientName === 'string' ? item.patientName : '',
+			patientPhone: typeof item.patientPhone === 'string' ? item.patientPhone : '',
+			amount: moneyOf(item.amount),
+			charge: moneyOf(item.hospitalAmount),
+			net: moneyOf(item.netAmount),
+			compounderName: '',
+			note: typeof item.note === 'string' ? item.note : '',
+			createdAt: Number.isNaN(created) ? 0 : created,
+		}];
+	});
+	return { items, total: typeof body.total === 'number' ? body.total : items.length };
+}
+
+/** How many rows to ask for on each page of the collection list. */
+export const COLLECTION_LIMIT = COLLECTION_PAGE;
+
+/** The body POST /api/collections asks for. The form keeps the day as YYYY-MM-DD; this API asks for MM/DD/YYYY. */
+export function collectionBody(values: { date?: unknown; source?: unknown; patientName?: unknown; patientPhone?: unknown; amount?: unknown; note?: unknown }): {
+	date: string;
+	chamberId: string;
+	patientName: string;
+	patientPhone: string;
+	amount: number;
+	note: string;
+} {
+	const raw = typeof values.date === 'string' ? values.date.trim() : '';
+	const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+	const amount = typeof values.amount === 'number' ? values.amount : Number(values.amount);
+	return {
+		date: iso ? `${iso[2]}/${iso[3]}/${iso[1]}` : raw,
+		chamberId: typeof values.source === 'string' ? values.source : '',
+		patientName: typeof values.patientName === 'string' ? values.patientName.trim() : '',
+		patientPhone: typeof values.patientPhone === 'string' ? values.patientPhone.trim() : '',
+		amount: Number.isFinite(amount) ? amount : 0,
+		note: typeof values.note === 'string' ? values.note.trim() : '',
+	};
+}
+
+/** The table shows about one sentence. Anything longer is offered in full. */
+const NOTE_CAP = 72;
+
+function clipAtWord(text: string, max: number): string {
+	if (text.length <= max) return text.trimEnd();
+	const slice = text.slice(0, max);
+	const space = slice.lastIndexOf(' ');
+	return (space > 24 ? slice.slice(0, space) : slice).trimEnd();
+}
+
+/** The note as the table shows it. `more` means the rest is behind Read. */
+export function notePreview(note: string): { text: string; more: boolean } {
+	const clean = note.replace(/\s+/g, ' ').trim();
+	if (!clean) return { text: '', more: false };
+	const mark = clean.search(/[.!?।](?=\s|$)/);
+	const sentence = mark === -1 ? '' : clean.slice(0, mark + 1).trim();
+	const after = mark === -1 ? '' : clean.slice(mark + 1).trim();
+	if (!after && (sentence || clean).length <= NOTE_CAP) return { text: clean, more: false };
+	const source = sentence && sentence.length <= NOTE_CAP ? sentence : clean;
+	const clipped = clipAtWord(source, NOTE_CAP).replace(/[.!?।]+$/, '').trimEnd();
+	return { text: `${clipped}...`, more: true };
+}
+
 /** A payment as an income record: what the doctor keeps (the net amount) for one patient. The charts and cards add these up with the income book. */
 export const paymentIncome = (row: Pick<PaymentRecord, 'date' | 'source' | 'net'>): IncomeRecord => ({ date: row.date, source: row.source, consultations: 1, income: row.net });
+
+// ---------------------------------------------------------------------------
+// GET /api/finance: the page shows these figures instead of adding up the local books
+// ---------------------------------------------------------------------------
+
+/** Filters the finance page sends. `chamberId` is `"all"` on the page, or one chamber (or `"online"`). */
+export interface FinanceQuery {
+	period?: Period;
+	chamberId?: string;
+}
+
+/**
+ * Query for GET /api/finance. "All chambers" is the call with no chamberId: the backend rejects chamberId=all.
+ * A real chamber id, including "online", is sent.
+ */
+export function financeParams(query: FinanceQuery): { period?: Period; chamberId?: string } {
+	return {
+		...(query.period ? { period: query.period } : {}),
+		...(query.chamberId && query.chamberId !== 'all' ? { chamberId: query.chamberId } : {}),
+	};
+}
+
+/** One bar, already labelled by the API. */
+export interface FinanceBar {
+	key: string;
+	label: string;
+	value: number;
+}
+
+/** One chamber row in the table. The "all" row is the footer, not a body row. */
+export interface FinanceChamberRow {
+	id: string;
+	name: string;
+	consultations: number;
+	income: number;
+}
+
+/** What the Finance page draws when GET /api/finance answered. */
+export interface FinanceSnapshot {
+	hasIncome: boolean;
+	chamberId: string;
+	period: Period;
+	periodLabel: string;
+	/** First and last day of the chosen period ("YYYY-MM-DD"). The collection list is filtered to these. */
+	periodStart: string;
+	periodEnd: string;
+	/** Chambers for the filter. "All chambers" is not in this list; the page already has that choice. */
+	chambers: IncomeSource[];
+	summary: { today: number; week: number; month: number };
+	daily: FinanceBar[];
+	weekly: FinanceBar[];
+	monthly: FinanceBar[];
+	/** Income by chamber for the chosen period. */
+	byChamber: FinanceBar[];
+	rows: FinanceChamberRow[];
+	total: Totals;
+	collections: { collected: number; hospital: number; net: number };
+}
+
+const PERIODS: readonly Period[] = ['today', 'week', 'month'];
+
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+	value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+
+const asList = (value: unknown): Record<string, unknown>[] =>
+	Array.isArray(value) ? value.flatMap((item) => { const record = asRecord(item); return record ? [record] : []; }) : [];
+
+const moneyOf = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+
+/** The English name. A plain string is kept. Bangla is used only when English is empty. */
+export function englishName(name: unknown): string {
+	if (typeof name === 'string') return name.trim();
+	const record = asRecord(name);
+	if (!record) return '';
+	const en = typeof record.en === 'string' ? record.en.trim() : '';
+	const bn = typeof record.bn === 'string' ? record.bn.trim() : '';
+	return en || bn;
+}
+
+/** The finance answer as the page shows it, or null when this is not that answer. */
+export function financeSnapshot(data: unknown): FinanceSnapshot | null {
+	const body = asRecord(data);
+	const summary = asRecord(body?.summary);
+	if (!body || !summary) return null;
+	const cards = { today: moneyOf(summary.today), week: moneyOf(summary.week), month: moneyOf(summary.month) };
+	const chambers = asList(body.chambers)
+		.map((item) => ({ id: typeof item.id === 'string' ? item.id : '', name: englishName(item.name) }))
+		.filter((item) => item.id !== '' && item.id !== 'all');
+	const chamberIncome = asList(body.chamberIncome)
+		.map((item) => ({
+			id: typeof item.id === 'string' ? item.id : '',
+			name: englishName(item.name),
+			consultations: moneyOf(item.consultations),
+			income: moneyOf(item.income),
+		}))
+		.filter((item) => item.id !== '');
+	const all = chamberIncome.find((item) => item.id === 'all');
+	const rows = chamberIncome.filter((item) => item.id !== 'all');
+	const chartItems = asList(asRecord(body.incomeByChamber)?.items);
+	const byChamber: FinanceBar[] = chartItems.length > 0
+		? chartItems.flatMap((item) => {
+			const key = typeof item.id === 'string' ? item.id : '';
+			if (key === '' || key === 'all') return [];
+			return [{ key, label: englishName(item.name), value: moneyOf(item.amount) }];
+		})
+		: rows.map((row) => ({ key: row.id, label: row.name, value: row.income }));
+	const daily = asList(body.daily).flatMap((item) => {
+		const date = typeof item.date === 'string' ? item.date : '';
+		if (!date) return [];
+		const day = typeof item.day === 'number' ? String(item.day) : String(Number(date.slice(8)));
+		return [{ key: date, label: day, value: moneyOf(item.amount) }];
+	});
+	const weekly = asList(body.weekly).flatMap((item) => {
+		const start = typeof item.start === 'string' ? item.start : '';
+		if (!start) return [];
+		return [{ key: start, label: typeof item.label === 'string' ? item.label : start, value: moneyOf(item.amount) }];
+	});
+	const monthly = asList(body.monthly).flatMap((item) => {
+		const start = typeof item.start === 'string' ? item.start : '';
+		if (!start) return [];
+		return [{ key: start, label: typeof item.label === 'string' ? item.label : start, value: moneyOf(item.amount) }];
+	});
+	const collections = asRecord(body.collections);
+	const incomeByChamber = asRecord(body.incomeByChamber);
+	const periodLabel = typeof body.periodLabel === 'string' && body.periodLabel
+		? body.periodLabel
+		: typeof incomeByChamber?.label === 'string' ? incomeByChamber.label : '';
+	const period = typeof body.period === 'string' && (PERIODS as readonly string[]).includes(body.period) ? (body.period as Period) : 'month';
+	return {
+		hasIncome: typeof body.hasIncome === 'boolean' ? body.hasIncome : cards.today + cards.week + cards.month > 0,
+		chamberId: typeof body.chamberId === 'string' && body.chamberId ? body.chamberId : 'all',
+		period,
+		periodLabel,
+		periodStart: typeof body.periodStart === 'string' ? body.periodStart : '',
+		periodEnd: typeof body.periodEnd === 'string' ? body.periodEnd : '',
+		chambers,
+		summary: cards,
+		daily,
+		weekly,
+		monthly,
+		byChamber,
+		rows,
+		total: all
+			? { consultations: all.consultations, income: all.income }
+			: rows.reduce((sum, row) => ({ consultations: sum.consultations + row.consultations, income: sum.income + row.income }), { consultations: 0, income: 0 }),
+		collections: {
+			collected: moneyOf(collections?.collected),
+			hospital: moneyOf(collections?.hospital),
+			net: moneyOf(collections?.net),
+		},
+	};
+}
 
 /**
  * The payments of a period, grouped hospital by hospital in the order of the places given. A hospital with no payment

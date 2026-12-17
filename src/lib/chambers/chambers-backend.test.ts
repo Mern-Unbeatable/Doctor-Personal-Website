@@ -129,5 +129,15 @@ describe('the chamber form', () => {
 		expect(changesFromForm(saved, { ...formFromChamber(saved), hospitalCharge: '250' })).toEqual({ hospitalCharge: 'FIXED', hospitalChargeAmount: 250 });
 		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'none', hospitalCharge: '' })).toEqual({ hospitalCharge: null, hospitalChargeAmount: null });
 		expect(changesFromForm(record, formFromChamber(record))).toEqual({});
+		const none = { ...record, hospitalCharge: 'NONE', hospitalChargeText: 'No charge', hospitalChargeAmount: 0 };
+		expect(formFromChamber(none)).toMatchObject({ chargeType: 'none', hospitalCharge: '' });
+		expect(changesFromForm(none, formFromChamber(none))).toEqual({});
+		const percent = { ...record, hospitalCharge: 'PERCENT', hospitalChargeText: 'Percentage of the amount collected', hospitalChargeAmount: 20 };
+		expect(formFromChamber(percent)).toMatchObject({ chargeType: 'percent', hospitalCharge: '20' });
+		expect(changesFromForm(percent, formFromChamber(percent))).toEqual({});
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '0' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 0 });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '20' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 20 });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '100' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 100 });
+		expect(changesFromForm(saved, { ...formFromChamber(saved), chargeType: 'percent', hospitalCharge: '120' })).toEqual({ hospitalCharge: 'PERCENT', hospitalChargeAmount: 120 });
 	});
 });

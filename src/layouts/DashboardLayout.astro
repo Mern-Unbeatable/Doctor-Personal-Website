@@ -1,4 +1,5 @@
 ---
+import { X } from '@lucide/svelte';
 import PrivateLayout from './PrivateLayout.astro';
 import DashboardNav from '../components/dashboard/DashboardNav.astro';
 import ConfirmDialog from '../components/dashboard/ConfirmDialog.astro';
@@ -89,9 +90,7 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 				aria-label="Close menu"
 				class="absolute right-3 top-3 z-10 grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-surface text-muted transition hover:bg-mist/60 hover:text-brand"
 			>
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-					<path d="M6 6l12 12M18 6 6 18"></path>
-				</svg>
+				<X class="size-4" strokeWidth={2} aria-hidden="true" />
 			</button>
 			<DashboardNav currentPath={currentPath} />
 		</div>
@@ -257,6 +256,26 @@ const barName = user?.role === 'compounder' ? user.name : DASHBOARD_DOCTOR.name;
 	html:has(dialog[open]),
 	html:has(dialog[open]) body {
 		overflow: hidden;
+	}
+	/*
+	 * The lock above removes the scroll the sticky sidebar hangs from, so a scrolled page
+	 * pulls the sidebar up and leaves a gap under it. Hold it to the window only while a dialog is open.
+	 * The column width is still --sidebar-w, so the section beside it does not move.
+	 */
+	@media (min-width: 64rem) {
+		/* Keep the section in the second column even when the sidebar is pinned over the first. */
+		[data-dashboard-content] {
+			grid-column: 2;
+		}
+		html:has(dialog[open]) [data-dashboard-sidebar] {
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 30;
+			width: var(--sidebar-w);
+			height: 100dvh;
+		}
 	}
 
 	/*

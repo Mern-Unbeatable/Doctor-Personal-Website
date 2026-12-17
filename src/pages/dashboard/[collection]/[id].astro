@@ -13,6 +13,7 @@ import { readFresh } from '../../../lib/store/server';
 import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
+import { loadCollections } from '../../../lib/finance/server';
 
 export const prerender = false;
 
@@ -21,8 +22,17 @@ const id = Astro.params.id ?? '';
 const isNew = id === 'new';
 
 let items = config ? await listRecords(config.name) : [];
+let collectionFromApi = false;
+// The pencil opens a collection from GET /api/collections. That id is not in the local book.
+if (config?.name === 'payments' && !isNew && !items.some((entry) => entry.id === id)) {
+	const row = (await loadCollections(Astro.request.headers.get('cookie')))?.find((entry) => entry.id === id);
+	if (row) {
+		collectionFromApi = true;
+		items = [...items, row];
+	}
+}
 // A compounder sees only the collections they recorded themselves.
-if (config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
+if (!collectionFromApi && config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
 	const me = (await readCompounders()).find((compounder) => compounder.phone === Astro.locals.user?.phone);
 	items = items.filter((entry) => entry.compounderId === me?.id);
 }
@@ -113,6 +123,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 								data-name={recordName}
 								data-singular={config.singular}
 								data-public={config.group === 'website' ? 'true' : 'false'}
+								data-backend-delete={collectionFromApi ? 'collections' : undefined}
 								data-after={listHref}
 								class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-red-200 bg-transparent px-4 py-2 font-body text-sm font-medium text-red-600 transition hover:bg-red-50"
 							>
@@ -174,6 +185,7 @@ const recordHref = `/dashboard/${config?.name ?? ''}/${encodeURIComponent(id)}`;
 					cancelHref={listHref}
 					banglaFields={isNew && config.bn ? withEditableRows(config.bn.fields) : undefined}
 					chargeRules={chargeRules}
+					backendCollection={collectionFromApi}
 					disabled={!canEdit || noHospital}
 				/>
 			</>

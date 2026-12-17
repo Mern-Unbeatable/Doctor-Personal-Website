@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { portalDateFormat } from '../../lib/portal/date-format';
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
@@ -19,15 +19,17 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
-	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
-	import { setBackendUrl, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
+	import { clearConversation, deleteNotification, deletePatientDocument, fetchProfile, getNotification, incomingMessageCall, listNotifications, listOwnDocuments, markAllNotificationsRead, markNotificationRead, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl, type NotificationRecord, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
+	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
+	import { clinicNotification, notificationProblemText } from '../../lib/notifications/from-api';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
-	import { toCareDocument } from '../../lib/patients/documents';
+	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
 	import { showToast } from '../../lib/ui/toast';
 	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
@@ -113,37 +115,50 @@
 	async function prepareCall(mode: CallMode) {
 		// Answering sends the ringing conversation. Starting sends only the kind; the backend already knows this patient.
 		const ticket = answeredId ? await startMessageCall({ conversationId: answeredId, kind: mode }) : await startMessageCall({ kind: mode });
-		return { url: ticket.url, token: ticket.token, kind: ticket.kind === 'video' ? ('video' as const) : ('audio' as const) };
+		const kind = ticket.kind === 'video' ? ('video' as const) : ('audio' as const);
+		if (!answeredId) messageSocket?.signal(kind, ticket.conversationId || conversationId || '');
+		return { url: ticket.url, token: ticket.token, kind };
+	}
+
+	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string } | null) {
+		if (!incoming) {
+			skipIncoming = false;
+			if (ringing) {
+				ringing = false;
+				answeredId = null;
+				answeredName = '';
+				callMode = null;
+			}
+			return;
+		}
+		if (ringing) return;
+		const caller = incoming.callerName.trim().toLowerCase();
+		const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
+		if (caller && own) return;
+		if (callMode || skipIncoming) return;
+		answeredId = incoming.conversationId;
+		answeredName = incoming.callerName;
+		ringing = true;
+		callMode = incoming.kind === 'video' ? 'video' : 'audio';
+	}
+
+	function closeCall() {
+		const id = conversationId ?? answeredId;
+		if (id) messageSocket?.signal(null, id);
+		skipIncoming = true;
+		ringing = false;
+		callMode = null;
 	}
 
 	// While Messages is open, look for a call every 3 seconds. A live call stays; a ring ends when the other person has hung up.
 	$effect(() => {
 		if (!useBackend || !liveToken() || (callMode && !ringing)) return;
+		void live;
 		let stop = false;
 		const look = async () => {
 			if (stop || (callMode && !ringing)) return;
 			try {
-				const incoming = await incomingMessageCall();
-				if (!incoming) {
-					skipIncoming = false;
-					if (ringing) {
-						ringing = false;
-						answeredId = null;
-						answeredName = '';
-						callMode = null;
-					}
-					return;
-				}
-				if (ringing) return;
-				// A call this patient just placed comes back with their own name. It is not the doctor ringing.
-				const caller = incoming.callerName.trim().toLowerCase();
-				const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
-				if (caller && own) return;
-				if (stop || callMode || skipIncoming) return;
-				answeredId = incoming.conversationId;
-				answeredName = incoming.callerName;
-				ringing = true;
-				callMode = incoming.kind === 'video' ? 'video' : 'audio';
+				applyIncoming(await incomingMessageCall());
 			} catch {
 				// The next look tries again.
 			}
@@ -159,6 +174,7 @@
 	// The written chat. A reply from the doctor shows up on its own.
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
+		void live;
 		let stop = false;
 		const load = async () => {
 			try {
@@ -169,6 +185,7 @@
 				availableForCall = thread.availableForCall;
 				ownSenderName = thread.messages.find((line) => line.mine)?.senderName ?? ownSenderName;
 				apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
+				await loadDocuments(() => !stop).catch(() => undefined);
 			} catch {
 				// The local chat stays until the backend answers.
 			}
@@ -179,6 +196,24 @@
 			stop = true;
 			clearInterval(timer);
 		};
+	});
+
+	// A push from the socket server reads the same chat again. The four-second read stays for when the socket is quiet.
+	$effect(() => {
+		if (!useBackend || !liveToken()) return;
+		const link = openMessageSocket(backendUrl, () => {
+			live += 1;
+		}, (incoming) => applyIncoming(incoming));
+		messageSocket = link;
+		link.join(untrack(() => conversationId));
+		return () => {
+			link.close();
+			if (messageSocket === link) messageSocket = null;
+		};
+	});
+
+	$effect(() => {
+		messageSocket?.join(conversationId);
 	});
 
 	const update = (next: PortalData) => {
@@ -192,10 +227,19 @@
 	let apiDocuments = $state<PatientDocument[] | null>(null);
 	let documentUrls: string[] = [];
 	const documents = $derived(apiDocuments ?? ownItems(shown.documents, phone));
-	const notifications = $derived(ownItems(shown.notifications, phone));
+	/** Wait while the signed-in patient's list is loading. No token: the sample in this browser stays. */
+	let notesMode = $state<'wait' | 'api' | 'local'>(useBackend ? 'wait' : 'local');
+	let apiRecords = $state<NotificationRecord[] | null>(null);
+	let apiUnread = $state<number | null>(null);
+	const apiNotes = $derived((apiRecords ?? []).map((item) => clinicNotification(item, 'patient', locale)));
+	const localNotifications = $derived(ownItems(shown.notifications, phone));
+	const notifications = $derived(notesMode === 'api' ? apiNotes : localNotifications);
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
+	/** Bumped when the socket server pushes, so the chat and a ringing call are read again at once. */
+	let live = $state(0);
+	let messageSocket: MessageSocket | null = null;
 	/** The name on this patient's own lines (`senderName` where `mine` is true). An incoming call with that name is their own. */
 	let ownSenderName = $state('');
 	let doctorName = $state('');
@@ -204,11 +248,12 @@
 	const localMine = $derived(threadMessages(shown.messages, phone));
 	const mine = $derived.by(() => {
 		if (!apiMessages) return localMine;
-		const extras = localMine.filter((message) => message.documentId || message.call);
-		return [...apiMessages, ...extras.filter((message) => !apiMessages!.some((line) => line.id === message.id))].sort((a, b) => a.at - b.at);
+		const extras = localMine.filter((message) => (message.call && !apiMessages.some((line) => line.call)) || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
+		const seen = new Set(apiMessages.map((line) => line.id));
+		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], apiDocuments ?? [], phone);
 	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
-	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
+	const unread = $derived(notesMode === 'api' ? (apiUnread ?? 0) : unreadCount(ownItems(data.notifications, phone), 'patient'));
 	/** GET /api/dashboard. Null until it answers, and when there is no backend. */
 	let overview = $state<PatientOverview | null>(null);
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
@@ -265,11 +310,18 @@
 		const ticket = ++documentLoad;
 		const records = await listOwnDocuments();
 		if (!alive() || ticket !== documentLoad) return;
-		const docs = records.map((item) => toCareDocument(item, profile.fullName, phone));
+		const kept = new Map((apiDocuments ?? []).filter((doc) => doc.dataUrl).map((doc) => [doc.id, doc.dataUrl]));
+		const docs = records.map((item) => {
+			const doc = toCareDocument(item, profile.fullName, phone);
+			const url = kept.get(doc.id);
+			if (url) doc.dataUrl = url;
+			return doc;
+		});
 		apiDocuments = docs;
 		const created: string[] = [];
 		for (const doc of docs) {
 			if (!alive() || ticket !== documentLoad) break;
+			if (doc.dataUrl) continue;
 			try {
 				const blob = await readPatientDocumentFile(doc.id);
 				if (!alive() || ticket !== documentLoad) break;
@@ -284,9 +336,33 @@
 			created.forEach((url) => URL.revokeObjectURL(url));
 			return;
 		}
-		documentUrls.forEach((url) => URL.revokeObjectURL(url));
-		documentUrls = created;
+		const still = new Set((apiDocuments ?? []).map((doc) => doc.dataUrl).filter((url): url is string => Boolean(url)));
+		documentUrls.filter((url) => !still.has(url)).forEach((url) => URL.revokeObjectURL(url));
+		documentUrls = [...still];
 	}
+
+	async function loadNotes(alive = () => true) {
+		const list = await listNotifications();
+		if (!alive()) return;
+		apiRecords = list.items;
+		apiUnread = list.unreadCount;
+		notesMode = 'api';
+	}
+
+	$effect(() => {
+		if (!useBackend) return;
+		if (!liveToken()) {
+			notesMode = 'local';
+			return;
+		}
+		let alive = true;
+		void loadNotes(() => alive).catch(() => {
+			if (alive) notesMode = 'local';
+		});
+		return () => {
+			alive = false;
+		};
+	});
 
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
@@ -342,6 +418,49 @@
 		}
 		update(addUpload(data, doc, Date.now(), { inChat: true }));
 	};
+
+	const noteStatus = (caught: unknown) => (isApiError(caught) ? (caught.isNetworkError ? 0 : caught.status) : 0);
+
+	async function markOne(id: string) {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: markRead(data.notifications, id) });
+			return;
+		}
+		try {
+			await markNotificationRead(id);
+			await getNotification(id);
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
+	async function markEvery() {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: markAllRead(data.notifications, 'patient') });
+			return;
+		}
+		try {
+			await markAllNotificationsRead();
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
+	async function removeNote(id: string) {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: removeNotification(data.notifications, id) });
+			return;
+		}
+		try {
+			await deleteNotification(id);
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
 		if (apiMessages) {
@@ -612,16 +731,22 @@
 		</section>
 
 		<section data-portal-section="notifications" hidden={active !== 'notifications'}>
-			<NotificationsPanel
-				{text}
-				audience="patient"
-				notifications={notifications}
-				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
-				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
-				onViewDocument={viewDocument}
-				onOpenChat={() => select('messages')}
-					onDelete={(id) => update({ ...data, notifications: removeNotification(data.notifications, id) })}
-			/>
+			{#if notesMode === 'wait'}
+				<ul class="m-0 grid list-none gap-3 p-0" aria-hidden="true" data-notifications-loading>
+					{#each [0, 1] as placeholder (placeholder)}<li class="h-20 animate-pulse rounded-2xl border border-card-border/40 bg-mist-light/40"></li>{/each}
+				</ul>
+			{:else}
+				<NotificationsPanel
+					{text}
+					audience="patient"
+					notifications={notifications}
+					onMarkRead={markOne}
+					onMarkAll={markEvery}
+					onViewDocument={viewDocument}
+					onOpenChat={() => select('messages')}
+					onDelete={removeNote}
+				/>
+			{/if}
 		</section>
 
 		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
@@ -636,7 +761,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={() => ((skipIncoming = true), (ringing = false), (callMode = null))} />
+		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={closeCall} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />

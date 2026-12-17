@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { X, RotateCcw, ArrowUp } from '@lucide/svelte';
 	import { onMount, tick } from 'svelte';
 	import { createMutation } from '@tanstack/svelte-query';
 	import { isApiError } from '../../lib/api/client';
@@ -175,11 +176,11 @@
 		</div>
 		{#if turns.length > 0}
 			<button type="button" onclick={restart} title={text.restart} aria-label={text.restart} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-surface/85 transition hover:bg-surface/15 hover:text-surface">
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+				<RotateCcw class="size-4" strokeWidth={2} aria-hidden="true" />
 			</button>
 		{/if}
 		<button type="button" data-assistant-close onclick={() => setOpen(false)} title={text.closeChat} aria-label={text.closeChat} class="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-surface/85 transition hover:bg-surface/15 hover:text-surface">
-			<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+			<X class="size-5" strokeWidth={2} aria-hidden="true" />
 		</button>
 	</header>
 
@@ -246,7 +247,7 @@
 				title={text.send}
 				class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-brand text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand"
 			>
-				<svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+				<ArrowUp class="size-4.5" strokeWidth={2.2} aria-hidden="true" />
 			</button>
 		</div>
 		<p class="m-0 mt-2 text-center text-[0.7rem] leading-snug text-muted">{text.disclaimer}</p>

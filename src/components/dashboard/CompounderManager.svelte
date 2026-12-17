@@ -1,16 +1,21 @@
 <script lang="ts">
+	import { X, TriangleAlert } from '@lucide/svelte';
+	import { onMount, untrack } from 'svelte';
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
 	import { createMutation } from '@tanstack/svelte-query';
-	import { saveCompounders } from '../../lib/api/api';
+	import { createCompounder, getCompounder, listCompounders, saveCompounders, updateCompounderInfo, updateCompounderPermissions, updateCompounderStatus } from '../../lib/api/api';
+	import { setBackendUrl } from '../../lib/api/backend';
+	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
+	import { attachApiIds, isActiveStatus, permissionPayload, permissionsFromApi } from '../../lib/staff/api-map';
+	import { compounderApiErrors, compounderCreateBody } from '../../lib/staff/create-body';
 	import { MODULE_GROUPS, MODULE_HINTS, MODULE_LABELS } from '../../lib/staff/labels';
-	import { PERMISSION_MODULES, accessibleModules, can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
+	import { can, hasFullAccess, setModule, type ModuleId, type Permissions } from '../../lib/staff/permissions';
 	import {
 		addCompounder,
 		setCompounderActive,
 		setCompounderPermissions,
-		FULL_ACCESS_PERMISSIONS,
 		updateCompounder,
 		type Compounder,
 		type CompounderErrors,
@@ -23,9 +28,12 @@
 		initial: Compounder[];
 		/** The hospitals (chambers) a compounder can be assigned to. */
 		hospitals?: readonly { id: string; label: string }[];
+		/** The backend address. A new compounder is posted there. */
+		backendUrl: string;
 	}
 
-	let { initial, hospitals = [] }: Props = $props();
+	let { initial, hospitals = [], backendUrl }: Props = $props();
+	setBackendUrl(untrack(() => backendUrl));
 	const hospitalName = (id: string | undefined) => hospitals.find((hospital) => hospital.id === id)?.label;
 
 	const FIELD =
@@ -40,6 +48,21 @@
 
 	let list = $state<Compounder[]>(initial);
 	let saveFailed = $state(false);
+	let problem = $state('');
+	let creating = $state(false);
+	const serverId = (item: Compounder) => item.apiId || item.id;
+	const refused = (error: unknown) => (isApiError(error) && error.status === 404 ? 'This compounder is not on the server.' : isApiError(error) && error.message ? error.message : 'Could not save. Please try again.');
+
+	onMount(() => {
+		if (!backendUrl) return;
+		void listCompounders()
+			.then((records) => {
+				list = attachApiIds(list, records);
+			})
+			.catch(() => {
+				/* The page already has its list. */
+			});
+	});
 	let editing = $state<{ id: string | null; input: CompounderInput } | null>(null);
 	let errors = $state<CompounderErrors>({});
 	let openId = $state<string | null>(null);
@@ -108,50 +131,135 @@
 		errors = {};
 	}
 
-	function save(event: SubmitEvent) {
+	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		if (!editing) return;
-		const result = editing.id ? updateCompounder(list, editing.id, editing.input) : addCompounder(list, editing.input, Date.now());
+		if (!editing || creating) return;
+		const current = editing;
+		const result = current.id ? updateCompounder(list, current.id, current.input) : addCompounder(list, current.input, Date.now());
 		if (!result.ok) {
 			errors = result.errors;
 			return;
 		}
-		commit(result.list);
-		if (!editing.id) {
-			openId = result.value.id;
-			draft = null;
+		if (current.id) {
+			creating = true;
+			saveFailed = false;
+			problem = '';
+			try {
+				const existing = list.find((item) => item.id === current.id);
+				const saved = await updateCompounderInfo(
+					existing?.apiId || current.id,
+					compounderCreateBody({
+						name: result.value.name,
+						phone: result.value.phone,
+						email: result.value.email,
+						countryCode: current.input.countryCode,
+						chamberId: result.value.chamberId ?? null,
+					}),
+				);
+				const chamberId = saved.chamberId || result.value.chamberId;
+				const person: Compounder = { ...result.value, apiId: existing?.apiId, ...(chamberId ? { chamberId } : {}) };
+				if (!person.chamberId) delete person.chamberId;
+				await commit(result.list.map((item) => (item.id === result.value.id ? person : item)));
+				editing = null;
+				errors = {};
+			} catch (error) {
+				const found = isApiError(error) ? compounderApiErrors(error.data, error.message) : {};
+				if (found.name || found.phone || found.email) errors = found;
+				else {
+					saveFailed = true;
+					problem = refused(error);
+				}
+			} finally {
+				creating = false;
+			}
+			return;
 		}
-		editing = null;
-		errors = {};
+		creating = true;
+		saveFailed = false;
+		try {
+			const created = await createCompounder(
+				compounderCreateBody({
+					name: result.value.name,
+					phone: result.value.phone,
+					email: result.value.email,
+					countryCode: current.input.countryCode,
+					chamberId: result.value.chamberId ?? null,
+				}),
+			);
+			const chamberId = created.chamberId || result.value.chamberId;
+			const person: Compounder = { ...result.value, id: created.id, ...(chamberId ? { chamberId } : {}) };
+			if (!person.chamberId) delete person.chamberId;
+			const next = result.list.map((item) => (item.id === result.value.id ? person : item));
+			list = next;
+			openId = person.id;
+			draft = null;
+			editing = null;
+			errors = {};
+			savedNote = true;
+			clearTimeout(noteTimer);
+			noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
+			await persist(next);
+		} catch (error) {
+			const found = isApiError(error) ? compounderApiErrors(error.data, error.message) : {};
+			if (found.name || found.phone || found.email) errors = found;
+			else saveFailed = true;
+		} finally {
+			creating = false;
+		}
 	}
 
-	const accessCount = (item: Compounder) => accessibleModules(item.permissions).length;
+	/** The 14 areas the server stores. Clinic Settings is not one of them. */
+	const AREAS = MODULE_GROUPS.flatMap((group) => group.modules);
+	const accessCount = (item: Compounder) => AREAS.filter((id) => can(item.permissions, id, 'view')).length;
 
 	function toggleModule(module: ModuleId, on: boolean) {
 		draft = setModule(shown, module, on);
 		savedNote = false;
 	}
 
-	async function savePermissions(item: Compounder) {
-		if (!draft) return;
-		const next = draft;
-		await commit(setCompounderPermissions(list, item.id, next));
-		const count = accessibleModules(next).length;
-		const detail = saveFailed
-			? 'Nothing was changed. Check your connection and try again.'
-			: `${item.name} can now use ${count} of ${PERMISSION_MODULES.length} areas.`;
-		window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: saveFailed ? 'Permissions not saved' : 'Permissions saved', kind: saveFailed ? 'error' : 'success', detail } }));
-		if (!saveFailed) draft = null;
+	async function changeActive(item: Compounder, on: boolean) {
+		if (creating) return;
+		const before = list;
+		list = setCompounderActive(list, item.id, on);
+		saveFailed = false;
+		problem = '';
+		creating = true;
+		try {
+			await updateCompounderStatus(serverId(item), on ? 'active' : 'inactive');
+			savedNote = true;
+			clearTimeout(noteTimer);
+			noteTimer = setTimeout(() => (savedNote = false), SAVED_NOTE_MS);
+			await persist(list);
+		} catch (error) {
+			list = before;
+			saveFailed = true;
+			problem = refused(error);
+		} finally {
+			creating = false;
+		}
 	}
 
-	/** Every area at once, or none: the buttons at the top of the permissions window. */
-	function selectAll() {
-		draft = { ...FULL_ACCESS_PERMISSIONS };
-		savedNote = false;
-	}
-	function clearAll() {
-		draft = {};
-		savedNote = false;
+	async function savePermissions(item: Compounder) {
+		if (!draft || creating) return;
+		const next = draft;
+		creating = true;
+		saveFailed = false;
+		problem = '';
+		try {
+			await updateCompounderPermissions(serverId(item), permissionPayload(next));
+		} catch (error) {
+			saveFailed = true;
+			problem = refused(error);
+			creating = false;
+			window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: 'Permissions not saved', kind: 'error', detail: problem } }));
+			return;
+		}
+		creating = false;
+		await commit(setCompounderPermissions(list, item.id, next));
+		const count = AREAS.filter((id) => can(next, id, 'view')).length;
+		const detail = saveFailed ? 'Nothing was changed. Check your connection and try again.' : `${item.name} can now use ${count} of ${AREAS.length} areas.`;
+		window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message: saveFailed ? 'Permissions not saved' : 'Permissions saved', kind: saveFailed ? 'error' : 'success', detail } }));
+		if (!saveFailed) draft = null;
 	}
 
 	const initialsOf = (name: string) =>
@@ -201,11 +309,31 @@
 		else closeProfile();
 	}
 
-	function openProfile(item: Compounder) {
-		openId = openId === item.id ? null : item.id;
+	async function openProfile(item: Compounder) {
+		const next = openId === item.id ? null : item.id;
+		openId = next;
 		leaving = false;
 		draft = null;
 		savedNote = false;
+		saveFailed = false;
+		problem = '';
+		if (!next) return;
+		try {
+			const record = await getCompounder(serverId(item));
+			const permissions = permissionsFromApi(record);
+			list = list.map((person) =>
+				person.id === item.id
+					? {
+							...person,
+							apiId: record.id || person.apiId,
+							active: record.status ? isActiveStatus(record.status) : person.active,
+							...(permissions ? { permissions } : {}),
+						}
+					: person,
+			);
+		} catch {
+			/* The switches already on the page stay. */
+		}
 	}
 </script>
 
@@ -214,7 +342,7 @@
 <div class="flex min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="m-0 max-w-2xl font-body text-sm text-muted">
-			Add your assistants and choose what each one can see and do. A new compounder starts with every area closed. Press Permissions to switch on what they may use, one area at a time or all at once. Only you add compounders and give permissions.
+			Add your assistants and choose what each one can see and do. A new compounder starts with every area closed. Press Permissions to switch on what they may use, one area at a time. Only you add compounders and give permissions.
 		</p>
 		<button type="button" data-compounder-add onclick={startAdd} class={PRIMARY}>Add compounder</button>
 	</div>
@@ -257,8 +385,9 @@
 				</label>
 			</div>
 			<div class="flex flex-wrap gap-2">
-				<button type="submit" data-compounder-save class={PRIMARY}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
+				<button type="submit" data-compounder-save class={PRIMARY} disabled={creating}>{editing.id ? 'Save changes' : 'Add compounder'}</button>
 				<button type="button" onclick={() => (editing = null)} class={BUTTON}>Cancel</button>
+				{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">{problem || 'Could not save. Please try again.'}</span>{/if}
 			</div>
 		</form>
 	{/if}
@@ -278,7 +407,7 @@
 						</span>
 					</div>
 					<span data-compounder-phone class="font-body text-sm text-ink">{item.phone}</span>
-					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {PERMISSION_MODULES.length} areas</span>
+					<span class="font-body text-sm text-muted">{item.email || 'No email'} &middot; Access to <span data-compounder-access-count>{accessCount(item)}</span> of {AREAS.length} areas</span>
 					<span data-compounder-hospital-name class="font-body text-sm text-muted">Chamber: {hospitalName(item.chamberId) ?? 'none yet (cannot record collections)'}</span>
 				</div>
 				<div class="flex flex-wrap gap-2">
@@ -292,8 +421,8 @@
 	</ul>
 
 	{#if opened}
-		{@const total = PERMISSION_MODULES.length}
-		{@const count = accessibleModules(shown).length}
+		{@const total = AREAS.length}
+		{@const count = AREAS.filter((id) => can(shown, id, 'view')).length}
 		<div class="fixed inset-0 z-55">
 			<button type="button" data-permissions-backdrop tabindex="-1" aria-label="Close" onclick={closeProfile} transition:fade={{ duration: 150 }} class="absolute inset-0 m-0 cursor-default border-0 bg-ink/45 p-0 backdrop-blur-[2px]"></button>
 			<section
@@ -310,23 +439,17 @@
 						<h2 class="m-0 wrap-break-word font-display text-xl font-semibold leading-tight text-ink">{opened.name}</h2>
 						<p class="m-0 wrap-break-word font-body text-sm text-muted">{opened.phone}{opened.email ? ` · ${opened.email}` : ''}</p>
 						<label class="mt-2 inline-flex w-fit cursor-pointer items-center gap-2.5 font-body text-sm font-medium text-ink">
-							<input type="checkbox" role="switch" data-compounder-active checked={opened.active} onchange={(event) => commit(setCompounderActive(list, opened.id, event.currentTarget.checked))} class={SWITCH} />
+							<input type="checkbox" role="switch" data-compounder-active checked={opened.active} disabled={creating} onchange={(event) => changeActive(opened, event.currentTarget.checked)} class={SWITCH} />
 							{opened.active ? 'Active' : 'Inactive'}
 						</label>
 					</div>
 					<button type="button" bind:this={closeButton} data-permissions-close aria-label="Close" onclick={closeProfile} class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border/60 bg-transparent text-ink transition hover:bg-mist/60">
-						<svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+						<X class="size-4" strokeWidth={2} aria-hidden="true" />
 					</button>
 				</header>
 
 				<div class="flex flex-col gap-3 border-b border-card-border/40 bg-mist-light/40 px-5 py-4 xs:px-7">
-					<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-						<p class="m-0 font-body text-sm text-muted"><strong data-permissions-count class="font-display text-lg font-semibold text-ink">{count}</strong> of {total} areas switched on</p>
-						<div class="flex flex-wrap gap-2">
-							<button type="button" data-permissions-all disabled={count === total} onclick={selectAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Select all</button>
-							<button type="button" data-permissions-none disabled={count === 0} onclick={clearAll} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-40">Clear all</button>
-						</div>
-					</div>
+					<p class="m-0 font-body text-sm text-muted"><strong data-permissions-count class="font-display text-lg font-semibold text-ink">{count}</strong> of {total} areas switched on</p>
 					<div class="h-1.5 w-full overflow-hidden rounded-full bg-card-border/40" aria-hidden="true">
 						<div class="h-full rounded-full bg-brand transition-[width] duration-300" style={`width: ${(count / total) * 100}%`}></div>
 					</div>
@@ -354,17 +477,16 @@
 
 				<footer class="flex flex-wrap items-center gap-3 border-t border-card-border/40 bg-surface px-5 py-4 xs:px-7">
 					<button type="button" data-permissions-save disabled={!dirty} onclick={() => savePermissions(opened)} class="{PRIMARY} disabled:cursor-not-allowed disabled:opacity-50">Save</button>
-					<button type="button" data-permissions-undo disabled={!dirty} onclick={() => (draft = null)} class="{BUTTON} disabled:cursor-not-allowed disabled:opacity-50">Undo changes</button>
 					{#if dirty}<span data-permissions-unsaved class="font-body text-sm text-muted">You have changes that are not saved yet.</span>{/if}
 					<span data-compounder-saved role="status" class="font-body text-sm text-brand">{savedNote ? 'Saved' : ''}</span>
-					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">Could not save. Please try again.</span>{/if}
+					{#if saveFailed}<span data-compounder-save-failed role="alert" class="font-body text-sm font-medium text-ink">{problem || 'Could not save. Please try again.'}</span>{/if}
 				</footer>
 
 				{#if leaving}
 					<div data-permissions-confirm role="alertdialog" aria-modal="true" aria-labelledby="permissions-confirm-title" aria-describedby="permissions-confirm-text" transition:fade={{ duration: 120 }} class="absolute inset-0 z-10 grid place-items-center bg-ink/40 p-5 backdrop-blur-[1px] sm:rounded-l-3xl">
 						<div in:fly={{ y: 12, duration: 160 }} class="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-surface p-6 shadow-2xl">
 							<span aria-hidden="true" class="grid size-11 place-items-center rounded-full bg-mist text-brand">
-								<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+								<TriangleAlert class="size-5" strokeWidth={2} />
 							</span>
 							<div class="flex flex-col gap-1.5">
 								<h3 id="permissions-confirm-title" class="m-0 font-display text-lg font-semibold text-ink">Save your changes?</h3>

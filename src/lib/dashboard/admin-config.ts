@@ -561,13 +561,12 @@ const payments: AdminConfig<PaymentEntry> = {
 		{ label: 'Collected', value: (entry) => money(entry.amount) },
 		{ label: 'Hospital charge', value: (entry) => money(entry.charge) },
 		{ label: 'Net', value: (entry) => money(entry.net) },
-		{ label: 'Recorded by', value: (entry) => entry.compounderName },
 	],
 	searchText: (entry) => `${entry.date} ${entry.hospital} ${entry.patientName} ${entry.patientPhone} ${entry.compounderName} ${entry.note}`,
 };
 
 // ---------------------------------------------------------------------------
-// Social links (the rest of the clinic settings is in the backend)
+// Social links (saved as socialLinks on PUT /api/settings)
 // ---------------------------------------------------------------------------
 
 const SOCIAL_FIELDS: Field[] = [
@@ -581,7 +580,7 @@ const SOCIAL_FIELDS: Field[] = [
 	text('href', 'Link', { required: true, placeholder: 'https://instagram.com/yourclinic' }),
 ];
 
-/** The social links: the one part of the clinic settings the website still keeps itself (the rest is in the backend). */
+/** Contact page and footer links. A save sends both lists as `socialLinks` on PUT /api/settings. */
 export const CLINIC_FIELDS: Field[] = [
 	{ key: 'contactSocials', label: 'Contact page social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },
 	{ key: 'footerSocials', label: 'Footer social links', type: 'repeater', itemLabel: 'Link', layout: 'cards', fields: SOCIAL_FIELDS },

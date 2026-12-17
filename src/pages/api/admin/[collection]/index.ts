@@ -17,5 +17,5 @@ export const PUT: APIRoute = async ({ request, params }) => {
 	if (params.collection !== 'clinic') return jsonError(404, 'Unknown collection.');
 	const body = await readJson(request);
 	if (body === undefined) return jsonError(400, 'Invalid data.');
-	return json(await saveClinicSettings(body));
+	return json(await saveClinicSettings(body, request.headers.get('cookie')));
 };

@@ -5,7 +5,8 @@
 
 import { toBanglaDigits, toLatinDigits } from '../lib/dashboard/schema';
 import { chargeFor, netOf, type ChargeType } from '../lib/finance/charge';
-import { adminRequest, deleteRecord, lookupCollection, moveRecord, uploadImage as sendImage } from '../lib/api/api';
+import { adminRequest, createCollection, deleteCollection, deleteRecord, lookupCollection, moveRecord, updateCollection, uploadImage as sendImage } from '../lib/api/api';
+import { collectionBody } from '../lib/finance/finance';
 import { setBackendUrl } from '../lib/api/backend';
 import { liveToken } from '../lib/state/auth';
 
@@ -164,6 +165,23 @@ async function api(method: string, url: string, body?: unknown): Promise<ApiResp
 	return answer;
 }
 
+/**
+ * A new collection goes to POST /api/collections. The pencil saves with PATCH /api/collections/{{id}} and the same fields.
+ * Null means that address is not on this backend (the local save still runs).
+ * The saved response has no body, so a success is only the status.
+ */
+async function saveCollection(enabled: boolean, id: string | null, values: Record<string, unknown>): Promise<ApiResponse | null> {
+	if (!enabled) return null;
+	const backendUrl = document.querySelector<HTMLElement>('[data-backend-url]')?.dataset.backendUrl ?? '';
+	if (!backendUrl) return null;
+	setBackendUrl(backendUrl);
+	const body = collectionBody(values);
+	const answer = id ? await updateCollection(id, body) : await createCollection(body);
+	if (answer.status === 404) return null;
+	if (answer.status === 401) window.location.href = '/login';
+	return answer;
+}
+
 // ---------------------------------------------------------------------------
 // Confirm modal
 // ---------------------------------------------------------------------------
@@ -211,7 +229,13 @@ function initDeleteButtons(): void {
 		});
 		if (!confirmed) return;
 		button.disabled = true;
-		const result = await deleteRecord(collection ?? '', id ?? '');
+		if (button.dataset.backendDelete === 'collections') {
+			const backendUrl = document.querySelector<HTMLElement>('[data-backend-url]')?.dataset.backendUrl ?? '';
+			if (backendUrl) setBackendUrl(backendUrl);
+		}
+		const result = button.dataset.backendDelete === 'collections'
+			? await deleteCollection(id ?? '')
+			: await deleteRecord(collection ?? '', id ?? '');
 		if (result.ok) {
 			flash(`Deleted "${name}".`);
 			if (button.dataset.after) goTo(button.dataset.after);
@@ -933,6 +957,9 @@ function initForm(form: HTMLFormElement): void {
 		submit.textContent = 'Saving...';
 
 		const method = form.dataset.method ?? 'POST';
+		const action = form.dataset.action ?? '';
+		const newCollection = method === 'POST' && action.endsWith('/payments');
+		const editedCollection = form.dataset.backendCollection === 'true' ? action.match(/\/payments\/([^/?]+)$/)?.[1] : undefined;
 		if (banglaPanel) {
 			matchBanglaRows(form, banglaPanel);
 			// The shared fields of the open tab are the ones last changed: the other panel takes them.
@@ -940,7 +967,8 @@ function initForm(form: HTMLFormElement): void {
 		}
 		const bangla = banglaPanel ? readScope(banglaPanel) : undefined;
 		const english = bangla ? fillFromBangla(readScope(form), bangla) : readScope(form);
-		const result = await api(method, form.dataset.action!, english);
+		let result = await saveCollection(newCollection || Boolean(editedCollection), editedCollection ? decodeURIComponent(editedCollection) : null, english);
+		if (!result) result = await api(method, form.dataset.action!, english);
 		const newId = result.ok ? (result.data as { id?: unknown }).id : undefined;
 		if (result.ok && bangla && hasText(bangla) && typeof newId === 'string') {
 			const saved = await api('PUT', `${form.dataset.action!}/${encodeURIComponent(newId)}?lang=bn`, bangla);
@@ -960,7 +988,12 @@ function initForm(form: HTMLFormElement): void {
 			flash(form.dataset.savedMessage ?? 'Saved.');
 			const next = form.dataset.afterSave;
 			if (next === 'reload') window.location.reload();
-			else goTo(next ?? '/dashboard');
+			else {
+				const openTab = form.querySelector<HTMLElement>('[data-settings-tab][aria-selected="true"]')?.dataset.settingsTab;
+				let dest = openTab && next?.includes('section=social') && !next.includes('tab=') ? `${next}&tab=${encodeURIComponent(openTab)}` : next;
+				if (dest && new URLSearchParams(window.location.search).get('lang') === 'bn' && !dest.includes('lang=')) dest += `${dest.includes('?') ? '&' : '?'}lang=bn`;
+				goTo(dest ?? '/dashboard');
+			}
 			return;
 		}
 		const errors = result.data.errors as Record<string, string> | undefined;

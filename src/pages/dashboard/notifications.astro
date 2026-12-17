@@ -2,6 +2,7 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import DoctorNotifications from '../../components/dashboard/DoctorNotifications.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
+import { browserBackendUrl } from '../../lib/auth/backend-server';
 import { SITE_BRAND } from '../../lib/site/nav';
 
 export const prerender = false;
@@ -9,5 +10,5 @@ export const prerender = false;
 
 <DashboardLayout title={`Notifications | ${SITE_BRAND}`}>
 	<PageHeader title="Notifications" description="New documents and messages from your patients. Open a document on Patient Care, or a message in Messages." />
-	<DoctorNotifications client:only="svelte" />
+	<DoctorNotifications client:only="svelte" backendUrl={browserBackendUrl()} />
 </DashboardLayout>

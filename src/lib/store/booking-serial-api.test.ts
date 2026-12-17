@@ -93,6 +93,71 @@ describe('a visitor books a time', () => {
 		expect(await appointments()).toEqual([]);
 	});
 
+	test('the home contact form sends its fields and does not invent a time', async () => {
+		const posts: unknown[] = [];
+		const earlier = globalThis.fetch;
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (String(url).includes('/api/appointments') && init?.method === 'POST') {
+				posts.push(JSON.parse(String(init.body)));
+				return new Response(JSON.stringify({ id: 'apt-home' }), { status: 201 });
+			}
+			return earlier(url, init);
+		});
+		const result = await createWebsiteAppointment({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712345678', date: MONDAY, service: SERVICE, message: 'Hello', chamber: popular!.id });
+		expect(result.status, JSON.stringify(result.body)).toBe(201);
+		expect(posts).toEqual([
+			{
+				patientName: 'Jane Doe',
+				phone: '+880 1712345678',
+				email: 'jane@example.com',
+				serviceId: 'general-medicine',
+				chamberId: popular!.id,
+				appointmentDate: MONDAY,
+				notes: 'Hello',
+			},
+		]);
+	});
+
+	test('online video is sent with every field except the chamber', async () => {
+		const posts: unknown[] = [];
+		const earlier = globalThis.fetch;
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (String(url).includes('/api/appointments') && init?.method === 'POST') {
+				posts.push(JSON.parse(String(init.body)));
+				return new Response(JSON.stringify({ id: 'apt-online', serial: 4 }), { status: 201 });
+			}
+			return earlier(url, init);
+		});
+		const result = await createWebsiteAppointment({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712345678', date: MONDAY, service: SERVICE, message: 'Hello', chamber: 'online', time: '09:30' });
+		expect(result.status, JSON.stringify(result.body)).toBe(201);
+		expect(posts).toEqual([
+			{
+				patientName: 'Jane Doe',
+				phone: '+880 1712345678',
+				email: 'jane@example.com',
+				serviceId: 'general-medicine',
+				appointmentDate: MONDAY,
+				appointmentTime: '9:30 AM',
+				notes: 'Hello',
+			},
+		]);
+	});
+
+	test('a time chosen on the contact form is sent as the API clock', async () => {
+		const posts: unknown[] = [];
+		const earlier = globalThis.fetch;
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (String(url).includes('/api/appointments') && init?.method === 'POST') {
+				posts.push(JSON.parse(String(init.body)));
+				return new Response(JSON.stringify({ id: 'apt-time', serial: 1 }), { status: 201 });
+			}
+			return earlier(url, init);
+		});
+		const result = await createWebsiteAppointment({ name: 'Jane Doe', email: 'jane@example.com', phone: '+880 1712345678', date: MONDAY, service: SERVICE, message: 'Hello', chamber: popular!.id, time: '10:00' });
+		expect(result.status, JSON.stringify(result.body)).toBe(201);
+		expect(posts[0]).toMatchObject({ appointmentTime: '10:00 AM', appointmentDate: MONDAY, chamberId: popular!.id });
+	});
+
 	test('an unknown chamber is refused, and a request with no time is still saved as before (the short contact form)', async () => {
 		expect((await book({ chamber: 'nowhere' })).status).toBe(422);
 		const contact = await createWebsiteAppointment({ name: 'Jane Doe', email: 'jane@example.com', phone: '', date: '', service: SERVICE, message: 'Hi' });

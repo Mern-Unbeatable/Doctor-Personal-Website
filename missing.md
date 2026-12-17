@@ -1,10 +1,17 @@
 # Missing
 
-যা এখনো বাকি। করা API এখানে নেই।
+যা এখনো বাকি। করা API এখানে নেই। Socket.IO বাকি না। রাউট নেই, পেছনে চলে।
+
+এখন বাকি:
+
+- Compounders-এর Chamber। API নেই।
+- Notifications। API নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল।
 
 ## Messages — কল কার্ড
 
-নতুন API না। রোগীর `GET /api/messages` এবং ডাক্তারের `GET /api/messages/{{conversationId}}` — দুই জায়গার `messages` আইটেমের ভিতরে `call` যোগ হবে। ব্যাকএন্ড দিলে ডাক্তার ও রোগীর চ্যাটে এই কার্ড লাগাতে হবে।
+কল শুরু `POST /api/messages/call`। ডাক্তার পাঠায় `conversationId` আর `kind` (`video` বা `audio`)। রোগী শুরুতে শুধু `kind`। উত্তর: `conversationId`, `room`, `kind`, `url`, `token`। টোকেন সেভ হয় না। ইনকামিং `GET /api/messages/incoming-call` এর `incoming`: `conversationId`, `room`, `kind`, `callerName`।
+
+রোগীর `GET /api/messages` এবং ডাক্তারের `GET /api/messages/{{conversationId}}` — লাইনে `call.mode` আর `call.durationSec` থাকলে চ্যাটে কার্ড দেখায়। `durationSec` ব্যাকএন্ডের নাম।
 
 আগে থেকেই আছে: `id`, `body`, `mine`, `senderName`, `createdAt`, `createdAtText`। এগুলো দিয়ে `You` বা নাম, আর নিচের তারিখ হয়।
 
@@ -29,37 +36,32 @@
 
 ## ডাক্তার ড্যাশবোর্ড
 
-JSON-এ আছে, সাইটে এখনো লাগানো হয়নি।
+Postman-এর HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections-এর লিস্ট, নতুন ও ডিলিট, রোগীর Dashboard। Collections-এর পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি নতুন কালেকশনের মতো: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`।
 
-- `GET /api/finance` — `?period=today`, `?period=week`, `?chamberId=`
-- `POST /api/collections`
-- `GET /api/collections`
-- `DELETE /api/collections/{{collectionId}}`
+Finance শেষ। `All income entries` আর `Add income` কমেন্ট করা আছে। বাকি না। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
 
-`GET /api/collections/lookup` করা আছে।
+Collections:
 
-`POST /api/collections` বডি:
+- তালিকা `GET /api/collections`। লাইভ `total: 3`, Talha123 Mitchell, amount `1000`, hospitalAmount `200`, netAmount `800`।
+- তালিকার সার্চ ঘর লোড করা সারির ভিতরে খোঁজে। `GET /api/collections/lookup?phone=` শুধু নতুন কালেকশন ফর্মের ফোন ঘর ছেড়ে দিলে।
+- **+ New collection** `POST /api/collections`। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইট বডি না পড়ে তালিকা আবার লোড করে।
+- লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
+- পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইটে লাগানো।
 
-```json
-{
-  "date": "12/08/2026",
-  "chamberId": "...",
-  "patientName": "Talha123 Mitchell",
-  "patientPhone": "01712345670",
-  "amount": 1000,
-  "note": "Visit fee"
-}
-```
+চেম্বার চার্জ (সাইন-ইন করা `GET` / `PATCH /api/chambers/{{id}}`): `hospitalCharge` `"NONE"`, `"FIXED"` (টাকা), অথবা `"PERCENT"` (`hospitalChargeAmount` 0 থেকে 100)। সাইনের বাইরের লিস্টে চার্জ ফিল্ড আসে না।
+
+Compounders: Chamber ছাড়া সব ফিল্ড ব্যাকএন্ডে যায়। Name, Phone, Email তৈরি ও এডিটে যায়। Active `active` বা `inactive`। ১৪টা সুইচ Save-এ `area` আর `allowed`। **Chamber**-এর API নেই। ফর্মে আছে, সেভ হয় না।
 
 ## কম্পাউন্ডার ড্যাশবোর্ড
 
-JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে, তাই ওপরের Finance আর Collections-ই বাকি।
+JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance শেষ। Collections-এর সেভ, সার্চ ও ডিলিট API-তে লাগানো।
 
 ## রোগী ড্যাশবোর্ড
 
 Login, Profile, Messages, Documents এবং Overview (`GET /api/dashboard`) করা আছে। এগুলো আর বাকি না।
 
+`nextAppointment` সাইটে লাগানো আছে। `GET /api/dashboard` অ্যাপয়েন্টমেন্ট দিলে দিন (`appointmentDateText`), সময় (`appointmentTimeText`) ও চেম্বারের নাম দেখায়। ঠিকানা চেম্বারের তালিকা থেকে `chamberId` দিয়ে আসে। এটা আর বাকি না।
+
 বাকি:
 
-- `nextAppointment` এখন `null`। অ্যাপয়েন্টমেন্ট থাকলে দিন, সময়, চেম্বারের নাম ও ঠিকানা এই রেসপন্সে নেই।
-- Notifications-এর কোনো API এই JSON-এ নেই।
+- Notifications-এর কোনো API এই JSON-এ নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল। Overview-এর `unreadNotificationCount` শুধু মেনুতে সংখ্যা দেয়।

@@ -1,4 +1,5 @@
 ---
+import { ChevronUp, ChevronDown } from '@lucide/svelte';
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
 import FilterBar from '../../../components/dashboard/FilterBar.astro';
@@ -10,10 +11,12 @@ import { listRecords } from '../../../lib/store/admin-api';
 import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import SendDocument from '../../../components/dashboard/SendDocument.svelte';
+import { browserBackendUrl } from '../../../lib/auth/backend-server';
 import { isPortalPatient } from '../../../lib/portal/patient';
 import { PAGE_SIZE } from '../../../lib/dashboard/pagination';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 import { readCompounders } from '../../../lib/staff/server-store';
+import { loadCollections } from '../../../lib/finance/server';
 
 export const prerender = false;
 
@@ -21,8 +24,32 @@ const config = getAdminConfig(Astro.params.collection ?? '');
 if (!config) Astro.response.status = 404;
 
 let items = config ? await listRecords(config.name) : [];
-// A compounder sees only the collections they recorded themselves.
-if (config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
+// The Collections list comes from GET /api/collections, so the bin can send that row's id.
+let collectionsFromApi = false;
+if (config?.name === 'payments') {
+	const listed = await loadCollections(Astro.request.headers.get('cookie'));
+	if (listed) {
+		collectionsFromApi = true;
+		items = listed
+			.map((row) => ({
+				id: row.id,
+				date: row.date,
+				source: row.source,
+				hospital: row.hospital,
+				patientName: row.patientName,
+				patientPhone: row.patientPhone,
+				amount: row.amount,
+				charge: row.charge,
+				net: row.net,
+				compounderName: row.compounderName,
+				note: row.note,
+				createdAt: row.createdAt,
+			}))
+			.sort((a, b) => b.createdAt - a.createdAt);
+	}
+}
+// A compounder sees only the collections they recorded themselves. The API list has no recorded-by id, so it is not filtered here.
+if (!collectionsFromApi && config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
 	const me = (await readCompounders()).find((compounder) => compounder.phone === Astro.locals.user?.phone);
 	items = items.filter((entry) => entry.compounderId === me?.id);
 }
@@ -217,10 +244,10 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 															{config.reorder && canChange ? (
 																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
 																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
-																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+																		<ChevronUp class="size-4" strokeWidth={2} aria-hidden="true" />
 																	</button>
 																	<button type="button" data-reorder="down" data-collection={config.name} data-id={item.id} title="Move down" aria-label={`Move ${name} down`} disabled={lastOfGroup.get(groupOf(item)) === item.id} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
-																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+																		<ChevronDown class="size-4" strokeWidth={2} aria-hidden="true" />
 																	</button>
 																</span>
 															) : null}
@@ -241,6 +268,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 																type="button"
 																data-delete
 																data-collection={config.name}
+																data-backend-delete={collectionsFromApi ? 'collections' : undefined}
 																data-id={item.id}
 																data-name={name}
 																data-singular={config.singular}
@@ -272,7 +300,7 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 					)}
 				</Panel>
 				<FilterScript />
-				{canSendDocument ? <SendDocument client:only="svelte" /> : null}
+				{canSendDocument ? <SendDocument client:only="svelte" backendUrl={browserBackendUrl()} /> : null}
 			</>
 		)
 	}

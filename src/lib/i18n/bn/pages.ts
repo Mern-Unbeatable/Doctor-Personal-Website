@@ -57,6 +57,10 @@ export const contactBn: Loose<typeof Contact> = {
 		phonePlaceholder: 'ফোন নম্বর',
 		countryLabel: 'দেশের কোড',
 		datePlaceholder: 'তারিখ বেছে নিন',
+		timePlaceholder: 'সময় বেছে নিন',
+		timeWaiting: 'আগে চেম্বার ও তারিখ বেছে নিন',
+		timeEmpty: 'এই দিনে ফাঁকা সময় নেই।',
+		timeRequired: 'একটি সময় বেছে নিন।',
 		servicePlaceholder: 'সেবা বেছে নিন',
 		messagePlaceholder: 'বার্তা',
 		submitLabel: 'অ্যাপয়েন্টমেন্ট নিন',
@@ -74,6 +78,7 @@ export const contactBn: Loose<typeof Contact> = {
 
 export const bookBn: Loose<typeof Book> = {
 	BOOK_APPOINTMENT_TITLE: 'স্বাস্থ্য পরীক্ষার সময় নিন',
+	BOOK_APPOINTMENT_FORM_HEADING: 'অ্যাপয়েন্টমেন্ট বুক করুন',
 	BOOK_APPOINTMENT_IMAGE: { alt: 'ক্লিনিক ভিজিটে রোগীর হাতে কাগজ তুলে দিচ্ছেন চিকিৎসক' },
 	BOOK_APPOINTMENT_SCHEDULE: {
 		heading: 'অ্যাপয়েন্টমেন্টের সময়সূচি',

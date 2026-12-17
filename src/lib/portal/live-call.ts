@@ -10,6 +10,8 @@ export interface LiveCall {
 	setCamera: (on: boolean) => Promise<void>;
 	/** Plays the other person in the remote elements, and this person's camera in the local one when the call is video. */
 	attach: (remoteVideo: HTMLVideoElement, remoteAudio: HTMLMediaElement, localVideo: HTMLVideoElement | null, onVideo: () => void) => void;
+	/** Puts this side's camera on the local video. Safe to call again once that element exists. */
+	attachLocal: (localVideo: HTMLVideoElement) => void;
 }
 
 export async function connectLiveCall(url: string, token: string, kind: 'audio' | 'video', onEnded: () => void, onAnswered?: () => void, media?: MediaStream | null): Promise<LiveCall> {
@@ -84,6 +86,10 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 			});
 			const local = room.localParticipant.getTrackPublication(Track.Source.Camera);
 			if (kind === 'video' && local?.track && localVideo) local.track.attach(localVideo);
+		},
+		attachLocal(localVideo) {
+			const local = room.localParticipant.getTrackPublication(Track.Source.Camera);
+			if (local?.track) local.track.attach(localVideo);
 		},
 	};
 }

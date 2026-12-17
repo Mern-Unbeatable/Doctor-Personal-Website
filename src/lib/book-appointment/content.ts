@@ -4,6 +4,9 @@ export const BOOK_APPOINTMENT_PAGE_PATH = '/book-appointment';
 
 export const BOOK_APPOINTMENT_TITLE = 'Schedule a check-up';
 
+/** The heading on the booking form. */
+export const BOOK_APPOINTMENT_FORM_HEADING = 'Book Appointment';
+
 export const BOOK_APPOINTMENT_IMAGE = {
 	src: '/assets/contact.webp',
 	alt: 'Doctor handing papers to a patient during a clinic visit',
