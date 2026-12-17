@@ -180,9 +180,11 @@ export async function createChamber(body: ChamberBody, picture?: File | null): P
 	return picture ? sendPicture(created.id, picture) : created;
 }
 
-export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null): Promise<ChamberRecord> {
+/** A change: the text as JSON (only what changed), the picture in its own request. `removePicture` sends `{ imageUrl: null }`. */
+export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null, removePicture = false): Promise<ChamberRecord> {
 	let saved: ChamberRecord | undefined;
-	if (Object.keys(changes).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), changes)).data;
+	const json: ChamberChanges = { ...changes, ...(removePicture && !picture ? { imageUrl: null } : {}) };
+	if (Object.keys(json).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), json)).data;
 	if (picture) saved = await sendPicture(id, picture);
 	return saved ?? (await getChamber(id));
 }

@@ -164,10 +164,11 @@ export interface ChamberBody {
 	closesAt: string;
 }
 
-/** A change. The hospital charge is sent on its own keys; null clears it. */
+/** A change. The hospital charge is sent on its own keys; null clears it. `imageUrl: null` removes the picture. */
 export type ChamberChanges = Partial<ChamberBody> & {
 	hospitalCharge?: string | null;
 	hospitalChargeAmount?: number | null;
+	imageUrl?: null;
 };
 
 // ---- Reviews -----------------------------------------------------------------------------------------------------
