@@ -1,14 +1,12 @@
 import type { CaseStudyBody, CaseStudyChanges, CaseStudyRecord } from '../api/backend';
-import { sectionBody, sectionFields } from './convert';
+import { sectionBody } from './convert';
 
 /** One section in the dashboard form: the same boxes the page already had. */
 export interface CaseSectionForm {
 	headingEn: string;
 	headingBn: string;
 	bodyEn: string;
-	moreEn: string;
 	bodyBn: string;
-	moreBn: string;
 }
 
 /** The case study form. Pictures are files beside this, not extra text fields. */
@@ -29,7 +27,7 @@ export interface CaseStudyForm {
 
 export type CaseStudyFormErrors = Partial<Record<'titleEn' | 'sections' | 'planHeadingEn' | 'image' | 'planImage', string>>;
 
-const emptySection = (): CaseSectionForm => ({ headingEn: '', headingBn: '', bodyEn: '', moreEn: '', bodyBn: '', moreBn: '' });
+const emptySection = (): CaseSectionForm => ({ headingEn: '', headingBn: '', bodyEn: '', bodyBn: '' });
 
 export const emptyCaseStudyForm = (): CaseStudyForm => ({
 	titleEn: '',
@@ -48,10 +46,13 @@ export const emptyCaseStudyForm = (): CaseStudyForm => ({
 
 const lines = (text: string): string[] => text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 
-const sectionFromRecord = (section: CaseStudyRecord['sections'][number]): CaseSectionForm => {
-	const fields = sectionFields(section);
-	return { headingEn: fields.heading.en ?? '', headingBn: fields.heading.bn ?? '', bodyEn: fields.body, moreEn: fields.more, bodyBn: fields.bodyBn, moreBn: fields.moreBn };
-};
+/** The whole saved body, blank lines included, so a paragraph that used to sit in More stays in Text. */
+const sectionFromRecord = (section: CaseStudyRecord['sections'][number]): CaseSectionForm => ({
+	headingEn: section.heading.en ?? '',
+	headingBn: section.heading.bn ?? '',
+	bodyEn: section.body.en ?? '',
+	bodyBn: section.body.bn ?? '',
+});
 
 export function formFromCaseStudy(record: CaseStudyRecord): CaseStudyForm {
 	return {
@@ -91,12 +92,12 @@ export function bodyFromForm(form: CaseStudyForm): CaseStudyBody {
 	return {
 		title: { en: form.titleEn.trim(), bn: form.titleBn.trim() },
 		imageAlt: form.imageAlt.trim() || null,
-		sections: form.sections.map((section) => sectionBody(section.headingEn, section.headingBn, section.bodyEn, section.moreEn, section.bodyBn, section.moreBn)),
+		sections: form.sections.map((section) => sectionBody(section.headingEn, section.headingBn, section.bodyEn, section.bodyBn)),
 		treatmentHeading: { en: form.planHeadingEn.trim(), bn: form.planHeadingBn.trim() },
 		treatmentLead: { en: form.planLeadEn.trim(), bn: form.planLeadBn.trim() },
 		treatmentItems: items(form.planItemsEn, form.planItemsBn),
 		treatmentImageAlt: form.planImageAlt.trim() || null,
-		closingSections: form.closing.map((section) => sectionBody(section.headingEn, section.headingBn, section.bodyEn, section.moreEn, section.bodyBn, section.moreBn)),
+		closingSections: form.closing.map((section) => sectionBody(section.headingEn, section.headingBn, section.bodyEn, section.bodyBn)),
 	};
 }
 

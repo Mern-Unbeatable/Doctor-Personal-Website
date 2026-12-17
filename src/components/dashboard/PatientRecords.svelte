@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Pencil, Trash2, MessageCircle, Download } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { fade, fly } from 'svelte/transition';
@@ -105,20 +106,20 @@
 								<span class="inline-flex items-center justify-end">
 									{#if connected(item)}
 										<a href={`/dashboard/messages?patient=${encodeURIComponent(item.phone)}`} data-open-chat aria-label={`Chat with ${item.fullName}`} title="Chat" class="{ICON} no-underline">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+											<MessageCircle class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</a>
 										<button type="button" data-send-document data-id={item.id} data-name={item.fullName} data-phone={item.phone} aria-label={`Send a document to ${item.fullName}`} title="Send document" class={ICON}>
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"></path></svg>
+											<Download class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</button>
 									{/if}
 									{#if can.change}
 										<a href={`/dashboard/patients/${encodeURIComponent(item.id)}`} data-edit aria-label={`Edit ${item.fullName}`} title="Edit" class="{ICON} no-underline">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+											<Pencil class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</a>
 									{/if}
 									{#if can.delete}
 										<button type="button" aria-label={`Delete ${item.fullName}`} title="Delete" disabled={remove.isPending} onclick={() => (deleting = item)} class="{ICON} text-red-600 hover:bg-red-50">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m6 6 1 14h10l1-14"></path></svg>
+											<Trash2 class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</button>
 									{/if}
 								</span>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Pencil, Trash2, ExternalLink } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { fade, fly } from 'svelte/transition';
@@ -106,18 +107,18 @@
 							<td role="cell" data-label="Status" class="order-1 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-3 before:text-sm before:text-muted before:content-[attr(data-label)] tbl:before:content-none {CELL}"><span class="justify-self-start"><span data-status-badge="published" class="inline-block whitespace-nowrap rounded-full bg-brand-soft/25 px-2.5 py-1 text-xs font-medium text-brand">Published</span></span></td>
 							<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 tbl:mt-0 tbl:table-cell tbl:whitespace-nowrap tbl:border-t-0 tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:text-right tbl:align-middle">
 								<a href={`/services/${item.slug}`} target="_blank" rel="noopener" aria-label={`View ${titleOf(item)} on the website`} class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-brand no-underline transition hover:bg-mist/60 tbl:mr-1 tbl:size-8 tbl:justify-center tbl:p-0">
-									<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+									<ExternalLink class="size-4" strokeWidth={1.8} aria-hidden="true" />
 									<span class="tbl:sr-only">View</span>
 								</a>
 								<span class="inline-flex items-center gap-1">
 									{#if can.change}
 										<a href={`/dashboard/services/${encodeURIComponent(item.id)}`} data-edit aria-label={`Edit ${titleOf(item)}`} title="Edit" class="{ICON} no-underline">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+											<Pencil class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</a>
 									{/if}
 									{#if can.delete}
 										<button type="button" data-service-delete aria-label={`Delete ${titleOf(item)}`} title="Delete" disabled={remove.isPending} onclick={() => (deleting = item)} class="{ICON} text-red-600 hover:bg-red-50">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m6 6 1 14h10l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+											<Trash2 class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</button>
 									{/if}
 								</span>

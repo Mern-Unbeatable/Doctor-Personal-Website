@@ -5,7 +5,7 @@
 	import { setBackendUrl, type FeeRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { bodyFromForm, changesFromForm, emptyFeeForm, feeProblemText, formFromFee, validateFeeForm, type FeeForm, type FeeFormErrors } from '../../lib/fees/form';
+	import { bodyFromForm, changesFromForm, emptyFeeForm, feeListFilter, feeListHref, feeProblemText, formFromFee, validateFeeForm, type FeeForm, type FeeFormErrors } from '../../lib/fees/form';
 
 	/** Add or change a consultation fee plan. It is kept by the backend, in both languages. */
 	interface Props {
@@ -25,6 +25,13 @@
 	const HINT = 'font-body text-xs text-muted';
 	const BUTTON = 'cursor-pointer rounded-lg border border-card-border bg-transparent px-5 py-2.5 font-body text-sm font-medium text-ink no-underline transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-50';
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-60';
+
+	const returnTo = feeListHref(feeListFilter(window.location.search));
+	$effect(() => {
+		document.querySelectorAll<HTMLAnchorElement>('[data-back]').forEach((link) => {
+			link.href = returnTo;
+		});
+	});
 
 	let tab = $state<'en' | 'bn'>('en');
 	let form = $state<FeeForm>(emptyFeeForm());
@@ -69,7 +76,7 @@
 			// The backend may have moved the highlight to this plan: read the list again.
 			await client().invalidateQueries({ queryKey: FEE_KEY });
 			sessionStorage.setItem(FLASH_KEY, id ? 'Fee plan saved.' : 'Fee plan added.');
-			window.location.assign('/dashboard/fees');
+			window.location.assign(returnTo);
 		} catch (error) {
 			const status = isApiError(error) ? (error.isNetworkError ? 0 : error.status) : 0;
 			toast(id ? 'Fee plan not saved' : 'Fee plan not added', 'error', feeProblemText(status, isApiError(error) ? error.message : ''));
@@ -82,7 +89,7 @@
 {:else if id && existing.isError}
 	<div data-fee-error role="alert" class="flex flex-col items-start gap-3 rounded-2xl border border-card-border/40 p-6">
 		<p class="m-0 font-body text-sm font-medium text-ink">{isApiError(existing.error) && existing.error.status === 404 ? 'That fee plan no longer exists.' : feeProblemText(isApiError(existing.error) && !existing.error.isNetworkError ? existing.error.status : 0, isApiError(existing.error) ? existing.error.message : '')}</p>
-		<a href="/dashboard/fees" class={BUTTON}>Back to the fees</a>
+		<a href={returnTo} class={BUTTON}>Back to the fees</a>
 	</div>
 {:else}
 	<div role="tablist" aria-label="Language of this content" data-language-tabs class="mb-5 inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
@@ -172,7 +179,7 @@
 		</div>
 
 		<div class="flex flex-wrap gap-3">
-			<a href="/dashboard/fees" data-fee-cancel class={BUTTON}>Cancel</a>
+			<a href={returnTo} data-fee-cancel class={BUTTON}>Cancel</a>
 			<button type="submit" data-save data-fee-save disabled={save.isPending} class={PRIMARY}>{save.isPending ? 'Saving...' : id ? 'Save changes' : 'Add fee plan'}</button>
 		</div>
 	</form>

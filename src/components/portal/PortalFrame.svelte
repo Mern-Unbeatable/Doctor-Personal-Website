@@ -3,7 +3,9 @@
 	import type { Snippet } from 'svelte';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { rememberLanguage } from '../../lib/i18n/preference';
-	import { ICON_PATHS } from '../../lib/portal/icons';
+	import { Camera, Menu, UserRound, X } from '@lucide/svelte';
+	import type { IconName } from '../../lib/portal/icons';
+	import PortalIcon from './PortalIcon.svelte';
 	import { clearPhoto, loadPhoto, photoProblem, savePhoto, squarePhoto } from '../../lib/portal/photo';
 	import type { NavItem } from '../../lib/portal/nav';
 	import type { PortalText } from '../../lib/portal/text';
@@ -124,8 +126,8 @@
 	const hideWhenCollapsed = $derived(collapsed ? 'lg:hidden' : '');
 </script>
 
-{#snippet icon(name: keyof typeof ICON_PATHS, size = 'size-[1.15rem]')}
-	<svg viewBox="0 0 24 24" class="{size} shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS[name]} /></svg>
+{#snippet icon(name: IconName, size = 'size-[1.15rem]')}
+	<PortalIcon {name} class="{size} shrink-0" />
 {/snippet}
 
 <svelte:window onkeydown={(event) => event.key === 'Escape' && menuOpen && setMenu(false)} onresize={closeOnGrow} />
@@ -143,7 +145,7 @@
 				onclick={() => setMenu(true)}
 				class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-brand px-3 py-1.5 font-body text-sm font-medium text-surface"
 			>
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+				<Menu class="size-4" strokeWidth={2} aria-hidden="true" />
 				{text['portal.menu']}
 			</button>
 		</header>
@@ -192,7 +194,7 @@
 				onclick={() => setMenu(false)}
 				class="absolute right-0 top-0 grid size-8 cursor-pointer place-items-center rounded-lg border border-card-border/50 bg-transparent text-muted transition hover:bg-mist/60 hover:text-brand lg:hidden"
 			>
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+				<X class="size-4" strokeWidth={2} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
@@ -218,17 +220,14 @@
 					{#if photo}
 						<img src={photo} alt="" class="size-full object-cover" />
 					{:else}
-						<svg viewBox="0 0 24 24" class={['size-9', collapsed && 'lg:size-5']} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="12" cy="8" r="4"></circle>
-							<path d="M4 20a8 8 0 0 1 16 0"></path>
-						</svg>
+						<UserRound class={['size-9', collapsed && 'lg:size-5']} strokeWidth={1.6} aria-hidden="true" />
 					{/if}
 					<span data-photo-hover class="absolute inset-x-0 bottom-0 hidden h-1/3 place-items-center bg-ink/55 text-surface opacity-0 transition-opacity group-hover:opacity-100 lg:grid" aria-hidden="true">
-						<svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg>
+						<Camera class="size-3.5" strokeWidth={2} />
 					</span>
 				</button>
 				{#if photo}
-					<button type="button" data-photo-remove aria-label={text['photo.remove']} title={text['photo.remove']} onclick={removePhoto} class="absolute -bottom-0.5 -left-0.5 grid size-6 cursor-pointer place-items-center rounded-full border-2 border-surface bg-surface p-0 text-muted shadow-sm transition hover:bg-red-50 hover:text-red-700 max-lg:size-5 {collapsed ? 'lg:hidden' : ''}"><svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+					<button type="button" data-photo-remove aria-label={text['photo.remove']} title={text['photo.remove']} onclick={removePhoto} class="absolute -bottom-0.5 -left-0.5 grid size-6 cursor-pointer place-items-center rounded-full border-2 border-surface bg-surface p-0 text-muted shadow-sm transition hover:bg-red-50 hover:text-red-700 max-lg:size-5 {collapsed ? 'lg:hidden' : ''}"><X class="size-3" strokeWidth={2.4} aria-hidden="true" /></button>
 				{/if}
 				<input bind:this={photoInput} data-photo-input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choosePhoto(event.currentTarget.files?.[0])} />
 			</div>

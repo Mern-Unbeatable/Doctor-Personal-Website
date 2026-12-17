@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Icon, X, type LucideIconData } from '@lucide/svelte';
 
 	interface Props {
 		/** A known network id (x, facebook, instagram, youtube, linkedin); unknown ids render nothing. */
@@ -7,33 +8,43 @@
 	}
 
 	let { name, class: className = 'size-4' }: Props = $props();
+
+	// Lucide 1.66 no longer exports brand icons. These nodes are Lucide's own artwork, drawn by Lucide's Icon.
+	const brands: Record<string, LucideIconData> = {
+		facebook: {
+			name: 'facebook',
+			node: [['path', { d: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z' }]],
+		},
+		instagram: {
+			name: 'instagram',
+			node: [
+				['rect', { width: '20', height: '20', x: '2', y: '2', rx: '5', ry: '5' }],
+				['path', { d: 'M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z' }],
+				['line', { x1: '17.5', x2: '17.51', y1: '6.5', y2: '6.5' }],
+			],
+		},
+		youtube: {
+			name: 'youtube',
+			node: [
+				['path', { d: 'M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17' }],
+				['path', { d: 'm10 15 5-3-5-3z' }],
+			],
+		},
+		linkedin: {
+			name: 'linkedin',
+			node: [
+				['path', { d: 'M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z' }],
+				['rect', { width: '4', height: '12', x: '2', y: '9' }],
+				['circle', { cx: '4', cy: '4', r: '2' }],
+			],
+		},
+	};
+
+	const brand = $derived(brands[name]);
 </script>
 
 {#if name === 'x'}
-	<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-		<path
-			d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"
-		></path>
-	</svg>
-{:else if name === 'facebook'}
-	<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-		<path
-			d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14C17.174 2.097 15.943 2 14.643 2 11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"
-		></path>
-	</svg>
-{:else if name === 'instagram'}
-	<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-		<path
-			d="M12 7.2A4.8 4.8 0 1 0 12 16.8 4.8 4.8 0 0 0 12 7.2zm0 7.92a3.12 3.12 0 1 1 0-6.24 3.12 3.12 0 0 1 0 6.24zM17.76 6.96a1.12 1.12 0 1 1-2.24 0 1.12 1.12 0 0 1 2.24 0z"
-		></path>
-		<path
-			d="M12 2.4c-2.61 0-2.94.01-3.97.06-1.02.05-1.72.21-2.33.45a4.7 4.7 0 0 0-1.7 1.1 4.7 4.7 0 0 0-1.1 1.7c-.24.61-.4 1.31-.45 2.33C2.41 9.06 2.4 9.39 2.4 12s.01 2.94.06 3.97c.05 1.02.21 1.72.45 2.33a4.7 4.7 0 0 0 1.1 1.7 4.7 4.7 0 0 0 1.7 1.1c.61.24 1.31.4 2.33.45 1.03.05 1.36.06 3.97.06s2.94-.01 3.97-.06c1.02-.05 1.72-.21 2.33-.45a4.7 4.7 0 0 0 1.7-1.1 4.7 4.7 0 0 0 1.1-1.7c.24-.61.4-1.31.45-2.33.05-1.03.06-1.36.06-3.97s-.01-2.94-.06-3.97c-.05-1.02-.21-1.72-.45-2.33a4.7 4.7 0 0 0-1.1-1.7 4.7 4.7 0 0 0-1.7-1.1c-.61-.24-1.31-.4-2.33-.45C14.94 2.41 14.61 2.4 12 2.4zm0 1.68c2.56 0 2.86.01 3.87.06.93.04 1.44.2 1.78.33.45.17.77.38 1.1.72.34.33.55.65.72 1.1.13.34.29.85.33 1.78.05 1.01.06 1.31.06 3.87s-.01 2.86-.06 3.87c-.04.93-.2 1.44-.33 1.78-.17.45-.38.77-.72 1.1-.33.34-.65.55-1.1.72-.34.13-.85.29-1.78.33-1.01.05-1.31.06-3.87.06s-2.86-.01-3.87-.06c-.93-.04-1.44-.2-1.78-.33a2.96 2.96 0 0 1-1.1-.72 2.96 2.96 0 0 1-.72-1.1c-.13-.34-.29-.85-.33-1.78-.05-1.01-.06-1.31-.06-3.87s.01-2.86.06-3.87c.04-.93.2-1.44.33-1.78.17-.45.38-.77.72-1.1.33-.34.65-.55 1.1-.72.34-.13.85-.29 1.78-.33 1.01-.05 1.31-.06 3.87-.06z"
-		></path>
-	</svg>
-{:else}
-	<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-		<path
-			d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.54 3.5 12 3.5 12 3.5s-7.54 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14C4.46 20.5 12 20.5 12 20.5s7.54 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"
-		></path>
-	</svg>
+	<X class={className} strokeWidth={1.75} aria-hidden="true" data-social-glyph />
+{:else if brand}
+	<Icon icon={brand} class={className} strokeWidth={1.75} aria-hidden="true" data-social-glyph />
 {/if}

@@ -40,6 +40,9 @@
 	let errors = $state<ChamberFormErrors>({});
 	let picture = $state<File | null>(null);
 	let preview = $state<string | null>(null);
+	/** True after Remove photo, until a new picture is chosen or the saved one is cleared. */
+	let removePicture = $state(false);
+	let removing = $state(false);
 	let loaded = $state<ChamberRecord | null>(null);
 	let fileInput = $state<HTMLInputElement | undefined>();
 	let notice = $state('');
@@ -60,7 +63,7 @@
 		if (preview) URL.revokeObjectURL(preview);
 	});
 
-	const shownPicture = $derived(preview ?? loaded?.imageUrl ?? null);
+	const shownPicture = $derived(preview ?? (removePicture ? null : (loaded?.imageUrl ?? null)));
 
 	/** The picture is made smaller here (at most 2000 pixels wide, WebP) and only then kept to be sent to the backend. */
 	async function choosePicture(file: File | undefined) {
@@ -76,6 +79,7 @@
 			if (preview) URL.revokeObjectURL(preview);
 			picture = smaller;
 			preview = URL.createObjectURL(smaller);
+			removePicture = false;
 		} catch {
 			notice = 'This picture could not be read. Please choose another one.';
 		}
@@ -85,7 +89,7 @@
 		() => ({
 			mutationFn: async () => {
 				let chamber: ChamberRecord;
-				if (id && loaded) chamber = await updateChamber(id, changesFromForm(loaded, form), picture);
+				if (id && loaded) chamber = await updateChamber(id, changesFromForm(loaded, form), picture, removePicture);
 				else {
 					chamber = await createChamber(bodyFromForm(form), picture);
 					const extra = changesFromForm(chamber, form);
@@ -138,6 +142,32 @@
 	}
 
 	const feeBlur = () => (form.fee = form.fee.trim() ? takaPrice(form.fee) : form.fee);
+
+	/** Clears the picture. A chamber that already exists is updated with `{ imageUrl: null }`. A new one only drops the file that was chosen. */
+	async function removePhoto() {
+		if (removing) return;
+		if (preview) URL.revokeObjectURL(preview);
+		preview = null;
+		picture = null;
+		if (fileInput) fileInput.value = '';
+		notice = '';
+		const savedUrl = loaded?.imageUrl;
+		removePicture = true;
+		if (!id || !savedUrl) return;
+		removing = true;
+		try {
+			const saved = await updateChamber(id, {}, null, true);
+			if (loaded) loaded = { ...loaded, imageUrl: saved.imageUrl ?? null };
+			removePicture = Boolean(saved.imageUrl);
+			await client().invalidateQueries({ queryKey: CHAMBER_KEY });
+		} catch (error) {
+			removePicture = false;
+			const status = isApiError(error) ? (error.isNetworkError ? 0 : error.status) : 0;
+			toast('Picture not removed', 'error', problemText(status, isApiError(error) ? error.message : ''));
+		} finally {
+			removing = false;
+		}
+	}
 </script>
 
 {#if id && existing.isPending && !loaded}
@@ -228,7 +258,10 @@
 							{#if picture}<span data-chamber-photo-name class={HINT}>{picture.name}</span>{/if}
 						</div>
 						<input bind:this={fileInput} type="file" data-image-file data-chamber-file accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" onchange={(event) => choosePicture(event.currentTarget.files?.[0])} />
-						<button type="button" data-chamber-upload onclick={() => fileInput?.click()} class={PRIMARY}>Upload photo</button>
+						<div class="flex flex-wrap gap-2">
+							<button type="button" data-chamber-upload onclick={() => fileInput?.click()} class={PRIMARY}>Upload photo</button>
+							{#if shownPicture}<button type="button" data-chamber-remove-photo disabled={removing} onclick={removePhoto} class={BUTTON}>{removing ? 'Removing...' : 'Remove photo'}</button>{/if}
+						</div>
 					</div>
 					<span class={HINT}>Optional. Shown on the chamber card on the About and booking pages.</span>
 					{#if notice}<span data-chamber-notice role="alert" class="text-sm font-medium text-ink">{notice}</span>{/if}

@@ -1,4 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { loadRenderers } from 'astro:container';
+import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
 	SERVICES_PAGE_INTRO,
@@ -11,7 +13,7 @@ import ServicesGrid from './ServicesGrid.astro';
 let html = '';
 
 beforeAll(async () => {
-	const container = await AstroContainer.create();
+	const container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 	html = (await container.renderToString(ServicesGrid, { props: { items: SERVICES_PAGE_CARDS } })).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 });
 
@@ -108,7 +110,7 @@ describe('ServicesGrid: cards (Figma)', () => {
 
 describe('ServicesGrid: embedded in the title section', () => {
 	test('does not paint a solid background over the title fade', async () => {
-		const container = await AstroContainer.create();
+		const container = await AstroContainer.create({ renderers: await loadRenderers([getSvelteRenderer()]) });
 		const embedded = await container.renderToString(ServicesGrid, { props: { embedded: true } });
 		expect(openingTag(embedded, `id="${SERVICES_PAGE_LAYOUT.gridSectionId}"`)).not.toContain('bg-surface');
 	});

@@ -1,4 +1,5 @@
 ---
+import { ChevronLeft, CircleCheck } from '@lucide/svelte';
 import RichText from '../ui/RichText.astro';
 import { getLocale, localePath } from '../../lib/i18n/locale';
 import { getUi } from '../../lib/i18n/ui';
@@ -78,16 +79,7 @@ const splitImageClass =
 				href={localePath('/services', locale)}
 				class="mb-4 inline-flex items-center gap-2 font-body text-[0.95rem] font-medium text-ink no-underline transition hover:text-brand xs:mb-5 xs:text-base"
 			>
-				<svg
-					viewBox="0 0 20 20"
-					class="size-4 shrink-0"
-					aria-hidden="true"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.8"
-				>
-					<path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"></path>
-				</svg>
+				<ChevronLeft class="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
 				{ui.back.services}
 			</a>
 			<h1
@@ -127,27 +119,20 @@ const splitImageClass =
 				))
 			}
 
-			<section class={sectionBlockClass}>
-				<h2 class={sectionHeadingClass}>{SERVICES_DETAIL_INCLUDES_HEADING}</h2>
-				<ul class="m-0 mt-4 list-none p-0 xs:mt-5" role="list">
-					{
-						service.includes.map((item) => (
-							<li class={listItemClass}>
-								<span class={iconWrapClass} aria-hidden="true">
-									<img
-										src="/assets/icon-shopping-bag.webp"
-										alt=""
-										width="16"
-										height="16"
-										class="size-full"
-										decoding="async"
-									/>
-								</span>
-								<span class={bodyClass}>{item}</span>
-							</li>
-						))
-					}
-				</ul>
+			<section class={sectionBlockClass} aria-labelledby={`${service.id}-includes-heading`}>
+				<div class="rounded-[1.75rem] border border-brand/10 bg-white px-5 py-6 shadow-[0_12px_32px_rgb(54_86_95/0.07)] xs:rounded-4xl xs:px-7 xs:py-7 laptop:px-8 laptop:py-8">
+					<h2 id={`${service.id}-includes-heading`} class={sectionHeadingClass}>{SERVICES_DETAIL_INCLUDES_HEADING}</h2>
+					<ul class="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 sm:gap-3.5" role="list">
+						{
+							service.includes.map((item) => (
+								<li class="flex items-start gap-3 rounded-2xl bg-surface px-3.5 py-3">
+									<CircleCheck class="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
+									<span class={bodyClass}>{item}</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
 			</section>
 
 			<!-- Who: image left, copy right -->

@@ -139,6 +139,25 @@ export function changesFromForm(record: FeeRecord, form: FeeForm): FeeChanges {
 	return changes;
 }
 
+/** The All / Offline / Online choice on the fees list. All is the page with no filter. */
+export type FeeListFilter = 'all' | 'OFFLINE' | 'ONLINE';
+
+export function feeListFilter(search: string): FeeListFilter {
+	const value = new URLSearchParams(search).get('filter');
+	return value === 'OFFLINE' || value === 'ONLINE' ? value : 'all';
+}
+
+/** The fees list, still on the tab the doctor was using. */
+export function feeListHref(filter: FeeListFilter): string {
+	return filter === 'all' ? '/dashboard/fees' : `/dashboard/fees?filter=${filter}`;
+}
+
+/** The add or edit page, carrying that same tab back after save. */
+export function feeEditorHref(id: string | null, filter: FeeListFilter): string {
+	const path = id ? `/dashboard/fees/${encodeURIComponent(id)}` : '/dashboard/fees/new';
+	return filter === 'all' ? path : `${path}?filter=${filter}`;
+}
+
 /** The words for something that went wrong with a fee plan, in plain language. `status` is the backend's answer (0: it could not be reached). */
 export function feeProblemText(status: number, said: string): string {
 	if (status === 401) return 'Your sign-in has ended. Please sign in again.';

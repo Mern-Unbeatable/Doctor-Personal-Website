@@ -75,13 +75,7 @@ export function hasBanglaBody(record: CaseStudyRecord): boolean {
 	return [record.title, record.treatmentHeading, record.treatmentLead, ...record.treatmentItems, ...record.sections.flatMap((section) => [section.heading, section.body]), ...record.closingSections.flatMap((section) => [section.heading, section.body])].some(hasText);
 }
 
-/** A saved section back into the two boxes the form shows. */
-export function sectionFields(section: CaseStudySectionRecord): { heading: Bilingual; body: string; more: string; bodyBn: string; moreBn: string } {
-	const en = splitBody(section.body.en ?? '');
-	const bn = splitBody(section.body.bn ?? '');
-	return { heading: section.heading, body: en.body, more: en.more, bodyBn: bn.body, moreBn: bn.more };
-}
-
-export function sectionBody(headingEn: string, headingBn: string, bodyEn: string, moreEn: string, bodyBn: string, moreBn: string): CaseStudySectionBody {
-	return { heading: { en: headingEn.trim(), bn: headingBn.trim() }, body: { en: joinBody(bodyEn, moreEn), bn: joinBody(bodyBn, moreBn) } };
+/** The form's one text box. A blank line inside it stays, so the page can still show the later paragraphs apart. */
+export function sectionBody(headingEn: string, headingBn: string, bodyEn: string, bodyBn: string): CaseStudySectionBody {
+	return { heading: { en: headingEn.trim(), bn: headingBn.trim() }, body: { en: bodyEn.trim(), bn: bodyBn.trim() } };
 }

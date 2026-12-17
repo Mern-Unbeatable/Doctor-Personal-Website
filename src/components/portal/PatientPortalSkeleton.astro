@@ -1,5 +1,7 @@
 ---
-import { ICON_PATHS, type IconName } from '../../lib/portal/icons';
+import { Menu } from '@lucide/svelte';
+import type { IconName } from '../../lib/portal/icons';
+import PortalIcon from './PortalIcon.svelte';
 import type { PortalText } from '../../lib/portal/text';
 
 /**
@@ -47,7 +49,7 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 	<header class="sticky top-0 z-20 flex items-center justify-between bg-surface px-4 py-3 shadow-[0_6px_20px_rgb(20_20_20/0.06)] lg:hidden">
 		<span class:list={[bar, 'h-5 w-36']}></span>
 		<span class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-brand px-3 py-1.5 font-body text-sm font-medium text-surface">
-			<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+			<Menu class="size-4" strokeWidth={2} aria-hidden="true" />
 			{text['portal.menu']}
 		</span>
 	</header>
@@ -55,11 +57,11 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 	<aside class="hidden min-w-0 flex-col gap-2 bg-surface px-4 pb-5 pt-4 shadow-[8px_0_30px_rgb(20_20_20/0.05)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-hidden lg:group-data-collapsed/skeleton:px-2.5">
 		<div class="relative flex shrink-0 flex-col items-center gap-1.5 text-center lg:group-data-collapsed/skeleton:gap-3">
 			<span class="absolute left-0 top-0 grid size-8 place-items-center rounded-lg border border-card-border/50 text-muted lg:group-data-collapsed/skeleton:static">
-				<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS.home}></path></svg>
+				<PortalIcon name="home" class="size-4" />
 			</span>
 			<span class="absolute right-0 top-0 grid size-8 place-items-center rounded-lg border border-card-border/50 text-muted lg:group-data-collapsed/skeleton:static">
-				<svg viewBox="0 0 24 24" class="size-4 lg:group-data-collapsed/skeleton:hidden" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS['chevrons-left']}></path></svg>
-				<svg viewBox="0 0 24 24" class="hidden size-4 lg:group-data-collapsed/skeleton:block" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS['chevrons-right']}></path></svg>
+				<PortalIcon name="chevrons-left" class="size-4 lg:group-data-collapsed/skeleton:hidden" />
+				<PortalIcon name="chevrons-right" class="hidden size-4 lg:group-data-collapsed/skeleton:block" />
 			</span>
 			<span class="grid size-20 animate-pulse place-items-center rounded-full bg-mist ring-4 ring-mist-light motion-reduce:animate-none lg:group-data-collapsed/skeleton:size-11 lg:group-data-collapsed/skeleton:ring-2"></span>
 			<span class="flex flex-col items-center gap-1 pt-0.5 leading-tight lg:group-data-collapsed/skeleton:hidden">
@@ -78,7 +80,7 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 								WHEN[item.id as keyof typeof WHEN].link,
 							]}
 						>
-							<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS[item.icon]}></path></svg>
+							<PortalIcon name={item.icon} class="size-[1.15rem] shrink-0" />
 							<span class="whitespace-nowrap lg:group-data-collapsed/skeleton:hidden">{label(item.id)}</span>
 						</span>
 					</li>
@@ -96,7 +98,7 @@ const panel = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-card-border
 				}
 			</span>
 			<span class="flex items-center justify-center gap-2 rounded-xl border border-card-border px-3 py-1.5 font-body text-[0.92rem] font-medium text-brand">
-				<svg viewBox="0 0 24 24" class="size-[1.15rem] shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_PATHS.logout}></path></svg>
+				<PortalIcon name="logout" class="size-[1.15rem] shrink-0" />
 				<span class="lg:group-data-collapsed/skeleton:hidden">{text['portal.signOut']}</span>
 			</span>
 		</div>

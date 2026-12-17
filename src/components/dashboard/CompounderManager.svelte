@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { X, TriangleAlert } from '@lucide/svelte';
 	import { onMount, untrack } from 'svelte';
 	import { COUNTRY_CODES, DEFAULT_COUNTRY_CODE, limitPhoneInput } from '../../lib/auth-ui/phone';
 	import { fade, fly } from 'svelte/transition';
@@ -145,16 +146,18 @@
 			problem = '';
 			try {
 				const existing = list.find((item) => item.id === current.id);
-				await updateCompounderInfo(
+				const saved = await updateCompounderInfo(
 					existing?.apiId || current.id,
 					compounderCreateBody({
 						name: result.value.name,
 						phone: result.value.phone,
 						email: result.value.email,
 						countryCode: current.input.countryCode,
+						chamberId: result.value.chamberId ?? null,
 					}),
 				);
-				const person: Compounder = { ...result.value, apiId: existing?.apiId, chamberId: existing?.chamberId };
+				const chamberId = saved.chamberId || result.value.chamberId;
+				const person: Compounder = { ...result.value, apiId: existing?.apiId, ...(chamberId ? { chamberId } : {}) };
 				if (!person.chamberId) delete person.chamberId;
 				await commit(result.list.map((item) => (item.id === result.value.id ? person : item)));
 				editing = null;
@@ -180,10 +183,12 @@
 					phone: result.value.phone,
 					email: result.value.email,
 					countryCode: current.input.countryCode,
+					chamberId: result.value.chamberId ?? null,
 				}),
 			);
-			const person: Compounder = { ...result.value, id: created.id };
-			delete person.chamberId;
+			const chamberId = created.chamberId || result.value.chamberId;
+			const person: Compounder = { ...result.value, id: created.id, ...(chamberId ? { chamberId } : {}) };
+			if (!person.chamberId) delete person.chamberId;
 			const next = result.list.map((item) => (item.id === result.value.id ? person : item));
 			list = next;
 			openId = person.id;
@@ -377,7 +382,6 @@
 						{/each}
 					</select>
 					<span class="font-body text-xs text-muted">The chamber (hospital) this compounder records patient payments for. They can record collections for it only, and its hospital charge is taken off automatically.</span>
-					<span class="font-body text-xs text-muted">Chamber is not saved. The server does not take a chamber.</span>
 				</label>
 			</div>
 			<div class="flex flex-wrap gap-2">
@@ -440,7 +444,7 @@
 						</label>
 					</div>
 					<button type="button" bind:this={closeButton} data-permissions-close aria-label="Close" onclick={closeProfile} class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border/60 bg-transparent text-ink transition hover:bg-mist/60">
-						<svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+						<X class="size-4" strokeWidth={2} aria-hidden="true" />
 					</button>
 				</header>
 
@@ -482,7 +486,7 @@
 					<div data-permissions-confirm role="alertdialog" aria-modal="true" aria-labelledby="permissions-confirm-title" aria-describedby="permissions-confirm-text" transition:fade={{ duration: 120 }} class="absolute inset-0 z-10 grid place-items-center bg-ink/40 p-5 backdrop-blur-[1px] sm:rounded-l-3xl">
 						<div in:fly={{ y: 12, duration: 160 }} class="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-surface p-6 shadow-2xl">
 							<span aria-hidden="true" class="grid size-11 place-items-center rounded-full bg-mist text-brand">
-								<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+								<TriangleAlert class="size-5" strokeWidth={2} />
 							</span>
 							<div class="flex flex-col gap-1.5">
 								<h3 id="permissions-confirm-title" class="m-0 font-display text-lg font-semibold text-ink">Save your changes?</h3>

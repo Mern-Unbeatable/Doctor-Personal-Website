@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import { getUi } from '../../lib/i18n/ui';
 import { getLocale } from '../../lib/i18n/locale';
 import { content } from '../../lib/i18n/use';
@@ -85,14 +86,7 @@ const ui = getUi(Astro);
 										class="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition group-hover:bg-feature laptop:max-[1279px]:size-12"
 										aria-hidden="true"
 									>
-										<svg class="size-6" viewBox="0 0 24 24" fill="none">
-											<path
-												d="M7 17L17 7M17 7H9M17 7V15"
-												stroke="currentColor"
-												stroke-width="1.5"
-												stroke-linecap="round"
-												stroke-linejoin="round"></path>
-										</svg>
+										<ArrowUpRight class="size-6 [&_path]:stroke-[1.5]" />
 									</span>
 								</div>
 							</a>

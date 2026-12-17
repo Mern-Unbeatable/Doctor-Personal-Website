@@ -1,4 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { loadRenderers } from 'astro:container';
+import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
 	FOOTER_COLUMNS,
@@ -13,7 +15,8 @@ import Footer from './Footer.astro';
 let html = '';
 
 beforeAll(async () => {
-	const container = await AstroContainer.create();
+	const renderers = await loadRenderers([getSvelteRenderer()]);
+	const container = await AstroContainer.create({ renderers });
 	html = (await container.renderToString(Footer)).replaceAll('&#39;', "'").replaceAll('&amp;', '&');
 });
 
@@ -98,11 +101,9 @@ describe('Footer: light panel', () => {
 			expect(start, social.label).toBeGreaterThan(-1);
 			const link = html.slice(html.lastIndexOf('<a', start), html.indexOf('</a>', start));
 			expect(link).toContain('border-brand-soft');
-			// The brand glyph itself, drawn large in dark ink: no black tile behind it.
-			expect(link).not.toContain('<rect');
 			expect(link).toContain('data-social-glyph');
 			expect(link).toMatch(/<svg[^>]*size-6/);
-			expect(link).toMatch(/<svg[^>]*fill="currentColor"/);
+			expect(link).toMatch(/<svg[^>]*stroke="currentColor"/);
 		}
 	});
 

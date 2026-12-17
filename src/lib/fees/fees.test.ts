@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { FeeRecord } from '../api/backend';
 import { priceLabel, toFeePlan } from './convert';
-import { bodyFromForm, changesFromForm, emptyFeeForm, formFromFee, priceOf, validateFeeForm } from './form';
+import { bodyFromForm, changesFromForm, emptyFeeForm, feeEditorHref, feeListFilter, feeListHref, formFromFee, priceOf, validateFeeForm } from './form';
 
 const record: FeeRecord = {
 	id: 'f1',
@@ -47,6 +47,13 @@ describe('toFeePlan', () => {
 		expect(plan.cta).toEqual({ label: 'অ্যাপয়েন্টমেন্ট বুক করুন', href: '/bn/book-appointment' });
 	});
 
+	test('the included heading stays the fixed website line for offline and online', () => {
+		const heading = { en: 'Included', bn: 'অন্তর্ভুক্ত' };
+		expect(toFeePlan({ ...record, listHeading: heading }, 'en').includesLabel).toBe("What's included:");
+		expect(toFeePlan({ ...record, type: 'ONLINE', listHeading: heading }, 'en').includesLabel).toBe("What's included:");
+		expect(toFeePlan({ ...record, listHeading: heading }, 'bn').includesLabel).toBe('যা যা থাকছে:');
+	});
+
 	test('a plan the doctor hides is inactive, and an online one is online', () => {
 		expect(toFeePlan({ ...record, showOnWebsite: false }, 'en').active).toBe(false);
 		expect(toFeePlan({ ...record, type: 'ONLINE' }, 'en').category).toBe('online');
@@ -86,6 +93,17 @@ describe('the fee form', () => {
 			includedItems: [{ en: 'Video call', bn: 'ভিডিও কল' }, { en: 'Notes', bn: '' }],
 			buttonText: { en: 'Book Appointment', bn: 'অ্যাপয়েন্টমেন্ট বুক করুন' },
 		});
+	});
+
+	test('saving a fee returns to the tab that was open', () => {
+		expect(feeListFilter('')).toBe('all');
+		expect(feeListFilter('?filter=OFFLINE')).toBe('OFFLINE');
+		expect(feeListFilter('?filter=ONLINE')).toBe('ONLINE');
+		expect(feeListFilter('?filter=other')).toBe('all');
+		expect(feeListHref('all')).toBe('/dashboard/fees');
+		expect(feeListHref('OFFLINE')).toBe('/dashboard/fees?filter=OFFLINE');
+		expect(feeEditorHref('basic', 'ONLINE')).toBe('/dashboard/fees/basic?filter=ONLINE');
+		expect(feeEditorHref(null, 'all')).toBe('/dashboard/fees/new');
 	});
 
 	test('editing sends only what changed, and a cleared description is sent as null', () => {

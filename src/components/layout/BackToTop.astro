@@ -4,6 +4,7 @@
  * contact button (FloatingActions), centred on it.
  * Hidden at the top of the page (it would only cover the hero); shown once the visitor scrolls down.
  */
+import { ArrowUp } from '@lucide/svelte';
 import { getUi } from '../../lib/i18n/ui';
 
 const ui = getUi(Astro);
@@ -17,14 +18,7 @@ const ui = getUi(Astro);
 	tabindex="-1"
 	class="pointer-events-none fixed right-5.5 bottom-21 z-50 inline-flex size-11 translate-y-2 items-center justify-center rounded-full bg-brand text-surface opacity-0 shadow-[0_10px_28px_rgb(54_86_95/0.28)] transition duration-300 hover:bg-feature hover:shadow-[0_12px_32px_rgb(54_86_95/0.34)] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-brand data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 xs:right-6.5 xs:bottom-22 laptop:right-8.5 laptop:bottom-24"
 >
-	<svg class="size-4.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-		<path
-			d="M12 19V5M12 5L6 11M12 5L18 11"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"></path>
-	</svg>
+	<ArrowUp class="size-4.5" strokeWidth={2} aria-hidden="true" />
 </a>
 
 <script>

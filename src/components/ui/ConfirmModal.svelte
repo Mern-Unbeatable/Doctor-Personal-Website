@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Trash2 } from '@lucide/svelte';
 	/**
 	 * The one "are you sure?" popup, used by the doctor and compounder dashboard (where a small script fills in the text, see
 	 * dashboard-ui.ts) and by the patient's documents (where it is driven by `open`, `onconfirm` and `oncancel`).
@@ -49,9 +50,7 @@
 >
 	<div class="flex flex-col gap-3 p-6">
 		<span aria-hidden="true" data-confirm-icon class="grid size-11 place-items-center rounded-full bg-red-100 text-red-600">
-			<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-				<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6"></path>
-			</svg>
+			<Trash2 class="size-5" strokeWidth={1.8} />
 		</span>
 		<h2 id="{uid}-title" data-confirm-title class="m-0 font-display text-xl font-semibold">{title}</h2>
 		<p id="{uid}-message" data-confirm-message class="m-0 text-sm leading-relaxed text-muted">{message}</p>

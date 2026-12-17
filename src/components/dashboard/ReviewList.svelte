@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Pencil, Trash2 } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { fade, fly } from 'svelte/transition';
@@ -93,12 +94,12 @@
 								<span class="inline-flex items-center gap-1">
 									{#if can.change}
 										<a href={`/dashboard/reviews/${encodeURIComponent(item.id)}`} data-edit aria-label={`Edit the review by ${item.patientName}`} title="Edit" class="{ICON} no-underline">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+											<Pencil class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</a>
 									{/if}
 									{#if can.delete}
 										<button type="button" data-review-delete aria-label={`Delete the review by ${item.patientName}`} title="Delete" disabled={remove.isPending} onclick={() => (deleting = item)} class="{ICON} text-red-600 hover:bg-red-50">
-											<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m6 6 1 14h10l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+											<Trash2 class="size-4" strokeWidth={1.8} aria-hidden="true" />
 										</button>
 									{/if}
 								</span>
