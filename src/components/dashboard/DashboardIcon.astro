@@ -1,4 +1,31 @@
 ---
+import {
+	Award,
+	Calendar,
+	ChartColumn,
+	ChevronsLeft,
+	ChevronsRight,
+	CircleHelp,
+	Download,
+	ExternalLink,
+	FileText,
+	House,
+	LayoutGrid,
+	LogOut,
+	Mail,
+	Menu,
+	MessageCircle,
+	Pencil,
+	Plus,
+	Settings,
+	Star,
+	Stethoscope,
+	Tag,
+	Trash2,
+	Upload,
+	Users,
+	Video,
+} from '@lucide/svelte';
 import type { NavIcon } from '../../lib/dashboard/content';
 
 interface Props {
@@ -8,45 +35,35 @@ interface Props {
 
 const { name, class: className = 'size-5' } = Astro.props;
 
-const PATHS: Record<NavIcon, string> = {
-	grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-	home: 'M3 11l9-8 9 8M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10',
-	tag: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',
-	help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5M12 17h.01',
-	award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7',
-	logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
-	plus: 'M12 5v14M5 12h14',
-	video: 'M3 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM17 10l5-3v10l-5-3',
-	download: 'M12 3v12M7 10l5 5 5-5M4 20h16',
-	upload: 'M12 15V3M7 8l5-5 5 5M4 20h16',
-	chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
-	external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
-	'chevrons-left': 'm11 17-5-5 5-5M18 17l-5-5 5-5',
-	'chevrons-right': 'm6 17 5-5-5-5M13 17l5-5-5-5',
-	edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
-	menu: 'M4 6h16M4 12h16M4 18h16',
-	trash: 'M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6',
-	chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
-	calendar: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
-	users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
-	stethoscope: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
-	file: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6',
-	star: 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
-	mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6',
-	settings:
-		'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
-};
+const ICONS = {
+	grid: LayoutGrid,
+	home: House,
+	tag: Tag,
+	help: CircleHelp,
+	award: Award,
+	logout: LogOut,
+	plus: Plus,
+	video: Video,
+	download: Download,
+	upload: Upload,
+	chat: MessageCircle,
+	external: ExternalLink,
+	'chevrons-left': ChevronsLeft,
+	'chevrons-right': ChevronsRight,
+	edit: Pencil,
+	menu: Menu,
+	trash: Trash2,
+	chart: ChartColumn,
+	calendar: Calendar,
+	users: Users,
+	stethoscope: Stethoscope,
+	file: FileText,
+	star: Star,
+	mail: Mail,
+	settings: Settings,
+} satisfies Record<NavIcon, unknown>;
+
+const Icon = ICONS[name];
 ---
 
-<svg
-	viewBox="0 0 24 24"
-	fill="none"
-	stroke="currentColor"
-	stroke-width="1.7"
-	stroke-linecap="round"
-	stroke-linejoin="round"
-	aria-hidden="true"
-	class={className}
->
-	<path d={PATHS[name]}></path>
-</svg>
+<Icon class={className} strokeWidth={1.7} aria-hidden="true" />

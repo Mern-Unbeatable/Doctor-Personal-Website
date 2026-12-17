@@ -1,4 +1,5 @@
 ---
+import { ChevronLeft } from '@lucide/svelte';
 import PhoneLogin from '../components/auth/PhoneLogin.svelte';
 import PrivateLayout from '../layouts/PrivateLayout.astro';
 import { browserBackendUrl } from '../lib/auth/backend-server';
@@ -59,9 +60,7 @@ const homeHref = locale === 'bn' ? '/bn' : '/';
 
 				<div class="mt-6 flex flex-col gap-4">
 					<a href={homeHref} data-login-home class="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-muted no-underline transition hover:text-brand">
-						<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="m15 6-6 6 6 6"></path>
-						</svg>
+						<ChevronLeft class="size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
 						{text.backToSite}
 					</a>
 				</div>

@@ -32,7 +32,7 @@
 	let askOpen = $state(false);
 
 	const sentence = (item: PortalNotification) =>
-		fillTemplate(text[`ntf.text.${item.kind}.${audience}`], { name: item.documentName ?? '', patient: item.patient ?? '', doctor: text['call.doctor'] });
+		item.text ?? fillTemplate(text[`ntf.text.${item.kind}.${audience}`], { name: item.documentName ?? '', patient: item.patient ?? '', doctor: text['call.doctor'] });
 </script>
 
 <section class="flex min-w-0 flex-col gap-4" aria-label={text['ntf.title']}>

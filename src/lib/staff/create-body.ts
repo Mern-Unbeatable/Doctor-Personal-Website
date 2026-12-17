@@ -1,21 +1,23 @@
 import type { CompounderErrors } from './store';
 
-/** What POST /api/compounders takes. Chamber is not one of these. */
+/** What POST and PATCH /api/compounders take. `chamberId: null` clears the chamber. */
 export interface CompounderCreateBody {
 	fullName: string;
 	phone: string;
 	email: string;
+	chamberId?: string | null;
 }
 
 /**
- * Name, phone and email for a new compounder.
+ * Name, phone, email and chamber for a compounder.
  * A Bangladesh number is sent the way the backend stores it (017…), not with +880.
- * The chamber on the form is not included.
+ * An empty chamber is sent as null, which clears it.
  */
-export function compounderCreateBody(value: { name: string; phone: string; email: string; countryCode: string }): CompounderCreateBody {
+export function compounderCreateBody(value: { name: string; phone: string; email: string; countryCode: string; chamberId?: string | null }): CompounderCreateBody {
 	const dial = value.countryCode;
 	const phone = dial === '+880' && value.phone.startsWith(dial) ? `0${value.phone.slice(dial.length)}` : value.phone;
-	return { fullName: value.name.trim(), phone, email: value.email.trim() };
+	const chamberId = value.chamberId?.trim() || null;
+	return { fullName: value.name.trim(), phone, email: value.email.trim(), chamberId };
 }
 
 const textOf = (value: unknown): string => (Array.isArray(value) ? String(value[0] ?? '') : typeof value === 'string' ? value : '');

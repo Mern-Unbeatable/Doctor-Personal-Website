@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../components/ui/ArrowUpRight.svelte';
 import { getUi } from '../lib/i18n/ui';
 import { content } from '../lib/i18n/use';
 import Layout from '../layouts/Layout.astro';
@@ -69,17 +70,7 @@ const ui = getUi(Astro);
 						class="mt-6 inline-flex items-center justify-center gap-3 rounded-lg bg-brand px-5 py-3 font-body text-base font-normal text-white no-underline transition hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface xs:mt-7 xs:px-6 xs:py-3.5"
 					>
 						{NOT_FOUND_CTA.label}
-						<svg
-							viewBox="0 0 24 24"
-							class="size-4 shrink-0 xs:size-5"
-							aria-hidden="true"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.5"
-						>
-							<path d="M7 17 17 7M17 7H9M17 7v8" stroke-linecap="round" stroke-linejoin="round"
-							></path>
-						</svg>
+						<ArrowUpRight class="size-4 shrink-0 xs:size-5 [&_path]:stroke-[1.5]" />
 					</a>
 				</div>
 			</div>

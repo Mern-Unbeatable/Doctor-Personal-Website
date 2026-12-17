@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import { content } from '../../lib/i18n/use';
 /**
  * Shared “Get in touch” strip - used site-wide via Layout.
@@ -129,14 +130,7 @@ const headingLine2 = headingLine2Prop ?? headingDefaults.line2;
 							class="inline-flex h-[calc(100%-0.55rem)] shrink-0 items-center justify-center gap-1.5 rounded-[0.9rem] bg-brand px-4 font-body text-[0.8125rem] font-semibold leading-none text-white transition motion-safe:hover:-translate-y-px hover:bg-ink-deep xs:rounded-[0.95rem] xs:px-5 xs:text-[0.875rem] laptop:px-6"
 						>
 							{submitLabel}
-							<svg class="size-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-								<path
-									d="M7 17L17 7M17 7H9M17 7V15"
-									stroke="currentColor"
-									stroke-width="2"
-									stroke-linecap="round"
-									stroke-linejoin="round"></path>
-							</svg>
+							<ArrowUpRight class="size-3.5" />
 						</button>
 					</form>
 				</div>

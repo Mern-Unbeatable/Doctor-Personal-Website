@@ -5,7 +5,8 @@ import { clearSession } from './backend';
 import { getQueryClient } from './query-client';
 import { authStore, liveToken } from '../state/auth';
 import { samePhone } from '../portal/patient';
-import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, PatientOverview, PatientThread, SentChat } from './backend';
+import type { CallTicket, ChatLine, CollectionLookup, DoctorChat, DoctorChatSummary, IncomingCall, NotificationList, NotificationRecord, PatientOverview, PatientThread, SentChat } from './backend';
+import { notificationList, notificationOne } from '../notifications/from-api';
 import { financeParams, financeSnapshot, type FinanceQuery, type FinanceSnapshot } from '../finance/finance';
 import { PATHS } from './paths';
 
@@ -47,6 +48,7 @@ export const queryKeys = {
 	service: (id: string) => ['backend', 'services', 'one', id] as const,
 	fees: () => ['backend', 'fees', 'list'] as const,
 	fee: (id: string) => ['backend', 'fees', 'one', id] as const,
+	notifications: () => ['backend', 'notifications', 'list'] as const,
 } as const;
 
 /** Everything read for the review screens: refreshed after a save. */
@@ -82,6 +84,8 @@ const UPLOAD_TIMEOUT_MS = 60_000;
 export interface SlotsAnswer {
 	taken?: string[];
 	full?: boolean;
+	/** The day's appointment times from the slots API. `time` is 24-hour ("10:00"); `timeText` is what the form shows. */
+	slots?: { time: string; timeText?: string; available?: boolean }[];
 }
 
 export const getSlots = (chamber: string, date: string): Promise<SlotsAnswer> => getJson<SlotsAnswer>(PATHS.site.slots, { params: { chamber, date } });
@@ -176,9 +180,11 @@ export async function createChamber(body: ChamberBody, picture?: File | null): P
 	return picture ? sendPicture(created.id, picture) : created;
 }
 
-export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null): Promise<ChamberRecord> {
+/** A change: the text as JSON (only what changed), the picture in its own request. `removePicture` sends `{ imageUrl: null }`. */
+export async function updateChamber(id: string, changes: ChamberChanges, picture?: File | null, removePicture = false): Promise<ChamberRecord> {
 	let saved: ChamberRecord | undefined;
-	if (Object.keys(changes).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), changes)).data;
+	const json: ChamberChanges = { ...changes, ...(removePicture && !picture ? { imageUrl: null } : {}) };
+	if (Object.keys(json).length > 0) saved = (await backend.patch<ChamberRecord>(PATHS.backend.chamber(id), json)).data;
 	if (picture) saved = await sendPicture(id, picture);
 	return saved ?? (await getChamber(id));
 }
@@ -213,7 +219,7 @@ export const deleteReview = async (id: string): Promise<void> => {
 
 export const saveCompounders = (compounders: unknown): Promise<unknown> => sendJson('put', PATHS.site.compounders, { compounders });
 
-/** Adds one compounder. Body is fullName, phone and email only. */
+/** Adds one compounder. Body is fullName, phone, email and, when chosen, chamberId. */
 export const createCompounder = async (body: CompounderBody): Promise<CompounderRecord> => {
 	const data = (await backend.post<CompounderRecord | { item?: CompounderRecord; compounder?: CompounderRecord }>(PATHS.backend.compounders, body)).data;
 	if (data && typeof data === 'object' && 'id' in data && typeof data.id === 'string' && data.id) return data;
@@ -234,7 +240,7 @@ export const listCompounders = async (): Promise<CompounderRecord[]> => compound
 /** One compounder, including the area switches when the backend sends them. */
 export const getCompounder = async (id: string): Promise<CompounderRecord> => (await backend.get<CompounderRecord>(PATHS.backend.compounder(id))).data;
 
-/** Changes the name, phone and email. The chamber is not sent. */
+/** Changes the name, phone, email and chamber. `chamberId: null` clears the chamber. */
 export const updateCompounderInfo = async (id: string, body: CompounderBody): Promise<CompounderRecord> => (await backend.patch<CompounderRecord>(PATHS.backend.compounder(id), body)).data;
 
 /** Active or inactive. */
@@ -244,6 +250,32 @@ export const updateCompounderStatus = async (id: string, status: 'active' | 'ina
 /** Saves the 14 area switches. */
 export const updateCompounderPermissions = async (id: string, permissions: { area: string; allowed: boolean }[]): Promise<CompounderRecord> =>
 	(await backend.patch<CompounderRecord>(PATHS.backend.compounderPermissions(id), { permissions })).data;
+
+// ---- Notifications (the separate backend) ---------------------------------------------------------------------------
+
+/** Everything read for the notification screen and the menu count: refreshed after a read or a delete. */
+export const NOTIFICATION_KEY = ['backend', 'notifications'] as const;
+
+/** The signed-in person's notifications. The bearer token is whoever is signed in: the doctor's on the clinic pages, the patient's on the patient dashboard. */
+export const listNotifications = async (): Promise<NotificationList> => notificationList((await backend.get(PATHS.backend.notifications)).data);
+
+/** One notification. The bearer token is whoever is signed in. The body is the row, or a one-item array of that row. */
+export const getNotification = async (id: string): Promise<NotificationRecord> => notificationOne((await backend.get(PATHS.backend.notification(id))).data);
+
+/** Marks one notification read. PATCH, no body. */
+export const markNotificationRead = async (id: string): Promise<void> => {
+	await backend.patch(PATHS.backend.notificationRead(id));
+};
+
+/** Marks every notification read. POST, no body. */
+export const markAllNotificationsRead = async (): Promise<void> => {
+	await backend.post(PATHS.backend.notificationsReadAll);
+};
+
+/** Removes one notification. DELETE, no body. */
+export const deleteNotification = async (id: string): Promise<void> => {
+	await backend.delete(PATHS.backend.notification(id));
+};
 
 /** A call the dashboard's own script makes (saves, deletes, moves). It never throws: read `ok` and `status`. */
 export const adminRequest = (method: 'get' | 'post' | 'put' | 'delete', url: string, body?: unknown): Promise<RawResponse> => rawRequest(method, url, body);

@@ -5,6 +5,7 @@
  * booking form (on the booking page it is chosen in the form below; from other pages the link opens the booking page
  * with the place already chosen). The places, days, hours and fees come from the dashboard, never written twice.
  */
+import { ChevronLeft, ChevronRight, MapPin, Video } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import { describeDays, describeOpening } from '../../lib/chambers/format';
 import { getLocale, localePath } from '../../lib/i18n/locale';
@@ -89,14 +90,10 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 <div data-chamber-carousel data-carousel data-carousel-edges class="flex flex-col gap-5">
 	<div class="flex items-center justify-end gap-3" role="group" aria-label={ui.carousel.chambers}>
 		<button type="button" class={arrowClass} aria-label={ui.carousel.previousChambers} data-carousel-prev>
-			<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path d="M15 6 9 12l6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-			</svg>
+			<ChevronLeft class="size-6" strokeWidth={1.75} aria-hidden="true" />
 		</button>
 		<button type="button" class={arrowClass} aria-label={ui.carousel.nextChambers} data-carousel-next>
-			<svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-				<path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-			</svg>
+			<ChevronRight class="size-6" strokeWidth={1.75} aria-hidden="true" />
 		</button>
 	</div>
 
@@ -123,15 +120,9 @@ const VALUE = `m-0 mt-0.5 font-body text-[0.9375rem] leading-snug ${skin.value}`
 					<div class="flex items-start justify-between gap-4">
 						<span class:list={['inline-flex size-12 shrink-0 items-center justify-center rounded-[0.65rem] xs:size-13 xs:rounded-xl', skin.chip]} aria-hidden="true">
 							{card.kind === 'online' ? (
-								<svg viewBox="0 0 24 24" class="size-6 xs:size-7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-									<path d="m16 13 5.2 3a.5.5 0 0 0 .8-.4V8.4a.5.5 0 0 0-.8-.4L16 11" />
-									<rect x="2" y="6" width="14" height="12" rx="2" />
-								</svg>
+								<Video class="size-6 xs:size-7" strokeWidth={1.75} />
 							) : (
-								<svg viewBox="0 0 24 24" class="size-6 xs:size-7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-									<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-									<circle cx="12" cy="10" r="3" />
-								</svg>
+								<MapPin class="size-6 xs:size-7" strokeWidth={1.75} />
 							)}
 						</span>
 						<p class:list={['m-0 max-w-[60%] shrink-0 rounded-xl px-3.5 py-2 text-center leading-none', skin.fee]}>

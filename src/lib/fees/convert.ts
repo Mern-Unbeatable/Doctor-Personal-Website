@@ -34,7 +34,7 @@ export function toFeePlan(record: FeeRecord, locale: Locale): FeePlan {
 		price: priceLabel(record.priceText),
 		period: pick(record.perLabel, locale),
 		featured: record.highlighted,
-		includesLabel: pick(record.listHeading, locale) || DEFAULTS.heading[locale],
+		includesLabel: DEFAULTS.heading[locale],
 		features: record.includedItems.map((item) => pick(item, locale)).filter(Boolean),
 		cta: { label: pick(record.buttonText, locale) || DEFAULTS.button[locale], href: locale === 'bn' ? '/bn/book-appointment' : '/book-appointment' },
 	};

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { CaseStudyRecord } from '../api/backend';
 import { joinBody, splitBody, toCaseStudy } from './convert';
+import { bodyFromForm, formFromCaseStudy } from './form';
 
 const record = (): CaseStudyRecord => ({
 	id: '1',
@@ -36,5 +37,11 @@ describe('case study text', () => {
 		expect(study.plan.items).toEqual(['Daily walk']);
 		expect(study.closing[0]?.heading).toBe('After six months');
 		expect(study.image.alt).toBe('A visit');
+	});
+
+	test('the form keeps both paragraphs in the one text box and sends them back whole', () => {
+		const form = formFromCaseStudy(record());
+		expect(form.sections[0]?.bodyEn).toBe('First paragraph.\n\nSecond paragraph.');
+		expect(bodyFromForm(form).sections[0]?.body.en).toBe('First paragraph.\n\nSecond paragraph.');
 	});
 });

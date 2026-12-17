@@ -1,4 +1,5 @@
 ---
+import { ChevronUp, ChevronDown } from '@lucide/svelte';
 import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
 import FilterBar from '../../../components/dashboard/FilterBar.astro';
@@ -243,10 +244,10 @@ const hasBangla = (item: object) => Boolean(config?.bn) && /[ঀ-৲৴-৿]/.te
 															{config.reorder && canChange ? (
 																<span class="inline-flex items-center gap-1" role="group" aria-label={`Order of ${name}`}>
 																	<button type="button" data-reorder="up" data-collection={config.name} data-id={item.id} title="Move up" aria-label={`Move ${name} up`} disabled={firstOfGroup.has(`first:${item.id}`)} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
-																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
+																		<ChevronUp class="size-4" strokeWidth={2} aria-hidden="true" />
 																	</button>
 																	<button type="button" data-reorder="down" data-collection={config.name} data-id={item.id} title="Move down" aria-label={`Move ${name} down`} disabled={lastOfGroup.get(groupOf(item)) === item.id} class="grid size-9 cursor-pointer place-items-center rounded-lg border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent tbl:size-8 tbl:border-transparent">
-																		<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+																		<ChevronDown class="size-4" strokeWidth={2} aria-hidden="true" />
 																	</button>
 																</span>
 															) : null}

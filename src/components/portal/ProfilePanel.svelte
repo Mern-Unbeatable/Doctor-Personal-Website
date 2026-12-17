@@ -89,7 +89,7 @@
 				{:else if initial}
 					<span class="font-display text-2xl font-semibold">{initial}</span>
 				{:else}
-					<svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20a8 8 0 0 1 16 0"></path></svg>
+					<UserRound class="size-7" strokeWidth={1.6} aria-hidden="true" />
 				{/if}
 			</span>
 			<div class="flex min-w-0 flex-col gap-0.5">

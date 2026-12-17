@@ -19,12 +19,13 @@
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
-	import { clearConversation, deletePatientDocument, fetchProfile, incomingMessageCall, listOwnDocuments, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
-	import { setBackendUrl, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
+	import { clearConversation, deleteNotification, deletePatientDocument, fetchProfile, getNotification, incomingMessageCall, listNotifications, listOwnDocuments, markAllNotificationsRead, markNotificationRead, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
+	import { setBackendUrl, type NotificationRecord, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
 	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
+	import { clinicNotification, notificationProblemText } from '../../lib/notifications/from-api';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
@@ -226,7 +227,13 @@
 	let apiDocuments = $state<PatientDocument[] | null>(null);
 	let documentUrls: string[] = [];
 	const documents = $derived(apiDocuments ?? ownItems(shown.documents, phone));
-	const notifications = $derived(ownItems(shown.notifications, phone));
+	/** Wait while the signed-in patient's list is loading. No token: the sample in this browser stays. */
+	let notesMode = $state<'wait' | 'api' | 'local'>(useBackend ? 'wait' : 'local');
+	let apiRecords = $state<NotificationRecord[] | null>(null);
+	let apiUnread = $state<number | null>(null);
+	const apiNotes = $derived((apiRecords ?? []).map((item) => clinicNotification(item, 'patient', locale)));
+	const localNotifications = $derived(ownItems(shown.notifications, phone));
+	const notifications = $derived(notesMode === 'api' ? apiNotes : localNotifications);
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
@@ -246,7 +253,7 @@
 		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], apiDocuments ?? [], phone);
 	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
-	const unread = $derived(unreadCount(ownItems(data.notifications, phone), 'patient'));
+	const unread = $derived(notesMode === 'api' ? (apiUnread ?? 0) : unreadCount(ownItems(data.notifications, phone), 'patient'));
 	/** GET /api/dashboard. Null until it answers, and when there is no backend. */
 	let overview = $state<PatientOverview | null>(null);
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
@@ -334,6 +341,29 @@
 		documentUrls = [...still];
 	}
 
+	async function loadNotes(alive = () => true) {
+		const list = await listNotifications();
+		if (!alive()) return;
+		apiRecords = list.items;
+		apiUnread = list.unreadCount;
+		notesMode = 'api';
+	}
+
+	$effect(() => {
+		if (!useBackend) return;
+		if (!liveToken()) {
+			notesMode = 'local';
+			return;
+		}
+		let alive = true;
+		void loadNotes(() => alive).catch(() => {
+			if (alive) notesMode = 'local';
+		});
+		return () => {
+			alive = false;
+		};
+	});
+
 	$effect(() => {
 		if (!useBackend || !liveToken()) return;
 		let alive = true;
@@ -388,6 +418,49 @@
 		}
 		update(addUpload(data, doc, Date.now(), { inChat: true }));
 	};
+
+	const noteStatus = (caught: unknown) => (isApiError(caught) ? (caught.isNetworkError ? 0 : caught.status) : 0);
+
+	async function markOne(id: string) {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: markRead(data.notifications, id) });
+			return;
+		}
+		try {
+			await markNotificationRead(id);
+			await getNotification(id);
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
+	async function markEvery() {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: markAllRead(data.notifications, 'patient') });
+			return;
+		}
+		try {
+			await markAllNotificationsRead();
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
+	async function removeNote(id: string) {
+		if (notesMode !== 'api') {
+			update({ ...data, notifications: removeNotification(data.notifications, id) });
+			return;
+		}
+		try {
+			await deleteNotification(id);
+			await loadNotes();
+		} catch (caught) {
+			showToast(notificationProblemText(noteStatus(caught), isApiError(caught) ? caught.message : ''), 'error');
+		}
+	}
+
 	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
 		if (apiMessages) {
@@ -658,16 +731,22 @@
 		</section>
 
 		<section data-portal-section="notifications" hidden={active !== 'notifications'}>
-			<NotificationsPanel
-				{text}
-				audience="patient"
-				notifications={notifications}
-				onMarkRead={(id) => update({ ...data, notifications: markRead(data.notifications, id) })}
-				onMarkAll={() => update({ ...data, notifications: markAllRead(data.notifications, 'patient') })}
-				onViewDocument={viewDocument}
-				onOpenChat={() => select('messages')}
-					onDelete={(id) => update({ ...data, notifications: removeNotification(data.notifications, id) })}
-			/>
+			{#if notesMode === 'wait'}
+				<ul class="m-0 grid list-none gap-3 p-0" aria-hidden="true" data-notifications-loading>
+					{#each [0, 1] as placeholder (placeholder)}<li class="h-20 animate-pulse rounded-2xl border border-card-border/40 bg-mist-light/40"></li>{/each}
+				</ul>
+			{:else}
+				<NotificationsPanel
+					{text}
+					audience="patient"
+					notifications={notifications}
+					onMarkRead={markOne}
+					onMarkAll={markEvery}
+					onViewDocument={viewDocument}
+					onOpenChat={() => select('messages')}
+					onDelete={removeNote}
+				/>
+			{/if}
 		</section>
 
 		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
