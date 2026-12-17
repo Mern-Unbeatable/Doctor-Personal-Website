@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { FileText } from '@lucide/svelte';
 	import { sendPatientDocument } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
@@ -151,12 +152,17 @@
 			<h2 id="send-document-title" class="m-0 font-display text-xl font-semibold">Send document</h2>
 			<p data-send-patient class="m-0 text-sm text-muted">To {patientName}. They see it in their dashboard under Documents.</p>
 		</div>
-		<label class="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-card-border/70 bg-mist-light/30 px-4 py-6 text-center font-body text-sm text-ink transition hover:bg-mist/40">
-			<span class="font-medium text-brand underline underline-offset-2">Choose a file</span>
-			<span class="text-xs text-muted">{text['doc.upload.hint']}</span>
+		<label class={['flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-6 text-center font-body text-sm text-ink transition hover:bg-mist/40', chosen ? 'border-brand bg-mist/60' : 'border-card-border/70 bg-mist-light/30']}>
+			{#if chosen}
+				<FileText class="size-6 text-brand" aria-hidden="true" />
+				<span data-send-chosen class="max-w-full wrap-break-word font-medium text-ink">{chosen.name}</span>
+				<span class="text-xs text-muted">{formatSize(chosen.size)} · Change file</span>
+			{:else}
+				<span class="font-medium text-brand underline underline-offset-2">Choose a file</span>
+				<span class="text-xs text-muted">{text['doc.upload.hint']}</span>
+			{/if}
 			<input data-send-file type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => choose(event.currentTarget.files?.[0])} class="sr-only" />
 		</label>
-		{#if chosen}<p data-send-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{chosen.name} ({formatSize(chosen.size)})</p>{/if}
 		<label class="flex flex-col gap-1.5">
 			<span class="font-body text-sm font-medium text-ink">Name of the document</span>
 			<input data-send-name bind:value={name} autocomplete="off" placeholder="Prescription, 12 November" class={FIELD} />

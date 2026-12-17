@@ -584,11 +584,18 @@ interface ConversationHit {
 	items?: { conversationId: string; phone: string }[];
 }
 
+/** Messages answers are one object, or a list whose first item is that object. The token decides which object. */
+export function messageRecord<T>(data: T | T[] | null | undefined): T | null {
+	if (Array.isArray(data)) return data[0] ?? null;
+	return data ?? null;
+}
+
 /** The conversation a call needs. With a phone, the doctor's list; without one, the signed-in patient's own thread. */
 export async function findConversation(phone?: string): Promise<{ conversationId: string } | null> {
-	const data = (await backend.get<ConversationHit>(PATHS.backend.messages, phone ? { params: { limit: FAQ_PAGE_SIZE } } : undefined)).data;
-	if (!phone) return data.conversationId ? { conversationId: data.conversationId } : null;
-	const found = (data.items ?? []).find((item) => samePhone(item.phone, phone));
+	const answer = await backend.get<ConversationHit | ConversationHit[]>(PATHS.backend.messages, phone ? { params: { limit: FAQ_PAGE_SIZE } } : undefined);
+	const data = messageRecord(answer.data);
+	if (!phone) return data?.conversationId ? { conversationId: data.conversationId } : null;
+	const found = (data?.items ?? []).find((item) => samePhone(item.phone, phone));
 	return found ? { conversationId: found.conversationId } : null;
 }
 
@@ -599,21 +606,27 @@ export async function findConversation(phone?: string): Promise<{ conversationId
  */
 export async function startMessageCall(body: { kind: 'audio' | 'video'; conversationId?: string }): Promise<CallTicket> {
 	const payload = body.conversationId ? { conversationId: body.conversationId, kind: body.kind } : { kind: body.kind };
-	const data = (await backend.post<CallTicket | CallTicket[]>(PATHS.backend.messageCall, payload)).data;
-	const ticket = Array.isArray(data) ? data[0] : data;
+	const answer = await backend.post<CallTicket | CallTicket[]>(PATHS.backend.messageCall, payload);
+	const ticket = messageRecord(answer.data);
 	if (!ticket?.url || !ticket.token) throw new Error('The call did not start.');
-	return ticket;
+	// One room per conversation. An audio press can come back labeled video while that room is already open. The button is the kind.
+	return { ...ticket, kind: body.kind };
 }
 
 /** The call waiting for the signed-in person, if someone has rung them. */
 export async function incomingMessageCall(): Promise<IncomingCall | null> {
-	const data = (await backend.get<{ incoming: IncomingCall | null } | { incoming: IncomingCall | null }[]>(PATHS.backend.incomingCall)).data;
-	const record = Array.isArray(data) ? data[0] : data;
+	const answer = await backend.get<{ incoming: IncomingCall | null } | { incoming: IncomingCall | null }[]>(PATHS.backend.incomingCall);
+	const record = messageRecord(answer.data);
 	return record?.incoming ?? null;
 }
 
 /** The signed-in patient's one chat with the doctor. */
-export const readPatientThread = async (): Promise<PatientThread> => (await backend.get<PatientThread>(PATHS.backend.messages)).data;
+export async function readPatientThread(): Promise<PatientThread> {
+	const answer = await backend.get<PatientThread | PatientThread[]>(PATHS.backend.messages);
+	const thread = messageRecord(answer.data);
+	if (!thread?.conversationId) throw new Error('Empty thread.');
+	return { ...thread, messages: thread.messages ?? [] };
+}
 
 /** The signed-in patient's overview. The answer is one object, or a list whose first item is that object. */
 export async function readPatientOverview(): Promise<PatientOverview> {
@@ -623,17 +636,27 @@ export async function readPatientOverview(): Promise<PatientOverview> {
 	return overview;
 }
 
-/** The doctor's chat list. */
-export const readDoctorInbox = async (): Promise<DoctorChatSummary[]> =>
-	(await backend.get<{ items?: DoctorChatSummary[] }>(PATHS.backend.messages)).data.items ?? [];
+/** The doctor's chat list. The same GET as the patient's thread. The token picks `{ items }`. */
+export async function readDoctorInbox(): Promise<DoctorChatSummary[]> {
+	const answer = await backend.get<{ items?: DoctorChatSummary[] } | { items?: DoctorChatSummary[] }[]>(PATHS.backend.messages);
+	const record = messageRecord(answer.data);
+	return record?.items ?? [];
+}
 
 /** One chat, opened by the doctor. */
-export const readConversation = async (conversationId: string): Promise<DoctorChat> =>
-	(await backend.get<DoctorChat>(PATHS.backend.message(conversationId))).data;
+export async function readConversation(conversationId: string): Promise<DoctorChat> {
+	const answer = await backend.get<DoctorChat | DoctorChat[]>(PATHS.backend.message(conversationId));
+	const chat = messageRecord(answer.data);
+	if (!chat?.conversationId) throw new Error('Empty chat.');
+	return { ...chat, messages: chat.messages ?? [] };
+}
 
 /** Sends the text in the message box. A patient sends `{ body }`. A doctor also sends the patient's id. The answer is the saved line. */
 export async function sendChatMessage(body: string, patientId?: string): Promise<SentChat> {
-	return (await backend.post<SentChat>(PATHS.backend.messages, patientId ? { patientId, body } : { body })).data;
+	const answer = await backend.post<SentChat | SentChat[]>(PATHS.backend.messages, patientId ? { patientId, body } : { body });
+	const saved = messageRecord(answer.data);
+	if (!saved?.message?.id) throw new Error('The message was not saved.');
+	return saved;
 }
 
 /** Clear chat. There is no call for deleting a single message. */

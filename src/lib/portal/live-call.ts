@@ -29,9 +29,18 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 	};
 	// This side's token ended, or the network dropped.
 	room.on(RoomEvent.Disconnected, leave);
-	// The other person hung up. Their token leaves the room, so this side ends too.
+	// The other person hung up. A short wait ignores a reconnect blip, which was ending audio calls at once.
+	let hangup: ReturnType<typeof setTimeout> | undefined;
+	const cancelHangup = () => {
+		if (hangup) clearTimeout(hangup);
+		hangup = undefined;
+	};
 	room.on(RoomEvent.ParticipantDisconnected, () => {
-		if (room.remoteParticipants.size === 0) leave();
+		if (room.remoteParticipants.size > 0) return;
+		cancelHangup();
+		hangup = setTimeout(() => {
+			if (!closed && room.remoteParticipants.size === 0) leave();
+		}, 1500);
 	});
 	// The clock starts only when the other person's token is in the room. Joining alone does not start it.
 	let ready = false;
@@ -41,7 +50,10 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		told = true;
 		onAnswered?.();
 	};
-	room.on(RoomEvent.ParticipantConnected, answered);
+	room.on(RoomEvent.ParticipantConnected, () => {
+		cancelHangup();
+		answered();
+	});
 	try {
 		await room.connect(url, token);
 		try {
@@ -64,8 +76,10 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 		stop() {
 			if (closed) return;
 			closed = true;
+			cancelHangup();
+			// Detach only. Removing the elements took the video and audio nodes out of the page, so the next call had nowhere to play.
 			room.localParticipant.trackPublications.forEach((publication) => {
-				publication.track?.detach().forEach((element) => element.remove());
+				publication.track?.detach();
 				publication.track?.stop();
 			});
 			room.disconnect();
@@ -76,14 +90,19 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 			const play = (track: RemoteTrack) => {
 				if (track.kind === 'video') {
 					track.attach(remoteVideo);
+					void remoteVideo.play().catch(() => undefined);
 					onVideo();
-				} else if (track.kind === 'audio') track.attach(remoteAudio);
+				} else if (track.kind === 'audio') {
+					track.attach(remoteAudio);
+					void remoteAudio.play().catch(() => undefined);
+				}
 			};
 			for (const track of waiting) play(track);
 			room.on(RoomEvent.TrackSubscribed, play);
 			room.on(RoomEvent.TrackUnsubscribed, (track) => {
-				track.detach().forEach((element) => element.remove());
+				track.detach();
 			});
+			void room.startAudio().catch(() => undefined);
 			const local = room.localParticipant.getTrackPublication(Track.Source.Camera);
 			if (kind === 'video' && local?.track && localVideo) local.track.attach(localVideo);
 		},
@@ -98,11 +117,19 @@ export async function connectLiveCall(url: string, token: string, kind: 'audio' 
 async function publishGranted(room: Room, kind: 'audio' | 'video', media?: MediaStream | null) {
 	const audio = media?.getAudioTracks().find((track) => track.readyState === 'live');
 	const video = kind === 'video' ? media?.getVideoTracks().find((track) => track.readyState === 'live') : undefined;
-	if (audio) await room.localParticipant.publishTrack(audio, { source: Track.Source.Microphone });
-	else await room.localParticipant.setMicrophoneEnabled(true);
+	try {
+		if (audio) await room.localParticipant.publishTrack(audio, { source: Track.Source.Microphone });
+		else await room.localParticipant.setMicrophoneEnabled(true);
+	} catch {
+		await room.localParticipant.setMicrophoneEnabled(true).catch(() => undefined);
+	}
 	if (kind !== 'video') return;
-	if (video) await room.localParticipant.publishTrack(video, { source: Track.Source.Camera });
-	else await room.localParticipant.setCameraEnabled(true);
+	try {
+		if (video) await room.localParticipant.publishTrack(video, { source: Track.Source.Camera });
+		else await room.localParticipant.setCameraEnabled(true);
+	} catch {
+		await room.localParticipant.setCameraEnabled(true).catch(() => undefined);
+	}
 }
 
 function setPublished(room: Room, source: Track.Source, on: boolean, enable: (on: boolean) => Promise<unknown>) {
