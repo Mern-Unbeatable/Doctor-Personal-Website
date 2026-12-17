@@ -28,7 +28,6 @@
 
 	const client = () => getQueryClient();
 	const list = createQuery(() => ({ queryKey: [...NOTIFICATION_KEY, 'list'], queryFn: listNotifications }), client);
-	const items = $derived((list.data?.items ?? []).map(clinicNotification));
 	let busy = $state(false);
 
 	const toast = (message: string, kind: 'success' | 'error', detail?: string) => window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message, kind, detail } }));
@@ -94,10 +93,11 @@
 			{#if statusOf(list.error) === 401}<a href="/login" class={PRIMARY}>Sign in</a>{:else}<button type="button" data-notifications-retry onclick={() => list.refetch()} class={BUTTON}>Try again</button>{/if}
 		</div>
 	{:else}
+		{@const rows = (list.data?.items ?? []).map((record) => clinicNotification(record))}
 		<NotificationsPanel
 			{text}
 			audience="doctor"
-			notifications={items}
+			notifications={rows}
 			onMarkRead={markOne}
 			onMarkAll={markAll}
 			onViewDocument={(id) => window.location.assign(`${CARE_PAGE}?doc=${encodeURIComponent(id)}`)}
