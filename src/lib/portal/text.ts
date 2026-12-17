@@ -198,6 +198,7 @@ export const PORTAL_EN = {
 	'chat.clear': 'Clear chat',
 	'chat.clear.title': 'Clear this whole chat?',
 	'chat.clear.message': 'All the messages will be removed. This cannot be undone.',
+	'chat.clear.failed': 'The chat was not cleared.',
 	'call.delete': 'Delete call',
 	'call.delete.title': 'Delete this call?',
 	'call.delete.message': 'It will be removed from the call history.',

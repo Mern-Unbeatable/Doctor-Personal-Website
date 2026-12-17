@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onDestroy, tick } from 'svelte';
 	import { Mic, MicOff, Phone, PhoneOff, User, Video, VideoOff } from '@lucide/svelte';
 	import { isApiError } from '../../lib/api/client';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { endCall, formatDuration, initialCall, markConnected, startCall, toggleCamera, toggleMic, type CallMode, type CallRecord } from '../../lib/portal/call';
-	import { discardPrimedMedia, primeCallMedia, stopCallMedia, takePrimedMedia } from '../../lib/portal/call-media';
+	import { discardPrimedMedia, primeCallMedia, stopCallMedia, takePrimedMedia, unlockCallAudio } from '../../lib/portal/call-media';
 	import { connectLiveCall, type LiveCall } from '../../lib/portal/live-call';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -17,6 +17,8 @@
 		text: PortalText;
 		/** The kind of call to start; null when there is no call. Setting it starts a call. */
 		mode: CallMode | null;
+		/** Each press of the phone or video icon. The same kind can start again after the last call. */
+		run?: number;
 		/** The name of the person on the other side. */
 		name: string;
 		/** Fetches the LiveKit url and token for this call. Absent on the demonstration path. */
@@ -30,7 +32,7 @@
 		onClose: () => void;
 	}
 
-	let { text, mode, name, prepare, ringing = false, onAnswer, onEnd, onClose }: Props = $props();
+	let { text, mode, name, prepare, ringing = false, run = 0, onAnswer, onEnd, onClose }: Props = $props();
 
 	const CONNECT_DELAY_MS = 1200;
 	const ENDED_SHOWN_MS = 900;
@@ -59,6 +61,10 @@
 	let generation = 0;
 	/** True while this call is already asking the browser for the microphone and camera. */
 	let opening = false;
+	/** The `run` this screen already started, so a redraw does not join the room twice. */
+	let activeAttempt = -1;
+
+	onDestroy(() => dropSession());
 
 	const devicesReady = (stream: MediaStream | null, kind: CallMode) => Boolean(stream?.getAudioTracks().length) && (kind !== 'video' || Boolean(stream?.getVideoTracks().length));
 
@@ -147,24 +153,29 @@
 	}
 
 	// Setting a mode opens the screen and starts the call; clearing it closes the screen.
+	// `run` changes on every phone or video press, so the same kind can be joined again.
 	// An outgoing call asks for the microphone before the screen opens, so the browser prompt is not hidden behind it.
 	$effect(() => {
 		if (!dialog) return;
+		const attempt = run;
 		if (!mode) {
 			opening = false;
+			activeAttempt = -1;
 			if (dialog.open) {
 				dropSession();
 				dialog.close();
 			}
 			return;
 		}
-		if (dialog.open || opening) return;
+		if (activeAttempt === attempt) return;
+		activeAttempt = attempt;
 		const asked = mode;
 		const incoming = ringing;
+		if (dialog.open) dropSession();
 		opening = true;
 		void (async () => {
 			const mine = prepare && !incoming ? await takePrimedMedia(asked) : null;
-			if (!dialog || mode !== asked) {
+			if (!dialog || mode !== asked || activeAttempt !== attempt) {
 				opening = false;
 				stopCallMedia(mine);
 				return;
@@ -226,6 +237,7 @@
 		const asked = mode;
 		const mine = generation;
 		opening = true;
+		unlockCallAudio();
 		if (waiting) onAnswer?.();
 		// A modal covers the browser's Allow prompt. Close it, then ask in this same click.
 		if (dialog.open) dialog.close();
@@ -316,14 +328,17 @@
 	<span class="pointer-events-none absolute -bottom-20 -right-12 size-80 rounded-full bg-surface/10 blur-3xl" aria-hidden="true"></span>
 
 	<video bind:this={remoteVideo} data-call-remote autoplay playsinline class={['absolute inset-0 size-full object-cover', seeing ? '' : 'hidden']}></video>
-	<audio bind:this={remoteAudio} data-call-audio autoplay class="sr-only"></audio>
-	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute right-3 bottom-24 z-10 aspect-[3/4] w-16 rounded-2xl object-cover ring-2 ring-surface/40 min-[375px]:w-20 min-[425px]:bottom-28 min-[425px]:w-28 min-[768px]:w-36', call.mode === 'video' && call.camera && (inCall || session) ? '' : 'hidden']}></video>
-	<div class="relative flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center gap-3 px-4 text-center min-[768px]:gap-4">
+	<audio bind:this={remoteAudio} data-call-audio autoplay class="pointer-events-none absolute size-0 opacity-0"></audio>
+	<video bind:this={localVideo} data-call-local autoplay playsinline muted class={['absolute right-3 bottom-44 z-10 aspect-[3/4] w-16 rounded-2xl object-cover ring-2 ring-surface/40 min-[375px]:w-20 min-[425px]:w-28 min-[768px]:bottom-48 min-[768px]:w-36', call.mode === 'video' && call.camera && (inCall || session) ? '' : 'hidden']}></video>
+	<div class="relative flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center px-4">
 		{#if !seeing}
 			<span class={['grid size-20 place-items-center rounded-full bg-surface/15 shadow-[0_0_60px_rgb(255_255_255/0.2)] ring-4 min-[375px]:size-24 min-[768px]:size-28 min-[1024px]:size-32', inCall ? 'ring-emerald-400/70 motion-safe:animate-pulse' : 'ring-surface/25']} aria-hidden="true">
 				<User class="size-10 min-[768px]:size-12" strokeWidth={1.5} />
 			</span>
 		{/if}
+	</div>
+
+	<div class="relative z-10 flex w-full min-w-0 flex-col items-center gap-3 bg-linear-to-t from-ink/55 to-transparent px-4 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))] min-[768px]:gap-4 min-[768px]:pb-10">
 		<h2 class="m-0 max-w-full truncate font-display text-xl font-semibold min-[425px]:text-2xl">{name}</h2>
 		<p data-call-status data-status={waiting ? 'incoming' : call.status} role="status" class="m-0 flex w-full max-w-[16rem] flex-wrap items-center justify-center gap-2 text-pretty rounded-2xl bg-ink/25 px-3 py-1.5 text-center font-body text-xs font-medium backdrop-blur-sm min-[375px]:max-w-xs min-[375px]:text-sm min-[768px]:max-w-sm">
 			<span class={['size-2 rounded-full', inCall ? 'bg-emerald-400 motion-safe:animate-pulse' : waiting || call.status === 'connecting' ? 'bg-amber-300 motion-safe:animate-pulse' : 'bg-surface/50']} aria-hidden="true"></span>
@@ -331,9 +346,6 @@
 		</p>
 		{#if inCall && call.mode === 'video' && !call.camera}<p class="m-0 font-body text-sm text-surface/85">{text['call.cameraOff']}</p>{/if}
 		{#if inCall && !call.mic}<p class="m-0 inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 font-body text-xs font-medium"><MicOff class="size-3.5" aria-hidden="true" />{text['call.micOff']}</p>{/if}
-	</div>
-
-	<div class="relative flex w-full min-w-0 flex-col items-center gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] min-[768px]:gap-4 min-[768px]:pb-10">
 		{#if waiting}
 			<div class="flex max-w-full flex-wrap items-center justify-center gap-3 min-[375px]:gap-5">
 				<button type="button" data-call-decline onclick={decline} class="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-red-600 px-5 py-3 font-body text-sm font-medium text-surface transition hover:bg-red-700">

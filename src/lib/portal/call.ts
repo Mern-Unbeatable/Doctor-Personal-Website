@@ -42,6 +42,13 @@ const SECONDS_PER_MINUTE = 60;
 
 export const initialCall = (): CallState => ({ status: 'idle', mode: null, mic: true, camera: false });
 
+/** The signed-in person started this ring. Their own name must not open the incoming screen. */
+export function callerIsSelf(callerName: string, names: readonly string[]): boolean {
+	const caller = callerName.trim().toLowerCase();
+	if (!caller) return false;
+	return names.some((name) => name.trim().toLowerCase() === caller);
+}
+
 /** A new call can start when none is going on (a call that just ended does not count). */
 export function startCall(state: CallState, mode: CallMode): CallState {
 	if (state.status === 'connecting' || state.status === 'in-call') return state;

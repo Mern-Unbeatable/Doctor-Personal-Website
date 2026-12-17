@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { FileText } from '@lucide/svelte';
 	import { DOCUMENT_TYPES, HEADER_BYTES, MAX_PREVIEW_BYTES, formatSize, inferType, matchesKind, newDocument, validateFile, type DocumentType, type PatientDocument } from '../../lib/portal/documents';
 	import { fillTemplate } from '../../lib/auth-ui/format';
 	import { putFile } from '../../lib/portal/file-store';
@@ -114,12 +115,17 @@
 			<h2 id="chat-attach-title" class="m-0 font-display text-xl font-semibold">{text['chat.attach.title']}</h2>
 			<p class="m-0 text-sm text-muted">{text['chat.attach.hint']}</p>
 		</div>
-		<label class="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-card-border/70 bg-mist-light/30 px-4 py-6 text-center font-body text-sm text-ink transition hover:bg-mist/40">
-			<span class="font-medium text-brand underline underline-offset-2">{text['doc.upload.browse']}</span>
-			<span class="text-xs text-muted">{text['doc.upload.hint']}</span>
+		<label class={['flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-6 text-center font-body text-sm text-ink transition hover:bg-mist/40', chosen ? 'border-brand bg-mist/60' : 'border-card-border/70 bg-mist-light/30']}>
+			{#if chosen}
+				<FileText class="size-6 text-brand" aria-hidden="true" />
+				<span data-attach-chosen class="max-w-full wrap-break-word font-medium text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })}</span>
+				<span class="text-xs text-muted">{formatSize(chosen.size, text['portal.dateLocale'])} · {text['doc.upload.browse']}</span>
+			{:else}
+				<span class="font-medium text-brand underline underline-offset-2">{text['doc.upload.browse']}</span>
+				<span class="text-xs text-muted">{text['doc.upload.hint']}</span>
+			{/if}
 			<input data-attach-file type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onchange={(event) => choose(event.currentTarget.files?.[0])} class="sr-only" />
 		</label>
-		{#if chosen}<p data-attach-chosen class="m-0 wrap-break-word font-body text-sm text-ink">{fillTemplate(text['doc.upload.chosen'], { name: chosen.name })} ({formatSize(chosen.size, text['portal.dateLocale'])})</p>{/if}
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="flex flex-col gap-1.5">
 				<span class="font-body text-sm font-medium text-ink">{text['doc.upload.name']}</span>

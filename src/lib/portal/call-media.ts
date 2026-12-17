@@ -1,4 +1,26 @@
 let primed: Promise<MediaStream | null> | null = null;
+let sound: AudioContext | null = null;
+
+/**
+ * Opens the browser's audio during the click. A call's token arrives later, and by then the browser
+ * will not start the other person's sound unless this click already unlocked it.
+ */
+export function unlockCallAudio(): void {
+	if (typeof window === 'undefined') return;
+	const Ctx = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+	if (!Ctx) return;
+	try {
+		sound ??= new Ctx();
+		if (sound.state === 'suspended') void sound.resume();
+		const buffer = sound.createBuffer(1, 1, 22050);
+		const source = sound.createBufferSource();
+		source.buffer = buffer;
+		source.connect(sound.destination);
+		source.start();
+	} catch {
+		// The call still joins. The remote audio element plays once the room is open.
+	}
+}
 
 function requestMedia(kind: 'audio' | 'video'): Promise<MediaStream | null> {
 	if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return Promise.resolve(null);

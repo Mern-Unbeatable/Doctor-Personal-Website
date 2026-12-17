@@ -194,6 +194,7 @@ export const PORTAL_BN: PortalText = {
 	'chat.clear': 'চ্যাট পরিষ্কার করুন',
 	'chat.clear.title': 'পুরো চ্যাটটি মুছে ফেলবেন?',
 	'chat.clear.message': 'সব বার্তা মুছে যাবে। এটি আর ফিরে পাওয়া যাবে না।',
+	'chat.clear.failed': 'চ্যাট মুছে ফেলা যায়নি।',
 	'call.delete': 'কল মুছুন',
 	'call.delete.title': 'এই কলটি মুছে ফেলবেন?',
 	'call.delete.message': 'এটি কলের ইতিহাস থেকে সরে যাবে।',

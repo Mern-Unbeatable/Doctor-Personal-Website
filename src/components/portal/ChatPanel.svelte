@@ -3,7 +3,7 @@
 	import { ArrowLeft, EllipsisVertical, Mic, Phone, SendHorizontal, Trash2, User, Video } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { formatDuration, sendMessage, type CallMode, type ChatMessage } from '../../lib/portal/call';
-	import { primeCallMedia } from '../../lib/portal/call-media';
+	import { primeCallMedia, unlockCallAudio } from '../../lib/portal/call-media';
 	import type { PortalText } from '../../lib/portal/text';
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 
@@ -34,12 +34,14 @@
 		callsEnabled?: boolean;
 		/** A line under the name at the top (who is there, or the number). */
 		subtitle?: string;
+		/** Clears the whole chat on the server. Without it, clearing only changes the list in this browser. */
+		onClear?: () => void;
 		/** When given, an arrow at the top left goes back to the list of chats (only on a phone or tablet, where the chat fills the screen). */
 		onBack?: () => void;
 		backLabel?: string;
 	}
 
-	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, callsEnabled = true, subtitle, onBack, backLabel = 'All chats' }: Props = $props();
+	let { text, role, partner, messages, onMessages, heading, tall = false, attach, onOpenDocument, onCall, callsEnabled = true, subtitle, onClear, onBack, backLabel = 'All chats' }: Props = $props();
 
 	const CARD = 'flex min-w-0 flex-col gap-5 rounded-3xl border border-card-border/40 bg-surface/80 p-4 shadow-[0_8px_30px_rgb(20_20_20/0.05)] xs:p-6';
 	const CALL_BUTTON = 'grid size-9 shrink-0 min-[425px]:size-10 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60 disabled:cursor-not-allowed disabled:opacity-40';
@@ -99,7 +101,10 @@
 
 	function confirmAsk() {
 		if (!ask) return;
-		if (ask.kind === 'chat.clear') onMessages([]);
+		if (ask.kind === 'chat.clear') {
+			if (onClear) onClear();
+			else onMessages([]);
+		}
 	}
 
 	const askFor = (next: NonNullable<typeof ask>) => {
@@ -138,11 +143,11 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-1.5 min-[425px]:gap-2">
 			{#if onCall}
-				<button type="button" data-call-start="audio" title={text['call.startAudio']} disabled={!callsEnabled} onclick={() => callsEnabled && (primeCallMedia('audio'), onCall('audio'))} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
-				<button type="button" data-call-start="video" title={text['call.startVideo']} disabled={!callsEnabled} onclick={() => callsEnabled && (primeCallMedia('video'), onCall('video'))} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
+				<button type="button" data-call-start="audio" title={text['call.startAudio']} disabled={!callsEnabled} onclick={() => callsEnabled && (unlockCallAudio(), primeCallMedia('audio'), onCall('audio'))} class={CALL_BUTTON}><Phone class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startAudio']}</span></button>
+				<button type="button" data-call-start="video" title={text['call.startVideo']} disabled={!callsEnabled} onclick={() => callsEnabled && (unlockCallAudio(), primeCallMedia('video'), onCall('video'))} class={CALL_BUTTON}><Video class="size-4" aria-hidden="true" /><span class="sr-only">{text['call.startVideo']}</span></button>
 			{/if}
 			{#if messages.length > 0 && onCall}
-				<div class="relative">
+				<div class="relative z-30">
 					<button type="button" data-chat-menu aria-haspopup="menu" aria-expanded={menuOpen} title={text['chat.menu']} onclick={() => (menuOpen = !menuOpen)} class={CALL_BUTTON}><EllipsisVertical class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.menu']}</span></button>
 					{#if menuOpen}
 						<div role="menu" data-chat-menu-list class="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-2xl border border-card-border/50 bg-surface p-1.5 shadow-[0_16px_40px_rgb(20_20_20/0.18)]">

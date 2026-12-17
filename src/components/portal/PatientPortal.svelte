@@ -15,7 +15,7 @@
 	import { logout as backendLogout } from '../../lib/api/api';
 	import type { Chamber } from '../../lib/chambers/content';
 	import type { Locale } from '../../lib/i18n/locale';
-	import { type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
+	import { callerIsSelf, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
@@ -27,10 +27,10 @@
 	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { clinicNotification, notificationProblemText } from '../../lib/notifications/from-api';
 	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
+	import { showToast } from '../../lib/ui/toast';
 	import type { IconName } from '../../lib/portal/icons';
 	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
 	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
-	import { showToast } from '../../lib/ui/toast';
 	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
 
@@ -103,14 +103,33 @@
 	let attachOpen = $state(false);
 	/** The call that is going on, if any: started with the phone or video icon at the top of the chat. */
 	let callMode = $state<CallMode | null>(null);
+	/** Each press starts a call, including a second video call after the first one ended. */
+	let callRun = $state(0);
 	/** True when the other person is ringing, so the screen waits for Receive. */
 	let ringing = $state(false);
 	/** Set when the doctor is ringing, so the answer joins that conversation. */
 	let answeredId = $state<string | null>(null);
 	/** The caller's name from the incoming call. Empty when this patient placed the call. */
 	let answeredName = $state('');
-	/** After this person hangs up, the same ringing call must not open the screen again. */
-	let skipIncoming = false;
+	/** The ring that was just declined. A new call has a different room. */
+	let quietRoom = '';
+	let shownRoom = '';
+	/** Document cards already in the chat when it was cleared. They stay under Documents. */
+	let hiddenDocs = $state<string[]>([]);
+	/** Bumped when the chat is cleared, so a read that started earlier cannot put the lines back. */
+	let threadEpoch = 0;
+
+	function placeCall(mode: CallMode) {
+		answeredId = null;
+		answeredName = '';
+		ringing = false;
+		callRun += 1;
+		callMode = mode;
+	}
+
+	function ownNames(): string[] {
+		return [authStore.getState().user?.name ?? '', profile.fullName, ownSenderName];
+	}
 
 	async function prepareCall(mode: CallMode) {
 		// Answering sends the ringing conversation. Starting sends only the kind; the backend already knows this patient.
@@ -120,9 +139,10 @@
 		return { url: ticket.url, token: ticket.token, kind };
 	}
 
-	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string } | null) {
-		if (!incoming) {
-			skipIncoming = false;
+	function applyIncoming(incoming: { conversationId: string; callerName: string; kind: string; room?: string } | null) {
+		const mine = incoming ? callerIsSelf(incoming.callerName, ownNames()) : false;
+		if (!incoming || mine) {
+			if (!incoming) quietRoom = '';
 			if (ringing) {
 				ringing = false;
 				answeredId = null;
@@ -131,11 +151,10 @@
 			}
 			return;
 		}
-		if (ringing) return;
-		const caller = incoming.callerName.trim().toLowerCase();
-		const own = [profile.fullName, ownSenderName].some((name) => name.trim().toLowerCase() === caller);
-		if (caller && own) return;
-		if (callMode || skipIncoming) return;
+		if (quietRoom && incoming.room === quietRoom) return;
+		if (callMode && !ringing) return;
+		if (ringing && answeredId === incoming.conversationId) return;
+		shownRoom = incoming.room ?? '';
 		answeredId = incoming.conversationId;
 		answeredName = incoming.callerName;
 		ringing = true;
@@ -145,7 +164,7 @@
 	function closeCall() {
 		const id = conversationId ?? answeredId;
 		if (id) messageSocket?.signal(null, id);
-		skipIncoming = true;
+		if (shownRoom) quietRoom = shownRoom;
 		ringing = false;
 		callMode = null;
 	}
@@ -158,13 +177,14 @@
 		const look = async () => {
 			if (stop || (callMode && !ringing)) return;
 			try {
+				if (ownNames().every((name) => name.trim() === '')) return;
 				applyIncoming(await incomingMessageCall());
 			} catch {
 				// The next look tries again.
 			}
 		};
 		void look();
-		const timer = setInterval(() => void look(), 3000);
+		const timer = setInterval(() => void look(), 2000);
 		return () => {
 			stop = true;
 			clearInterval(timer);
@@ -177,9 +197,10 @@
 		void live;
 		let stop = false;
 		const load = async () => {
+			const epoch = threadEpoch;
 			try {
 				const thread = await readPatientThread();
-				if (stop) return;
+				if (stop || epoch !== threadEpoch) return;
 				conversationId = thread.conversationId;
 				doctorName = thread.doctorName;
 				availableForCall = thread.availableForCall;
@@ -200,14 +221,23 @@
 
 	// A push from the socket server reads the same chat again. The four-second read stays for when the socket is quiet.
 	$effect(() => {
-		if (!useBackend || !liveToken()) return;
-		const link = openMessageSocket(backendUrl, () => {
-			live += 1;
-		}, (incoming) => applyIncoming(incoming));
-		messageSocket = link;
-		link.join(untrack(() => conversationId));
+		if (!useBackend) return;
+		let link: MessageSocket | null = null;
+		let stop = false;
+		const open = () => {
+			if (stop || link || !liveToken()) return;
+			link = openMessageSocket(backendUrl, () => {
+				live += 1;
+			}, (incoming) => applyIncoming(incoming));
+			messageSocket = link;
+			link.join(untrack(() => conversationId));
+		};
+		open();
+		const unsub = authStore.subscribe(() => open());
 		return () => {
-			link.close();
+			stop = true;
+			unsub();
+			link?.close();
 			if (messageSocket === link) messageSocket = null;
 		};
 	});
@@ -250,7 +280,8 @@
 		if (!apiMessages) return localMine;
 		const extras = localMine.filter((message) => (message.call && !apiMessages.some((line) => line.call)) || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
 		const seen = new Set(apiMessages.map((line) => line.id));
-		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], apiDocuments ?? [], phone);
+		const docs = (apiDocuments ?? []).filter((doc) => !hiddenDocs.includes(doc.id));
+		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], docs, phone);
 	});
 	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
 	const unread = $derived(notesMode === 'api' ? (apiUnread ?? 0) : unreadCount(ownItems(data.notifications, phone), 'patient'));
@@ -486,9 +517,7 @@
 			apiMessages = thread.messages.map((line) => toChatMessage(line, 'patient'));
 		};
 		if (after.length === 0 && before.length > 0) {
-			apiMessages = [];
-			if (conversationId) await clearConversation(conversationId).catch(() => undefined);
-			await refresh();
+			await clearThread();
 			return;
 		}
 		const known = new Set(before.map((message) => message.id));
@@ -503,6 +532,25 @@
 			apiMessages = (apiMessages ?? []).map((line) => (line.id === message.id ? toChatMessage(saved.message, 'patient') : line));
 		}
 		await refresh();
+	}
+
+	/** The three-dot menu. DELETE /api/messages/{conversationId}. Documents stay in the documents list. */
+	async function clearThread() {
+		threadEpoch += 1;
+		const id = conversationId;
+		if (!id) {
+			apiMessages = [];
+			update(withMessages(data, withThread(data.messages, phone, []), 'patient', phone, Date.now()));
+			return;
+		}
+		try {
+			await clearConversation(id);
+			apiMessages = [];
+			hiddenDocs = (apiDocuments ?? []).map((doc) => doc.id);
+			update(withMessages(data, withThread(data.messages, phone, []), 'patient', phone, Date.now()));
+		} catch {
+			showToast(text['chat.clear.failed'], 'error');
+		}
 	}
 	const saveDetails = async (next: PatientProfile): Promise<boolean> => {
 		// With a backend the details are kept there (it may refuse them); without one they stay in this browser.
@@ -751,7 +799,7 @@
 
 		<!-- On a phone or tablet the chat fills the whole screen, like a messaging app, with an arrow back at the top. -->
 		<section data-portal-section="messages" data-chat-screen hidden={active !== 'messages'} class="flex h-[72dvh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1 max-lg:fixed max-lg:inset-0 max-lg:z-55 max-lg:h-dvh max-lg:bg-mist-light max-lg:pb-[env(safe-area-inset-bottom)] max-lg:[&>[data-chat-panel]]:rounded-none max-lg:[&>[data-chat-panel]]:bg-surface max-lg:[&>[data-chat-panel]]:border-0 max-lg:[&>[data-chat-panel]]:shadow-none max-lg:[&>[data-chat-panel]]:gap-3 max-lg:[&>[data-chat-panel]]:px-3 max-lg:[&>[data-chat-panel]]:pb-3 max-lg:[&>[data-chat-panel]]:pt-[max(0.75rem,env(safe-area-inset-top))]">
-			<ChatPanel {text} role="patient" partner={phone} heading={doctorName || text['call.doctor']} subtitle={!apiMessages || availableForCall ? text['call.available'] : text['call.unavailable']} callsEnabled={!apiMessages || availableForCall} onCall={(mode) => ((answeredId = null), (answeredName = ''), (skipIncoming = true), (ringing = false), (callMode = mode))} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
+			<ChatPanel {text} role="patient" partner={phone} heading={doctorName || text['call.doctor']} subtitle={!apiMessages || availableForCall ? text['call.available'] : text['call.unavailable']} callsEnabled={!apiMessages || availableForCall} onCall={placeCall} onClear={clearThread} onBack={closeChat} backLabel={text['chat.back']} tall messages={mine} onMessages={setMessages} onOpenDocument={viewDocument}>
 				{#snippet attach()}
 					<button type="button" data-chat-attach title={text['chat.attach.button']} onclick={() => (attachOpen = true)} class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-card-border bg-transparent text-brand transition hover:bg-mist/60">
 						<Paperclip class="size-4" aria-hidden="true" /><span class="sr-only">{text['chat.attach.button']}</span>
@@ -761,7 +809,7 @@
 			<ChatAttach {text} patient={phone} bind:open={attachOpen} onSend={sendInChat} />
 		</section>
 
-		<CallOverlay {text} mode={callMode} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={closeCall} />
+		<CallOverlay {text} mode={callMode} run={callRun} {ringing} name={answeredName || doctorName || text['call.doctor']} prepare={useBackend && liveToken() ? prepareCall : undefined} onAnswer={() => (ringing = false)} onEnd={(record) => record && update(withCall(data, record, 'patient', phone))} onClose={closeCall} />
 
 		<section data-portal-section="profile" hidden={active !== 'profile'}>
 			<ProfilePanel {text} {locale} {phone} {profile} visible={active === 'profile'} onSave={saveDetails} />
