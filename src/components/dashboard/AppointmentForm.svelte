@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
-	import { APPOINTMENT_KEY, createAppointment, getAppointment, listChambers, listServices, queryKeys, updateAppointment } from '../../lib/api/api';
+	import { APPOINTMENT_KEY, createAppointment, getAppointment, getSlots, listChambers, listServices, queryKeys, updateAppointment } from '../../lib/api/api';
 	import { setBackendUrl, type AppointmentRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
@@ -36,6 +36,33 @@
 	const existing = createQuery(() => ({ queryKey: queryKeys.appointment(id ?? 'new'), queryFn: () => getAppointment(id!), enabled: id !== null, staleTime: 0 }), client);
 	const services = createQuery(() => ({ queryKey: queryKeys.services(), queryFn: listServices, staleTime: 60_000 }), client);
 	const chambers = createQuery(() => ({ queryKey: queryKeys.chambers(), queryFn: listChambers, staleTime: 60_000 }), client);
+
+	const slotChamber = $derived(form.chamberId && form.chamberId !== 'online' ? form.chamberId : '');
+	const slotDate = $derived(/^\d{4}-\d{2}-\d{2}$/.test(form.date) ? form.date : '');
+	const slots = createQuery(
+		() => ({ queryKey: queryKeys.slots(slotChamber, slotDate), queryFn: () => getSlots(slotChamber, slotDate), enabled: Boolean(slotChamber && slotDate), staleTime: 0 }),
+		client,
+	);
+	// The appointment being edited keeps its own time, which the slots answer lists as taken.
+	const ownTime = $derived(loaded && loaded.chamberId === form.chamberId && loaded.appointmentDate === form.date ? (loaded.appointmentTime ?? '') : '');
+	const timeChoices = $derived.by(() => {
+		const choices = (slots.data?.slots ?? []).filter((slot) => slot.time && (slot.available !== false || slot.time === ownTime)).map((slot) => ({ time: slot.time, label: slot.timeText || slot.time }));
+		if (ownTime && !choices.some((choice) => choice.time === ownTime)) choices.unshift({ time: ownTime, label: ownTime });
+		return choices;
+	});
+	const timeHint = $derived(
+		!slotChamber ? 'Choose a chamber and a date to see the free times.'
+		: !slotDate ? 'Choose a date to see the free times.'
+		: slots.isPending ? 'Loading the free times...'
+		: slots.isError ? 'The free times could not be loaded. Please try again.'
+		: timeChoices.length === 0 ? 'No free times on this day. Choose another date.'
+		: 'Every appointment is 10 minutes. Only free times are shown.',
+	);
+
+	$effect(() => {
+		if (!slots.data || !form.time) return;
+		if (!timeChoices.some((choice) => choice.time === form.time)) untrack(() => (form.time = ''));
+	});
 
 	$effect(() => {
 		const record = existing.data;
@@ -112,8 +139,11 @@
 			</label>
 			<label class="flex flex-col gap-2">
 				<span class={LABEL}>Time</span>
-				<input type="time" bind:value={form.time} class={FIELD} />
-				<p class="m-0 text-sm text-muted">With a chamber: one of its appointment times, every 10 minutes from opening (for example 10:20). The serial number follows from the time. Without a chamber it can stay empty.</p>
+				<select bind:value={form.time} disabled={timeChoices.length === 0} class={FIELD}>
+					<option value="">Choose a time</option>
+					{#each timeChoices as choice (choice.time)}<option value={choice.time}>{choice.label}</option>{/each}
+				</select>
+				<p class="m-0 text-sm text-muted">{timeHint}</p>
 				{#if errors.time}<span role="alert" class="text-sm font-medium text-ink">{errors.time}</span>{/if}
 			</label>
 			<label class="flex flex-col gap-2">

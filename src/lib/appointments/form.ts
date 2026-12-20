@@ -86,6 +86,7 @@ export function changesFromForm(record: AppointmentRecord, form: AppointmentForm
 }
 
 export function appointmentProblemText(status: number): string {
+	if (status === 400) return 'That time cannot be booked. Choose one of the free times for this chamber.';
 	if (status === 401) return 'Your sign-in has ended. Please sign in again.';
 	if (status === 403) return 'You do not have permission to change appointments.';
 	if (status === 404) return 'That appointment no longer exists.';
