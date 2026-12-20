@@ -5,11 +5,10 @@
 	import { deletePatientDocument, listPatientDocuments, listPatients, readPatientDocumentDownload, readPatientDocumentFile } from '../../lib/api/api';
 	import { setBackendUrl } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
-	import { careListQuery, documentsOf, type CareFilter, type CarePatient } from '../../lib/dashboard/care';
+	import { careListQuery, type CareFilter, type CarePatient } from '../../lib/dashboard/care';
 	import { toCarePatient } from '../../lib/patients/convert';
 	import { toCareDocument } from '../../lib/patients/documents';
 	import type { PatientDocument } from '../../lib/portal/documents';
-	import { loadPortal, type PortalData } from '../../lib/portal/store';
 	import { PORTAL_EN } from '../../lib/portal/text';
 
 	/**
@@ -40,7 +39,6 @@
 
 	const OPEN_DOCUMENT_PARAM = 'doc';
 
-	let data = $state<PortalData>(loadPortal(localStorage));
 	// A link from a notification or a chat opens that document at once.
 	let previewId = $state<string | null>(new URLSearchParams(window.location.search).get(OPEN_DOCUMENT_PARAM));
 	/** The patient whose documents are shown; nobody chosen shows everyone's. */
@@ -148,7 +146,7 @@
 
 	onDestroy(() => held.forEach((url) => URL.revokeObjectURL(url)));
 
-	const documents = $derived(backendUrl ? remote : selected ? documentsOf(data.documents, selected.phone) : data.documents);
+	const documents = $derived(remote);
 	const text = $derived(
 		selected
 			? { ...PORTAL_EN, 'doc.list.title': `${selected.name}'s documents`, 'doc.list.empty': `${selected.name} has no documents yet.` }
@@ -200,7 +198,6 @@
 	/>
 
 	<div bind:this={documentsArea} data-care-documents data-for={selectedId ?? 'everyone'} class="flex min-w-0 scroll-mt-6 flex-col gap-5">
-		{#if !backendUrl}<p class="m-0 font-body text-xs text-muted">{text['portal.demoNote']}</p>{/if}
 		<DocumentsPanel {text} {documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} onDownload={backendUrl ? downloadDocument : undefined} onDelete={backendUrl ? removeDocument : undefined} onShowAll={selected ? () => select(null) : undefined} />
 	</div>
 </div>

@@ -11,8 +11,6 @@ export const PATHS = {
 		me: '/api/auth/me',
 		backendSession: '/api/auth/backend-session',
 		compounders: '/api/admin/compounders',
-		/** A chamber's hospital charge: private, so it is kept on this website (the backend has no place for it). */
-		chamberCharge: (id: string) => `/api/admin/chamber-charges/${encodeURIComponent(id)}`,
 		upload: '/api/admin/upload',
 		chat: '/api/admin/chat',
 		/** The dashboard's lists: /api/admin/appointments, /api/admin/appointments/<id>, and so on. */

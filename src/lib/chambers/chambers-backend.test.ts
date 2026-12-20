@@ -4,9 +4,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ChamberRecord } from '../api/backend';
 import { forgetChambers, getChambers, readChambers, toChamber } from './backend';
-import { readCharges, removeCharge, saveCharge } from './charges';
 import { dayNames, dayNumbers, feeNumber, feeText } from './convert';
-import { bodyFromForm, changesFromForm, chargeChanged, emptyChamberForm, formFromChamber, validateChamberForm } from './form';
+import { bodyFromForm, changesFromForm, emptyChamberForm, formFromChamber, validateChamberForm } from './form';
 import { SAMPLE_CHAMBERS, stubBackendChambers } from './test-support';
 
 const record = SAMPLE_CHAMBERS[0]!;
@@ -53,20 +52,17 @@ describe('a backend chamber on the website', () => {
 });
 
 describe('reading the chambers on the server', () => {
-	test('the public list has no hospital charge, the private one has', async () => {
-		await saveCharge('popular-clinic', { chargeType: 'fixed', hospitalCharge: '200' });
+	test('the public list has no hospital charge; the signed-in read has the one the backend gives', async () => {
+		stubBackendChambers([{ ...SAMPLE_CHAMBERS[0]!, hospitalCharge: 'FIXED', hospitalChargeAmount: 200 }, SAMPLE_CHAMBERS[1]!]);
 		const publicOne = (await getChambers('en')).find((chamber) => chamber.id === 'popular-clinic')!;
 		expect(publicOne).not.toHaveProperty('hospitalCharge');
 		expect(publicOne).not.toHaveProperty('chargeType');
-		const privateOne = (await readChambers()).find((chamber) => chamber.id === 'popular-clinic')!;
+		const privateOne = (await readChambers('en', 'doctor-token')).find((chamber) => chamber.id === 'popular-clinic')!;
 		expect(privateOne).toMatchObject({ chargeType: 'fixed', hospitalCharge: '200' });
-		const fromApi = (await readChambers()).find((chamber) => chamber.id === 'city-care');
-		expect(fromApi).not.toMatchObject({ chargeType: 'fixed' });
-		forgetChambers();
-		stubBackendChambers([{ ...SAMPLE_CHAMBERS[1]!, hospitalCharge: 'FIXED', hospitalChargeAmount: 150 }]);
-		const apiCharge = (await readChambers()).find((chamber) => chamber.id === 'city-care')!;
-		expect(apiCharge).toMatchObject({ chargeType: 'fixed', hospitalCharge: '150' });
-		expect(await getChambers()).toEqual(expect.not.arrayContaining([expect.objectContaining({ hospitalCharge: '150' })]));
+		const noCharge = (await readChambers('en', 'doctor-token')).find((chamber) => chamber.id === 'city-care');
+		expect(noCharge).not.toHaveProperty('chargeType');
+		const sent = vi.mocked(fetch).mock.calls.at(-1)!;
+		expect((sent[1] as RequestInit).headers).toMatchObject({ Authorization: 'Bearer doctor-token' });
 	});
 
 	test('in the doctor\'s order, and an empty list when the backend cannot be reached', async () => {
@@ -74,24 +70,6 @@ describe('reading the chambers on the server', () => {
 		forgetChambers();
 		vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })));
 		expect(await getChambers()).toEqual([]);
-	});
-});
-
-describe('the hospital charge kept on this website', () => {
-	test('is saved per chamber, checked, and removed with the chamber', async () => {
-		expect(await readCharges()).toEqual({});
-		expect(await saveCharge('a', { chargeType: 'percent', hospitalCharge: '20' })).toEqual({});
-		expect(await saveCharge('b', { chargeType: 'none', hospitalCharge: '500' })).toEqual({});
-		expect(await readCharges()).toEqual({ a: { chargeType: 'percent', hospitalCharge: '20' }, b: { chargeType: 'none', hospitalCharge: '' } });
-		expect(Object.keys(await saveCharge('a', { chargeType: 'percent', hospitalCharge: '120' }))).toEqual(['hospitalCharge']);
-		expect(Object.keys(await saveCharge('a', { chargeType: 'x', hospitalCharge: '1' }))).toEqual(['chargeType']);
-		await removeCharge('a');
-		expect(Object.keys(await readCharges())).toEqual(['b']);
-	});
-
-	test('two quick saves never lose each other', async () => {
-		await Promise.all([saveCharge('a', { chargeType: 'fixed', hospitalCharge: '1' }), saveCharge('b', { chargeType: 'fixed', hospitalCharge: '2' }), saveCharge('c', { chargeType: 'fixed', hospitalCharge: '3' })]);
-		expect(Object.keys(await readCharges()).sort()).toEqual(['a', 'b', 'c']);
 	});
 });
 
@@ -114,13 +92,6 @@ describe('the chamber form', () => {
 		expect(changesFromForm(record, form)).toEqual({});
 		expect(changesFromForm(record, { ...form, fee: '৳900', closesAt: '20:00' })).toEqual({ offlineFeeText: '900', closesAt: '20:00' });
 		expect(changesFromForm(record, { ...form, days: [true, false, false, false, false, false, true] })).toEqual({ openDays: ['SUNDAY', 'SATURDAY'] });
-	});
-
-	test('the charge is only sent when it changed', () => {
-		const form = formFromChamber(record, { chargeType: 'fixed', hospitalCharge: '200' });
-		expect(chargeChanged(form, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(false);
-		expect(chargeChanged({ ...form, hospitalCharge: '250' }, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(true);
-		expect(chargeChanged({ ...form, chargeType: 'none' }, { chargeType: 'fixed', hospitalCharge: '200' })).toBe(true);
 	});
 
 	test('a fixed hospital charge is read from the chamber and sent as the API keys', () => {

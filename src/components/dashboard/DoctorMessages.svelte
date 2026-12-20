@@ -23,8 +23,8 @@
 	 * lib/portal/store.ts), so a new message from the patient dashboard appears here at once when it is open in the same browser.
 	 */
 	interface Props {
-		/** The patients the clinic knows, to show a name instead of a number. */
-		patients: readonly { name: string; phone: string }[];
+		/** The patients the clinic knows, to show a name instead of a number and start a new chat. */
+		patients: readonly { id?: string; name: string; phone: string }[];
 		/** The separate backend. Empty: the call buttons only show the demonstration screen. */
 		backendUrl?: string;
 	}
@@ -77,12 +77,12 @@
 	/** A patient opened from the Patients list has no message yet, so they are not in the list until they have one. */
 	let query = $state('');
 	const rows = $derived(
-		apiReady
+		apiUrl
 			? inbox.map((item) => ({
 					patient: item.phone,
 					name: item.patientName || item.phone,
 					initials: item.initials,
-					unread: 0,
+					unread: item.unreadCount ?? 0,
 					last: { text: item.lastMessage, at: Date.parse(item.lastMessageAt) || Date.now(), from: 'patient' as const },
 				}))
 			: localThreads.map((thread) => ({ patient: thread.patient, name: thread.name, initials: '', unread: thread.unread, last: { text: thread.last.text, at: thread.last.at, from: thread.last.from } })),
@@ -97,12 +97,12 @@
 	});
 	const messages = $derived.by(() => {
 		if (selected === null) return [];
-		if (!apiReady) return threadMessages(data.messages, selected);
+		if (!apiUrl) return threadMessages(data.messages, selected);
+		if (!apiReady) return [];
 		const local = threadMessages(data.messages, selected);
 		const savedCalls = openLines.some((line) => line.call) ? [] : local.filter((message) => message.call);
-		const localDocs = local.filter((message) => message.documentId && !chatDocuments.some((doc) => doc.id === message.documentId));
 		const seen = new Set(openLines.map((line) => line.id));
-		const extras = [...savedCalls, ...localDocs].filter((message) => !seen.has(message.id) && !openLines.some((line) => line.documentId && line.documentId === message.documentId));
+		const extras = savedCalls.filter((message) => !seen.has(message.id));
 		return withDocumentCards([...openLines, ...extras], chatDocuments.filter((doc) => !hiddenDocs.includes(doc.id)), selected);
 	});
 
@@ -361,15 +361,13 @@
 	/** The message box goes to POST /api/messages. The three-dot menu clears the chat with DELETE. One message has no delete call. */
 	async function applyChat(phone: string, next: readonly ChatMessage[]) {
 		const item = inbox.find((row) => samePhone(row.phone, phone));
+		const knownPatientId = patients.find((patient) => samePhone(patient.phone, phone))?.id;
 		const conversationId = loadedChat?.conversationId ?? item?.conversationId;
-		const patientId = loadedChat?.patientId ?? item?.patientId;
+		const patientId = loadedChat?.patientId ?? item?.patientId ?? knownPatientId;
 		const textOf = (list: readonly ChatMessage[]) => list.filter((message) => !message.documentId && !message.call);
 		const before = textOf(openLines);
 		const after = textOf(next);
-		if (!conversationId || !patientId) {
-			update(withMessages(data, withThread(data.messages, phone, next), 'doctor', phone, Date.now()));
-			return;
-		}
+		if (!patientId) return;
 		if (after.length < before.length && after.length > 0) return;
 		if (after.length === 0 && before.length > 0) {
 			await clearChat();
@@ -379,14 +377,15 @@
 		const added = after.filter((message) => !known.has(message.id) && message.text.trim());
 		if (added.length === 0) return;
 		openLines = [...after, ...next.filter((message) => message.documentId || message.call)];
-		let savedId = conversationId;
+		let savedId = conversationId ?? '';
 		for (const message of added) {
 			const saved = await sendChatMessage(message.text.trim(), patientId).catch(() => null);
 			if (!saved?.message || selected !== phone) continue;
 			savedId = saved.conversationId || savedId;
-			loadedChat = { conversationId: savedId, patientId };
+			if (savedId) loadedChat = { conversationId: savedId, patientId };
 			openLines = openLines.map((line) => (line.id === message.id ? toChatMessage(saved.message, 'doctor') : line));
 		}
+		if (!savedId) return;
 		const chat = await readConversation(savedId).catch(() => null);
 		if (!chat || selected !== phone) return;
 		loadedChat = { conversationId: chat.conversationId, patientId: chat.patientId };

@@ -23,13 +23,13 @@ export const prerender = false;
 const config = getAdminConfig(Astro.params.collection ?? '');
 if (!config) Astro.response.status = 404;
 
-let items = config ? await listRecords(config.name) : [];
-// The Collections list comes from GET /api/collections, so the bin can send that row's id.
-let collectionsFromApi = false;
-if (config?.name === 'payments') {
+const isCollections = config?.name === 'payments';
+let items = config && !isCollections ? await listRecords(config.name) : [];
+// The Collections list comes only from GET /api/collections, so the bin can send that row's id.
+const collectionsFromApi = isCollections;
+if (isCollections) {
 	const listed = await loadCollections(Astro.request.headers.get('cookie'));
 	if (listed) {
-		collectionsFromApi = true;
 		items = listed
 			.map((row) => ({
 				id: row.id,

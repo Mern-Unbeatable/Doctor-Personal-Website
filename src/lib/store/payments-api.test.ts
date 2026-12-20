@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createRecord, deleteRecord, listRecords, updateRecord, type Actor } from './admin-api';
+import type { ChamberRecord } from '../api/backend';
 import { getChambers, readChambers, toChamber } from '../chambers/backend';
-import { saveCharge } from '../chambers/charges';
 import { SAMPLE_CHAMBERS, stubBackendChambers } from '../chambers/test-support';
 import { writeCompounders } from '../staff/server-store';
 import type { Compounder } from '../staff/store';
@@ -17,12 +17,14 @@ import type { PaymentEntry } from './collections';
 
 let dir = '';
 const dirs: string[] = [];
+let rules: Record<string, Pick<ChamberRecord, 'hospitalCharge' | 'hospitalChargeAmount'>> = {};
 
 beforeEach(async () => {
 	dir = await mkdtemp(path.join(tmpdir(), 'dr-pay-'));
 	dirs.push(dir);
 	vi.stubEnv('CONTENT_DATA_DIR', dir);
 	vi.stubEnv('VERCEL', '');
+	rules = {};
 	stubBackendChambers();
 });
 
@@ -40,10 +42,10 @@ const asCompounder = (item: Compounder): Actor => ({ role: 'compounder', name: i
 /** The chambers the site starts with: the first is the hospital we use, the second another one. */
 const [first, second] = SAMPLE_CHAMBERS.map((record) => toChamber(record, 'en'));
 
-/** Gives a chamber a charge rule, saved the way the Chambers form saves it. */
-async function setRule(chamberId: string, chargeType: string, hospitalCharge: string) {
-	const problems = await saveCharge(chamberId, { chargeType, hospitalCharge });
-	expect(problems, JSON.stringify(problems)).toEqual({});
+/** Gives a chamber a charge rule, as the backend returns it after the Chambers form saved it. */
+async function setRule(chamberId: string, chargeType: 'none' | 'fixed' | 'percent', hospitalCharge: string) {
+	rules[chamberId] = chargeType === 'none' ? { hospitalCharge: 'NONE', hospitalChargeAmount: 0 } : { hospitalCharge: chargeType === 'fixed' ? 'FIXED' : 'PERCENT', hospitalChargeAmount: Number(hospitalCharge) };
+	stubBackendChambers(SAMPLE_CHAMBERS.map((record) => ({ ...record, ...rules[record.id] })));
 }
 
 const body = (over: Record<string, unknown> = {}) => ({ date: TODAY, source: first!.id, patientName: 'Stacy Mitchell', patientPhone: '+8801680092067', amount: '1000', note: '', ...over });
@@ -52,20 +54,12 @@ const paymentsList = async () => (await listRecords('payments')) as unknown as P
 describe('the hospital charge on the Chambers page', () => {
 	test('a chamber keeps its charge, and the public site never gets the charge', async () => {
 		await setRule(first!.id, 'fixed', '200');
-		const saved = (await readChambers()).find((item) => item.id === first!.id)!;
+		const saved = (await readChambers('en', 'doctor-token')).find((item) => item.id === first!.id)!;
 		expect(saved).toMatchObject({ chargeType: 'fixed', hospitalCharge: '200' });
 		expect(saved).not.toHaveProperty('hospital');
 		const publicChamber = (await getChambers()).find((item) => item.id === first!.id)!;
 		expect(publicChamber).not.toHaveProperty('hospitalCharge');
 		expect(publicChamber).not.toHaveProperty('chargeType');
-	});
-
-	test('no charge needs no amount; a charge needs one, and a percentage cannot pass 100', async () => {
-		expect(await saveCharge(first!.id, { chargeType: 'none', hospitalCharge: '' })).toEqual({});
-		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'fixed', hospitalCharge: '' }))).toEqual(['hospitalCharge']);
-		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'percent', hospitalCharge: '120' }))).toEqual(['hospitalCharge']);
-		expect(await saveCharge(first!.id, { chargeType: 'percent', hospitalCharge: '20' })).toEqual({});
-		expect(Object.keys(await saveCharge(first!.id, { chargeType: 'sometimes', hospitalCharge: '1' }))).toEqual(['chargeType']);
 	});
 });
 

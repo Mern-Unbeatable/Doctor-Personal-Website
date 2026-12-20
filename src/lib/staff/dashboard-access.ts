@@ -24,8 +24,6 @@ const AREAS: Readonly<Record<string, readonly ModuleId[]>> = {
 	expertise: ['website'],
 	fees: ['packages', 'fees'],
 	chambers: ['chambers'],
-	// The hospital charge of a chamber (kept on this website; the chamber itself is on the backend).
-	'chamber-charges': ['chambers'],
 	reviews: ['reviews'],
 	faq: ['faq'],
 	// The payments a compounder records from patients.

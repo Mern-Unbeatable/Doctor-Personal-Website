@@ -2,10 +2,8 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import PatientCare from '../../components/dashboard/PatientCare.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
-import { listRecords } from '../../lib/store/admin-api';
 import { formGender, formVisit } from '../../lib/patients/convert';
 import { loadPatientRecords } from '../../lib/patients/server';
-import { visitTypeOf, type Patient } from '../../lib/store/collections';
 import { editingEnabled } from '../../lib/store/server';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
@@ -18,28 +16,17 @@ const isCompounder = user?.role === 'compounder';
 // A patient's name opens their record only for someone who may change it.
 const canOpen = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/patients/record'));
 
-const remote = await loadPatientRecords(Astro.request.headers.get('cookie'));
-const patients = remote
-	? remote.map((patient) => ({
-			id: patient.id,
-			name: patient.fullName,
-			age: typeof patient.age === 'number' ? patient.age : null,
-			gender: formGender(patient.gender),
-			phone: patient.phone ?? '',
-			condition: patient.mainCondition ?? '',
-			lastVisit: patient.lastVisit ?? '',
-			visitType: formVisit(patient.consultationType),
-		}))
-	: ((await listRecords('patients')) as unknown as Patient[]).map((patient) => ({
-			id: patient.id,
-			name: patient.name,
-			age: patient.age,
-			gender: patient.gender,
-			phone: patient.phone,
-			condition: patient.condition,
-			lastVisit: patient.lastVisit,
-			visitType: visitTypeOf(patient),
-		}));
+const remote = (await loadPatientRecords(Astro.request.headers.get('cookie'))) ?? [];
+const patients = remote.map((patient) => ({
+	id: patient.id,
+	name: patient.fullName,
+	age: typeof patient.age === 'number' ? patient.age : null,
+	gender: formGender(patient.gender),
+	phone: patient.phone ?? '',
+	condition: patient.mainCondition ?? '',
+	lastVisit: patient.lastVisit ?? '',
+	visitType: formVisit(patient.consultationType),
+}));
 ---
 
 <DashboardLayout title={`Patient Care | ${SITE_BRAND}`}>

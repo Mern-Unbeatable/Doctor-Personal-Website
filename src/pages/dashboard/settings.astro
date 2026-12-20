@@ -13,19 +13,18 @@ import type { SocialLinks } from '../../lib/store/collections';
 import { backendEnabled } from '../../lib/auth/backend-server';
 import { fetchSettingsRecord } from '../../lib/settings/backend';
 import { socialsFromApi } from '../../lib/settings/convert';
-import { editingEnabled, readFresh } from '../../lib/store/server';
+import { editingEnabled } from '../../lib/store/server';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
 
 export const prerender = false;
 
 const email = Astro.locals.doctor?.email ?? '';
 const sessionHours = SESSION_MAX_AGE_SECONDS / 3600;
-// Contact page and Footer come from GET /api/settings `socialLinks`. The local file is only used when that backend is off.
+// Contact page and Footer come only from GET /api/settings `socialLinks`.
 const record = backendEnabled() ? await fetchSettingsRecord() : null;
-const saved = backendEnabled() ? null : await readFresh<Partial<SocialLinks>>('clinic');
 const socials: SocialLinks = record
 	? socialsFromApi(record.socialLinks, 'en')
-	: { contactSocials: saved?.contactSocials ?? [], footerSocials: saved?.footerSocials ?? [] };
+	: { contactSocials: [], footerSocials: [] };
 const user = Astro.locals.user;
 const isCompounder = user?.role === 'compounder';
 // A compounder may save only when the doctor gave editing in Clinic Settings; the doctor's own account card stays the doctor's.

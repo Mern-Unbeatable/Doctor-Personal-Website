@@ -3,15 +3,23 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import OverviewHero from '../../components/dashboard/OverviewHero.astro';
 import PatientPanel from '../../components/dashboard/PatientPanel.astro';
 import SidePanel from '../../components/dashboard/SidePanel.astro';
-import { buildOverview } from '../../lib/dashboard/overview';
+import type { OverviewData } from '../../lib/dashboard/overview';
 import { loadDoctorOverview } from '../../lib/dashboard/server';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { can } from '../../lib/staff/permissions';
-import { getBlogPosts } from '../../lib/blog/backend';
-import { loadPatients } from '../../lib/patients/server';
-import { readAppointments, readPatients } from '../../lib/store/server';
 
 export const prerender = false;
+
+const EMPTY_OVERVIEW: OverviewData = {
+	visitsToday: 0,
+	pendingTotal: 0,
+	confirmedToday: 0,
+	list: [],
+	consultation: null,
+	upcoming: null,
+	markedDays: [],
+	dailyRead: null,
+};
 
 // A compounder sees appointments and patients here only when the doctor gave that access.
 const user = Astro.locals.user;
@@ -20,18 +28,13 @@ const rawDate = Astro.url.searchParams.get('date') ?? '';
 const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
 const sees = (area: 'appointments' | 'patients') => user?.role !== 'compounder' || can(user.permissions, area, 'view');
 const live = sees('appointments') ? await loadDoctorOverview(cookie, selectedDate) : null;
-const overview = live
+const overview: OverviewData = live
 	? {
 			...live,
 			list: sees('patients') ? live.list : [],
 			consultation: sees('patients') ? live.consultation : null,
 		}
-	: buildOverview({
-			appointments: sees('appointments') ? await readAppointments() : [],
-			patients: sees('patients') ? ((await loadPatients(cookie)) ?? (await readPatients())) : [],
-			posts: await getBlogPosts('en'),
-			now: new Date(),
-		});
+	: EMPTY_OVERVIEW;
 ---
 
 <DashboardLayout title={`Dashboard | ${SITE_BRAND}`} fit>

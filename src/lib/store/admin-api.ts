@@ -111,10 +111,10 @@ function checkedForm(config: AdminConfig, ctx: AdminContext, body: unknown) {
 
 /**
  * What the forms need besides the record: the services, the places income is kept for, and the hospitals a payment can be
- * recorded for. The doctor has every hospital; a compounder only the one the doctor assigned.
+ * recorded for. The doctor has every hospital; a compounder only the one the doctor assigned. The hospital charge needs `token`.
  */
-export async function contextFor(actor?: Actor): Promise<AdminContext> {
-	const chambers = await readChambers();
+export async function contextFor(actor?: Actor, token = ''): Promise<AdminContext> {
+	const chambers = await readChambers('en', token);
 	const everyHospital: HospitalInfo[] = chambers.map((chamber) => ({ id: chamber.id, name: hospitalNameOf(chamber), currency: CURRENCY_SIGN, rule: ruleOf(chamber) }));
 	const me = await whoIs(actor);
 	return {

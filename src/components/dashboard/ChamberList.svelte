@@ -3,7 +3,7 @@
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { fade, fly } from 'svelte/transition';
-	import { CHAMBER_KEY, deleteChamber, listChambers, moveChamber, queryKeys, removeChamberCharge } from '../../lib/api/api';
+	import { CHAMBER_KEY, deleteChamber, listChambers, moveChamber, queryKeys } from '../../lib/api/api';
 	import { setBackendUrl, type ChamberRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
@@ -18,12 +18,11 @@
 	 */
 	interface Props {
 		backendUrl: string;
-		charges: Record<string, { chargeType: string; hospitalCharge: string }>;
 		/** What this person may do (the backend checks it again). */
 		can?: { create: boolean; change: boolean; delete: boolean };
 	}
 
-	let { backendUrl, charges, can = { create: true, change: true, delete: true } }: Props = $props();
+	let { backendUrl, can = { create: true, change: true, delete: true } }: Props = $props();
 	setBackendUrl(untrack(() => backendUrl));
 
 	const client = () => getQueryClient();
@@ -42,11 +41,7 @@
 	const move = createMutation(() => ({ mutationFn: (input: { id: string; direction: 'up' | 'down' }) => moveChamber(input.id, input.direction) }), client);
 	const remove = createMutation(
 		() => ({
-			mutationFn: async (record: ChamberRecord) => {
-				await deleteChamber(record.id);
-				// Its private charge goes with it (a failure here must not undo the delete).
-				await removeChamberCharge(record.id).catch(() => undefined);
-			},
+			mutationFn: (record: ChamberRecord) => deleteChamber(record.id),
 		}),
 		client,
 	);
@@ -81,7 +76,7 @@
 		}
 	}
 
-	const chargeWords = (record: ChamberRecord) => describeRule(ruleOf(chargeFromApi(record) ?? charges[record.id]), CURRENCY_SIGN);
+	const chargeWords = (record: ChamberRecord) => describeRule(ruleOf(chargeFromApi(record)), CURRENCY_SIGN);
 </script>
 
 <div class="flex flex-col gap-5" data-chamber-list>

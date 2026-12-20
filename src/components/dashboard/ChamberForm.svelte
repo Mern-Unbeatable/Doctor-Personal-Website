@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
-	import { CHAMBER_KEY, createChamber, getChamber, queryKeys, removeChamberCharge, saveChamberCharge, updateChamber } from '../../lib/api/api';
+	import { CHAMBER_KEY, createChamber, getChamber, queryKeys, updateChamber } from '../../lib/api/api';
 	import { setBackendUrl, type ChamberRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { CHARGE_TYPE_OPTIONS, takaPrice } from '../../lib/finance/charge';
-	import { bodyFromForm, chargeChanged, changesFromForm, emptyChamberForm, formFromChamber, validateChamberForm, type ChamberForm, type ChamberFormErrors } from '../../lib/chambers/form';
+	import { bodyFromForm, changesFromForm, emptyChamberForm, formFromChamber, validateChamberForm, type ChamberForm, type ChamberFormErrors } from '../../lib/chambers/form';
 	import { problemText } from '../../lib/chambers/problems';
 	import { pictureProblem, resizePicture } from '../../lib/images/resize';
 
@@ -18,11 +18,9 @@
 		backendUrl: string;
 		/** The chamber being changed, or null for a new one. */
 		id: string | null;
-		/** Its hospital charge, from this website. */
-		charge?: { chargeType: string; hospitalCharge: string };
 	}
 
-	let { backendUrl, id, charge }: Props = $props();
+	let { backendUrl, id }: Props = $props();
 	setBackendUrl(untrack(() => backendUrl));
 
 	const client = () => getQueryClient();
@@ -36,7 +34,7 @@
 	const PRIMARY = 'cursor-pointer rounded-lg border-0 bg-brand px-5 py-2.5 font-body text-sm font-medium text-surface transition hover:bg-feature disabled:cursor-not-allowed disabled:opacity-60';
 
 	let tab = $state<'en' | 'bn'>('en');
-	let form = $state<ChamberForm>({ ...emptyChamberForm(), ...(charge ? { chargeType: (charge.chargeType as ChamberForm['chargeType']) ?? 'none', hospitalCharge: charge.hospitalCharge } : {}) });
+	let form = $state<ChamberForm>(emptyChamberForm());
 	let errors = $state<ChamberFormErrors>({});
 	let picture = $state<File | null>(null);
 	let preview = $state<string | null>(null);
@@ -55,7 +53,7 @@
 		if (!record || loaded) return;
 		untrack(() => {
 			loaded = record;
-			form = formFromChamber(record, charge);
+			form = formFromChamber(record);
 		});
 	});
 
@@ -94,12 +92,6 @@
 					chamber = await createChamber(bodyFromForm(form), picture);
 					const extra = changesFromForm(chamber, form);
 					if (Object.keys(extra).length > 0) chamber = await updateChamber(chamber.id, extra);
-				}
-				// The charge itself is on the PATCH above. This copy is only for a list that leaves the charge off.
-				if (form.chargeType === 'percent' && (chargeChanged(form, charge) || id === null)) {
-					await saveChamberCharge(chamber.id, { chargeType: form.chargeType, hospitalCharge: form.hospitalCharge });
-				} else if (form.chargeType !== 'percent') {
-					await removeChamberCharge(chamber.id).catch(() => undefined);
 				}
 				return chamber;
 			},

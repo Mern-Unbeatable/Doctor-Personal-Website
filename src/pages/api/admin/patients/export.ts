@@ -2,14 +2,12 @@ import type { APIRoute } from 'astro';
 import { listFileName, patientListPdf, patientRecordPdf, recordFileName } from '../../../../lib/export/patients';
 import { loadPatient, loadPatientExport, loadPatients, toPatient } from '../../../../lib/patients/server';
 import { SITE_BRAND } from '../../../../lib/site/nav';
-import { listRecords } from '../../../../lib/store/admin-api';
-import type { Patient } from '../../../../lib/store/collections';
 import { jsonError } from '../../../../lib/store/http';
 
 export const prerender = false;
 
 const pdf = (bytes: Uint8Array, fileName: string) =>
-	new Response(bytes, {
+	new Response(bytes as BodyInit, {
 		headers: {
 			'Content-Type': 'application/pdf',
 			'Content-Disposition': `attachment; filename="${fileName}"`,
@@ -29,12 +27,13 @@ export const GET: APIRoute = async ({ url, request }) => {
 	if (id === null) {
 		const remote = await loadPatientExport(cookie);
 		if (remote) return pdf(remote, listFileName(now));
-		const patients = (await loadPatients(cookie)) ?? ((await listRecords('patients')) as unknown as Patient[]);
+		const patients = await loadPatients(cookie);
+		if (!patients) return jsonError(502, 'Could not export patients from the backend.');
 		return pdf(patientListPdf(patients, SITE_BRAND, now), listFileName(now));
 	}
 
 	const remote = await loadPatient(cookie, id);
-	const patient = remote ? toPatient(remote) : ((await listRecords('patients')) as unknown as Patient[]).find((entry) => entry.id === id);
-	if (!patient) return jsonError(404, 'That patient no longer exists.');
+	if (!remote) return jsonError(404, 'That patient no longer exists.');
+	const patient = toPatient(remote);
 	return pdf(patientRecordPdf(patient, SITE_BRAND, now), recordFileName(patient, now));
 };

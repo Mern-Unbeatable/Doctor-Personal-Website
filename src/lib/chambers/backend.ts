@@ -3,7 +3,6 @@ import { backendEnabled, callBackend } from '../auth/backend-server';
 import type { ChamberRecord } from '../api/backend';
 import { toChamber } from './convert';
 import type { Locale } from '../i18n/locale';
-import { readCharges } from './charges';
 import { chargeFromApi } from './form';
 import type { Chamber } from './content';
 
@@ -28,19 +27,25 @@ const isRecord = (value: unknown): value is ChamberRecord => {
 
 let cached: { at: number; records: ChamberRecord[] } | null = null;
 
-/** Every chamber, in the doctor's order. Asked again at most every fraction of a second. Empty when the backend cannot be reached. */
-export async function fetchChamberRecords(): Promise<ChamberRecord[]> {
-	if (!backendEnabled()) return [];
-	if (cached && Date.now() - cached.at < CACHE_MS) return cached.records;
+/** Every page of the list, in the doctor's order. Null when the backend cannot be reached. */
+async function readPages(token: string): Promise<ChamberRecord[] | null> {
 	const records: ChamberRecord[] = [];
 	for (let page = 1; page <= MAX_PAGES; page += 1) {
-		const answer = await callBackend(withQuery(PATHS.backend.chambers, { page, limit: PAGE_SIZE }));
-		if (answer.status !== 200 || !Array.isArray(answer.data.items)) return cached?.records ?? [];
+		const answer = await callBackend(withQuery(PATHS.backend.chambers, { page, limit: PAGE_SIZE }), { token });
+		if (answer.status !== 200 || !Array.isArray(answer.data.items)) return null;
 		records.push(...answer.data.items.filter(isRecord));
 		const total = typeof answer.data.total === 'number' ? answer.data.total : 0;
 		if (page * PAGE_SIZE >= total) break;
 	}
-	records.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+	return records.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Every chamber, in the doctor's order. Asked again at most every fraction of a second. Empty when the backend cannot be reached. */
+export async function fetchChamberRecords(): Promise<ChamberRecord[]> {
+	if (!backendEnabled()) return [];
+	if (cached && Date.now() - cached.at < CACHE_MS) return cached.records;
+	const records = await readPages('');
+	if (!records) return cached?.records ?? [];
 	cached = { at: Date.now(), records };
 	return records;
 }
@@ -55,8 +60,11 @@ export async function getChambers(locale: Locale = 'en'): Promise<readonly Chamb
 	return (await fetchChamberRecords()).map((record) => toChamber(record, locale));
 }
 
-/** The chambers with the hospital charge: only for the dashboard, the finance pages and the payments. */
-export async function readChambers(locale: Locale = 'en'): Promise<Chamber[]> {
-	const [records, charges] = await Promise.all([fetchChamberRecords(), readCharges()]);
-	return records.map((record) => ({ ...toChamber(record, locale), ...(chargeFromApi(record) ?? charges[record.id] ?? {}) }));
+/**
+ * The chambers with the hospital charge: only for the dashboard, the finance pages and the payments. The charge needs the
+ * signed-in person's token; without one the chambers come without a charge.
+ */
+export async function readChambers(locale: Locale = 'en', token = ''): Promise<Chamber[]> {
+	const records = token && backendEnabled() ? ((await readPages(token)) ?? []) : await fetchChamberRecords();
+	return records.map((record) => ({ ...toChamber(record, locale), ...(chargeFromApi(record) ?? {}) }));
 }

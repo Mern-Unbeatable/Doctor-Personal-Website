@@ -1,30 +1,21 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import FinanceDashboard from '../../components/dashboard/FinanceDashboard.svelte';
-import { ONLINE_SOURCE_NAME, paymentIncome, sourcesFor, type PaymentRecord } from '../../lib/finance/finance';
+import { ONLINE_SOURCE_NAME, sourcesFor } from '../../lib/finance/finance';
 import { CURRENCY_SIGN } from '../../lib/finance/charge';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { readChambers } from '../../lib/chambers/backend';
 import { loadCollections, loadFinance } from '../../lib/finance/server';
-import { readIncome, readPayments } from '../../lib/store/server';
 import { browserBackendUrl } from '../../lib/auth/backend-server';
+import { doctorToken } from '../../lib/patients/server';
 
 export const prerender = false;
 
 const cookie = Astro.request.headers.get('cookie');
-const report = await loadFinance(cookie);
-const entries = await readIncome();
-const collected = await readPayments();
-// A hospital that is no longer a chamber still keeps its name, so its money is never left out.
-const sources = sourcesFor(await readChambers(), ONLINE_SOURCE_NAME, [...entries, ...collected.map((payment) => ({ source: payment.source, sourceName: payment.hospital }))]);
-const localPayments: PaymentRecord[] = collected.map(({ id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt }) => ({
-	id, date, source, hospital, patientName, patientPhone, amount, charge, net, compounderName, note, createdAt,
-}));
-// With the finance API, the rows are the collection list. Otherwise they stay the local book.
-const listed = report ? await loadCollections(cookie) : null;
-const payments = report ? (listed ?? []) : localPayments;
-// The charts and cards add up the income book and what is left of every collection (its net amount).
-const records = [...entries.map(({ date, source, consultations, income }) => ({ date, source, consultations, income })), ...localPayments.map(paymentIncome)];
+// Totals, charts and the chamber table come from GET /api/finance; the hospital rows from GET /api/collections.
+const [report, listed, chambers] = await Promise.all([loadFinance(cookie), loadCollections(cookie), readChambers('en', doctorToken(cookie))]);
+const sources = sourcesFor(chambers, ONLINE_SOURCE_NAME, []);
+const payments = listed ?? [];
 /** Every amount is in taka. */
 const currency = CURRENCY_SIGN;
 ---
@@ -41,5 +32,5 @@ const currency = CURRENCY_SIGN;
 			<a href="/dashboard/income/new" data-finance-add>Add income</a>
 		*/}
 	</header>
-	<FinanceDashboard client:only="svelte" sources={sources} records={records} currency={currency} payments={payments} {report} backendUrl={browserBackendUrl()} />
+	<FinanceDashboard client:only="svelte" sources={sources} records={[]} currency={currency} payments={payments} {report} backendUrl={browserBackendUrl()} />
 </DashboardLayout>

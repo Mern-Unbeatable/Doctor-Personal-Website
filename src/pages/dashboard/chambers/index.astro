@@ -4,13 +4,11 @@ import ChamberList from '../../../components/dashboard/ChamberList.svelte';
 import DashboardIcon from '../../../components/dashboard/DashboardIcon.astro';
 import Panel from '../../../components/dashboard/Panel.astro';
 import { browserBackendUrl } from '../../../lib/auth/backend-server';
-import { readCharges } from '../../../lib/chambers/charges';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 import { SITE_BRAND } from '../../../lib/site/nav';
 
 export const prerender = false;
 
-const charges = await readCharges();
 // The doctor may do everything; a compounder only what the doctor gave (the backend checks it again on every change).
 const user = Astro.locals.user;
 const may = (method: string) => user?.role !== 'compounder' || mayUseAdminApi(user.permissions, method, '/api/admin/chambers');
@@ -29,6 +27,6 @@ const can = { create: may('POST'), change: may('PUT'), delete: may('DELETE') };
 		</a> : null}
 	</header>
 	<Panel>
-		<ChamberList client:only="svelte" backendUrl={browserBackendUrl()} charges={charges} can={can} />
+		<ChamberList client:only="svelte" backendUrl={browserBackendUrl()} can={can} />
 	</Panel>
 </DashboardLayout>

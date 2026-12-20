@@ -195,12 +195,6 @@ export const deleteChamber = async (id: string): Promise<void> => {
 
 /** One place up or down in the doctor's order. */
 export const moveChamber = async (id: string, direction: 'up' | 'down'): Promise<ChamberRecord> => (await backend.patch<ChamberRecord>(PATHS.backend.chamberMove(id), { direction })).data;
-
-/** The hospital charge of a chamber, kept on this website. Rejects with the field problems (status 422) when it is not valid. */
-export const saveChamberCharge = (id: string, charge: { chargeType: string; hospitalCharge: string }): Promise<unknown> => sendJson('put', PATHS.site.chamberCharge(id), charge);
-
-export const removeChamberCharge = (id: string): Promise<unknown> => sendJson('delete', PATHS.site.chamberCharge(id));
-
 // ---- Reviews (the separate backend) ---------------------------------------------------------------------------------
 
 export const listReviews = async (): Promise<ReviewList> => (await backend.get<ReviewList>(PATHS.backend.reviews, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;

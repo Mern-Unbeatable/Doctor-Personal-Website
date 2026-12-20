@@ -1,5 +1,5 @@
 import type { ChamberBody, ChamberChanges, ChamberRecord } from '../api/backend';
-import { chargeNumber, chargeProblems, isChargeType, type ChargeType } from '../finance/charge';
+import { chargeNumber, chargeProblems, type ChargeType } from '../finance/charge';
 import { dayNames, dayNumbers, feeNumber, feeText } from './convert';
 import { SLOT_MINUTES } from './content';
 import { validateSchedule } from './schedule';
@@ -31,7 +31,7 @@ const amountText = (amount: number): string => (Number.isInteger(amount) ? Strin
  * The hospital charge on a signed-in chamber.
  * "FIXED" plus `hospitalChargeAmount` is the taka for each patient.
  * "PERCENT" plus `hospitalChargeAmount` is 0 to 100.
- * "NONE" is no charge. A missing field leaves room for a charge kept beside it.
+ * "NONE" is no charge. A missing field (a public read) is no charge known.
  */
 export function chargeFromApi(record: { hospitalCharge?: string | null; hospitalChargeAmount?: number | null }): { chargeType: ChargeType; hospitalCharge: string } | null {
 	const kind = (record.hospitalCharge ?? '').trim().toUpperCase();
@@ -42,7 +42,7 @@ export function chargeFromApi(record: { hospitalCharge?: string | null; hospital
 	return { chargeType: kind === 'FIXED' ? 'fixed' : 'percent', hospitalCharge: typeof amount === 'number' && Number.isFinite(amount) ? amountText(amount) : '' };
 }
 
-export function formFromChamber(record: ChamberRecord, charge?: { chargeType?: string; hospitalCharge?: string }): ChamberForm {
+export function formFromChamber(record: ChamberRecord): ChamberForm {
 	const open = new Set(dayNumbers(record.openDays));
 	const fromApi = chargeFromApi(record);
 	return {
@@ -51,8 +51,8 @@ export function formFromChamber(record: ChamberRecord, charge?: { chargeType?: s
 		addressEn: record.address.en ?? '',
 		addressBn: record.address.bn ?? '',
 		fee: feeText(record.offlineFeeText),
-		chargeType: fromApi?.chargeType ?? (isChargeType(charge?.chargeType) ? charge.chargeType : 'none'),
-		hospitalCharge: fromApi?.hospitalCharge ?? charge?.hospitalCharge ?? '',
+		chargeType: fromApi?.chargeType ?? 'none',
+		hospitalCharge: fromApi?.hospitalCharge ?? '',
 		days: Array.from({ length: 7 }, (_, index) => open.has(index)),
 		opensAt: record.opensAt,
 		closesAt: record.closesAt,
@@ -111,6 +111,3 @@ export function changesFromForm(record: ChamberRecord, form: ChamberForm): Chamb
 	}
 	return changes;
 }
-
-export const chargeChanged = (form: ChamberForm, charge?: { chargeType?: string; hospitalCharge?: string }): boolean =>
-	form.chargeType !== (isChargeType(charge?.chargeType) ? charge.chargeType : 'none') || (form.chargeType !== 'none' && form.hospitalCharge.trim() !== (charge?.hospitalCharge ?? '').trim());

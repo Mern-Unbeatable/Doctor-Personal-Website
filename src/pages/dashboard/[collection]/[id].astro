@@ -14,6 +14,7 @@ import { editingEnabled } from '../../../lib/store/server';
 import { SITE_BRAND } from '../../../lib/site/nav';
 import { mayUseAdminApi } from '../../../lib/staff/dashboard-access';
 import { loadCollections } from '../../../lib/finance/server';
+import { doctorToken } from '../../../lib/patients/server';
 
 export const prerender = false;
 
@@ -21,15 +22,13 @@ const config = getAdminConfig(Astro.params.collection ?? '');
 const id = Astro.params.id ?? '';
 const isNew = id === 'new';
 
-let items = config ? await listRecords(config.name) : [];
-let collectionFromApi = false;
-// The pencil opens a collection from GET /api/collections. That id is not in the local book.
-if (config?.name === 'payments' && !isNew && !items.some((entry) => entry.id === id)) {
+const isCollections = config?.name === 'payments';
+let items = config && !isCollections ? await listRecords(config.name) : [];
+// Collections come only from GET /api/collections.
+const collectionFromApi = isCollections;
+if (isCollections && !isNew) {
 	const row = (await loadCollections(Astro.request.headers.get('cookie')))?.find((entry) => entry.id === id);
-	if (row) {
-		collectionFromApi = true;
-		items = [...items, row];
-	}
+	if (row) items = [row];
 }
 // A compounder sees only the collections they recorded themselves.
 if (!collectionFromApi && config?.name === 'payments' && Astro.locals.user?.role === 'compounder') {
@@ -48,7 +47,7 @@ const allow = (method: string, withId: boolean) =>
 const canEdit = serverEditing && allow(isNew ? 'POST' : 'PUT', !isNew);
 const canDelete = serverEditing && allow('DELETE', true);
 // The hospitals a collection can be recorded for: every one for the doctor, the assigned one for a compounder.
-const ctx = await contextFor(user);
+const ctx = await contextFor(user, doctorToken(Astro.request.headers.get('cookie')));
 const hospitals = ctx.hospitals ?? [];
 const noHospital = config?.name === 'payments' && hospitals.length === 0;
 const chargeRules =
