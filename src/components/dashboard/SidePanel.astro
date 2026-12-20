@@ -6,9 +6,10 @@ interface Props {
 	markedDays: readonly number[];
 	upcoming: OverviewData['upcoming'];
 	dailyRead: OverviewData['dailyRead'];
+	selectedDate?: string;
 }
 
-const { markedDays, upcoming, dailyRead } = Astro.props;
+const { markedDays, upcoming, dailyRead, selectedDate } = Astro.props;
 
 const parts = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
@@ -17,7 +18,15 @@ const parts = new Intl.DateTimeFormat('en-US', {
 	timeZone: CLINIC_TIME_ZONE,
 }).formatToParts(new Date());
 const pick = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
+const year = pick('year');
+const monthNumber = pick('month');
+const month = buildMonth(year, monthNumber - 1, pick('day'));
+const dayHref = (day: number) =>
+	`/dashboard?date=${year}-${String(monthNumber).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+const selectedDay =
+	selectedDate && selectedDate.startsWith(`${year}-${String(monthNumber).padStart(2, '0')}-`)
+		? Number(selectedDate.slice(8, 10))
+		: null;
 ---
 
 <aside data-dashboard-side aria-label="Calendar and updates" class="flex flex-col gap-5">
@@ -43,27 +52,38 @@ const month = buildMonth(pick('year'), pick('month') - 1, pick('day'));
 							{week.map((day) => (
 								<td class="p-px xs:p-0.5">
 									{day ? (
-										<span
-											aria-current={day === month.today ? 'date' : undefined}
-											data-today={day === month.today ? '' : undefined}
-											data-has-visits={markedDays.includes(day) ? '' : undefined}
-											title={markedDays.includes(day) ? 'Has appointments' : undefined}
-											class:list={[
-												'relative mx-auto grid size-7 place-items-center rounded-full xs:size-8',
-												day === month.today ? 'bg-brand font-semibold text-surface' : 'text-ink',
-											]}
-										>
-											{day}
-											{markedDays.includes(day) ? (
-												<span
-													aria-hidden="true"
-													class:list={[
-														'absolute bottom-0.5 size-1 rounded-full',
-														day === month.today ? 'bg-surface' : 'bg-brand-soft',
-													]}
-												/>
-											) : null}
-										</span>
+										markedDays.includes(day) || day === month.today ? (
+											<a
+												href={day === month.today ? '/dashboard' : dayHref(day)}
+												aria-current={day === (selectedDay ?? month.today) ? 'date' : undefined}
+												data-today={day === month.today ? '' : undefined}
+												data-has-visits={markedDays.includes(day) ? '' : undefined}
+												title={markedDays.includes(day) ? 'View appointments for this day' : 'Back to today'}
+												class:list={[
+													'relative mx-auto grid size-7 place-items-center rounded-full no-underline transition xs:size-8',
+													day === month.today
+														? 'bg-brand font-semibold text-surface'
+														: selectedDay === day
+															? 'bg-mist font-semibold text-brand ring-2 ring-brand'
+															: 'text-ink hover:bg-mist',
+												]}
+											>
+												{day}
+												{markedDays.includes(day) ? (
+													<span
+														aria-hidden="true"
+														class:list={[
+															'absolute bottom-0.5 size-1 rounded-full',
+															day === month.today ? 'bg-surface' : 'bg-brand-soft',
+														]}
+													/>
+												) : null}
+											</a>
+										) : (
+											<span class="relative mx-auto grid size-7 place-items-center rounded-full text-ink xs:size-8">
+												{day}
+											</span>
+										)
 									) : null}
 								</td>
 							))}

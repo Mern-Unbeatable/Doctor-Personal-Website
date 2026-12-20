@@ -4,6 +4,7 @@ import OverviewHero from '../../components/dashboard/OverviewHero.astro';
 import PatientPanel from '../../components/dashboard/PatientPanel.astro';
 import SidePanel from '../../components/dashboard/SidePanel.astro';
 import { buildOverview } from '../../lib/dashboard/overview';
+import { loadDoctorOverview } from '../../lib/dashboard/server';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { can } from '../../lib/staff/permissions';
 import { getBlogPosts } from '../../lib/blog/backend';
@@ -14,13 +15,23 @@ export const prerender = false;
 
 // A compounder sees appointments and patients here only when the doctor gave that access.
 const user = Astro.locals.user;
+const cookie = Astro.request.headers.get('cookie');
+const rawDate = Astro.url.searchParams.get('date') ?? '';
+const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
 const sees = (area: 'appointments' | 'patients') => user?.role !== 'compounder' || can(user.permissions, area, 'view');
-const [appointments, patients, posts] = await Promise.all([
-	sees('appointments') ? readAppointments() : [],
-	sees('patients') ? ((await loadPatients(Astro.request.headers.get('cookie'))) ?? (await readPatients())) : [],
-	getBlogPosts('en'),
-]);
-const overview = buildOverview({ appointments, patients, posts, now: new Date() });
+const live = sees('appointments') ? await loadDoctorOverview(cookie, selectedDate) : null;
+const overview = live
+	? {
+			...live,
+			list: sees('patients') ? live.list : [],
+			consultation: sees('patients') ? live.consultation : null,
+		}
+	: buildOverview({
+			appointments: sees('appointments') ? await readAppointments() : [],
+			patients: sees('patients') ? ((await loadPatients(cookie)) ?? (await readPatients())) : [],
+			posts: await getBlogPosts('en'),
+			now: new Date(),
+		});
 ---
 
 <DashboardLayout title={`Dashboard | ${SITE_BRAND}`} fit>
@@ -34,6 +45,6 @@ const overview = buildOverview({ appointments, patients, posts, now: new Date() 
 			/>
 			<PatientPanel rows={overview.list} consultation={overview.consultation} />
 		</div>
-		<SidePanel markedDays={overview.markedDays} upcoming={overview.upcoming} dailyRead={overview.dailyRead} />
+		<SidePanel markedDays={overview.markedDays} upcoming={overview.upcoming} dailyRead={overview.dailyRead} selectedDate={selectedDate} />
 	</div>
 </DashboardLayout>
