@@ -208,7 +208,7 @@
 	<input type="hidden" name="date" value={selection.date} />
 	<input type="hidden" name="time" value={selection.time} />
 
-	<div class="order-5 grid grid-cols-2 gap-1 rounded-[0.625rem] bg-black/15 p-1 md:col-span-2" role="radiogroup" aria-label={text.type}>
+	<div class="order-5 grid grid-cols-2 gap-1 rounded-[0.625rem] bg-black/15 p-1 @min-[34rem]:col-span-2" role="radiogroup" aria-label={text.type}>
 		{#each TYPES as type (type)}
 			<button
 				type="button"
@@ -273,12 +273,12 @@
 		class="{FORM_FIELD_CLASS} order-5 flex cursor-pointer items-center gap-3 text-left transition hover:border-white disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-white/90"
 	>
 		<CalendarDays class="size-5 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
-		<span data-booking-chosen class={['min-w-0 flex-1 truncate', chosenText ? 'text-white' : 'text-white/80']}>{chosenText || text.pick.placeholder}</span>
+		<span data-booking-chosen class={['min-w-0 flex-1 leading-snug', chosenText ? 'text-white' : 'text-white/80']}>{chosenText || text.pick.placeholder}</span>
 		<ChevronDown class="size-5 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
 	</button>
 
 	<!-- One line for everything that comes with the choices, so the form keeps the same height. -->
-	<div class="order-5 flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-sm md:col-span-2">
+	<div class="order-5 flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 font-body text-sm @min-[34rem]:col-span-2">
 		{#if problemText}
 			<p data-booking-error={shownErrors.chamber ? 'chamber' : shownErrors.date ? 'date' : 'time'} class="m-0 text-white" role="alert">{problemText}</p>
 		{:else}

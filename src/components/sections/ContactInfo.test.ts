@@ -97,6 +97,11 @@ describe('ContactInfo: clinic details panel', () => {
 	test('details panel uses 50px-style generous left padding on laptop', () => {
 		expect(openingTag(html, 'data-contact-details')).toContain('laptop:px-12');
 	});
+
+	test('chamber days and hours can wrap instead of staying on one line', () => {
+		expect(html).toContain('flex flex-wrap items-center justify-between gap-x-3 gap-y-2');
+		expect(html).not.toContain('flex flex-nowrap items-center justify-between gap-3');
+	});
 });
 
 describe('ContactInfo: form panel', () => {

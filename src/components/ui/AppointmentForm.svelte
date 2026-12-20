@@ -61,7 +61,7 @@
 	}: Props = $props();
 
 	/** The cells of the booking grid, in the order they are read. The booking choices (BookingFields) come between the service and the message. */
-	const BOOKING_CELL = { name: 'order-1', email: 'order-2', phone: 'order-3', service: 'order-4', message: 'order-6 md:col-span-2' } as const;
+	const BOOKING_CELL = { name: 'order-1', email: 'order-2', phone: 'order-3', service: 'order-4', message: 'order-6 @min-[34rem]:col-span-2' } as const;
 	const cell = (key: keyof typeof BOOKING_CELL) => (booking ? `flex flex-col gap-1.5 ${BOOKING_CELL[key]}` : 'contents');
 
 	const phoneLabel = $derived(booking?.phoneLabel ?? labels.phonePlaceholder);
@@ -218,7 +218,7 @@
 
 <!-- Without JS the browser falls back to a plain mailto submission. -->
 <form
-	class={['flex min-h-0 flex-1 flex-col', booking ? 'gap-5' : 'gap-6', matchColumn && 'h-full']}
+	class={['@container flex min-h-0 flex-1 flex-col', booking ? 'gap-5' : 'gap-6', matchColumn && 'h-full']}
 	action="mailto:{email}"
 	method="post"
 	enctype="text/plain"
@@ -230,7 +230,7 @@
 		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 	</div>
 
-	<div class={booking ? ['grid min-h-0 grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2', matchColumn && 'flex-1 md:grid-rows-[auto_auto_auto_auto_auto_minmax(5rem,1fr)]'] : 'contents'}>
+	<div class={booking ? ['grid min-h-0 grid-cols-1 gap-x-4 gap-y-4 @min-[34rem]:grid-cols-2', matchColumn && 'flex-1 @min-[34rem]:grid-rows-[auto_auto_auto_auto_auto_minmax(5rem,1fr)]'] : 'contents'}>
 	<div class={cell('name')}>
 	<label class="sr-only" for="{idPrefix}-name">{labels.namePlaceholder}</label>
 	<input
@@ -280,7 +280,7 @@
 			data-phone-country
 			onchange={limitPhone}
 			aria-label={labels.countryLabel}
-			class="w-26 shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-4 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10"
+			class="w-26 shrink-0 cursor-pointer whitespace-nowrap rounded-l-[0.625rem] border-0 border-r border-white/40 bg-transparent py-3 pl-3 font-body text-[0.9375rem] font-normal text-white outline-none focus-visible:bg-white/10 xs:pl-4"
 		>
 			<!-- The box shows only the code; the open list also names the country (see global.css). -->
 			<button type="button"><selectedcontent></selectedcontent></button>
@@ -299,7 +299,7 @@
 			aria-invalid={errors.phone ? 'true' : undefined}
 			aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
 			placeholder={phoneLabel}
-			class="min-w-0 flex-1 rounded-r-[0.625rem] border-0 bg-transparent px-4 py-3 font-body text-[0.9375rem] font-normal text-white outline-none placeholder:text-white/80"
+			class="min-w-0 flex-1 rounded-r-[0.625rem] border-0 bg-transparent px-3 py-3 font-body text-[0.9375rem] font-normal text-white outline-none placeholder:text-white/80 xs:px-4"
 		/>
 	</div>
 	{#if errors.phone}
