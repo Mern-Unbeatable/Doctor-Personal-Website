@@ -37,14 +37,14 @@
 	const services = createQuery(() => ({ queryKey: queryKeys.services(), queryFn: listServices, staleTime: 60_000 }), client);
 	const chambers = createQuery(() => ({ queryKey: queryKeys.chambers(), queryFn: listChambers, staleTime: 60_000 }), client);
 
-	const slotChamber = $derived(form.chamberId && form.chamberId !== 'online' ? form.chamberId : '');
+	const slotChamber = $derived(form.chamberId || '');
 	const slotDate = $derived(/^\d{4}-\d{2}-\d{2}$/.test(form.date) ? form.date : '');
 	const slots = createQuery(
 		() => ({ queryKey: queryKeys.slots(slotChamber, slotDate), queryFn: () => getSlots(slotChamber, slotDate), enabled: Boolean(slotChamber && slotDate), staleTime: 0 }),
 		client,
 	);
 	// The appointment being edited keeps its own time, which the slots answer lists as taken.
-	const ownTime = $derived(loaded && loaded.chamberId === form.chamberId && loaded.appointmentDate === form.date ? (loaded.appointmentTime ?? '') : '');
+	const ownTime = $derived(loaded && (loaded.chamberId || 'online') === form.chamberId && loaded.appointmentDate === form.date ? (loaded.appointmentTime ?? '') : '');
 	const timeChoices = $derived.by(() => {
 		const choices = (slots.data?.slots ?? []).filter((slot) => slot.time && (slot.available !== false || slot.time === ownTime)).map((slot) => ({ time: slot.time, label: slot.timeText || slot.time }));
 		if (ownTime && !choices.some((choice) => choice.time === ownTime)) choices.unshift({ time: ownTime, label: ownTime });

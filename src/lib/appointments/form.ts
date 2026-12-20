@@ -35,7 +35,7 @@ export function formFromAppointment(record: AppointmentRecord): AppointmentForm 
 		email: record.email ?? '',
 		serviceId: record.serviceId ?? '',
 		date: record.appointmentDate ?? '',
-		chamberId: record.chamberId ?? '',
+		chamberId: record.chamberId || 'online',
 		time: record.appointmentTime ?? '',
 		status: formStatus(record.status),
 		note: record.notes ?? '',
@@ -48,25 +48,24 @@ export function validateAppointmentForm(form: AppointmentForm): AppointmentFormE
 	if (!form.serviceId) errors.service = 'Please choose a service.';
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) errors.date = 'Please choose a date.';
 	if (!form.status) errors.status = 'Please choose a status.';
-	// The form still offers "No chamber yet" and online. This API stores an appointment only with a clinic chamber.
-	if (form.chamberId === 'online') errors.chamber = 'Online video cannot be saved here. Choose a clinic chamber.';
-	else if (!form.chamberId) errors.chamber = 'Please choose a chamber from the list.';
-	else if (!form.time) errors.time = 'Choose an appointment time for this chamber.';
+	if (!form.chamberId) errors.chamber = 'Please choose a chamber or online video.';
+	else if (!form.time) errors.time = 'Choose an appointment time.';
 	return errors;
 }
 
 export function bodyFromForm(form: AppointmentForm): AppointmentBody {
-	return {
+	const body: AppointmentBody = {
 		patientName: form.patient.trim(),
 		phone: form.phone.trim(),
 		email: form.email.trim(),
 		serviceId: form.serviceId,
-		chamberId: form.chamberId,
 		appointmentDate: form.date,
 		appointmentTime: clockToApiTime(form.time),
 		notes: form.note.trim(),
 		status: apiStatus(form.status),
 	};
+	if (form.chamberId && form.chamberId !== 'online') body.chamberId = form.chamberId;
+	return body;
 }
 
 /** Only the text that differs. The clock is compared as 24 hours, and sent as "4:00 PM". */
@@ -77,7 +76,7 @@ export function changesFromForm(record: AppointmentRecord, form: AppointmentForm
 	if (next.phone !== (record.phone ?? '')) changes.phone = next.phone;
 	if ((next.email ?? '') !== (record.email ?? '')) changes.email = next.email;
 	if (next.serviceId !== record.serviceId) changes.serviceId = next.serviceId;
-	if (next.chamberId !== record.chamberId) changes.chamberId = next.chamberId;
+	if ((next.chamberId ?? '') !== (record.chamberId ?? '')) changes.chamberId = next.chamberId;
 	if (next.appointmentDate !== record.appointmentDate) changes.appointmentDate = next.appointmentDate;
 	if (form.time !== (record.appointmentTime ?? '')) changes.appointmentTime = next.appointmentTime;
 	if ((next.notes ?? '') !== (record.notes ?? '')) changes.notes = next.notes;

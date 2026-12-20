@@ -51,8 +51,9 @@ const timesTaken = (items: readonly Appointment[], placeId: string, date: string
  */
 export async function slotAvailability(placeId: string, date: string): Promise<ApiResult> {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(400, 'Choose a valid date.');
-	if (backendEnabled() && placeId && placeId !== ONLINE_PLACE_ID) {
-		const answer = await callBackend(withQuery(PATHS.backend.appointmentSlots, { date, chamberId: placeId }));
+	if (backendEnabled() && placeId) {
+		const query = placeId === ONLINE_PLACE_ID ? { date } : { date, chamberId: placeId };
+		const answer = await callBackend(withQuery(PATHS.backend.appointmentSlots, query));
 		if (answer.status === 200 && Array.isArray(answer.data.slots)) {
 			const slots = (answer.data.slots as { time?: unknown; timeText?: unknown; available?: unknown }[])
 				.filter((slot) => typeof slot.time === 'string')

@@ -83,7 +83,7 @@ export const PATHS = {
 		collection: (id: string) => `/api/collections/${encodeURIComponent(id)}`,
 		/** A patient's name, phone, chamber and date for a collection, looked up by phone. */
 		collectionLookup: '/api/collections/lookup',
-		/** The signed-in patient's overview: counts, recent documents and the next appointment. */
+		/** The signed-in person's overview. The doctor's takes ?date=YYYY-MM-DD or ?range=today|tomorrow|week. */
 		dashboard: '/api/dashboard',
 		/** Compounders: GET the list, POST a new one. The body is fullName, phone, email and chamberId. */
 		compounders: '/api/compounders',

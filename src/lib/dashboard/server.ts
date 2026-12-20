@@ -20,12 +20,20 @@ function asStatus(value: unknown): Appointment['status'] {
 	return STATUSES.has(lower) ? lower : 'pending';
 }
 
-function mapPatientRow(item: unknown, index: number): OverviewRow | null {
+function nextDay(iso: string): string {
+	const date = new Date(`${iso}T00:00:00Z`);
+	date.setUTCDate(date.getUTCDate() + 1);
+	return date.toISOString().slice(0, 10);
+}
+
+/** A row without a date belongs to the day that was asked for. */
+function mapPatientRow(item: unknown, index: number, today: string): OverviewRow | null {
 	if (!item || typeof item !== 'object') return null;
 	const row = item as Record<string, unknown>;
 	const id = asString(row.appointmentId) || asString(row.id);
 	const name = asString(row.patientName) || asString(row.name);
 	if (!id && !name) return null;
+	const date = asString(row.date);
 	return {
 		id,
 		name,
@@ -33,8 +41,13 @@ function mapPatientRow(item: unknown, index: number): OverviewRow | null {
 		visit: asString(row.service),
 		time: asString(row.timeText) || asString(row.time),
 		tone: TONES[index % TONES.length]!,
-		day: 'today',
+		day: !date || !today || date === today ? 'today' : date === nextDay(today) ? 'tomorrow' : 'later',
 	};
+}
+
+function mapPatientList(value: unknown, today: string): OverviewRow[] {
+	const raw = Array.isArray(value) ? value : [];
+	return raw.map((item, index) => mapPatientRow(item, index, today)).filter((row): row is OverviewRow => row !== null);
 }
 
 function mapConsultation(value: unknown): OverviewData['consultation'] {
@@ -65,6 +78,7 @@ function mapUpcoming(value: unknown): OverviewData['upcoming'] {
 	const title = asString(u.title) || asString(u.patientName) || asString(u.name);
 	if (!title) return null;
 	const when =
+		asString(u.whenText) ||
 		asString(u.when) ||
 		[asString(u.dateText) || asString(u.date), asString(u.timeText) || asString(u.time)].filter(Boolean).join(' | ');
 	return {
@@ -102,15 +116,14 @@ function mapLatestPost(value: unknown): OverviewData['dailyRead'] {
 }
 
 /** Maps the live GET /api/dashboard response to the fields the overview page renders. */
-export function fromBackendOverview(data: Record<string, unknown>): OverviewData {
-	const rawList = Array.isArray(data.patientList) ? data.patientList : [];
-	const list = rawList.map(mapPatientRow).filter((row): row is OverviewRow => row !== null);
-
+export function fromBackendOverview(data: Record<string, unknown>, weekList?: unknown): OverviewData {
+	// A day picked on the calendar is shown as that day's list, under the "Today" filter.
+	const asked = asString(data.date) || asString(data.today);
 	return {
 		visitsToday: asNumber(data.visitsToday),
 		pendingTotal: asNumber(data.pendingRequests),
 		confirmedToday: asNumber(data.confirmedToday),
-		list,
+		list: mapPatientList(weekList ?? data.patientList, weekList ? asString(data.today) : asked),
 		consultation: mapConsultation(data.consultation),
 		upcoming: mapUpcoming(data.upcoming),
 		markedDays: mapMarkedDays(data.calendar),
@@ -118,13 +131,24 @@ export function fromBackendOverview(data: Record<string, unknown>): OverviewData
 	};
 }
 
-/** Loads the dashboard overview from the live backend, or null when unavailable. */
+/**
+ * Loads the dashboard overview from the live backend, or null when unavailable. Without a picked day the patient list
+ * comes from ?range=week (today to six days ahead), so the Today, Tomorrow and This week filters all have their rows.
+ */
 export async function loadDoctorOverview(cookie: string | null, date?: string): Promise<OverviewData | null> {
 	if (!backendEnabled()) return null;
 	const token = doctorToken(cookie);
 	if (!token) return null;
-	const path = date ? withQuery(PATHS.backend.dashboard, { date }) : PATHS.backend.dashboard;
-	const answer = await callBackend(path, { token });
-	if (answer.status !== 200 || typeof answer.data.visitsToday !== 'number') return null;
-	return fromBackendOverview(answer.data);
+	if (date) {
+		const answer = await callBackend(withQuery(PATHS.backend.dashboard, { date }), { token });
+		if (answer.status !== 200 || typeof answer.data.visitsToday !== 'number') return null;
+		return fromBackendOverview(answer.data);
+	}
+	const [today, week] = await Promise.all([
+		callBackend(withQuery(PATHS.backend.dashboard, { range: 'today' }), { token }),
+		callBackend(withQuery(PATHS.backend.dashboard, { range: 'week' }), { token }),
+	]);
+	if (today.status !== 200 || typeof today.data.visitsToday !== 'number') return null;
+	const weekList = week.status === 200 && Array.isArray(week.data.patientList) ? week.data.patientList : undefined;
+	return fromBackendOverview(today.data, weekList);
 }
