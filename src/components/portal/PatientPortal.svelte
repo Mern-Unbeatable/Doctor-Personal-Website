@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { portalDateFormat } from '../../lib/portal/date-format';
 	import CallOverlay from './CallOverlay.svelte';
 	import ChatAttach from './ChatAttach.svelte';
 	import ChatPanel from './ChatPanel.svelte';
@@ -9,7 +8,6 @@
 	import NotificationsPanel from './NotificationsPanel.svelte';
 	import PortalFrame from './PortalFrame.svelte';
 	import ProfilePanel from './ProfilePanel.svelte';
-	import { datesFor, formatDateLabel, formatTimeLabel, slotsFor } from '../../lib/booking/availability';
 	import { fillTemplate, formatNumber } from '../../lib/auth-ui/format';
 	import { clearMockSession, readMockSession } from '../../lib/auth-ui/session';
 	import { logout as backendLogout } from '../../lib/api/api';
@@ -17,21 +15,19 @@
 	import type { Locale } from '../../lib/i18n/locale';
 	import { callerIsSelf, type CallMode, type CallRecord, type ChatMessage } from '../../lib/portal/call';
 	import type { PatientDocument } from '../../lib/portal/documents';
-	import { loadProfile, saveProfile, type PatientProfile } from '../../lib/portal/profile';
+	import { EMPTY_PROFILE, type PatientProfile } from '../../lib/portal/profile';
 	import { isApiError } from '../../lib/api/client';
 	import { clearConversation, deleteNotification, deletePatientDocument, fetchProfile, getNotification, incomingMessageCall, listNotifications, listOwnDocuments, markAllNotificationsRead, markNotificationRead, readPatientDocumentDownload, readPatientDocumentFile, readPatientOverview, readPatientThread, sendChatMessage, sendOwnDocument, startMessageCall, toChatMessage, updateProfile } from '../../lib/api/api';
 	import { setBackendUrl, type NotificationRecord, type OverviewDocument, type PatientOverview } from '../../lib/api/backend';
 	import { openMessageSocket, type MessageSocket } from '../../lib/api/message-socket';
 	import { authStore, liveToken } from '../../lib/state/auth';
 	import { fromBackendProfile, toBackendChanges } from '../../lib/portal/backend-profile';
-	import { markAllRead, markRead, removeNotification, unreadCount } from '../../lib/portal/notifications';
 	import { clinicNotification, notificationProblemText } from '../../lib/notifications/from-api';
-	import { addUpload, loadPortal, localizeSample, removeDocument, savePortal, updateDocument, withCall, withMessages, type PortalData } from '../../lib/portal/store';
+	import { loadPortal, savePortal, withCall, type PortalData } from '../../lib/portal/store';
 	import { showToast } from '../../lib/ui/toast';
 	import type { IconName } from '../../lib/portal/icons';
-	import { readThread, threadMessages, unreadInThread, withThread } from '../../lib/portal/threads';
+	import { threadMessages, withThread } from '../../lib/portal/threads';
 	import { toCareDocument, withDocumentCards } from '../../lib/patients/documents';
-	import { ownItems } from '../../lib/portal/patient';
 	import type { PortalText } from '../../lib/portal/text';
 
 	/** Everything that changes with the language. */
@@ -79,7 +75,6 @@
 	type Section = 'overview' | 'documents' | 'notifications' | 'messages' | 'profile';
 	const SECTIONS: readonly Section[] = ['overview', 'documents', 'notifications', 'messages', 'profile'];
 	const SECTION_ICONS: Record<Section, IconName> = { overview: 'grid', documents: 'file', notifications: 'mail', messages: 'chat', profile: 'user' };
-	const SAMPLE_SLOT_INDEX = 2;
 	const RECENT_COUNT = 5;
 
 	// The mock sign-in lives in this tab. Without it, back to the sign-in page.
@@ -88,7 +83,7 @@
 	const phone = session?.phone ?? '';
 
 	let data = $state<PortalData>(loadPortal(localStorage));
-	let profile = $state<PatientProfile>(loadProfile(localStorage, phone));
+	let profile = $state<PatientProfile>({ ...EMPTY_PROFILE });
 	/** The section is kept in the address (#messages), so a refresh or a shared link opens the same section, not the overview. */
 	const sectionInAddress = (): Section => {
 		const name = window.location.hash.slice(1);
@@ -251,19 +246,15 @@
 		savePortal(localStorage, next);
 	};
 
-	/** What is shown: the sample items in the page's language. `data` is what is saved. */
-	const shown = $derived(locale === 'bn' ? localizeSample(data, text) : data);
-	/** The patient's documents from GET /api/documents. Null until that answers, and when there is no backend. */
+	/** The patient's documents from GET /api/documents. Empty until that answers. */
 	let apiDocuments = $state<PatientDocument[] | null>(null);
 	let documentUrls: string[] = [];
-	const documents = $derived(apiDocuments ?? ownItems(shown.documents, phone));
-	/** Wait while the signed-in patient's list is loading. No token: the sample in this browser stays. */
-	let notesMode = $state<'wait' | 'api' | 'local'>(useBackend ? 'wait' : 'local');
+	const documents = $derived(apiDocuments ?? []);
+	/** Wait while the signed-in patient's notifications load from GET /api/notifications. */
+	let notesMode = $state<'wait' | 'api'>('wait');
 	let apiRecords = $state<NotificationRecord[] | null>(null);
 	let apiUnread = $state<number | null>(null);
-	const apiNotes = $derived((apiRecords ?? []).map((item) => clinicNotification(item, 'patient', locale)));
-	const localNotifications = $derived(ownItems(shown.notifications, phone));
-	const notifications = $derived(notesMode === 'api' ? apiNotes : localNotifications);
+	const notifications = $derived((apiRecords ?? []).map((item) => clinicNotification(item, 'patient', locale)));
 	/** The chat from GET /api/messages. Null until that answers, and when there is no backend. */
 	let apiMessages = $state<ChatMessage[] | null>(null);
 	let conversationId = $state<string | null>(null);
@@ -274,33 +265,21 @@
 	let ownSenderName = $state('');
 	let doctorName = $state('');
 	let availableForCall = $state(true);
-	/** Only this patient's own chat with the doctor. Text comes from the backend; a document or a call card stays in this browser. */
-	const localMine = $derived(threadMessages(shown.messages, phone));
+	/** Only this patient's own chat with the doctor. Text and documents come from the backend; call cards stay in this browser until the backend records them. */
 	const mine = $derived.by(() => {
-		if (!apiMessages) return localMine;
-		const extras = localMine.filter((message) => (message.call && !apiMessages.some((line) => line.call)) || (message.documentId && !(apiDocuments ?? []).some((doc) => doc.id === message.documentId)));
-		const seen = new Set(apiMessages.map((line) => line.id));
+		const api = apiMessages ?? [];
+		const calls = threadMessages(data.messages, phone).filter((message) => message.call && !api.some((line) => line.call));
+		const seen = new Set(api.map((line) => line.id));
 		const docs = (apiDocuments ?? []).filter((doc) => !hiddenDocs.includes(doc.id));
-		return withDocumentCards([...apiMessages, ...extras.filter((message) => !seen.has(message.id))], docs, phone);
+		return withDocumentCards([...api, ...calls.filter((message) => !seen.has(message.id))], docs, phone);
 	});
-	const prescriptions = $derived(documents.filter((doc) => doc.type === 'prescription'));
-	const unread = $derived(notesMode === 'api' ? (apiUnread ?? 0) : unreadCount(ownItems(data.notifications, phone), 'patient'));
 	/** GET /api/dashboard. Null until it answers, and when there is no backend. */
 	let overview = $state<PatientOverview | null>(null);
-	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
-
-	/** A sample next appointment: the first open day of the first chamber. */
-	const nextAppointment = $derived.by(() => {
-		const chamber = chambers[0];
-		if (!chamber) return null;
-		const date = datesFor(chamber.schedule, new Date())[0];
-		const time = slotsFor(chamber.schedule)[SAMPLE_SLOT_INDEX];
-		return date && time ? { chamber, when: fillTemplate(text['patient.appointment.when'], { date: formatDateLabel(date, locale), time: formatTimeLabel(time, locale) }) } : null;
-	});
-
-	/** The doctor's messages this patient has not read yet: the number on Messages in the menu. The backend has no unread count. */
-	const unreadMessages = $derived(apiMessages ? 0 : unreadInThread(data.messages, data.notifications, phone, 'patient'));
-	const shownUnread = $derived(overview ? overview.unreadNotificationCount : unread);
+	/** 'wait' while the overview loads, 'api' once it answered, 'failed' when it could not be read (the cards then show none). */
+	let overviewState = $state<'wait' | 'api' | 'failed'>('wait');
+	const shownUnread = $derived(overview ? overview.unreadNotificationCount : (apiUnread ?? 0));
+	/** A card's number: a dash while the overview loads, 0 when it could not be read. */
+	const countText = (value: number | undefined): string => (overviewState === 'wait' ? '…' : formatNumber(value ?? 0, locale));
 	/** The next appointment from the overview, when the backend sent one. The date and time use the appointment fields the clinic list already has. */
 	const overviewVisit = $derived.by(() => {
 		const next = overview?.nextAppointment;
@@ -315,26 +294,18 @@
 			place: chamber ? `${chamber.name}, ${chamber.address}` : written,
 		};
 	});
-	const visit = $derived(overview ? overviewVisit : nextAppointment ? { when: nextAppointment.when, place: `${nextAppointment.chamber.name}, ${nextAppointment.chamber.address}` } : null);
+	const visit = $derived(overviewVisit);
 	const items = $derived(
 		SECTIONS.map((id) => ({
 			id,
 			label: text[`patient.nav.${id}`],
 			icon: SECTION_ICONS[id],
-			badge: id === 'notifications' ? shownUnread : id === 'messages' ? unreadMessages : undefined,
+			badge: id === 'notifications' ? shownUnread : undefined,
 		})),
 	);
-	// Opening the chat reads the doctor's new messages.
-	$effect(() => {
-		if (active !== 'messages') return;
-		const read = readThread(data.notifications, phone, 'patient');
-		if (read !== data.notifications) update({ ...data, notifications: [...read] });
-	});
 
 	/** A newer load replaces one that is still reading files. */
 	let documentLoad = 0;
-	/** The documents route is missing here (the tests' stand-in server), so the file stays in this browser. */
-	const documentsMissing = (caught: unknown) => !isApiError(caught) || caught.status === 0 || caught.status === 404;
 
 	/** The patient's own documents, then each file so View can open it. */
 	async function loadDocuments(alive = () => true) {
@@ -381,14 +352,13 @@
 	}
 
 	$effect(() => {
-		if (!useBackend) return;
-		if (!liveToken()) {
-			notesMode = 'local';
+		if (!useBackend || !liveToken()) {
+			notesMode = 'api';
 			return;
 		}
 		let alive = true;
 		void loadNotes(() => alive).catch(() => {
-			if (alive) notesMode = 'local';
+			if (alive) notesMode = 'api';
 		});
 		return () => {
 			alive = false;
@@ -396,13 +366,20 @@
 	});
 
 	$effect(() => {
-		if (!useBackend || !liveToken()) return;
+		if (!useBackend || !liveToken()) {
+			overviewState = 'failed';
+			return;
+		}
 		let alive = true;
 		void readPatientOverview()
 			.then((saved) => {
-				if (alive) overview = saved;
+				if (!alive) return;
+				overview = saved;
+				overviewState = 'api';
 			})
-			.catch(() => undefined);
+			.catch(() => {
+				if (alive) overviewState = 'failed';
+			});
 		void loadDocuments(() => alive).catch(() => undefined);
 		return () => {
 			alive = false;
@@ -411,52 +388,25 @@
 		};
 	});
 
-	/** Uploaded on the Documents page: it is listed under Documents only. Returns the saved id when the API kept it. */
+	/** Uploaded on the Documents page: saved to POST /api/documents. Returns the saved id. */
 	const upload = async (doc: PatientDocument, file?: File): Promise<string | void> => {
-		if (useBackend && liveToken() && file) {
-			try {
-				const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
-				if (!saved?.id) throw new Error(text['doc.upload.failed']);
-				await loadDocuments().catch(() => undefined);
-				return saved.id;
-			} catch (caught) {
-				if (!documentsMissing(caught)) throw caught;
-			}
-		}
-		update(addUpload(data, doc, Date.now()));
+		if (!file) throw new Error(text['doc.upload.failed']);
+		const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
+		if (!saved?.id) throw new Error(text['doc.upload.failed']);
+		await loadDocuments().catch(() => undefined);
+		return saved.id;
 	};
-	/** Sent from the chat: the file goes to the documents API, and the chat keeps its document card. */
+	/** Sent from the chat: the file goes to the documents API, and the chat shows it from the documents list. */
 	const sendInChat = async (doc: PatientDocument, file?: File) => {
-		if (useBackend && liveToken() && file) {
-			try {
-				const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
-				if (!saved?.id) throw new Error(text['doc.upload.failed']);
-				const card: ChatMessage = {
-					id: `msg-doc-${saved.id}`,
-					from: 'patient',
-					text: `Sent a document: ${saved.name || doc.name}`,
-					at: Date.now(),
-					patient: phone,
-					documentId: saved.id,
-					documentName: saved.name || doc.name,
-				};
-				update({ ...data, messages: withThread(data.messages, phone, [...threadMessages(data.messages, phone), card]) });
-				await loadDocuments().catch(() => undefined);
-				return;
-			} catch (caught) {
-				if (!documentsMissing(caught)) throw caught;
-			}
-		}
-		update(addUpload(data, doc, Date.now(), { inChat: true }));
+		if (!file) throw new Error(text['doc.upload.failed']);
+		const saved = await sendOwnDocument(file, doc.name, text[`doc.type.${doc.type}`]);
+		if (!saved?.id) throw new Error(text['doc.upload.failed']);
+		await loadDocuments().catch(() => undefined);
 	};
 
 	const noteStatus = (caught: unknown) => (isApiError(caught) ? (caught.isNetworkError ? 0 : caught.status) : 0);
 
 	async function markOne(id: string) {
-		if (notesMode !== 'api') {
-			update({ ...data, notifications: markRead(data.notifications, id) });
-			return;
-		}
 		try {
 			await markNotificationRead(id);
 			await getNotification(id);
@@ -467,10 +417,6 @@
 	}
 
 	async function markEvery() {
-		if (notesMode !== 'api') {
-			update({ ...data, notifications: markAllRead(data.notifications, 'patient') });
-			return;
-		}
 		try {
 			await markAllNotificationsRead();
 			await loadNotes();
@@ -480,10 +426,6 @@
 	}
 
 	async function removeNote(id: string) {
-		if (notesMode !== 'api') {
-			update({ ...data, notifications: removeNotification(data.notifications, id) });
-			return;
-		}
 		try {
 			await deleteNotification(id);
 			await loadNotes();
@@ -492,14 +434,8 @@
 		}
 	}
 
-	/** The list shown has the sample messages in the page's language; what is saved keeps the stored version of each, so a message added or deleted changes only that message. */
 	const setMessages = (next: readonly ChatMessage[]) => {
-		if (apiMessages) {
-			void applyThread(next);
-			return;
-		}
-		const stored = new Map(data.messages.map((message) => [message.id, message]));
-		update(withMessages(data, withThread(data.messages, phone, next.map((message) => stored.get(message.id) ?? message)), 'patient', phone, Date.now()));
+		void applyThread(next);
 	};
 	/** Writes the message box to POST /api/messages with only `{ body }`. The three-dot menu clears the chat with DELETE. One message has no delete call. */
 	async function applyThread(next: readonly ChatMessage[]) {
@@ -540,40 +476,30 @@
 		const id = conversationId;
 		if (!id) {
 			apiMessages = [];
-			update(withMessages(data, withThread(data.messages, phone, []), 'patient', phone, Date.now()));
+			update({ ...data, messages: withThread(data.messages, phone, []) });
 			return;
 		}
 		try {
 			await clearConversation(id);
 			apiMessages = [];
 			hiddenDocs = (apiDocuments ?? []).map((doc) => doc.id);
-			update(withMessages(data, withThread(data.messages, phone, []), 'patient', phone, Date.now()));
+			update({ ...data, messages: withThread(data.messages, phone, []) });
 		} catch {
 			showToast(text['chat.clear.failed'], 'error');
 		}
 	}
 	const saveDetails = async (next: PatientProfile): Promise<boolean> => {
-		// With a backend the details are kept there (it may refuse them); without one they stay in this browser.
-		if (useBackend) {
-			try {
-				const saved = fromBackendProfile(await updateProfile(toBackendChanges(next)));
-				profile = saved;
-				return true;
-			} catch {
-				return false;
-			}
+		try {
+			const saved = fromBackendProfile(await updateProfile(toBackendChanges(next)));
+			profile = saved;
+			return true;
+		} catch {
+			return false;
 		}
-		profile = next;
-		saveProfile(localStorage, phone, next);
-		return true;
 	};
 	const remove = async (id: string) => {
-		if (apiDocuments) {
-			await deletePatientDocument(id);
-			apiDocuments = apiDocuments.filter((doc) => doc.id !== id);
-			return;
-		}
-		update(removeDocument(data, id));
+		await deletePatientDocument(id);
+		apiDocuments = (apiDocuments ?? []).filter((doc) => doc.id !== id);
 	};
 	async function downloadDocument(doc: PatientDocument) {
 		try {
@@ -668,51 +594,36 @@
 	</li>
 {/snippet}
 
-{#snippet docRow(doc: PatientDocument)}
-	<li>
-		<button type="button" onclick={() => viewDocument(doc.id)} class="group flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-2 py-2 text-left transition hover:bg-mist/60">
-			<span class="grid size-9 shrink-0 place-items-center rounded-lg bg-mist text-brand"><FileText class="size-4" aria-hidden="true" /></span>
-			<span class="flex min-w-0 flex-1 flex-col">
-				<span class="truncate font-body text-sm font-medium text-ink">{doc.name}</span>
-				<span class="font-body text-xs text-muted">{dateFormat.format(doc.uploadedAt)}</span>
-			</span>
-			<ChevronRight class="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
-		</button>
-	</li>
-{/snippet}
-
 {#if session}
 	<PortalFrame {text} {locale} {homeHref} {langLinks} onLanguage={switchLanguage} title={text['patient.title']} {phone} displayName={profile.fullName || undefined} dashboard="patient" {items} activeId={active} onSelect={(id) => select(id as Section)} onSignOut={signOut} lockMain={active === 'messages'}>
-		<p class="m-0 mb-4 font-body text-xs text-muted">{text['portal.demoNote']}</p>
-
 		<section data-portal-section="overview" hidden={active !== 'overview'} class="flex min-w-0 flex-col gap-5">
 			<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
 				<div data-patient-card="next" class={card}>
 					<span class={TILE}><CalendarDays class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.next']}</span>
-						<span data-card-value class="font-display text-lg font-semibold leading-snug text-ink">{visit ? visit.when : text['patient.card.none']}</span>
+						<span data-card-value class="font-display text-lg font-semibold leading-snug text-ink">{overviewState === 'wait' ? '…' : visit ? visit.when : text['patient.card.none']}</span>
 					</div>
 				</div>
 				<div data-patient-card="prescriptions" class={card}>
 					<span class={TILE}><Pill class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.prescriptions']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(overview ? overview.prescriptionCount : prescriptions.length, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{countText(overview?.prescriptionCount)}</span>
 					</div>
 				</div>
 				<div data-patient-card="documents" class={card}>
 					<span class={TILE}><Files class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.documents']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(overview ? overview.documentCount : documents.length, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{countText(overview?.documentCount)}</span>
 					</div>
 				</div>
 				<div data-patient-card="unread" class={card}>
 					<span class={TILE}><Bell class="size-6" aria-hidden="true" /></span>
 					<div class="flex min-w-0 flex-col gap-0.5">
 						<span class={LABEL}>{text['patient.card.unread']}</span>
-						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{formatNumber(shownUnread, locale)}</span>
+						<span data-card-value class="font-display text-3xl font-semibold leading-none text-ink">{countText(shownUnread)}</span>
 					</div>
 				</div>
 			</div>
@@ -720,7 +631,6 @@
 			<div data-appointment-card class="{panel} gap-4">
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.appointment.title']}</h2>
-					{#if !overview && nextAppointment}<span class="rounded-full bg-mist px-3 py-1 font-body text-xs font-medium text-brand">{text['patient.appointment.sample']}</span>{/if}
 				</div>
 				{#if visit}
 					<div class="flex min-w-0 items-start gap-4">
@@ -738,15 +648,11 @@
 				<div data-recent="prescriptions" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.prescriptions']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-1 p-0">
-						{#if overview}
-							{#each overview.recentPrescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
-								{@render overviewRow(doc)}
-							{:else}
-								<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
-							{/each}
+						{#if overviewState === 'wait'}
+							{#each [0, 1, 2] as placeholder (placeholder)}<li class="h-9 animate-pulse rounded-xl bg-mist-light/40"></li>{/each}
 						{:else}
-							{#each prescriptions.slice(0, RECENT_COUNT) as doc (doc.id)}
-								{@render docRow(doc)}
+							{#each overview?.recentPrescriptions.slice(0, RECENT_COUNT) ?? [] as doc (doc.id)}
+								{@render overviewRow(doc)}
 							{:else}
 								<li class="font-body text-sm text-muted">{text['patient.empty.prescriptions']}</li>
 							{/each}
@@ -756,15 +662,11 @@
 				<div data-recent="documents" class={panel}>
 					<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['patient.recent.documents']}</h2>
 					<ul class="m-0 flex list-none flex-col gap-1 p-0">
-						{#if overview}
-							{#each overview.recentDocuments.slice(0, RECENT_COUNT) as doc (doc.id)}
-								{@render overviewRow(doc)}
-							{:else}
-								<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
-							{/each}
+						{#if overviewState === 'wait'}
+							{#each [0, 1, 2] as placeholder (placeholder)}<li class="h-9 animate-pulse rounded-xl bg-mist-light/40"></li>{/each}
 						{:else}
-							{#each documents.slice(0, RECENT_COUNT) as doc (doc.id)}
-								{@render docRow(doc)}
+							{#each overview?.recentDocuments.slice(0, RECENT_COUNT) ?? [] as doc (doc.id)}
+								{@render overviewRow(doc)}
 							{:else}
 								<li class="font-body text-sm text-muted">{text['patient.empty.documents']}</li>
 							{/each}
@@ -775,7 +677,7 @@
 		</section>
 
 		<section data-portal-section="documents" hidden={active !== 'documents'}>
-			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onUpdate={apiDocuments ? undefined : (id, changes) => update(updateDocument(data, id, changes))} onPreview={(id) => (previewId = id)} onDownload={apiDocuments ? downloadDocument : undefined} />
+			<DocumentsPanel {text} {documents} patient={phone} mode="patient" {previewId} onUpload={upload} onDelete={remove} onPreview={(id) => (previewId = id)} onDownload={downloadDocument} />
 		</section>
 
 		<section data-portal-section="notifications" hidden={active !== 'notifications'}>
