@@ -4,12 +4,13 @@ import {
 	HERO_IMAGE,
 	HERO_PRIMARY_CTA,
 	HERO_STATS,
+	HERO_TEST_LONG_NAME,
 	HERO_TITLE,
 } from './content';
 
 describe('hero content', () => {
 	test('exposes Figma title and credentials', () => {
-		expect(HERO_TITLE).toBe('Meet Dr. Alif');
+		expect(HERO_TITLE).toBe(HERO_TEST_LONG_NAME ? 'Meet Dr. Md. Ridoy Hasan Kamrul' : 'Meet Dr. Alif');
 		expect(HERO_CREDENTIALS).toBe('MBBS, FCPS (Medicine)');
 	});
 

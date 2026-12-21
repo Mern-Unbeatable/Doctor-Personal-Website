@@ -1,4 +1,6 @@
-export const HERO_TITLE = 'Meet Dr. Alif';
+/** Testing switch: true shows a long doctor name in the hero to check how it fits. Set false to show the real title again. */
+export const HERO_TEST_LONG_NAME = true;
+export const HERO_TITLE = HERO_TEST_LONG_NAME ? 'Meet Dr. Md. Ridoy Hasan Kamrul' : 'Meet Dr. Alif';
 
 export const HERO_CREDENTIALS = 'MBBS, FCPS (Medicine)';
 
