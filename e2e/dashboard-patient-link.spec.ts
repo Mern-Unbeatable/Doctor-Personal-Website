@@ -82,7 +82,7 @@ test.describe('the doctor sends a document to the patient', () => {
 		await page.locator('[data-portal-nav="documents"]').click();
 		const row = page.locator('[data-document-row]', { hasText: 'Medicine list from doctor' });
 		await expect(row).toBeVisible();
-		await expect(row.locator('[data-doc-owner]')).toContainText('Sent by Dr. Thomas');
+		await expect(row.locator('[data-doc-owner]')).toContainText('Sent by Dr. Alif');
 		await expect(row.locator('[data-doc-download]')).toBeVisible();
 		await expect(row.locator('[data-doc-delete]')).toHaveCount(0);
 		await expect(row.locator('[data-doc-update]')).toHaveCount(0);
@@ -380,7 +380,7 @@ test.describe('the patient’s Messages page', () => {
 		const list = page.locator('[data-chat-panel] ul').first();
 		expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 		expect(await list.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop) < 4)).toBe(true);
-		await expect(page.locator('[data-chat-panel] h2')).toContainText('Dr. Thomas');
+		await expect(page.locator('[data-chat-panel] h2')).toContainText('Dr. Alif');
 	});
 
 	test('a new message notification opens the chat from the Notifications page', async ({ page }) => {

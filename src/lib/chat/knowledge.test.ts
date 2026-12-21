@@ -13,7 +13,7 @@ describe('what the assistant may read', () => {
 	});
 
 	test('the prompt speaks to the doctor, keeps the ground rules and carries the site content', () => {
-		const prompt = buildSystemPrompt({ doctorName: 'Dr. Thomas', content: { fees: [{ name: 'Basic', price: '$70' }] } });
+		const prompt = buildSystemPrompt({ doctorName: 'Dr. Alif', content: { fees: [{ name: 'Basic', price: '$70' }] } });
 		expect(prompt).toContain('not with a patient');
 		expect(prompt).toContain('Never invent prices');
 		expect(prompt).toContain('cannot see patients');

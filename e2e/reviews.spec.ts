@@ -125,7 +125,7 @@ test.describe('the reviews in the dashboard', () => {
 		const saved = (await stored(request)).find((r) => r.id === 'michael-r')!;
 		expect(saved.rating).toBe(4);
 		expect(saved.patientName).toBe('Michael R.');
-		expect(saved.body.en).toContain('Dr. Thomas took the time');
+		expect(saved.body.en).toContain('Dr. Alif took the time');
 		expect(saved.body.bn).toContain('থমাস');
 	});
 

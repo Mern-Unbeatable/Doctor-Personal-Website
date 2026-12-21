@@ -33,7 +33,7 @@ afterAll(async () => {
 	await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
 });
 
-const DOCTOR: Actor = { role: 'admin', name: 'Dr. Thomas' };
+const DOCTOR: Actor = { role: 'admin', name: 'Dr. Alif' };
 const TODAY = new Date().toISOString().slice(0, 10);
 
 const nadia: Compounder = { id: 'cmp-nadia', name: 'Nadia Rahman', phone: '+8801711000001', email: '', active: true, permissions: {}, createdAt: 0 };
@@ -80,7 +80,7 @@ describe('the doctor records a collection', () => {
 			charge: 200,
 			net: 800,
 			compounderId: 'admin',
-			compounderName: 'Dr. Thomas',
+			compounderName: 'Dr. Alif',
 		});
 	});
 
@@ -127,7 +127,7 @@ describe('the doctor records a collection', () => {
 		const result = await updateRecord('payments', payment!.id, body({ amount: '2000' }), 'en', DOCTOR);
 		expect(result.status, JSON.stringify(result.body)).toBe(200);
 		const [changed] = await paymentsList();
-		expect(changed).toMatchObject({ amount: 2000, chargeValue: 10, charge: 200, net: 1800, compounderName: 'Dr. Thomas' });
+		expect(changed).toMatchObject({ amount: 2000, chargeValue: 10, charge: 200, net: 1800, compounderName: 'Dr. Alif' });
 		expect((await deleteRecord('payments', payment!.id)).status).toBe(200);
 		expect(await paymentsList()).toEqual([]);
 	});

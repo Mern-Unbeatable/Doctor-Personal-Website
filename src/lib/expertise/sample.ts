@@ -72,7 +72,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Doctor checking a patient’s blood pressure with a digital monitor',
 		500,
 		636,
-		'Hypertension, or high blood pressure, means the force of blood against the artery walls stays higher than it should. Many people feel well for years while that pressure quietly strains the heart, brain, kidneys, and eyes. Dr. Thomas focuses on finding the pattern behind the readings and building a plan you can follow between visits.',
+		'Hypertension, or high blood pressure, means the force of blood against the artery walls stays higher than it should. Many people feel well for years while that pressure quietly strains the heart, brain, kidneys, and eyes. Dr. Alif focuses on finding the pattern behind the readings and building a plan you can follow between visits.',
 		[
 			{
 				heading: 'Symptoms & Risks',
@@ -135,7 +135,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Doctor performing a thyroid ultrasound examination',
 		500,
 		636,
-		'Heart and thyroid problems often show up in the same places: energy, weight, pulse, and how easily you get short of breath. Thyroid hormone can speed the heart or slow it, and heart strain can change how those symptoms feel. Dr. Thomas reviews both systems together so treatment is aimed at the real cause, not only the most obvious symptom.',
+		'Heart and thyroid problems often show up in the same places: energy, weight, pulse, and how easily you get short of breath. Thyroid hormone can speed the heart or slow it, and heart strain can change how those symptoms feel. Dr. Alif reviews both systems together so treatment is aimed at the real cause, not only the most obvious symptom.',
 		[
 			{
 				heading: 'Symptoms & Risks',
@@ -198,7 +198,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Doctor listening to a patient’s lungs with a stethoscope',
 		500,
 		636,
-		'Respiratory care looks at cough, wheeze, chest tightness, and breathlessness, and at the triggers that set them off. A short infection and a longer lung condition can feel similar at first. Dr. Thomas starts with a careful history and exam so treatment matches the pattern, whether that is a flare, an infection, or a condition that needs ongoing follow-up.',
+		'Respiratory care looks at cough, wheeze, chest tightness, and breathlessness, and at the triggers that set them off. A short infection and a longer lung condition can feel similar at first. Dr. Alif starts with a careful history and exam so treatment matches the pattern, whether that is a flare, an infection, or a condition that needs ongoing follow-up.',
 		[
 			{
 				heading: 'Symptoms & Risks',
@@ -261,7 +261,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Doctor checking blood pressure during a clinic visit',
 		3840,
 		2160,
-		'Diabetes and high blood pressure often travel together, and each one makes the other harder on the heart, kidneys, nerves, and eyes. Treating only the sugar, or only the pressure, leaves part of the risk in place. Dr. Thomas reviews both in the same visit so meals, activity, medicines, and lab follow-up point in one direction.',
+		'Diabetes and high blood pressure often travel together, and each one makes the other harder on the heart, kidneys, nerves, and eyes. Treating only the sugar, or only the pressure, leaves part of the risk in place. Dr. Alif reviews both in the same visit so meals, activity, medicines, and lab follow-up point in one direction.',
 		[
 			{
 				heading: 'Symptoms & Risks',
@@ -324,7 +324,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Clinician reviewing preventive screening with a patient',
 		1200,
 		800,
-		'Preventive screenings look for problems while they are still easier to treat. Blood pressure, blood sugar, cholesterol, and several cancers can stay quiet until they are advanced. Dr. Thomas builds the list from your age, sex, family history, and the time since your last checkup, then explains which tests matter now and which can wait.',
+		'Preventive screenings look for problems while they are still easier to treat. Blood pressure, blood sugar, cholesterol, and several cancers can stay quiet until they are advanced. Dr. Alif builds the list from your age, sex, family history, and the time since your last checkup, then explains which tests matter now and which can wait.',
 		[
 			{
 				heading: 'Symptoms & Risks',
@@ -387,7 +387,7 @@ export const EXPERTISE_PAGE_CARDS: readonly ExpertiseCard[] = [
 		'Clinician examining a patient during a consultation',
 		3072,
 		1728,
-		'Gastrointestinal care covers abdominal pain, reflux, bloating, nausea, and changes in bowel habits. Digestion problems can come from food, medicines, infection, or a condition that needs a closer look. Dr. Thomas starts with a detailed history so the next test is the one that fits, rather than a long list of checks that do not answer the question.',
+		'Gastrointestinal care covers abdominal pain, reflux, bloating, nausea, and changes in bowel habits. Digestion problems can come from food, medicines, infection, or a condition that needs a closer look. Dr. Alif starts with a detailed history so the next test is the one that fits, rather than a long list of checks that do not answer the question.',
 		[
 			{
 				heading: 'Symptoms & Risks',

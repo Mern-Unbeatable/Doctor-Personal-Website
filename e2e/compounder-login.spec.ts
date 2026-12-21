@@ -38,7 +38,7 @@ test.describe('the login page', () => {
 test.describe('who gets in', () => {
 	test('the doctor number opens the doctor dashboard', async ({ page }) => {
 		await openDashboard(page, DOCTOR_NUMBER);
-		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-person]')).toHaveText('Dr. Thomas');
+		await expect(page.locator('[data-dashboard-sidebar] [data-dashboard-person]')).toHaveText('Dr. Alif');
 		for (const name of ['Finance', 'Compounders', 'Settings']) await expect(page.locator('[data-dashboard-sidebar]').getByRole('link', { name, exact: true })).toBeVisible();
 	});
 

@@ -4,7 +4,7 @@ import { exportDate, fileSlug, listFileName, patientListPdf, patientRecordPdf, r
 import { buildPdf, pdfSafe, textWidth, wrap } from './pdf';
 
 const NOW = new Date('2026-11-21T10:00:00Z');
-const OPTIONS = { header: 'Dr. Thomas', footer: 'Private' };
+const OPTIONS = { header: 'Dr. Alif', footer: 'Private' };
 
 const patient = (overrides: Partial<Patient> = {}): Patient => ({
 	id: 'pat-1',
@@ -71,23 +71,23 @@ describe('pdf', () => {
 
 describe('patient exports', () => {
 	test('the list holds every patient and says how many', () => {
-		const text = asText(patientListPdf([patient(), patient({ id: 'pat-2', name: 'Amy Dunham', lastVisit: '' })], 'Dr. Thomas', NOW));
+		const text = asText(patientListPdf([patient(), patient({ id: 'pat-2', name: 'Amy Dunham', lastVisit: '' })], 'Dr. Alif', NOW));
 		expect(text).toContain('(Stacy Mitchell) Tj');
 		expect(text).toContain('(Amy Dunham) Tj');
 		expect(text).toContain('(2 patients. Made on Nov 21, 2026.) Tj');
 	});
 
 	test('one patient shows the contact, the care and the notes, and an empty value is a dash', () => {
-		const text = asText(patientRecordPdf(patient({ notes: 'Needs a check in March.' }), 'Dr. Thomas', NOW));
+		const text = asText(patientRecordPdf(patient({ notes: 'Needs a check in March.' }), 'Dr. Alif', NOW));
 		expect(text).toContain('(Stacy Mitchell) Tj');
 		expect(text).toContain('(34 years, Female) Tj');
 		expect(text).toContain('(Type 2 diabetes) Tj');
 		// brackets are written with a backslash in front of them in a PDF
 		expect(text).toContain(String.raw`(Offline \(chamber\)) Tj`);
-		expect(asText(patientRecordPdf(patient({ visitType: 'online' }), 'Dr. Thomas', NOW))).toContain(String.raw`(Online \(video\)) Tj`);
+		expect(asText(patientRecordPdf(patient({ visitType: 'online' }), 'Dr. Alif', NOW))).toContain(String.raw`(Online \(video\)) Tj`);
 		expect(text).toContain('(Needs a check in March.) Tj');
 		expect(text).toContain('(-) Tj');
-		expect(asText(patientRecordPdf(patient(), 'Dr. Thomas', NOW))).toContain('(No notes.) Tj');
+		expect(asText(patientRecordPdf(patient(), 'Dr. Alif', NOW))).toContain('(No notes.) Tj');
 	});
 
 	test('a file name has only safe letters', () => {

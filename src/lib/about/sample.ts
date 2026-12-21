@@ -22,7 +22,7 @@ export const ABOUT_PAGE_SEED: AboutPage = {
 	approach: { heading: TREATMENT_APPROACH_HEADING, paragraphs: [...TREATMENT_APPROACH_PARAGRAPHS] },
 	chambers: {
 		heading: 'Where I See Patients',
-		intro: 'Dr. Thomas sees patients in person at the chambers below, and by video from anywhere. Choose the place and the time that suit you, then book your appointment.',
+		intro: 'Dr. Alif sees patients in person at the chambers below, and by video from anywhere. Choose the place and the time that suit you, then book your appointment.',
 		onlineTitle: 'Online video consultation',
 		onlineHint: 'From home, by video call',
 		onlineImage: { src: '', alt: '', width: 0, height: 0 },

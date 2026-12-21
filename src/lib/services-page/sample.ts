@@ -15,7 +15,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'General Medicine Consultation provides comprehensive medical care focused on the diagnosis, treatment, and prevention of adult health conditions.',
-			'Dr. Thomas offers thorough evaluations to understand symptoms, medical history, and overall health, ensuring accurate diagnosis and effective treatment plans.',
+			'Dr. Alif offers thorough evaluations to understand symptoms, medical history, and overall health, ensuring accurate diagnosis and effective treatment plans.',
 			'Whether you are visiting for the first time or returning for follow-up care, each appointment is unhurried and focused on you. Questions are welcome at every step, so you leave knowing what was found and what happens next.',
 		],
 		includes: [
@@ -43,9 +43,9 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Each consultation focuses on clear communication and careful listening. Dr. Thomas takes time to explain diagnoses, treatment options, and next steps, helping patients make informed decisions about their health.',
+			'Each consultation focuses on clear communication and careful listening. Dr. Alif takes time to explain diagnoses, treatment options, and next steps, helping patients make informed decisions about their health.',
 		approachMore:
-			'Where further tests or specialist input are needed, Dr. Thomas arranges them promptly and brings the results together into one clear plan. Follow-up visits are scheduled so that progress is reviewed and care stays on track.',
+			'Where further tests or specialist input are needed, Dr. Alif arranges them promptly and brings the results together into one clear plan. Follow-up visits are scheduled so that progress is reviewed and care stays on track.',
 		whyChoose: {
 			heading: 'Why Choose General Medicine Consultation',
 			items: [
@@ -76,7 +76,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Chronic Disease Management supports patients living with long-term conditions through structured monitoring, medication review, and lifestyle guidance.',
-			'Dr. Thomas works with each patient to keep symptoms controlled, reduce complications, and build a care plan that fits daily life.',
+			'Dr. Alif works with each patient to keep symptoms controlled, reduce complications, and build a care plan that fits daily life.',
 			'Living with a long-term condition is easier with steady, dependable support. Regular reviews help catch changes early, keep treatment effective, and reduce the risk of complications over time.',
 		],
 		includes: [
@@ -104,7 +104,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Each visit focuses on clear goals and careful listening. Dr. Thomas explains results, adjusts plans when needed, and helps patients stay confident managing day-to-day health.',
+			'Each visit focuses on clear goals and careful listening. Dr. Alif explains results, adjusts plans when needed, and helps patients stay confident managing day-to-day health.',
 		approachMore:
 			'Care plans are reviewed at every visit and adjusted as your health, routine, and goals change. Patients are encouraged to track their own readings and bring questions, so that managing the condition becomes a shared effort.',
 		whyChoose: {
@@ -137,7 +137,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Preventive Healthcare focuses on staying well by identifying risks early and guiding healthier daily habits before serious illness develops.',
-			'Dr. Thomas provides screenings, counseling, and clear next steps so patients can protect long-term health with confidence.',
+			'Dr. Alif provides screenings, counseling, and clear next steps so patients can protect long-term health with confidence.',
 			'Many serious conditions develop quietly. Preventive care looks for early warning signs and risk factors, so they can be addressed long before they affect your daily life.',
 		],
 		includes: [
@@ -165,9 +165,9 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Prevention visits emphasize listening and clarity. Dr. Thomas reviews your risks, explains screening choices, and outlines practical steps you can take between appointments.',
+			'Prevention visits emphasize listening and clarity. Dr. Alif reviews your risks, explains screening choices, and outlines practical steps you can take between appointments.',
 		approachMore:
-			'Prevention starts with understanding your own risks. Dr. Thomas explains what the results mean, which habits make the biggest difference, and when to schedule your next check, so that staying healthy feels manageable and practical.',
+			'Prevention starts with understanding your own risks. Dr. Alif explains what the results mean, which habits make the biggest difference, and when to schedule your next check, so that staying healthy feels manageable and practical.',
 		whyChoose: {
 			heading: 'Why Choose Preventive Healthcare',
 			items: [
@@ -198,7 +198,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Lifestyle & Wellness Guidance helps patients improve energy, sleep, nutrition, and activity with practical steps that fit real routines.',
-			'Dr. Thomas translates medical goals into clear habits that support weight, stress, and overall well-being over time.',
+			'Dr. Alif translates medical goals into clear habits that support weight, stress, and overall well-being over time.',
 			'Small, consistent changes often make the biggest difference to long-term health. Guidance is practical and personal, built around your routine, your preferences, and what you can realistically maintain.',
 		],
 		includes: [
@@ -226,7 +226,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Guidance sessions stay practical and personal. Dr. Thomas listens to your routine, sets realistic goals, and adjusts the plan as your progress and needs change.',
+			'Guidance sessions stay practical and personal. Dr. Alif listens to your routine, sets realistic goals, and adjusts the plan as your progress and needs change.',
 		approachMore:
 			'Goals are set together and kept small enough to achieve. Progress is reviewed at follow-up visits, and the plan is adjusted so that healthy habits continue to fit into a busy life.',
 		whyChoose: {
@@ -259,7 +259,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Diabetes Screening & Management helps detect blood sugar issues early and keep diabetes controlled through monitoring, medication, and lifestyle care.',
-			'Dr. Thomas guides patients through clear targets, follow-up plans, and education that reduce the risk of long-term complications.',
+			'Dr. Alif guides patients through clear targets, follow-up plans, and education that reduce the risk of long-term complications.',
 			'Diabetes is far easier to manage when it is found early. Screening is quick and straightforward, and for those already diagnosed, steady monitoring helps keep blood sugar in a healthy range.',
 		],
 		includes: [
@@ -287,7 +287,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Diabetes visits prioritize clarity and partnership. Dr. Thomas reviews numbers with you, explains options, and builds a plan you can maintain between appointments.',
+			'Diabetes visits prioritize clarity and partnership. Dr. Alif reviews numbers with you, explains options, and builds a plan you can maintain between appointments.',
 		approachMore:
 			'Results are explained in simple terms, with a clear target for what to aim for. Regular reviews track your progress, check for early complications, and adjust treatment so that diabetes stays well controlled over the long term.',
 		whyChoose: {
@@ -320,7 +320,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 		},
 		paragraphs: [
 			'Preventive Health Checkups provide a structured review of vital signs, labs, and risk factors so problems are found while they are still manageable.',
-			'Dr. Thomas reviews results with you in plain language and outlines a clear plan for next steps, screenings, and healthy habits.',
+			'Dr. Alif reviews results with you in plain language and outlines a clear plan for next steps, screenings, and healthy habits.',
 			'A routine check-up is one of the simplest ways to look after your future health. It gives you a clear picture of where you stand today and a plan for staying well.',
 		],
 		includes: [
@@ -348,7 +348,7 @@ export const SERVICES_PAGE_CARDS: readonly ServicesPageCard[] = [
 			},
 		},
 		approach:
-			'Checkup visits stay thorough and easy to follow. Dr. Thomas explains findings clearly and maps out what to do next for screenings, lifestyle, and follow-up.',
+			'Checkup visits stay thorough and easy to follow. Dr. Alif explains findings clearly and maps out what to do next for screenings, lifestyle, and follow-up.',
 		approachMore:
 			'Each check-up ends with a clear summary of your results and a short list of next steps. If anything needs attention, it is explained calmly and followed up, and if everything looks good, you will know when to come back.',
 		whyChoose: {

@@ -23,7 +23,7 @@ describe('about content', () => {
 	});
 
 	test('matches Figma three-line body with Internal Medicine emphasis', () => {
-		expect(ABOUT_DESCRIPTION.line1Prefix).toBe('Dr. Thomas is an ');
+		expect(ABOUT_DESCRIPTION.line1Prefix).toBe('Dr. Alif is an ');
 		expect(ABOUT_DESCRIPTION.emphasis).toBe('Internal Medicine');
 		expect(ABOUT_DESCRIPTION.line2).toBe('specialist skilled in diagnosing, treating,');
 		expect(ABOUT_DESCRIPTION.line3).toBe('and preventing chronic diseases.');
@@ -52,14 +52,14 @@ describe('about page content', () => {
 		expect(ABOUT_PAGE_TITLE).toBe('About');
 	});
 
-	test('intro names Dr. Thomas and Internal Medicine focus', () => {
-		expect(ABOUT_PAGE_INTRO).toContain('Dr. Thomas');
+	test('intro names Dr. Alif and Internal Medicine focus', () => {
+		expect(ABOUT_PAGE_INTRO).toContain('Dr. Alif');
 		expect(ABOUT_PAGE_INTRO).toContain('Internal Medicine');
 		expect(ABOUT_PAGE_INTRO.length).toBeGreaterThan(120);
 	});
 
 	test('has a second intro paragraph about experience and what patients can expect', () => {
-		expect(ABOUT_PAGE_INTRO_MORE).toContain('Dr. Thomas');
+		expect(ABOUT_PAGE_INTRO_MORE).toContain('Dr. Alif');
 		expect(ABOUT_PAGE_INTRO_MORE).toMatch(/ten years|10+/i);
 		expect(ABOUT_PAGE_INTRO_MORE.length).toBeGreaterThan(120);
 		expect(ABOUT_PAGE_INTRO_MORE).not.toBe(ABOUT_PAGE_INTRO);

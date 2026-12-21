@@ -15,7 +15,7 @@ describe('footer content', () => {
 	});
 
 	test('defines profile, socials, and link columns', () => {
-		expect(FOOTER_PROFILE.name).toBe('Dr. Thomas');
+		expect(FOOTER_PROFILE.name).toBe('Dr. Alif');
 		expect(FOOTER_SOCIALS).toHaveLength(4);
 		expect(FOOTER_COLUMNS.map((c) => c.title)).toEqual([
 			'Explore',
@@ -45,7 +45,7 @@ describe('footer content', () => {
 	test('footer avatar is the dedicated square WebP portrait', () => {
 		expect(FOOTER_PROFILE.image.src).toBe('/assets/footerImage.webp');
 		expect(FOOTER_PROFILE.image.width).toBe(FOOTER_PROFILE.image.height);
-		expect(FOOTER_PROFILE.image.alt).toContain('Dr. Thomas');
+		expect(FOOTER_PROFILE.image.alt).toContain('Dr. Alif');
 	});
 
 	test('the served file exists, is small, and the raw PNG is not shipped', () => {

@@ -21,7 +21,7 @@ test.describe('Site pages', () => {
 
 			await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
 			await expect(page.getByRole('contentinfo')).toBeVisible();
-			await expect(page.getByRole('link', { name: 'Dr. Thomas' }).first()).toBeVisible();
+			await expect(page.getByRole('link', { name: 'Dr. Alif' }).first()).toBeVisible();
 		});
 	}
 });

@@ -152,7 +152,7 @@ export interface Ui {
 }
 
 export const UI_EN: Ui = {
-	siteName: 'Dr. Thomas',
+	siteName: 'Dr. Alif',
 	skipToContent: 'Skip to content',
 	backToTop: 'Back to top',
 	nav: { primary: 'Primary', mobile: 'Mobile', openMenu: 'Open menu', closeMenu: 'Close menu', language: 'Language' },
@@ -173,7 +173,7 @@ export const UI_EN: Ui = {
 			intro: 'Enter your mobile number to open your dashboard.',
 			backToSite: 'Back to website',
 			doctorRole: 'Medicine Specialist',
-			imageAlt: 'Dr. Thomas smiling in a white coat with arms crossed',
+			imageAlt: 'Dr. Alif smiling in a white coat with arms crossed',
 		},
 		phone: {
 			country: 'Country code',
@@ -275,52 +275,52 @@ export const UI_EN: Ui = {
 	},
 	pages: {
 		home: {
-			title: 'Dr. Thomas | Medicine Specialist',
-			description: 'Meet Dr. Thomas, MBBS, FCPS (Medicine). Personalized internal medicine, chronic care, and preventive health.',
+			title: 'Dr. Alif | Medicine Specialist',
+			description: 'Meet Dr. Alif, MBBS, FCPS (Medicine). Personalized internal medicine, chronic care, and preventive health.',
 		},
 		about: {
-			title: 'About | Dr. Thomas',
-			description: 'Meet Dr. Thomas - Internal Medicine specialist focused on personalized, evidence-based care.',
+			title: 'About | Dr. Alif',
+			description: 'Meet Dr. Alif - Internal Medicine specialist focused on personalized, evidence-based care.',
 		},
 		blog: {
-			title: 'Blog | Dr. Thomas',
-			description: 'Health articles and insights from Dr. Thomas - diabetes, blood pressure, chronic care, and prevention.',
+			title: 'Blog | Dr. Alif',
+			description: 'Health articles and insights from Dr. Alif - diabetes, blood pressure, chronic care, and prevention.',
 		},
 		services: {
-			title: 'Services | Dr. Thomas',
-			description: 'Personalized medical services from Dr. Thomas - consultations, chronic care, prevention, and wellness guidance.',
+			title: 'Services | Dr. Alif',
+			description: 'Personalized medical services from Dr. Alif - consultations, chronic care, prevention, and wellness guidance.',
 		},
 		caseStudy: {
-			title: 'Case Study | Dr. Thomas',
-			description: 'Case studies from Dr. Thomas on diabetes care, chronic conditions, and preventive wellness.',
+			title: 'Case Study | Dr. Alif',
+			description: 'Case studies from Dr. Alif on diabetes care, chronic conditions, and preventive wellness.',
 		},
 		expertise: {
-			title: 'Areas of Expertise | Dr. Thomas',
-			description: 'Areas of expertise from Dr. Thomas - hypertension, heart and thyroid, respiratory, diabetes, preventive screenings, and gastrointestinal care.',
+			title: 'Areas of Expertise | Dr. Alif',
+			description: 'Areas of expertise from Dr. Alif - hypertension, heart and thyroid, respiratory, diabetes, preventive screenings, and gastrointestinal care.',
 		},
 		faq: {
-			title: 'FAQ | Dr. Thomas',
-			description: 'Answers to common questions about booking, visits, services, and care with Dr. Thomas.',
+			title: 'FAQ | Dr. Alif',
+			description: 'Answers to common questions about booking, visits, services, and care with Dr. Alif.',
 		},
 		contact: {
-			title: 'Contact Me | Dr. Thomas',
-			description: 'Reach Dr. Thomas by phone, email, or visit - California-based Internal Medicine care.',
+			title: 'Contact Me | Dr. Alif',
+			description: 'Reach Dr. Alif by phone, email, or visit - California-based Internal Medicine care.',
 		},
 		book: {
-			title: 'Schedule a check-up | Dr. Thomas',
-			description: 'Book an appointment with Dr. Thomas - clinic hours, location, and contact form.',
+			title: 'Schedule a check-up | Dr. Alif',
+			description: 'Book an appointment with Dr. Alif - clinic hours, location, and contact form.',
 		},
 		privacy: {
-			title: 'Privacy Policy | Dr. Thomas',
-			description: 'How Dr. Thomas collects, uses, and protects personal information on this website.',
+			title: 'Privacy Policy | Dr. Alif',
+			description: 'How Dr. Alif collects, uses, and protects personal information on this website.',
 		},
 		terms: {
-			title: 'Terms & Conditions | Dr. Thomas',
-			description: 'Terms & Conditions for using Dr. Thomas’s website, booking appointments, and submitting forms.',
+			title: 'Terms & Conditions | Dr. Alif',
+			description: 'Terms & Conditions for using Dr. Alif’s website, booking appointments, and submitting forms.',
 		},
 		notFound: {
-			title: 'Page not found | Dr. Thomas',
-			description: 'This page is missing. Head back to the Dr. Thomas homepage.',
+			title: 'Page not found | Dr. Alif',
+			description: 'This page is missing. Head back to the Dr. Alif homepage.',
 		},
 	},
 };

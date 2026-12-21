@@ -138,9 +138,9 @@ describe('calls and messages', () => {
 
 	test('ending a call gives a history entry with the length, and the screen goes back to idle', () => {
 		const call = markConnected(startCall(initialCall(), 'audio'), NOW);
-		const { state, record } = endCall(call, NOW + 95_000, 'Dr. Thomas');
+		const { state, record } = endCall(call, NOW + 95_000, 'Dr. Alif');
 		expect(state).toMatchObject({ status: 'ended' });
-		expect(record).toMatchObject({ mode: 'audio', startedAt: NOW, durationSec: 95, with: 'Dr. Thomas' });
+		expect(record).toMatchObject({ mode: 'audio', startedAt: NOW, durationSec: 95, with: 'Dr. Alif' });
 		expect(endCall(initialCall(), NOW, 'x').record).toBeNull();
 		expect(startCall(state, 'video').status).toBe('connecting');
 	});

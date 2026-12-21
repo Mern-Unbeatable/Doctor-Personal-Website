@@ -3,7 +3,7 @@
 export const EDUCATION_CREDENTIALS_HEADING = 'Education & Credentials';
 
 export const EDUCATION_CREDENTIALS_INTRO =
-	'Dr. Thomas completed his medical degree and specialist training in Internal Medicine, and keeps his knowledge current through ongoing education so every patient benefits from modern, evidence-based practice.';
+	'Dr. Alif completed his medical degree and specialist training in Internal Medicine, and keeps his knowledge current through ongoing education so every patient benefits from modern, evidence-based practice.';
 
 export const EDUCATION_CREDENTIALS_ITEMS = [
 	'Doctor of Medicine (MD)',
@@ -16,7 +16,7 @@ export const EDUCATION_CREDENTIALS_ITEMS = [
 
 export const EDUCATION_CREDENTIALS_IMAGE = {
 	src: '/assets/education-certified.webp',
-	alt: 'Dr. Thomas smiling in a graduation cap and gown with an MD stole, holding a diploma and a pencil, a stethoscope around his neck',
+	alt: 'Dr. Alif smiling in a graduation cap and gown with an MD stole, holding a diploma and a pencil, a stethoscope around his neck',
 	width: 1200,
 	height: 1200,
 } as const;

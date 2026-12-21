@@ -141,7 +141,7 @@ interface Review {
 }
 const reviewOf = (id: string, sortOrder: number, en: string, bn: string, patientName: string, rating: number, label: Bilingual | null = { en: 'Patient', bn: 'রোগী' }): Review => ({ id, doctorId: 'doctor-1', body: { en, bn }, patientName, label, rating, ratingText: rating.toFixed(1), hasBangla: true, sortOrder, createdAt: NOW, updatedAt: NOW });
 const seedReviews = (): Review[] => [
-	reviewOf('michael-r', 0, 'Dr. Thomas took the time to listen and explain my condition clearly. I felt confident and well cared for.', 'ডাঃ থমাস মন দিয়ে শুনেছেন এবং আমার অবস্থা পরিষ্কারভাবে বুঝিয়েছেন। আমি নিশ্চিন্ত বোধ করেছি।', 'Michael R.', 5),
+	reviewOf('michael-r', 0, 'Dr. Alif took the time to listen and explain my condition clearly. I felt confident and well cared for.', 'ডাঃ থমাস মন দিয়ে শুনেছেন এবং আমার অবস্থা পরিষ্কারভাবে বুঝিয়েছেন। আমি নিশ্চিন্ত বোধ করেছি।', 'Michael R.', 5),
 	reviewOf('priya-n', 1, 'The checkup was thorough, and my questions were answered without any rush at all.', 'চেকআপ ছিল খুব যত্নসহকারে, আর আমার প্রশ্নের উত্তর তাড়াহুড়ো ছাড়াই দেওয়া হয়েছে।', 'Priya N.', 5),
 	reviewOf('david-m', 2, 'I was worried about my sugar levels, and the plan he gave me was simple and clear.', '', 'David M.', 4),
 ];

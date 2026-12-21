@@ -6,11 +6,11 @@ export const FOOTER_CONNECT = {
 } as const;
 
 export const FOOTER_PROFILE = {
-	name: 'Dr. Thomas',
+	name: 'Dr. Alif',
 	role: 'Medicine Specialist',
 	image: {
 		src: '/assets/footerImage.webp',
-		alt: 'Portrait of Dr. Thomas in a white coat with a stethoscope',
+		alt: 'Portrait of Dr. Alif in a white coat with a stethoscope',
 		width: 66,
 		height: 66,
 	},
@@ -51,7 +51,7 @@ export const FOOTER_COLUMNS = [
 	},
 ] as const;
 
-export const FOOTER_COPYRIGHT_SUFFIX = 'Dr. Thomas. All Rights Reserved.';
+export const FOOTER_COPYRIGHT_SUFFIX = 'Dr. Alif. All Rights Reserved.';
 
 export const FOOTER_LAYOUT = {
 	sectionId: 'site-footer',

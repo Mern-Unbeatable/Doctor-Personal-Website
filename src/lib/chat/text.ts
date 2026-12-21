@@ -9,7 +9,7 @@ export interface WhatsappText {
 
 export const WHATSAPP_EN: WhatsappText = {
 	label: 'Chat on WhatsApp',
-	message: 'Hello Dr. Thomas, I would like to ask about an appointment.',
+	message: 'Hello Dr. Alif, I would like to ask about an appointment.',
 };
 
 export const WHATSAPP_BN: WhatsappText = {
@@ -47,7 +47,7 @@ export const ADMIN_CHAT: ChatText = {
 	title: 'Dashboard assistant',
 	subtitle: 'Knows your website content',
 	welcome:
-		'Hello Dr. Thomas! I can draft blog posts and FAQ answers, put your text into Bangla, and check what your website says about fees, chambers and services. What shall we work on?',
+		'Hello Dr. Alif! I can draft blog posts and FAQ answers, put your text into Bangla, and check what your website says about fees, chambers and services. What shall we work on?',
 	suggestions: [
 		'Draft a new FAQ answer about online consultations',
 		'Put my FAQ answers into Bangla',

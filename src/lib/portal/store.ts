@@ -44,7 +44,7 @@ export const SAMPLE_PORTAL: PortalData = {
 		{ id: 'msg-sample-1', from: 'patient', text: 'Good morning doctor. My sugar reading was a little high yesterday.', at: SAMPLE_AT - 3 * HOUR_MS },
 		{ id: 'msg-sample-2', from: 'doctor', text: 'Thank you for telling me. Please keep the daily log and we will look at it on your next visit.', at: SAMPLE_AT - 2 * HOUR_MS },
 	],
-	calls: [{ id: 'call-sample-1', mode: 'video', startedAt: SAMPLE_AT - 72 * HOUR_MS, durationSec: SAMPLE_CALL_SECONDS, with: 'Dr. Thomas' }],
+	calls: [{ id: 'call-sample-1', mode: 'video', startedAt: SAMPLE_AT - 72 * HOUR_MS, durationSec: SAMPLE_CALL_SECONDS, with: 'Dr. Alif' }],
 };
 
 /** Where a document was sent from. Only one sent in the chat shows in the chat (as a card) and counts as a new message. */

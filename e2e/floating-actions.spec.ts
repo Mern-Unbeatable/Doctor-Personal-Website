@@ -92,7 +92,7 @@ test.describe('doctor dashboard', () => {
 		await doctorSignsIn(page);
 		await chatReady(page);
 		await page.locator('[data-assistant-launcher]').click();
-		await expect(page.locator('[data-assistant-panel]')).toContainText('Hello Dr. Thomas');
+		await expect(page.locator('[data-assistant-panel]')).toContainText('Hello Dr. Alif');
 		await expect(page.locator('[data-assistant-suggestion]').first()).toHaveText(/Draft a new FAQ answer/);
 	});
 

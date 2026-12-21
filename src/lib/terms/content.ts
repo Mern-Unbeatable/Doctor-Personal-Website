@@ -29,7 +29,7 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				body: 'Welcome to the official website of Dr. Thomas. By accessing or using this website, you agree to the following Terms & Conditions. Please read them carefully.',
+				body: 'Welcome to the official website of Dr. Alif. By accessing or using this website, you agree to the following Terms & Conditions. Please read them carefully.',
 			},
 		],
 	},
@@ -114,7 +114,7 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				body: 'All text, images, and other content on this website belong to Dr. Thomas or are used with permission. You may not copy or reuse them without written consent.',
+				body: 'All text, images, and other content on this website belong to Dr. Alif or are used with permission. You may not copy or reuse them without written consent.',
 			},
 		],
 	},
@@ -144,7 +144,7 @@ export const TERMS_SECTIONS: readonly TermsSection[] = [
 		blocks: [
 			{
 				type: 'paragraph',
-				body: 'If you do not agree with any part of these Terms & Conditions, please discontinue use of the website. Thank you for trusting Dr. Thomas with your care.',
+				body: 'If you do not agree with any part of these Terms & Conditions, please discontinue use of the website. Thank you for trusting Dr. Alif with your care.',
 			},
 		],
 	},

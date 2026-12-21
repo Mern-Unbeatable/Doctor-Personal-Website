@@ -15,8 +15,8 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 }
 
 describe('site brand name', () => {
-	test('the brand is Dr. Thomas', () => {
-		expect(SITE_BRAND).toBe('Dr. Thomas');
+	test('the brand is Dr. Alif', () => {
+		expect(SITE_BRAND).toBe('Dr. Alif');
 	});
 
 	test('no page, component or content file still shows the old name', () => {

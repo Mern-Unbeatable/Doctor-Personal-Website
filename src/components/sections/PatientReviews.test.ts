@@ -7,7 +7,7 @@ import { REVIEWS_HEADING, REVIEWS_LAYOUT, type PatientReview } from '../../lib/r
 
 /** The reviews come from the backend; the page is given these instead (see the `items` prop). */
 const PATIENT_REVIEWS: PatientReview[] = [
-	{ id: 'r1', quote: 'Dr. Thomas took the time to listen and explain my condition clearly. I felt confident and well cared for.', name: 'Michael R.', role: 'Patient', rating: '4.9' },
+	{ id: 'r1', quote: 'Dr. Alif took the time to listen and explain my condition clearly. I felt confident and well cared for.', name: 'Michael R.', role: 'Patient', rating: '4.9' },
 	{ id: 'r2', quote: 'The checkup was thorough, and my questions were answered without any rush at all.', name: 'Priya N.', role: 'Patient', rating: '5.0' },
 	{ id: 'r3', quote: 'I was worried about my sugar levels, and the plan he gave me was simple and clear.', name: 'David M.', role: 'Patient', rating: '4.8' },
 ];

@@ -7,19 +7,19 @@
 export const CLINIC_TIME_ZONE = 'America/Los_Angeles';
 
 export const DASHBOARD_DOCTOR = {
-	name: 'Dr. Thomas',
+	name: 'Dr. Alif',
 	role: 'Medicine Specialist',
 	avatar: '/assets/footerImage.webp',
 	heroImage: {
 		src: '/assets/dr-dashboard.webp',
-		alt: 'Dr. Thomas smiling in a white coat with arms crossed',
+		alt: 'Dr. Alif smiling in a white coat with arms crossed',
 		width: 896,
 		height: 1200,
 	},
 	/** Portrait on the login page: the same photo as the dashboard card. */
 	loginImage: {
 		src: '/assets/dr-dashboard.webp',
-		alt: 'Dr. Thomas smiling in a white coat with arms crossed',
+		alt: 'Dr. Alif smiling in a white coat with arms crossed',
 		width: 896,
 		height: 1200,
 	},

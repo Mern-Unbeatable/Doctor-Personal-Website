@@ -1,4 +1,4 @@
-export const SITE_BRAND = 'Dr. Thomas';
+export const SITE_BRAND = 'Dr. Alif';
 
 export const SITE_NAV_LINKS = [
 	{ href: '/', label: 'Home' },

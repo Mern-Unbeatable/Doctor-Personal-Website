@@ -166,7 +166,7 @@ export const PORTAL_EN = {
 	'call.status.ended': 'Call ended',
 	'call.demo': 'Demonstration: no sound or picture is sent.',
 	'call.failed': 'The call was not started.',
-	'call.doctor': 'Dr. Thomas',
+	'call.doctor': 'Dr. Alif',
 	'call.cameraOff': 'Camera is off',
 	'call.micOff': 'Microphone is off',
 	'call.history': 'Call history',

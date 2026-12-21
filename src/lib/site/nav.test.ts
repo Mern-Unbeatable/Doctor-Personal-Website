@@ -3,7 +3,7 @@ import { SITE_BRAND, SITE_CONTACT_CTA, SITE_NAV_LINKS } from './nav';
 
 describe('site nav content', () => {
 	test('exposes brand and contact CTA', () => {
-		expect(SITE_BRAND).toBe('Dr. Thomas');
+		expect(SITE_BRAND).toBe('Dr. Alif');
 		expect(SITE_CONTACT_CTA.label).toBe('Contact Me');
 		expect(SITE_CONTACT_CTA.href).toBe('/contact');
 	});
