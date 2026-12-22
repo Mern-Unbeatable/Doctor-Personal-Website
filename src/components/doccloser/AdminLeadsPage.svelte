@@ -177,10 +177,10 @@
 		<p class="text-sm text-muted">Loading...</p>
 	</div>
 {:else if !authed}
-	<div class="flex min-h-dvh items-center justify-center px-4 py-12">
-		<div class="w-full max-w-md rounded-3xl border border-card-border/40 bg-white p-6 shadow-sm sm:p-8">
-			<div class="flex items-center justify-between gap-4">
-				<img src="/drlogo.png" alt="DocCloser" class="h-10 w-auto" />
+	<div class="flex min-h-dvh items-center justify-center px-3 py-8 xs:px-4 sm:py-12">
+		<div class="w-full max-w-md rounded-2xl border border-card-border/40 bg-white p-5 shadow-sm xs:p-6 sm:rounded-3xl sm:p-8">
+			<div class="flex items-center justify-between gap-3">
+				<img src="/drlogo.png" alt="DocCloser" class="h-9 w-auto sm:h-10" />
 				<a
 					href="/"
 					class="rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted no-underline transition hover:bg-surface hover:text-ink"
@@ -273,25 +273,27 @@
 		</div>
 	</div>
 {:else}
-	<div class="min-h-dvh px-4 py-8 sm:px-8">
-		<div class="mx-auto max-w-6xl">
-			<header class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-card-border/40 bg-white px-6 py-4 shadow-sm">
-				<div class="flex items-center gap-4">
-					<a href="/" class="flex items-center no-underline" aria-label="DocCloser home">
-						<img src="/drlogo.png" alt="DocCloser" class="h-10 w-auto" />
+	<div class="min-h-dvh px-3 py-4 xs:px-4 sm:px-6 sm:py-8 lg:px-8">
+		<div class="mx-auto max-w-7xl">
+			<header class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-white p-4 shadow-sm sm:rounded-3xl sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
+				<div class="flex min-w-0 items-center gap-3 sm:gap-4">
+					<a href="/" class="flex shrink-0 items-center no-underline" aria-label="DocCloser home">
+						<img src="/drlogo.png" alt="DocCloser" class="h-8 w-auto xs:h-9 sm:h-10" />
 					</a>
-					<div class="border-l border-line pl-4">
-						<h1 class="m-0 font-display text-lg font-semibold text-ink sm:text-xl">Book 7-Day Free Demo List</h1>
+					<div class="min-w-0 border-l border-line pl-3 sm:pl-4">
+						<h1 class="m-0 font-display text-base leading-tight font-semibold text-ink xs:text-lg lg:text-xl">
+							Book 7-Day Free Demo List
+						</h1>
 						<p class="mt-0.5 text-xs text-muted">Total registrations: {total}</p>
 					</div>
 				</div>
 
-				<div class="flex flex-wrap items-center gap-2.5">
+				<div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 lg:justify-end">
 					<button
 						type="button"
 						onclick={downloadCsv}
 						disabled={items.length === 0}
-						class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-50"
+						class="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-50"
 					>
 						<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -304,27 +306,27 @@
 						type="button"
 						onclick={() => void loadRegistrations()}
 						disabled={loading}
-						class="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-60"
+						class="inline-flex items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-60"
 					>
 						{loading ? 'Refreshing...' : 'Refresh'}
 					</button>
 					<a
 						href="/"
-						class="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-surface"
+						class="inline-flex items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-surface"
 					>
 						Home
 					</a>
 					<button
 						type="button"
 						onclick={handleLogout}
-						class="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+						class="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
 					>
 						Logout
 					</button>
 				</div>
 			</header>
 
-			<main class="mt-6 rounded-3xl border border-card-border/40 bg-white p-5 shadow-sm sm:p-6">
+			<main class="mt-4 rounded-2xl border border-card-border/40 bg-white p-3 shadow-sm xs:p-4 sm:mt-6 sm:rounded-3xl sm:p-6">
 				{#if listError}
 					<p role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
 						{listError}
@@ -336,32 +338,33 @@
 				{:else if items.length === 0}
 					<p class="py-12 text-center text-sm text-muted">No demo registrations found yet.</p>
 				{:else}
-					<div class="overflow-x-auto rounded-2xl border border-line">
+					<!-- Tablet (768px) and up: table -->
+					<div class="hidden overflow-x-auto rounded-2xl border border-line md:block">
 						<table class="w-full border-collapse text-left text-sm">
 							<thead class="bg-surface/70 text-xs font-semibold tracking-wide text-brand uppercase">
 								<tr>
-									<th class="px-4 py-3">#</th>
-									<th class="px-4 py-3">Doctor's Name</th>
-									<th class="px-4 py-3">Phone Number</th>
-									<th class="px-4 py-3">Email Address</th>
-									<th class="px-4 py-3">Submitted</th>
-									<th class="px-4 py-3 text-right">Action</th>
+									<th class="px-3 py-3 lg:px-4">#</th>
+									<th class="px-3 py-3 lg:px-4">Doctor's Name</th>
+									<th class="px-3 py-3 lg:px-4">Phone Number</th>
+									<th class="px-3 py-3 lg:px-4">Email Address</th>
+									<th class="px-3 py-3 lg:px-4">Submitted</th>
+									<th class="px-3 py-3 text-right lg:px-4">Action</th>
 								</tr>
 							</thead>
 							<tbody class="divide-y divide-line bg-white">
 								{#each items as item, idx (item.id)}
 									<tr class="hover:bg-surface/35">
-											<td class="px-4 py-3 tabular-nums text-muted">{(page - 1) * LIMIT + idx + 1}</td>
-										<td class="px-4 py-3 font-medium text-ink">{item.name || '-'}</td>
-										<td class="px-4 py-3 tabular-nums text-ink-deep">{item.phone || '-'}</td>
-										<td class="px-4 py-3 text-muted">{item.email || '-'}</td>
-										<td class="px-4 py-3 text-xs tabular-nums text-muted">{formatDate(item.createdAt)}</td>
-										<td class="px-4 py-3 text-right">
+										<td class="px-3 py-3 tabular-nums text-muted lg:px-4">{(page - 1) * LIMIT + idx + 1}</td>
+										<td class="max-w-[12rem] truncate px-3 py-3 font-medium text-ink lg:max-w-none lg:px-4">{item.name || '-'}</td>
+										<td class="px-3 py-3 whitespace-nowrap tabular-nums text-ink-deep lg:px-4">{item.phone || '-'}</td>
+										<td class="max-w-[13rem] truncate px-3 py-3 text-muted lg:max-w-none lg:px-4" title={item.email}>{item.email || '-'}</td>
+										<td class="px-3 py-3 text-xs whitespace-nowrap tabular-nums text-muted lg:px-4">{formatDate(item.createdAt)}</td>
+										<td class="px-3 py-3 text-right lg:px-4">
 											<button
 												type="button"
 												onclick={() => void handleDelete(item.id)}
 												disabled={deletingId === item.id}
-												class="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+												class="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold whitespace-nowrap text-red-700 transition hover:bg-red-100 disabled:opacity-50"
 											>
 												{deletingId === item.id ? 'Deleting...' : 'Delete'}
 											</button>
@@ -372,12 +375,62 @@
 						</table>
 					</div>
 
+					<!-- Below 768px: cards -->
+					<ul class="m-0 list-none space-y-3 p-0 md:hidden">
+						{#each items as item, idx (item.id)}
+							<li class="rounded-2xl border border-line bg-white p-3.5 xs:p-4">
+								<div class="flex items-start justify-between gap-3">
+									<div class="flex min-w-0 items-center gap-2.5">
+										<span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand/10 text-xs font-semibold tabular-nums text-brand">
+											{(page - 1) * LIMIT + idx + 1}
+										</span>
+										<p class="m-0 truncate text-sm font-semibold text-ink">{item.name || '-'}</p>
+									</div>
+									<button
+										type="button"
+										onclick={() => void handleDelete(item.id)}
+										disabled={deletingId === item.id}
+										class="shrink-0 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+									>
+										{deletingId === item.id ? 'Deleting...' : 'Delete'}
+									</button>
+								</div>
+								<dl class="m-0 mt-3 grid gap-2 border-t border-line pt-3 text-xs">
+									<div class="flex items-baseline justify-between gap-3">
+										<dt class="shrink-0 text-muted">Phone</dt>
+										<dd class="m-0 tabular-nums text-ink-deep">
+											{#if item.phone}
+												<a href={`tel:${item.phone}`} class="text-ink-deep no-underline">{item.phone}</a>
+											{:else}
+												-
+											{/if}
+										</dd>
+									</div>
+									<div class="flex items-baseline justify-between gap-3">
+										<dt class="shrink-0 text-muted">Email</dt>
+										<dd class="m-0 min-w-0 truncate text-right text-ink-deep">
+											{#if item.email}
+												<a href={`mailto:${item.email}`} class="text-ink-deep no-underline">{item.email}</a>
+											{:else}
+												-
+											{/if}
+										</dd>
+									</div>
+									<div class="flex items-baseline justify-between gap-3">
+										<dt class="shrink-0 text-muted">Submitted</dt>
+										<dd class="m-0 text-right tabular-nums text-muted">{formatDate(item.createdAt)}</dd>
+									</div>
+								</dl>
+							</li>
+						{/each}
+					</ul>
+
 					{#if totalPages > 1}
-						<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+						<div class="mt-5 flex flex-col items-center gap-3 border-t border-line pt-4 text-xs text-muted sm:flex-row sm:justify-between">
 							<p class="m-0">
 								Showing {(page - 1) * LIMIT + 1}–{Math.min(page * LIMIT, total)} of {total}
 							</p>
-							<div class="flex items-center gap-2">
+							<div class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
 								<button
 									type="button"
 									onclick={() => void loadRegistrations(page - 1)}
@@ -386,7 +439,7 @@
 								>
 									← Previous
 								</button>
-								<span class="px-2 font-medium text-ink">
+								<span class="px-1 font-medium whitespace-nowrap text-ink xs:px-2">
 									Page {page} of {totalPages}
 								</span>
 								<button
