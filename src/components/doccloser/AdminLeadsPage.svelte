@@ -9,11 +9,16 @@
 		createdAt: string;
 	}
 
+	const LIMIT = 10;
+
 	let checking = $state(true);
 	let authed = $state(false);
 	let loading = $state(false);
 	let deletingId = $state('');
 	let items = $state<DemoRegistration[]>([]);
+	let page = $state(1);
+	let total = $state(0);
+	let totalPages = $state(1);
 
 	let phoneNumber = $state('');
 	let password = $state('');
@@ -21,17 +26,21 @@
 	let loginError = $state('');
 	let listError = $state('');
 
-	async function loadRegistrations() {
+	async function loadRegistrations(targetPage = page) {
 		loading = true;
 		listError = '';
 		try {
-			const res = await fetch('/api/demo-registrations', { cache: 'no-store' });
+			const res = await fetch(`/api/demo-registrations?page=${targetPage}&limit=${LIMIT}`, { cache: 'no-store' });
 			if (res.status === 401) {
 				authed = false;
 				items = [];
 				return;
 			}
-			const data = (await res.json().catch(() => ({}))) as { items?: DemoRegistration[]; error?: string };
+			const data = (await res.json().catch(() => ({}))) as {
+				items?: DemoRegistration[];
+				meta?: { page: number; limit: number; total: number; totalPages: number };
+				error?: string;
+			};
 			if (!res.ok) {
 				authed = true;
 				listError = data.error || 'Could not load demo registrations.';
@@ -39,6 +48,9 @@
 			}
 			authed = true;
 			items = Array.isArray(data.items) ? data.items : [];
+			page = data.meta?.page ?? targetPage;
+			total = data.meta?.total ?? items.length;
+			totalPages = data.meta?.totalPages ?? Math.max(1, Math.ceil(total / LIMIT));
 		} catch {
 			listError = 'Network error while loading registrations.';
 		} finally {
@@ -95,7 +107,8 @@
 				listError = data.error || 'Could not delete registration.';
 				return;
 			}
-			items = items.filter((item) => item.id !== id);
+			const nextPage = items.length === 1 && page > 1 ? page - 1 : page;
+			await loadRegistrations(nextPage);
 		} catch {
 			listError = 'Network error while deleting registration.';
 		} finally {
@@ -269,7 +282,7 @@
 					</a>
 					<div class="border-l border-line pl-4">
 						<h1 class="m-0 font-display text-lg font-semibold text-ink sm:text-xl">Book 7-Day Free Demo List</h1>
-						<p class="mt-0.5 text-xs text-muted">Total registrations: {items.length}</p>
+						<p class="mt-0.5 text-xs text-muted">Total registrations: {total}</p>
 					</div>
 				</div>
 
@@ -338,7 +351,7 @@
 							<tbody class="divide-y divide-line bg-white">
 								{#each items as item, idx (item.id)}
 									<tr class="hover:bg-surface/35">
-										<td class="px-4 py-3 tabular-nums text-muted">{idx + 1}</td>
+											<td class="px-4 py-3 tabular-nums text-muted">{(page - 1) * LIMIT + idx + 1}</td>
 										<td class="px-4 py-3 font-medium text-ink">{item.name || '-'}</td>
 										<td class="px-4 py-3 tabular-nums text-ink-deep">{item.phone || '-'}</td>
 										<td class="px-4 py-3 text-muted">{item.email || '-'}</td>
@@ -358,6 +371,35 @@
 							</tbody>
 						</table>
 					</div>
+
+					{#if totalPages > 1}
+						<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+							<p class="m-0">
+								Showing {(page - 1) * LIMIT + 1}–{Math.min(page * LIMIT, total)} of {total}
+							</p>
+							<div class="flex items-center gap-2">
+								<button
+									type="button"
+									onclick={() => void loadRegistrations(page - 1)}
+									disabled={page <= 1 || loading}
+									class="rounded-full border border-line bg-white px-3.5 py-1.5 font-semibold text-ink transition hover:bg-surface disabled:opacity-45"
+								>
+									← Previous
+								</button>
+								<span class="px-2 font-medium text-ink">
+									Page {page} of {totalPages}
+								</span>
+								<button
+									type="button"
+									onclick={() => void loadRegistrations(page + 1)}
+									disabled={page >= totalPages || loading}
+									class="rounded-full border border-line bg-white px-3.5 py-1.5 font-semibold text-ink transition hover:bg-surface disabled:opacity-45"
+								>
+									Next →
+								</button>
+							</div>
+						</div>
+					{/if}
 				{/if}
 			</main>
 		</div>

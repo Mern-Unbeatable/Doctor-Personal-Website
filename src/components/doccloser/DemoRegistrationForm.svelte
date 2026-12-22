@@ -68,11 +68,12 @@
 	<div
 		role="status"
 		aria-live="polite"
-		class="flex flex-col items-center rounded-3xl border border-emerald-200/80 bg-white/95 p-7 text-center shadow-sm backdrop-blur-sm sm:p-10"
+		class="confirm-card flex flex-col items-center rounded-3xl border border-emerald-200/80 bg-white/95 p-7 text-center shadow-sm backdrop-blur-sm sm:p-10"
 	>
-		<div class="grid size-16 place-items-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
-			<svg aria-hidden="true" viewBox="0 0 24 24" class="size-8 fill-none stroke-current" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-				<polyline points="20 6 9 17 4 12" />
+		<div class="confirm-badge relative grid size-16 place-items-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
+			<span aria-hidden="true" class="confirm-pulse absolute inset-0 rounded-full bg-emerald-400/25"></span>
+			<svg aria-hidden="true" viewBox="0 0 24 24" class="relative size-8 fill-none stroke-current" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+				<polyline class="confirm-check" points="20 6 9 17 4 12" />
 			</svg>
 		</div>
 
@@ -192,3 +193,69 @@
 		</p>
 	</form>
 {/if}
+
+<style>
+	.confirm-card {
+		animation: confirm-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+	.confirm-badge {
+		animation: badge-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+	}
+	.confirm-pulse {
+		animation: badge-pulse 1.4s ease-out 220ms 2 both;
+	}
+	.confirm-check {
+		stroke-dasharray: 28;
+		stroke-dashoffset: 28;
+		animation: check-draw 420ms ease-out 240ms forwards;
+	}
+
+	@keyframes confirm-enter {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.96);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@keyframes badge-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.5);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@keyframes badge-pulse {
+		0% {
+			opacity: 0.65;
+			transform: scale(1);
+		}
+		100% {
+			opacity: 0;
+			transform: scale(1.65);
+		}
+	}
+
+	@keyframes check-draw {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.confirm-card,
+		.confirm-badge,
+		.confirm-pulse,
+		.confirm-check {
+			animation: none;
+			stroke-dashoffset: 0;
+		}
+	}
+</style>

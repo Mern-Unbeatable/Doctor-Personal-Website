@@ -14,7 +14,7 @@ function asString(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-export const GET: APIRoute = async ({ cookies }) => {
+export const GET: APIRoute = async ({ cookies, url }) => {
 	const token = cookies.get(ADMIN_COOKIE)?.value;
 	if (!token) {
 		return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -23,8 +23,11 @@ export const GET: APIRoute = async ({ cookies }) => {
 		});
 	}
 
+	const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
+	const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '10', 10) || 10));
+
 	try {
-		const upstream = await fetch(`${getBaseUrl()}/api/v1/leads`, {
+		const upstream = await fetch(`${getBaseUrl()}/api/v1/leads?page=${page}&limit=${limit}`, {
 			headers: {
 				Accept: 'application/json',
 				Authorization: `Bearer ${token}`,
@@ -68,10 +71,23 @@ export const GET: APIRoute = async ({ cookies }) => {
 				createdAt: asString(entry.createdAt),
 			}));
 
-		return new Response(JSON.stringify({ items }), {
-			status: 200,
-			headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-		});
+		const metaObj = obj && obj.meta && typeof obj.meta === 'object' ? (obj.meta as Record<string, unknown>) : null;
+		const total = typeof metaObj?.total === 'number' ? metaObj.total : items.length;
+		const currentPage = typeof metaObj?.page === 'number' ? metaObj.page : page;
+		const pageLimit = typeof metaObj?.limit === 'number' ? metaObj.limit : limit;
+		const totalPages =
+			typeof metaObj?.totalPages === 'number' ? metaObj.totalPages : Math.max(1, Math.ceil(total / pageLimit));
+
+		return new Response(
+			JSON.stringify({
+				items,
+				meta: { page: currentPage, limit: pageLimit, total, totalPages },
+			}),
+			{
+				status: 200,
+				headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+			},
+		);
 	} catch {
 		return new Response(JSON.stringify({ error: 'Unable to reach the server right now.' }), {
 			status: 502,
