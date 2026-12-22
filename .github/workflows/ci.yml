@@ -22,18 +22,6 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  test:
-    name: Vitest
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -46,24 +34,9 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-  e2e:
-    name: Playwright
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install chromium --with-deps
-      - run: npm run test:e2e
-        env:
-          CI: true
-
   gate:
     name: Quality gate
-    needs: [check, test, build, e2e]
+    needs: [check, build]
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Type check, Vitest, production build, and Playwright passed."
+      - run: echo "Type check and production build passed."

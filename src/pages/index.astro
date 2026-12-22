@@ -1,39 +1,409 @@
 ---
-import { getUi } from '../lib/i18n/ui';
-import { content } from '../lib/i18n/use';
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/sections/Hero.astro';
-import * as heroBase from '../lib/hero/content';
-import { heroBn } from '../lib/i18n/bn/home';
-import About from '../components/sections/About.astro';
-import WhyChooseMe from '../components/sections/WhyChooseMe.astro';
-import AreasOfExpertise from '../components/sections/AreasOfExpertise.astro';
-import MyServices from '../components/sections/MyServices.astro';
-import ConsultationFees from '../components/sections/ConsultationFees.astro';
-import ContactInfo from '../components/sections/ContactInfo.astro';
-import CaseStudies from '../components/sections/CaseStudies.astro';
-import Faq from '../components/sections/Faq.astro';
-import PatientReviews from '../components/sections/PatientReviews.astro';
-import ReadArticles from '../components/sections/ReadArticles.astro';
-const { HERO_IMAGE } = content(Astro, heroBase, heroBn);
-const ui = getUi(Astro);
+import '../styles/global.css';
+import DemoRegistrationForm from '../components/doccloser/DemoRegistrationForm.svelte';
+
+const WHATSAPP_NUMBER = '8801897669234';
+const WHATSAPP_TEXT = encodeURIComponent(
+	'Hello DocCloser team, I would like to book a 7-day free demo for my doctor website and digital clinic.',
+);
+const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_TEXT}`;
+
+const BENEFITS = [
+	{
+		number: '01',
+		title: 'Professional Digital Identity & Branding',
+		description:
+			'Showcase your medical qualifications, clinical experience, and specialties on your own dedicated professional website.',
+	},
+	{
+		number: '02',
+		title: 'Online Appointment Booking',
+		description:
+			'Accept, schedule, and manage patient appointments online with automated slot availability and clear status tracking.',
+	},
+	{
+		number: '03',
+		title: 'Patient Management',
+		description:
+			'Keep all patient profiles, consultation notes, and visit histories organized and accessible in one secure place.',
+	},
+	{
+		number: '04',
+		title: 'Direct Patient Communication & Follow-up',
+		description:
+			'Stay connected with patients through direct messaging and monitor their treatment progress remotely.',
+	},
+	{
+		number: '05',
+		title: 'Online Consultation',
+		description:
+			'Deliver remote medical consultations seamlessly with built-in audio and video calling.',
+	},
+	{
+		number: '06',
+		title: 'Digital Report & Prescription Sharing',
+		description:
+			'Exchange diagnostic reports and prescriptions digitally so patients always have their records at hand.',
+	},
+	{
+		number: '07',
+		title: 'Multiple Chamber Management',
+		description:
+			'Manage schedules, chamber addresses, and consultation fees across multiple clinic locations effortlessly.',
+	},
+	{
+		number: '08',
+		title: 'Income & Financial Tracking',
+		description:
+			'Track daily, weekly, and monthly collections and clinic revenue from a clear financial overview.',
+	},
+	{
+		number: '09',
+		title: 'Staff & Compounder Management',
+		description:
+			'Assign responsibilities and control role-based dashboard permissions for your assistants and compounders.',
+	},
+	{
+		number: '10',
+		title: 'Independent Website Management',
+		description:
+			'Update your services, areas of expertise, blog posts, FAQs, and clinic details anytime without needing a developer.',
+	},
+	{
+		number: '11',
+		title: 'Bilingual Website (Bangla & English)',
+		description:
+			'Reach and serve more patients comfortably with full support for both Bangla and English.',
+	},
+	{
+		number: '12',
+		title: 'Centralized Digital Clinic',
+		description:
+			'Run your entire digital medical practice, including your website, patients, chambers, and consultations, from one unified dashboard.',
+	},
+];
+
+const DASHBOARD_PREVIEWS = [
+	{
+		id: 'doctor-dashboard',
+		badge: '01 · Doctor Dashboard',
+		title: 'Doctor Overview & Clinic Control',
+		description: 'See today’s visits, pending requests, calendar highlights, patient queue, chambers, and clinic revenue at a glance.',
+		src: '/assets/dashboards/dr-dashboard.png',
+		alt: 'DocCloser Doctor Dashboard preview',
+	},
+	{
+		id: 'compounder-dashboard',
+		badge: '02 · Compounder Dashboard',
+		title: 'Staff & Assistant Management',
+		description: 'Role-based workspace for compounders and assistants to manage appointments, patient check-ins, and daily clinic tasks.',
+		src: '/assets/dashboards/compounder-dashboard.png',
+		alt: 'DocCloser Compounder Dashboard preview',
+	},
+	{
+		id: 'patient-dashboard',
+		badge: '03 · Patient Dashboard',
+		title: 'Patient Portal, Chat & Reports',
+		description: 'Dedicated portal for patients to book visits, message their doctor directly, join online calls, and access reports.',
+		src: '/assets/dashboards/patient-dashboard.png',
+		alt: 'DocCloser Patient Dashboard preview',
+	},
+];
+
+const DEMO_HIGHLIGHTS = [
+	'Full access to your personal doctor website & dashboard for 7 days',
+	'Guided onboarding tailored to your specialty and chamber schedule',
+	'No credit card or long-term commitment required',
+	'Direct WhatsApp support from our setup team',
+];
 ---
 
-<Layout
-	title={ui.pages.home.title}
-	description={ui.pages.home.description}
-	navbarPlacement="overlay"
-	preloadImage={HERO_IMAGE.src}
->
-	<Hero />
-	<About />
-	<WhyChooseMe />
-	<AreasOfExpertise />
-	<MyServices />
-	<ConsultationFees />
-	<ContactInfo />
-	<CaseStudies />
-	<Faq />
-	<PatientReviews />
-	<ReadArticles />
-</Layout>
+<!doctype html>
+<html lang="en" class="h-full scroll-smooth">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>DocCloser | Personal Website & Digital Clinic for Doctors</title>
+		<meta
+			name="description"
+			content="More Patients. Less Administrative Work. Better Patient Care. Stronger Connections. Book a 7-day free demo of DocCloser."
+		/>
+	</head>
+	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink antialiased">
+		<!-- Floating Smart Navbar (hides on scroll down, shows on scroll up) -->
+		<header
+			id="site-navbar"
+			class="fixed inset-x-0 top-0 z-40 px-4 pt-4 transition-transform duration-300 ease-out sm:px-6"
+		>
+			<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-2xl border border-white/70 bg-surface/95 px-5 py-3 shadow-[0_8px_30px_rgb(20_40_46/0.08)] backdrop-blur-md sm:px-7">
+				<a href="#hero" class="flex items-center gap-2.5 text-ink no-underline">
+					<span class="font-display text-lg font-semibold tracking-tight text-ink">DocCloser</span>
+				</a>
+
+				<nav aria-label="Primary" class="hidden items-center gap-7 text-sm font-medium text-ink-deep md:flex">
+					<a href="#hero" class="font-semibold text-ink transition hover:text-brand no-underline">Home</a>
+					<a href="#benefits" class="transition hover:text-brand no-underline">Benefits</a>
+					<a href="#register" class="transition hover:text-brand no-underline">Free Demo</a>
+				</nav>
+
+				<div class="flex items-center gap-2.5">
+					<a
+						href="#dashboard-preview"
+						class="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface no-underline shadow-sm transition hover:bg-brand/90 sm:inline-flex sm:text-sm"
+					>
+						Dashboard
+					</a>
+					<a
+						href="#register"
+						class="inline-flex items-center gap-1.5 rounded-full border border-brand/50 bg-transparent px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-brand hover:text-surface sm:text-sm"
+					>
+						<span>Book Demo</span>
+						<span aria-hidden="true">↗</span>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<main id="main">
+			<!-- Hero Section -->
+			<section id="hero" class="relative overflow-hidden border-b border-line pt-20 sm:pt-24">
+				<div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-hero-glow"></div>
+				<div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-45 bg-hero-stripes"></div>
+				<div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-hero-core"></div>
+				<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-hero-mist-fade"></div>
+
+				<div class="relative mx-auto max-w-5xl px-5 py-20 text-center sm:px-8 sm:py-28">
+					<span class="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/75 px-4 py-1.5 text-xs font-semibold tracking-wide text-brand uppercase backdrop-blur-sm">
+						<span class="size-2 rounded-full bg-emerald-500"></span>
+						7-Day Free Demo Available
+					</span>
+
+					<h1 class="mx-auto mt-6 max-w-4xl font-display text-4xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+						Your Personal Website & Complete Digital Clinic, Built for Doctors
+					</h1>
+
+					<p class="mx-auto mt-6 max-w-2xl text-base font-medium text-brand sm:text-lg">
+						More Patients. Less Administrative Work. Better Patient Care. Stronger Connections.
+					</p>
+
+					<div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+						<a
+							href="#register"
+							class="inline-flex items-center justify-center rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-surface no-underline shadow-sm transition hover:bg-brand/90"
+						>
+							Start 7-Day Free Demo
+						</a>
+						<a
+							href="#dashboard-preview"
+							class="inline-flex items-center justify-center rounded-full border border-brand/30 bg-white/80 px-7 py-3.5 text-sm font-semibold text-brand no-underline backdrop-blur-sm transition hover:bg-white"
+						>
+							View Dashboard Preview
+						</a>
+					</div>
+
+					<div class="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-ink-deep">
+						<span class="rounded-full border border-card-border/40 bg-white/70 px-3.5 py-1.5">Online Appointment Booking</span>
+						<span class="rounded-full border border-card-border/40 bg-white/70 px-3.5 py-1.5">Audio & Video Consultation</span>
+						<span class="rounded-full border border-card-border/40 bg-white/70 px-3.5 py-1.5">Multiple Chambers</span>
+						<span class="rounded-full border border-card-border/40 bg-white/70 px-3.5 py-1.5">Bangla & English</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- Dashboard Preview Section (3 Image Slots) -->
+			<section id="dashboard-preview" class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+				<div class="mx-auto max-w-2xl text-center">
+					<p class="text-xs font-semibold tracking-widest text-brand uppercase">Inside DocCloser</p>
+					<h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+						One Clean Dashboard for Your Entire Practice
+					</h2>
+					<p class="mt-3 text-base text-muted">
+						Designed so doctors and compounders can manage appointments, patients, consultations, and website updates effortlessly.
+					</p>
+				</div>
+
+				<div class="mt-12 grid gap-6 lg:grid-cols-3">
+					{
+						DASHBOARD_PREVIEWS.map((item) => (
+							<article class="flex flex-col overflow-hidden rounded-3xl border border-card-border/40 bg-white/80 shadow-sm">
+								<div class="relative aspect-16/10 w-full overflow-hidden border-b border-line bg-mist-light/50">
+									<img
+										src={item.src}
+										alt={item.alt}
+										loading="lazy"
+										decoding="async"
+										onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+										class="h-full w-full object-cover object-top"
+									/>
+									<div
+										style="display: none;"
+										class="h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-brand"
+									>
+										<span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold">
+											Dashboard Screenshot Slot
+										</span>
+										<p class="m-0 text-xs text-muted">
+											Add image at <code class="rounded bg-white/80 px-1.5 py-0.5 text-ink">{item.src}</code>
+										</p>
+									</div>
+								</div>
+								<div class="flex flex-1 flex-col p-6">
+									<span class="text-xs font-semibold tracking-wide text-brand uppercase">{item.badge}</span>
+									<h3 class="mt-2 font-display text-xl font-semibold text-ink">{item.title}</h3>
+									<p class="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+								</div>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- Key Benefits for Doctors (12 Points) -->
+			<section id="benefits" class="border-y border-line bg-white/45">
+				<div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+					<div class="mx-auto max-w-2xl text-center">
+						<p class="text-xs font-semibold tracking-widest text-brand uppercase">Key Benefits for Doctors</p>
+						<h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+							Everything You Need to Grow & Simplify Your Practice
+						</h2>
+						<p class="mt-3 text-base text-muted">
+							Built around real clinical workflows, from your public doctor profile to daily patient care and clinic finances.
+						</p>
+					</div>
+
+					<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+						{
+							BENEFITS.map((benefit) => (
+								<article class="flex flex-col rounded-2xl border border-card-border/35 bg-surface/65 p-6 transition hover:border-brand/40 hover:bg-white/90">
+									<span class="inline-flex w-fit items-center justify-center rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold tabular-nums text-brand">
+										{benefit.number}
+									</span>
+									<h3 class="mt-4 font-display text-lg font-semibold leading-snug text-ink">
+										{benefit.title}
+									</h3>
+									<p class="mt-2 text-sm leading-relaxed text-muted">
+										{benefit.description}
+									</p>
+								</article>
+							))
+						}
+					</div>
+				</div>
+			</section>
+
+			<!-- 7-Day Free Demo Registration Section -->
+			<section id="register" class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+				<div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+					<div class="lg:col-span-6">
+						<p class="text-xs font-semibold tracking-widest text-brand uppercase">Get Started</p>
+						<h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+							Try DocCloser Free for 7 Days
+						</h2>
+						<p class="mt-4 text-base text-muted">
+							Experience how a dedicated personal website and centralized digital clinic dashboard can save hours every week and help more patients reach you.
+						</p>
+
+						<ul class="mt-7 space-y-3.5 p-0 list-none">
+							{
+								DEMO_HIGHLIGHTS.map((point) => (
+									<li class="flex items-start gap-3 text-sm text-ink-deep">
+										<span
+											aria-hidden="true"
+											class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-surface"
+										>
+											✓
+										</span>
+										<span>{point}</span>
+									</li>
+								))
+							}
+						</ul>
+
+						<div class="mt-8 rounded-2xl border border-card-border/40 bg-white/75 p-5">
+							<p class="m-0 text-sm font-semibold text-ink">Prefer to talk directly?</p>
+							<p class="mt-1 text-sm text-muted">
+								Chat with our team on WhatsApp to schedule your live walkthrough immediately.
+							</p>
+							<a
+								href={WHATSAPP_HREF}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="mt-3.5 inline-flex items-center gap-2 rounded-full bg-[#1f8a4c] px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-[#19743f]"
+							>
+								Chat on WhatsApp (+880 1897-669234)
+							</a>
+						</div>
+					</div>
+
+					<div class="lg:col-span-6">
+						<DemoRegistrationForm client:load />
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<!-- Footer -->
+		<footer class="border-t border-line bg-brand text-surface">
+			<div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-center sm:flex-row sm:px-8 sm:text-left">
+				<div>
+					<p class="m-0 font-display text-base font-semibold">DocCloser</p>
+					<p class="mt-1 text-xs text-surface/80">
+						More Patients. Less Administrative Work. Better Patient Care. Stronger Connections.
+					</p>
+				</div>
+				<p class="m-0 text-xs text-surface/75">
+					© {new Date().getFullYear()} DocCloser. All rights reserved.
+				</p>
+			</div>
+		</footer>
+
+		<!-- WhatsApp Floating Action Button -->
+		<a
+			href={WHATSAPP_HREF}
+			target="_blank"
+			rel="noopener noreferrer"
+			aria-label="Chat with DocCloser on WhatsApp"
+			class="fixed right-5 bottom-5 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 py-3 text-sm font-semibold text-white no-underline shadow-lg transition hover:scale-[1.02] hover:bg-[#1fb85a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+		>
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				class="size-5 fill-current"
+			>
+				<path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.9 11.9 0 0 0 5.82 1.48h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.4ZM12.07 21.82h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.86-9.91 9.86Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z" />
+			</svg>
+			<span class="hidden sm:inline">WhatsApp</span>
+		</a>
+
+		<script is:inline>
+			(() => {
+				const nav = document.getElementById('site-navbar');
+				if (!nav) return;
+				let lastY = window.scrollY;
+				let ticking = false;
+				const update = () => {
+					const y = window.scrollY;
+					if (y <= 80 || y < lastY) {
+						nav.style.transform = 'translateY(0)';
+					} else if (y > lastY + 4) {
+						nav.style.transform = 'translateY(-120%)';
+					}
+					lastY = y;
+					ticking = false;
+				};
+				window.addEventListener(
+					'scroll',
+					() => {
+						if (!ticking) {
+							window.requestAnimationFrame(update);
+							ticking = true;
+						}
+					},
+					{ passive: true },
+				);
+			})();
+		</script>
+	</body>
+</html>

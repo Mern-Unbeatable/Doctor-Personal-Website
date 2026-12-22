@@ -1,9 +1,0 @@
----
-import { loginPath } from '../../lib/auth-ui/roles';
-import { getLocale } from '../../lib/i18n/locale';
-
-export const prerender = false;
-
-// There is one login page for everyone now. The old sign-in addresses lead to it.
-return Astro.redirect(loginPath(getLocale(Astro)), 302);
----
