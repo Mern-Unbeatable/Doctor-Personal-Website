@@ -1,0 +1,365 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+
+	interface DemoRegistration {
+		id: string;
+		name: string;
+		phone: string;
+		email: string;
+		createdAt: string;
+	}
+
+	let checking = $state(true);
+	let authed = $state(false);
+	let loading = $state(false);
+	let deletingId = $state('');
+	let items = $state<DemoRegistration[]>([]);
+
+	let phoneNumber = $state('');
+	let password = $state('');
+	let showPassword = $state(false);
+	let loginError = $state('');
+	let listError = $state('');
+
+	async function loadRegistrations() {
+		loading = true;
+		listError = '';
+		try {
+			const res = await fetch('/api/demo-registrations', { cache: 'no-store' });
+			if (res.status === 401) {
+				authed = false;
+				items = [];
+				return;
+			}
+			const data = (await res.json().catch(() => ({}))) as { items?: DemoRegistration[]; error?: string };
+			if (!res.ok) {
+				authed = true;
+				listError = data.error || 'Could not load demo registrations.';
+				return;
+			}
+			authed = true;
+			items = Array.isArray(data.items) ? data.items : [];
+		} catch {
+			listError = 'Network error while loading registrations.';
+		} finally {
+			loading = false;
+			checking = false;
+		}
+	}
+
+	async function handleLogin(event: SubmitEvent) {
+		event.preventDefault();
+		loginError = '';
+		if (!phoneNumber.trim() || !password) {
+			loginError = 'Please enter your phone number and password.';
+			return;
+		}
+		loading = true;
+		try {
+			const res = await fetch('/api/admin-login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ phoneNumber: phoneNumber.trim(), password }),
+			});
+			const data = (await res.json().catch(() => ({}))) as { error?: string };
+			if (!res.ok) {
+				loginError = data.error || 'Invalid credentials.';
+				return;
+			}
+			phoneNumber = '';
+			password = '';
+			showPassword = false;
+			await loadRegistrations();
+		} catch {
+			loginError = 'Unable to connect right now.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function handleDelete(id: string) {
+		if (!id || deletingId) return;
+		deletingId = id;
+		listError = '';
+		try {
+			const res = await fetch(`/api/demo-registrations?id=${encodeURIComponent(id)}`, {
+				method: 'DELETE',
+			});
+			if (res.status === 401) {
+				authed = false;
+				items = [];
+				return;
+			}
+			if (!res.ok) {
+				const data = (await res.json().catch(() => ({}))) as { error?: string };
+				listError = data.error || 'Could not delete registration.';
+				return;
+			}
+			items = items.filter((item) => item.id !== id);
+		} catch {
+			listError = 'Network error while deleting registration.';
+		} finally {
+			deletingId = '';
+		}
+	}
+
+	async function handleLogout() {
+		await fetch('/api/admin-logout', { method: 'POST' }).catch(() => {});
+		authed = false;
+		items = [];
+		phoneNumber = '';
+		password = '';
+		showPassword = false;
+		loginError = '';
+	}
+
+	function formatDate(iso: string): string {
+		if (!iso) return '-';
+		const date = new Date(iso);
+		if (Number.isNaN(date.getTime())) return iso;
+		return date.toLocaleString('en-GB', {
+			day: '2-digit',
+			month: 'short',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit',
+		});
+	}
+
+	function csvCell(value: string): string {
+		const safe = value.replace(/"/g, '""');
+		return /[",\n\r]/.test(safe) ? `"${safe}"` : safe;
+	}
+
+	function downloadCsv() {
+		if (items.length === 0) return;
+		const headers = ['#', "Doctor's Name", 'Phone Number', 'Email Address', 'Submitted'];
+		const rows = items.map((item, idx) => [
+			String(idx + 1),
+			item.name || '',
+			item.phone || '',
+			item.email || '',
+			formatDate(item.createdAt),
+		]);
+		const csv = [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+		const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		const today = new Date().toISOString().slice(0, 10);
+		a.href = url;
+		a.download = `doccloser-demo-leads-${today}.csv`;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+	}
+
+	onMount(() => {
+		void loadRegistrations();
+	});
+</script>
+
+{#if checking}
+	<div class="flex min-h-dvh items-center justify-center px-4">
+		<p class="text-sm text-muted">Loading...</p>
+	</div>
+{:else if !authed}
+	<div class="flex min-h-dvh items-center justify-center px-4 py-12">
+		<div class="w-full max-w-md rounded-3xl border border-card-border/40 bg-white p-6 shadow-sm sm:p-8">
+			<div class="flex items-center justify-between gap-4">
+				<img src="/drlogo.png" alt="DocCloser" class="h-10 w-auto" />
+				<a
+					href="/"
+					class="rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted no-underline transition hover:bg-surface hover:text-ink"
+				>
+					← Home
+				</a>
+			</div>
+
+			<div class="mt-6">
+				<span class="inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand uppercase">
+					Admin Access
+				</span>
+				<h1 class="mt-2 font-display text-2xl font-semibold text-ink">Sign In</h1>
+				<p class="mt-1 text-sm text-muted">Log in to view and download 7-Day Free Demo registrations.</p>
+			</div>
+
+			<form onsubmit={handleLogin} class="mt-6 space-y-4" autocomplete="off" novalidate>
+				<div>
+					<label for="admin-phone" class="mb-1.5 block text-sm font-medium text-ink">Phone Number</label>
+					<input
+						id="admin-phone"
+						name="doccloser_phone"
+						type="tel"
+						inputmode="numeric"
+						maxlength="11"
+						required
+						autocomplete="off"
+						placeholder="017XXXXXXXX"
+						value={phoneNumber}
+						oninput={(e) => {
+							const cleaned = e.currentTarget.value.replace(/\D/g, '').slice(0, 11);
+							phoneNumber = cleaned;
+							e.currentTarget.value = cleaned;
+						}}
+						class="w-full rounded-xl border border-card-border/50 bg-surface/40 px-4 py-3 text-sm text-ink outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+					/>
+				</div>
+
+				<div>
+					<label for="admin-pass" class="mb-1.5 block text-sm font-medium text-ink">Password</label>
+					<div class="relative">
+						<input
+							id="admin-pass"
+							name="doccloser_pass"
+							type={showPassword ? 'text' : 'password'}
+							required
+							autocomplete="new-password"
+							placeholder="Enter your password"
+							bind:value={password}
+							class="w-full rounded-xl border border-card-border/50 bg-surface/40 py-3 pr-12 pl-4 text-sm text-ink outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+						/>
+						<button
+							type="button"
+							onclick={() => (showPassword = !showPassword)}
+							aria-label={showPassword ? 'Hide password' : 'Show password'}
+							aria-pressed={showPassword}
+							class="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted transition hover:text-brand"
+						>
+							{#if showPassword}
+								<svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+									<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+									<path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+									<line x1="2" y1="2" x2="22" y2="22" />
+								</svg>
+							{:else}
+								<svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+									<circle cx="12" cy="12" r="3" />
+								</svg>
+							{/if}
+						</button>
+					</div>
+				</div>
+
+				{#if loginError}
+					<p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+						{loginError}
+					</p>
+				{/if}
+
+				<button
+					type="submit"
+					disabled={loading}
+					class="inline-flex w-full items-center justify-center rounded-full bg-brand px-6 py-3 text-sm font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-60"
+				>
+					{loading ? 'Signing in...' : 'Sign In'}
+				</button>
+			</form>
+		</div>
+	</div>
+{:else}
+	<div class="min-h-dvh px-4 py-8 sm:px-8">
+		<div class="mx-auto max-w-6xl">
+			<header class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-card-border/40 bg-white px-6 py-4 shadow-sm">
+				<div class="flex items-center gap-4">
+					<a href="/" class="flex items-center no-underline" aria-label="DocCloser home">
+						<img src="/drlogo.png" alt="DocCloser" class="h-10 w-auto" />
+					</a>
+					<div class="border-l border-line pl-4">
+						<h1 class="m-0 font-display text-lg font-semibold text-ink sm:text-xl">Book 7-Day Free Demo List</h1>
+						<p class="mt-0.5 text-xs text-muted">Total registrations: {items.length}</p>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2.5">
+					<button
+						type="button"
+						onclick={downloadCsv}
+						disabled={items.length === 0}
+						class="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-50"
+					>
+						<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+							<polyline points="7 10 12 15 17 10" />
+							<line x1="12" y1="15" x2="12" y2="3" />
+						</svg>
+						<span>Download CSV</span>
+					</button>
+					<button
+						type="button"
+						onclick={() => void loadRegistrations()}
+						disabled={loading}
+						class="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-60"
+					>
+						{loading ? 'Refreshing...' : 'Refresh'}
+					</button>
+					<a
+						href="/"
+						class="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-surface"
+					>
+						Home
+					</a>
+					<button
+						type="button"
+						onclick={handleLogout}
+						class="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+					>
+						Logout
+					</button>
+				</div>
+			</header>
+
+			<main class="mt-6 rounded-3xl border border-card-border/40 bg-white p-5 shadow-sm sm:p-6">
+				{#if listError}
+					<p role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+						{listError}
+					</p>
+				{/if}
+
+				{#if loading && items.length === 0}
+					<p class="py-12 text-center text-sm text-muted">Loading registrations...</p>
+				{:else if items.length === 0}
+					<p class="py-12 text-center text-sm text-muted">No demo registrations found yet.</p>
+				{:else}
+					<div class="overflow-x-auto rounded-2xl border border-line">
+						<table class="w-full border-collapse text-left text-sm">
+							<thead class="bg-surface/70 text-xs font-semibold tracking-wide text-brand uppercase">
+								<tr>
+									<th class="px-4 py-3">#</th>
+									<th class="px-4 py-3">Doctor's Name</th>
+									<th class="px-4 py-3">Phone Number</th>
+									<th class="px-4 py-3">Email Address</th>
+									<th class="px-4 py-3">Submitted</th>
+									<th class="px-4 py-3 text-right">Action</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-line bg-white">
+								{#each items as item, idx (item.id)}
+									<tr class="hover:bg-surface/35">
+										<td class="px-4 py-3 tabular-nums text-muted">{idx + 1}</td>
+										<td class="px-4 py-3 font-medium text-ink">{item.name || '-'}</td>
+										<td class="px-4 py-3 tabular-nums text-ink-deep">{item.phone || '-'}</td>
+										<td class="px-4 py-3 text-muted">{item.email || '-'}</td>
+										<td class="px-4 py-3 text-xs tabular-nums text-muted">{formatDate(item.createdAt)}</td>
+										<td class="px-4 py-3 text-right">
+											<button
+												type="button"
+												onclick={() => void handleDelete(item.id)}
+												disabled={deletingId === item.id}
+												class="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+											>
+												{deletingId === item.id ? 'Deleting...' : 'Delete'}
+											</button>
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+			</main>
+		</div>
+	</div>
+{/if}

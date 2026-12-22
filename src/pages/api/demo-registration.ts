@@ -25,8 +25,9 @@ export const POST: APIRoute = async ({ request }) => {
 	}
 
 	const name = cleanText(body.name, 120);
-	const phone = cleanText(body.phone, 40);
+	const phoneNumber = cleanText(body.phoneNumber ?? body.phone, 40);
 	const email = cleanText(body.email, 160);
+
 	if (!name) {
 		return new Response(JSON.stringify({ error: 'Please enter your name.' }), {
 			status: 400,
@@ -34,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
 		});
 	}
 
-	if (!phone || phone.replace(/\D/g, '').length < 8) {
+	if (!phoneNumber || phoneNumber.replace(/\D/g, '').length < 8) {
 		return new Response(JSON.stringify({ error: 'Please enter a valid phone number.' }), {
 			status: 400,
 			headers: { 'Content-Type': 'application/json' },
@@ -48,7 +49,9 @@ export const POST: APIRoute = async ({ request }) => {
 		});
 	}
 
-	const endpoint = `${getBaseUrl()}/api/demo-registrations`;
+	const endpoint = `${getBaseUrl()}/api/v1/leads`;
+	const payload: Record<string, string> = { name, phoneNumber };
+	if (email) payload.email = email;
 
 	try {
 		const upstream = await fetch(endpoint, {
@@ -57,12 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
-			body: JSON.stringify({
-				name,
-				phone,
-				email: email || undefined,
-				demoDays: 7,
-			}),
+			body: JSON.stringify(payload),
 		});
 
 		const data = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;

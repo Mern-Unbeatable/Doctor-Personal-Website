@@ -138,8 +138,8 @@ const DEMO_HIGHLIGHTS = [
 			class="fixed inset-x-0 top-0 z-40 px-4 pt-4 transition-transform duration-300 ease-out sm:px-6"
 		>
 			<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-2xl border border-white/70 bg-surface/95 px-5 py-3 shadow-[0_8px_30px_rgb(20_40_46/0.08)] backdrop-blur-md sm:px-7">
-				<a href="#hero" class="flex items-center gap-2.5 text-ink no-underline">
-					<span class="font-display text-lg font-semibold tracking-tight text-ink">DocCloser</span>
+				<a href="#hero" class="flex items-center no-underline" aria-label="DocCloser home">
+					<img src="/drlogo.png" alt="DocCloser" width="1024" height="352" class="h-12 w-auto sm:h-14" />
 				</a>
 
 				<nav aria-label="Primary" class="hidden items-center gap-7 text-sm font-medium text-ink-deep md:flex">
@@ -396,6 +396,14 @@ const DEMO_HIGHLIGHTS = [
 
 		<script is:inline>
 			(() => {
+				const checkLoginHash = () => {
+					if (window.location.hash.toLowerCase() === '#login') {
+						window.location.replace('/login');
+					}
+				};
+				checkLoginHash();
+				window.addEventListener('hashchange', checkLoginHash);
+
 				const nav = document.getElementById('site-navbar');
 				if (!nav) return;
 				let lastY = window.scrollY;

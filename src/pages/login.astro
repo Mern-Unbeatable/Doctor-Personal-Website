@@ -1,0 +1,20 @@
+---
+import '../styles/global.css';
+import AdminLeadsPage from '../components/doccloser/AdminLeadsPage.svelte';
+
+export const prerender = false;
+---
+
+<!doctype html>
+<html lang="en" class="h-full">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>DocCloser Admin | 7-Day Free Demo Registrations</title>
+	</head>
+	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink antialiased">
+		<AdminLeadsPage client:load />
+	</body>
+</html>

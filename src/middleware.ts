@@ -1,7 +1,17 @@
 import { defineMiddleware } from 'astro:middleware';
 import { SECURITY_HEADERS } from './lib/site/security';
 
-const ALLOWED_PATHS = new Set(['/', '/api/demo-registration', '/healthz', '/favicon.svg', '/robots.txt']);
+const ALLOWED_PATHS = new Set([
+	'/',
+	'/login',
+	'/api/demo-registration',
+	'/api/demo-registrations',
+	'/api/admin-login',
+	'/api/admin-logout',
+	'/healthz',
+	'/favicon.svg',
+	'/robots.txt',
+]);
 
 function withSecurityHeaders(response: Response): Response {
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
