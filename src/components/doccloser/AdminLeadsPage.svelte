@@ -180,7 +180,7 @@
 	<div class="flex min-h-dvh items-center justify-center px-3 py-8 xs:px-4 sm:py-12">
 		<div class="w-full max-w-md rounded-2xl border border-card-border/40 bg-white p-5 shadow-sm xs:p-6 sm:rounded-3xl sm:p-8">
 			<div class="flex items-center justify-between gap-3">
-				<img src="/drlogo.png" alt="DocCloser" class="h-9 w-auto sm:h-10" />
+				<img src="/drlogo.webp" alt="DocCloser" width="520" height="173" class="h-9 w-auto sm:h-10" />
 				<a
 					href="/"
 					class="rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted no-underline transition hover:bg-surface hover:text-ink"
@@ -279,7 +279,7 @@
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div class="flex min-w-0 items-center gap-4">
 						<a href="/" class="flex shrink-0 items-center no-underline" aria-label="DocCloser home">
-							<img src="/drlogo.png" alt="DocCloser" class="h-8 w-auto xs:h-9 sm:h-10" />
+							<img src="/drlogo.webp" alt="DocCloser" width="520" height="173" class="h-8 w-auto xs:h-9 sm:h-10" />
 						</a>
 						<div class="hidden min-w-0 border-l border-line pl-4 sm:block">
 							<h1 class="m-0 font-display text-lg leading-tight font-semibold text-ink lg:text-xl">

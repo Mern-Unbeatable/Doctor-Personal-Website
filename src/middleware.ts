@@ -9,8 +9,11 @@ const ALLOWED_PATHS = new Set([
 	'/api/admin-login',
 	'/api/admin-logout',
 	'/healthz',
-	'/favicon.svg',
+	'/favicon.png',
+	'/apple-touch-icon.png',
+	'/drlogo.webp',
 	'/robots.txt',
+	'/sitemap.xml',
 ]);
 
 function withSecurityHeaders(response: Response): Response {

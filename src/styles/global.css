@@ -1,25 +1,12 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree/wght.css";
-/* Bangla letters. The file is only downloaded by a page that actually shows Bangla text. */
-@import "@fontsource-variable/noto-sans-bengali/index.css";
 
-/* Skip layout work for offscreen sections — big win on long pages */
 @layer base {
-	/*
-	 * Anything you can press shows the hand cursor, and anything switched off shows "not allowed". Tailwind resets
-	 * buttons to the arrow cursor, so without this a button looks like plain text until you click it.
-	 */
+	/* Tailwind resets buttons to the arrow cursor; anything pressable shows the hand cursor instead. */
 	button:not(:disabled),
 	[role='button']:not([aria-disabled='true']),
-	[role='tab'],
-	[role='switch'],
 	summary,
-	select:not(:disabled),
-	input[type='checkbox']:not(:disabled),
-	input[type='radio']:not(:disabled),
-	input[type='submit']:not(:disabled),
-	input[type='file']:not(:disabled),
-	input[type='file']:not(:disabled)::file-selector-button {
+	input[type='submit']:not(:disabled) {
 		cursor: pointer;
 	}
 	:disabled,
@@ -27,8 +14,8 @@
 		cursor: not-allowed;
 	}
 
-	main > section,
-	main > article {
+	/* Skip layout work for offscreen sections. */
+	main > section {
 		content-visibility: auto;
 		contain-intrinsic-size: 1px 720px;
 	}
@@ -40,19 +27,19 @@
 	}
 }
 
-/* Half of the gap between two sections: every section has this much space above and below, so every gap on the public pages is the same (88px on a phone, 160px on a wide screen). */
-:root {
-	--section-y: clamp(2.75rem, 1.5rem + 3.9vw, 5rem);
+/* Lock background scroll whenever a modal dialog (e.g. dashboard lightbox) is open. */
+html:has(dialog[open]),
+body:has(dialog[open]) {
+	overflow: hidden;
+	overscroll-behavior: none;
 }
 
 @theme {
 	--breakpoint-xs: 23.4375rem; /* 375px */
-	--breakpoint-laptop: 63.75rem; /* 1020px */
 
-	/* Acumin when Adobe kit is added; Figtree Variable loads now so text matches Figma weight/size */
-	--font-sans: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-display: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
-	--font-body: acumin-pro, "Acumin Pro", "Figtree Variable", "Noto Sans Bengali Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-sans: "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-body: "Figtree Variable", Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif;
 
 	--color-mist: #b5c9cc;
 	--color-mist-light: #c0d4d6;
@@ -66,23 +53,6 @@
 	--color-ink-deep: #2b2b2b;
 	--color-muted: #6b7c84;
 	--color-line: rgb(20 20 20 / 0.12);
-}
-
-/*
- * tbl: = "the list is a table". Lists are cards under 1020px and a table from there, but a list with many columns
- * (the patients) marked data-cards-early on a parent keeps its cards until 1280px, because its table needs the room.
- */
-@custom-variant tbl {
-	&:where(:not([data-cards-early] *)) {
-		@media (min-width: 63.75rem) {
-			@slot;
-		}
-	}
-	&:where([data-cards-early] *) {
-		@media (min-width: 80rem) {
-			@slot;
-		}
-	}
 }
 
 /* Hero backdrop layers (stacked, decorative). */
@@ -100,348 +70,4 @@
 
 @utility bg-hero-mist-fade {
 	background-image: linear-gradient(to bottom,transparent 0%,rgb(226 240 240/0.18) 28%,rgb(226 240 240/0.55) 58%,rgb(226 240 240/0.88) 82%,#E2F0F0 100%);
-}
-
-/*
- * Bangla pages. Joined letters and the marks above and below them need more room than Latin text,
- * and the tight (negative) letter spacing used in the English design would squeeze them together.
- * These rules are outside any layer, so they win over the Tailwind classes on purpose.
- */
-html[lang='bn'] body {
-	line-height: 1.8;
-}
-html[lang='bn'] :is(h1, h2, h3, h4) {
-	line-height: 1.4;
-}
-html[lang='bn'] * {
-	letter-spacing: normal;
-}
-
-/*
- * One look for every dropdown on the site (forms, login, dashboards). `appearance: base-select` lets the list itself be
- * styled: a rounded white card with soft shadow, a tick on the chosen row and a green highlight under the pointer.
- * Browsers without it keep their own list, and the little arrow icons the forms draw by hand stay visible there.
- */
-@supports (appearance: base-select) {
-	select,
-	select::picker(select) {
-		appearance: base-select;
-	}
-
-	/* The closed box keeps the look of its own form; only the arrow and the open list are shared. */
-	select {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		text-align: left;
-		position: relative;
-		padding-inline-end: 2.75rem;
-	}
-
-	/*
-	 * A dropdown that draws its own closed box (a button with the chosen text inside) keeps that text on one line: a long
-	 * name is cut with "..." instead of making the box taller. The open list still shows the whole name.
-	 */
-	select > button {
-		display: flex;
-		flex: 1 1 auto;
-		align-items: center;
-		min-inline-size: 0;
-		overflow: hidden;
-	}
-	select selectedcontent {
-		display: block;
-		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	select::picker-icon {
-		content: '';
-		position: absolute;
-		inset-inline-end: 1rem;
-		inset-block-start: 50%;
-		translate: 0 -50%;
-		width: 1.15em;
-		height: 1.15em;
-		background-color: currentColor;
-		opacity: 0.8;
-		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-		transition: rotate 0.2s ease;
-	}
-	/* A value the doctor fixed (like a compounder's chamber) is shown, not chosen: no arrow. */
-	/* A value the doctor fixed, or a box that cannot be used (no chamber given yet), has nothing to open: no arrow. */
-	select:disabled::picker-icon,
-	select[data-locked]::picker-icon {
-		display: none;
-	}
-	select:open::picker-icon {
-		rotate: 180deg;
-	}
-
-	/* The hand-drawn arrows are only for browsers that cannot style the list. */
-	.select-chevron {
-		display: none;
-	}
-
-	select::picker(select) {
-		box-sizing: border-box;
-		margin-block: 0.45rem;
-		padding: 0.4rem;
-		max-block-size: min(20rem, 60dvh);
-		overflow-y: auto;
-		/* a slim, quiet scrollbar instead of the thick grey system one */
-		scrollbar-width: thin;
-		scrollbar-color: rgb(54 86 95 / 0.4) transparent;
-		border: 1px solid rgb(131 155 163 / 0.45);
-		border-radius: 1rem;
-		background: #f6fbfb;
-		box-shadow:
-			0 24px 48px -16px rgb(20 40 46 / 0.35),
-			0 4px 12px rgb(20 40 46 / 0.08);
-		opacity: 1;
-		transform: translateY(0);
-		transition:
-			opacity 0.16s ease,
-			transform 0.16s ease,
-			overlay 0.16s allow-discrete,
-			display 0.16s allow-discrete;
-	}
-	@starting-style {
-		select:open::picker(select) {
-			opacity: 0;
-			transform: translateY(-6px);
-		}
-	}
-
-	select option {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.65rem 0.85rem;
-		border-radius: 0.65rem;
-		background: transparent;
-		color: #141414;
-		font: inherit;
-		font-size: 0.9375rem;
-		line-height: 1.35;
-		cursor: pointer;
-		transition: background-color 0.12s ease;
-	}
-	select option:hover,
-	select option:focus-visible {
-		background: rgb(54 86 95 / 0.1);
-		outline: none;
-	}
-	select option:checked {
-		background: #36565f;
-		color: #e2f0f0;
-		font-weight: 500;
-	}
-	/* The grey "Choose ..." row is only a hint: it is not ticked and not dark. */
-	select option:disabled,
-	select option:disabled:checked {
-		background: transparent;
-		color: #6b7c84;
-		font-weight: 400;
-		cursor: default;
-	}
-	select option:disabled::checkmark {
-		visibility: hidden;
-	}
-
-	/* The country code in a phone field: the box shows only "+880", the open list names the country too. */
-	select[data-phone-country] > button {
-		display: contents;
-	}
-	select[data-phone-country] selectedcontent [data-cc-name] {
-		display: none;
-	}
-	select[data-phone-country]::picker(select) {
-		min-inline-size: 16rem;
-		/* ten countries: tall enough to show them all on a normal screen */
-		max-block-size: min(28rem, 75dvh);
-	}
-	select[data-phone-country] option [data-cc-name] {
-		flex: 1 1 auto;
-	}
-	select[data-phone-country] option [data-cc-dial] {
-		flex: none;
-		font-variant-numeric: tabular-nums;
-		opacity: 0.7;
-	}
-	select option::checkmark {
-		order: 1;
-		margin-inline-start: auto;
-		color: inherit;
-	}
-}
-
-/* The shared confirmation popup (ConfirmModal) and the date and time window of the booking form fade and rises in, and fades out, instead of snapping. */
-dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog]) {
-	opacity: 0;
-	transform: translateY(0.75rem) scale(0.96);
-	transition:
-		opacity 0.22s ease,
-		transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-		overlay 0.22s allow-discrete,
-		display 0.22s allow-discrete;
-}
-dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])[open] {
-	opacity: 1;
-	transform: none;
-}
-dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])::backdrop {
-	opacity: 0;
-	transition:
-		opacity 0.22s ease,
-		overlay 0.22s allow-discrete,
-		display 0.22s allow-discrete;
-}
-dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])[open]::backdrop {
-	opacity: 1;
-}
-@starting-style {
-	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])[open] {
-		opacity: 0;
-		transform: translateY(0.75rem) scale(0.96);
-	}
-	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])[open]::backdrop {
-		opacity: 0;
-	}
-}
-/* While one of these windows is open the page behind it does not scroll (the scrollbar's room stays, so nothing jumps). */
-html:has(dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])[open]) {
-	overflow: hidden;
-	scrollbar-gutter: stable;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog]),
-	dialog:is([data-confirm-dialog], [data-booking-dialog], [data-send-dialog], [data-attach-dialog])::backdrop {
-		transition-duration: 0.01ms;
-	}
-}
-
-/*
- * The doctor and compounder menu has many items. On a short window (860px tall or less, the phone menu among them)
- * the small gaps between the items are taken out, so every item and Log out stay in view without scrolling. The
- * patient sidebar does the same, so the two sidebars keep matching.
- */
-@media (max-height: 860px) {
-	[data-dashboard-nav],
-	[data-dashboard-nav] > div {
-		gap: 0;
-	}
-
-	/* the small group titles (Clinic, Website, Account) take less room, so the menu items keep their size */
-	[data-dashboard-nav] > div > p {
-		padding-bottom: 0;
-		line-height: 1.1;
-	}
-}
-
-@media (max-height: 860px) and (min-width: 64rem) {
-	[data-portal-sidebar] nav ul {
-		gap: 0;
-	}
-}
-
-/* A thin, faint scrollbar for lists and chats that scroll inside a fixed box: there, but easy to miss. */
-.slim-scroll {
-	scrollbar-width: thin;
-	scrollbar-color: rgb(54 86 95 / 0.22) transparent;
-}
-.slim-scroll::-webkit-scrollbar {
-	width: 4px;
-}
-.slim-scroll::-webkit-scrollbar-thumb {
-	background: rgb(54 86 95 / 0.22);
-	border-radius: 999px;
-}
-.slim-scroll::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-/*
- * Text written with the dashboard's rich text editor. The words take their font, size and colour from the box they are
- * shown in (the site's own styles); these rules only space the paragraphs, lists, quotes and pictures inside it.
- */
-.rich-text > * {
-	margin: 0;
-}
-.rich-text > * + * {
-	margin-top: 0.75em;
-}
-.rich-text ul,
-.rich-text ol {
-	padding-left: 1.4em;
-}
-.rich-text ul {
-	list-style: disc;
-}
-.rich-text ol {
-	list-style: decimal;
-}
-.rich-text li + li {
-	margin-top: 0.3em;
-}
-.rich-text li > p {
-	margin: 0;
-}
-.rich-text a {
-	color: inherit;
-	text-decoration: underline;
-	text-underline-offset: 0.15em;
-}
-.rich-text a:hover {
-	text-decoration-thickness: 2px;
-}
-.rich-text strong {
-	font-weight: 600;
-}
-.rich-text h2,
-.rich-text h3 {
-	font-weight: 600;
-	line-height: 1.3;
-	color: inherit;
-}
-.rich-text h2 {
-	font-size: 1.25em;
-}
-.rich-text h3 {
-	font-size: 1.1em;
-}
-.rich-text * + h2,
-.rich-text * + h3 {
-	margin-top: 1.1em;
-}
-.rich-text blockquote {
-	border-left: 3px solid var(--color-brand);
-	padding-left: 1em;
-	font-style: italic;
-}
-.rich-text img {
-	display: block;
-	max-width: 100%;
-	height: auto;
-	border-radius: 1rem;
-}
-
-/* The editor itself (dashboard only). */
-.rich-editor-surface p.is-editor-empty:first-child::before {
-	content: attr(data-placeholder);
-	float: left;
-	height: 0;
-	pointer-events: none;
-	color: var(--color-muted);
-}
-.rich-editor-surface img.ProseMirror-selectednode {
-	outline: 3px solid var(--color-brand);
-}
-[data-rich-editor]:has(> textarea[aria-invalid='true']) .rich-editor {
-	border-color: var(--color-ink);
-	box-shadow: 0 0 0 2px rgb(20 20 20 / 0.2);
 }

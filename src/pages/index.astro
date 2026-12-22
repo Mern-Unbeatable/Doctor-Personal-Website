@@ -8,6 +8,22 @@ const WHATSAPP_TEXT = encodeURIComponent(
 );
 const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_TEXT}`;
 
+const SEO_TITLE = 'DocCloser | Personal Website & Digital Clinic for Doctors';
+const SEO_DESCRIPTION =
+	'More Patients. Less Administrative Work. Better Patient Care. Stronger Connections. Book a 7-day free demo of DocCloser.';
+const canonicalUrl = Astro.site ? new URL('/', Astro.site).href : undefined;
+const ogImageUrl = Astro.site ? new URL('/assets/dashboards/dr-dashboard.webp', Astro.site).href : undefined;
+const STRUCTURED_DATA = {
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'DocCloser',
+	applicationCategory: 'HealthApplication',
+	operatingSystem: 'Web',
+	description: SEO_DESCRIPTION,
+	...(canonicalUrl ? { url: canonicalUrl } : {}),
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'BDT', description: '7-day free demo' },
+};
+
 const BENEFITS = [
 	{
 		number: '01',
@@ -89,7 +105,7 @@ const DASHBOARD_PREVIEWS = [
 		badge: '01 · Doctor Dashboard',
 		title: 'Doctor Overview & Clinic Control',
 		description: 'See today’s visits, pending requests, calendar highlights, patient queue, chambers, and clinic revenue at a glance.',
-		src: '/assets/dashboards/dr-dashboard.png',
+		src: '/assets/dashboards/dr-dashboard.webp',
 		alt: 'DocCloser Doctor Dashboard preview',
 	},
 	{
@@ -97,7 +113,7 @@ const DASHBOARD_PREVIEWS = [
 		badge: '02 · Compounder Dashboard',
 		title: 'Staff & Assistant Management',
 		description: 'Role-based workspace for compounders and assistants to manage appointments, patient check-ins, and daily clinic tasks.',
-		src: '/assets/dashboards/compounder-dashboard.png',
+		src: '/assets/dashboards/compounder-dashboard.webp',
 		alt: 'DocCloser Compounder Dashboard preview',
 	},
 	{
@@ -105,7 +121,7 @@ const DASHBOARD_PREVIEWS = [
 		badge: '03 · Patient Dashboard',
 		title: 'Patient Portal, Chat & Reports',
 		description: 'Dedicated portal for patients to book visits, message their doctor directly, join online calls, and access reports.',
-		src: '/assets/dashboards/patient-dashboard.png',
+		src: '/assets/dashboards/patient-dashboard.webp',
 		alt: 'DocCloser Patient Dashboard preview',
 	},
 ];
@@ -123,13 +139,26 @@ const DEMO_HIGHLIGHTS = [
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>DocCloser | Personal Website & Digital Clinic for Doctors</title>
-		<meta
-			name="description"
-			content="More Patients. Less Administrative Work. Better Patient Care. Stronger Connections. Book a 7-day free demo of DocCloser."
-		/>
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#e2f0f0" />
+		<title>{SEO_TITLE}</title>
+		<meta name="description" content={SEO_DESCRIPTION} />
+		<meta name="robots" content="index, follow" />
+		{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="DocCloser" />
+		<meta property="og:title" content={SEO_TITLE} />
+		<meta property="og:description" content={SEO_DESCRIPTION} />
+		{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+		{ogImageUrl && <meta property="og:image:width" content="1920" />}
+		{ogImageUrl && <meta property="og:image:height" content="945" />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={SEO_TITLE} />
+		<meta name="twitter:description" content={SEO_DESCRIPTION} />
+		{ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+		<script type="application/ld+json" set:html={JSON.stringify(STRUCTURED_DATA)} />
 	</head>
 	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink antialiased">
 		<!-- Floating Smart Navbar (hides on scroll down, shows on scroll up) -->
@@ -140,7 +169,7 @@ const DEMO_HIGHLIGHTS = [
 			<div class="mx-auto max-w-6xl rounded-2xl border border-white/70 bg-surface/95 px-4 py-2.5 shadow-[0_8px_30px_rgb(20_40_46/0.08)] backdrop-blur-md sm:px-7 sm:py-3">
 				<div class="flex items-center justify-between gap-2 sm:gap-4">
 					<a href="#hero" class="flex shrink-0 items-center no-underline" aria-label="DocCloser home">
-						<img src="/drlogo.png" alt="DocCloser" width="1024" height="352" class="h-9 w-auto xs:h-10 sm:h-14" />
+						<img src="/drlogo.webp" alt="DocCloser" width="520" height="173" fetchpriority="high" class="h-9 w-auto xs:h-10 sm:h-14" />
 					</a>
 
 					<nav aria-label="Primary" class="hidden items-center gap-7 text-sm font-medium text-ink-deep md:flex">
@@ -214,7 +243,7 @@ const DEMO_HIGHLIGHTS = [
 					</span>
 
 					<h1 class="mx-auto mt-6 max-w-4xl font-display text-4xl font-semibold leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-						Your Personal Website & Complete Digital Clinic, Built for Doctors
+						Your Personal Website & Complete Digital Chamber, Built for Doctors
 					</h1>
 
 					<p class="mx-auto mt-6 max-w-2xl text-base font-medium text-brand sm:text-lg">
@@ -271,6 +300,8 @@ const DEMO_HIGHLIGHTS = [
 									<img
 										src={item.src}
 										alt={item.alt}
+										width="1920"
+										height="945"
 										loading="lazy"
 										decoding="async"
 										class="block h-auto w-full transition duration-300 group-hover:scale-[1.02]"
@@ -395,17 +426,57 @@ const DEMO_HIGHLIGHTS = [
 		</main>
 
 		<!-- Footer -->
-		<footer class="border-t border-line bg-brand text-surface">
-			<div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-center sm:flex-row sm:px-8 sm:text-left">
-				<div>
-					<p class="m-0 font-display text-base font-semibold">DocCloser</p>
-					<p class="mt-1 text-xs text-surface/80">
-						More Patients. Less Administrative Work. Better Patient Care. Stronger Connections.
-					</p>
+		<footer class="relative overflow-hidden bg-brand text-surface">
+			<div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-24 size-80 rounded-full bg-white/5 blur-2xl"></div>
+			<div aria-hidden="true" class="pointer-events-none absolute -bottom-40 -left-20 size-80 rounded-full bg-mist/10 blur-2xl"></div>
+
+			<div class="relative mx-auto max-w-6xl px-5 pt-12 pb-8 sm:px-8 sm:pt-14">
+				<div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.2fr] lg:gap-12">
+					<div class="sm:col-span-2 lg:col-span-1">
+						<a href="#hero" class="inline-flex rounded-2xl bg-white px-4 py-2.5 no-underline shadow-sm" aria-label="DocCloser home">
+							<img src="/drlogo.webp" alt="DocCloser" width="520" height="173" loading="lazy" class="h-10 w-auto sm:h-12" />
+						</a>
+						<p class="mt-5 max-w-sm text-sm leading-relaxed text-surface/80">
+							More Patients. Less Administrative Work. Better Patient Care. Stronger Connections.
+						</p>
+					</div>
+
+					<div>
+						<p class="m-0 text-xs font-semibold tracking-[0.18em] text-mist-light uppercase">Explore</p>
+						<ul class="mt-4 grid list-none gap-2.5 p-0 text-sm">
+							<li><a href="#hero" class="text-surface/85 no-underline transition hover:text-white">Home</a></li>
+							<li><a href="#dashboard-preview" class="text-surface/85 no-underline transition hover:text-white">Dashboard</a></li>
+							<li><a href="#benefits" class="text-surface/85 no-underline transition hover:text-white">Key Benefits</a></li>
+							<li><a href="#register" class="text-surface/85 no-underline transition hover:text-white">7-Day Free Demo</a></li>
+						</ul>
+					</div>
+
+					<div>
+						<p class="m-0 text-xs font-semibold tracking-[0.18em] text-mist-light uppercase">Get in Touch</p>
+						<a
+							href={WHATSAPP_HREF}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="mt-4 inline-flex items-center gap-2 text-sm text-surface/85 no-underline transition hover:text-white"
+						>
+							<span class="inline-flex size-8 items-center justify-center rounded-full bg-[#25D366]/20 text-[#5ee08f]">
+								<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-current"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.9 11.9 0 0 0 5.82 1.48h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.4ZM12.07 21.82h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.88 9.88 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.86-9.91 9.86Z" /></svg>
+							</span>
+							+880 1897-669234
+						</a>
+						<a
+							href="#register"
+							class="mt-5 flex w-fit items-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-brand no-underline shadow-sm transition hover:bg-white"
+						>
+							Book 7-Day Free Demo <span aria-hidden="true">↗</span>
+						</a>
+					</div>
 				</div>
-				<p class="m-0 text-xs text-surface/75">
-					© {new Date().getFullYear()} DocCloser. All rights reserved.
-				</p>
+
+				<div class="mt-12 flex flex-col items-center gap-2 border-t border-white/15 pt-6 pb-20 text-center text-xs text-surface/70 sm:flex-row sm:justify-between sm:text-left">
+					<p class="m-0">© {new Date().getFullYear()} DocCloser. All rights reserved.</p>
+					<p class="m-0">Your Doctor, Closer to You.</p>
+				</div>
 			</div>
 		</footer>
 
@@ -442,18 +513,30 @@ const DEMO_HIGHLIGHTS = [
 				const mobileMenu = document.getElementById('mobile-nav-menu');
 				const iconOpen = document.getElementById('menu-icon-open');
 				const iconClose = document.getElementById('menu-icon-close');
-				if (menuBtn && mobileMenu && iconOpen && iconClose) {
+				let closeMenu = () => {};
+				if (nav && menuBtn && mobileMenu && iconOpen && iconClose) {
 					const setMenu = (open) => {
 						mobileMenu.classList.toggle('hidden', !open);
 						iconOpen.classList.toggle('hidden', open);
 						iconClose.classList.toggle('hidden', !open);
 						menuBtn.setAttribute('aria-expanded', String(open));
 					};
-					menuBtn.addEventListener('click', () => {
-						setMenu(mobileMenu.classList.contains('hidden'));
-					});
+					const isOpen = () => !mobileMenu.classList.contains('hidden');
+					closeMenu = () => {
+						if (isOpen()) setMenu(false);
+					};
+					menuBtn.addEventListener('click', () => setMenu(!isOpen()));
 					mobileMenu.querySelectorAll('[data-mobile-link]').forEach((link) => {
-						link.addEventListener('click', () => setMenu(false));
+						link.addEventListener('click', closeMenu);
+					});
+					document.addEventListener('pointerdown', (e) => {
+						if (isOpen() && !nav.contains(e.target)) closeMenu();
+					});
+					document.addEventListener('keydown', (e) => {
+						if (e.key === 'Escape' && isOpen()) {
+							closeMenu();
+							menuBtn.focus();
+						}
 					});
 				}
 				if (!nav) return;
@@ -464,6 +547,7 @@ const DEMO_HIGHLIGHTS = [
 					if (y <= 80 || y < lastY) {
 						nav.style.transform = 'translateY(0)';
 					} else if (y > lastY + 4) {
+						closeMenu();
 						nav.style.transform = 'translateY(-120%)';
 					}
 					lastY = y;
