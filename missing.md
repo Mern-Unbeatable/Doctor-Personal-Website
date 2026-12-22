@@ -1,67 +1,20 @@
 # Missing
 
-যা এখনো বাকি। করা API এখানে নেই। Socket.IO বাকি না। রাউট নেই, পেছনে চলে।
+যা এখনো backend-এ বাকি আছে।
 
-এখন বাকি:
+## Backend-এর জন্য বাকি কাজের list (Sidebar name সহ)
 
-- Compounders-এর Chamber। API নেই।
-- Notifications। API নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল।
-
-## Messages — কল কার্ড
-
-কল শুরু `POST /api/messages/call`। ডাক্তার পাঠায় `conversationId` আর `kind` (`video` বা `audio`)। রোগী শুরুতে শুধু `kind`। উত্তর: `conversationId`, `room`, `kind`, `url`, `token`। টোকেন সেভ হয় না। ইনকামিং `GET /api/messages/incoming-call` এর `incoming`: `conversationId`, `room`, `kind`, `callerName`।
-
-রোগীর `GET /api/messages` এবং ডাক্তারের `GET /api/messages/{{conversationId}}` — লাইনে `call.mode` আর `call.durationSec` থাকলে চ্যাটে কার্ড দেখায়। `durationSec` ব্যাকএন্ডের নাম।
-
-আগে থেকেই আছে: `id`, `body`, `mine`, `senderName`, `createdAt`, `createdAtText`। এগুলো দিয়ে `You` বা নাম, আর নিচের তারিখ হয়।
-
-```json
-{
-  "id": "...",
-  "body": "Audio call",
-  "mine": true,
-  "senderName": "talhaaa",
-  "createdAt": "2026-12-10T05:54:00.000Z",
-  "createdAtText": "Dec 10, 2026, 11.54 AM",
-  "call": { "mode": "audio", "durationSec": 53 }
-}
-```
-
-ভিডিও হলে `call.mode` হবে `"video"`।
-
-- `mode` শুধু `"audio"` অথবা `"video"`।
-- `durationSec` সেই কলের আসল সেকেন্ড। `53` মানে স্ক্রিনে `0:53`। ফিক্সড না। `"0:53"` লেখা পাঠাবে না।
-- `createdAt` কল শেষ হওয়ার সময়।
-- দুই পাশে `mode` আর `durationSec` একই। শুধু `mine` উল্টবে।
-
-## ডাক্তার ড্যাশবোর্ড
-
-Postman-এর HTTP রাউট সাইটে লাগানো: Auth, FAQ, Chamber, Reviews, Fees, Settings, Services, Expertise, About, Blog, Health videos, Case studies, Appointments, Patients, Documents, Messages (HTTP), Finance, Collections-এর লিস্ট, নতুন ও ডিলিট, রোগীর Dashboard। Collections-এর পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি নতুন কালেকশনের মতো: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`।
-
-Finance শেষ। `All income entries` আর `Add income` কমেন্ট করা আছে। বাকি না। `GET /api/finance` কার্ড ও চার্ট। লাইভ এই মাসে Collected `3000`, Charge `600`, Net `2400` (তিনটা কালেকশন)। `GET /api/collections` সারি: তারিখ, চেম্বার, রোগী, Collected, Hospital charge, Net। Recorded by কলাম সরানো — আইটেমে `compounderName` বা recorded-by নেই। Note ফাইন্যান্সের টেবিলে। `dateText` সাইট ব্যবহার করে না; তারিখ `date` থেকে বানায়। `currency` `BDT` সাইটে `৳`। `createdAt` শুধু নতুন আগে সাজাতে।
-
-Collections:
-
-- তালিকা `GET /api/collections`। লাইভ `total: 3`, Talha123 Mitchell, amount `1000`, hospitalAmount `200`, netAmount `800`।
-- তালিকার সার্চ ঘর লোড করা সারির ভিতরে খোঁজে। `GET /api/collections/lookup?phone=` শুধু নতুন কালেকশন ফর্মের ফোন ঘর ছেড়ে দিলে।
-- **+ New collection** `POST /api/collections`। বডি: `date` (`MM/DD/YYYY`), `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইট বডি না পড়ে তালিকা আবার লোড করে।
-- লাল ডিলিট `DELETE /api/collections/{{collectionId}}`। রেসপন্স বডি নেই। সফল স্ট্যাটাসে সারি যায়।
-- পেন্সিল `PATCH /api/collections/{{collectionId}}`। বডি: `date`, `chamberId`, `patientName`, `patientPhone`, `amount`, `note`। সাইটে লাগানো।
-
-চেম্বার চার্জ (সাইন-ইন করা `GET` / `PATCH /api/chambers/{{id}}`): `hospitalCharge` `"NONE"`, `"FIXED"` (টাকা), অথবা `"PERCENT"` (`hospitalChargeAmount` 0 থেকে 100)। সাইনের বাইরের লিস্টে চার্জ ফিল্ড আসে না।
-
-Compounders: Chamber ছাড়া সব ফিল্ড ব্যাকএন্ডে যায়। Name, Phone, Email তৈরি ও এডিটে যায়। Active `active` বা `inactive`। ১৪টা সুইচ Save-এ `area` আর `allowed`। **Chamber**-এর API নেই। ফর্মে আছে, সেভ হয় না।
-
-## কম্পাউন্ডার ড্যাশবোর্ড
-
-JSON-এ আলাদা API নেই। কম্পাউন্ডার ডাক্তারের ড্যাশবোর্ড ব্যবহার করে। Finance শেষ। Collections-এর সেভ, সার্চ ও ডিলিট API-তে লাগানো।
-
-## রোগী ড্যাশবোর্ড
-
-Login, Profile, Messages, Documents এবং Overview (`GET /api/dashboard`) করা আছে। এগুলো আর বাকি না।
-
-`nextAppointment` সাইটে লাগানো আছে। `GET /api/dashboard` অ্যাপয়েন্টমেন্ট দিলে দিন (`appointmentDateText`), সময় (`appointmentTimeText`) ও চেম্বারের নাম দেখায়। ঠিকানা চেম্বারের তালিকা থেকে `chamberId` দিয়ে আসে। এটা আর বাকি না।
-
-বাকি:
-
-- Notifications-এর কোনো API এই JSON-এ নেই। ডাক্তার ও রোগী, দুই তালিকাই লোকাল। Overview-এর `unreadNotificationCount` শুধু মেনুতে সংখ্যা দেয়।
+1. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
+2. **[Messages]** `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে, তাই chat list-এ unread সংখ্যা দেখানো যায় না।
+3. **[Messages / Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
+4. **[Dashboard]** `GET /api/dashboard`-এ `date` আর `range` একসাথে দিলে `range` বাদ যায় (optional)।
+5. **[Appointments]** ভুল time দিলে `POST /api/appointments` 400 দেয়, কিন্তু response body খালি। কারণসহ error message দিলে ভালো হয়।
+6. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
+7. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
+8. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
+9. **[About Page / Services / Expertise]** বাংলা content backend-এ খালি (Services আর Expertise-এ ৩টার ৩টাই), তাই `/bn`-এ ইংরেজি দেখায়।
+10. **[Home Page: Get in Touch]** Phone strip-এর জন্য কোনো endpoint নেই।
+11. **[Services]** `GET /api/services` list-এ প্রতিটা service-এর included items-এর সংখ্যা (যেমন `includedCount`) নেই, তাই list page প্রতিটা service আলাদা করে আনে (N+1 request)।
+12. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
+13. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
+14. **[Patient Dashboard: Messages]** Patient-এর `GET /api/messages` response-এ doctor-এর না-পড়া message-এর সংখ্যা (যেমন `unreadCount`) নেই, তাই Messages menu-তে এখন কোনো unread badge দেখানো হয় না।
