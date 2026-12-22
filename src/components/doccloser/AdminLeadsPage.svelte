@@ -275,53 +275,97 @@
 {:else}
 	<div class="min-h-dvh px-3 py-4 xs:px-4 sm:px-6 sm:py-8 lg:px-8">
 		<div class="mx-auto max-w-7xl">
-			<header class="flex flex-col gap-4 rounded-2xl border border-card-border/40 bg-white p-4 shadow-sm sm:rounded-3xl sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
-				<div class="flex min-w-0 items-center gap-3 sm:gap-4">
-					<a href="/" class="flex shrink-0 items-center no-underline" aria-label="DocCloser home">
-						<img src="/drlogo.png" alt="DocCloser" class="h-8 w-auto xs:h-9 sm:h-10" />
-					</a>
-					<div class="min-w-0 border-l border-line pl-3 sm:pl-4">
-						<h1 class="m-0 font-display text-base leading-tight font-semibold text-ink xs:text-lg lg:text-xl">
-							Book 7-Day Free Demo List
-						</h1>
-						<p class="mt-0.5 text-xs text-muted">Total registrations: {total}</p>
+			<header class="rounded-2xl border border-card-border/40 bg-white p-3 shadow-sm xs:p-4 sm:rounded-3xl sm:px-6 sm:py-4">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<div class="flex min-w-0 items-center gap-4">
+						<a href="/" class="flex shrink-0 items-center no-underline" aria-label="DocCloser home">
+							<img src="/drlogo.png" alt="DocCloser" class="h-8 w-auto xs:h-9 sm:h-10" />
+						</a>
+						<div class="hidden min-w-0 border-l border-line pl-4 sm:block">
+							<h1 class="m-0 font-display text-lg leading-tight font-semibold text-ink lg:text-xl">
+								Book 7-Day Free Demo List
+							</h1>
+							<p class="mt-0.5 text-xs text-muted">Total registrations: {total}</p>
+						</div>
+					</div>
+
+					<div class="flex shrink-0 items-center gap-1.5 xs:gap-2 sm:gap-2.5">
+						<button
+							type="button"
+							onclick={downloadCsv}
+							disabled={items.length === 0}
+							class="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-50 sm:inline-flex"
+						>
+							<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+								<polyline points="7 10 12 15 17 10" />
+								<line x1="12" y1="15" x2="12" y2="3" />
+							</svg>
+							<span>Download CSV</span>
+						</button>
+						<button
+							type="button"
+							onclick={() => void loadRegistrations()}
+							disabled={loading}
+							aria-label="Refresh"
+							title="Refresh"
+							class="inline-flex size-9 items-center justify-center gap-1.5 rounded-full border border-line bg-white text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-60 sm:size-auto sm:px-4 sm:py-2"
+						>
+							<svg aria-hidden="true" viewBox="0 0 24 24" class:animate-spin={loading} class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M21 12a9 9 0 1 1-2.64-6.36" />
+								<polyline points="21 3 21 9 15 9" />
+							</svg>
+							<span class="hidden sm:inline">{loading ? 'Refreshing...' : 'Refresh'}</span>
+						</button>
+						<a
+							href="/"
+							aria-label="Home"
+							title="Home"
+							class="inline-flex size-9 items-center justify-center gap-1.5 rounded-full border border-line bg-white text-xs font-semibold text-ink no-underline transition hover:bg-surface sm:size-auto sm:px-4 sm:py-2"
+						>
+							<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M3 10.5 12 3l9 7.5" />
+								<path d="M5 9.5V21h14V9.5" />
+								<path d="M10 21v-6h4v6" />
+							</svg>
+							<span class="hidden sm:inline">Home</span>
+						</a>
+						<button
+							type="button"
+							onclick={handleLogout}
+							aria-label="Logout"
+							title="Logout"
+							class="inline-flex size-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 text-xs font-semibold text-red-700 transition hover:bg-red-100 sm:size-auto sm:px-4 sm:py-2"
+						>
+							<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+								<polyline points="16 17 21 12 16 7" />
+								<line x1="21" y1="12" x2="9" y2="12" />
+							</svg>
+							<span class="hidden sm:inline">Logout</span>
+						</button>
 					</div>
 				</div>
 
-				<div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 lg:justify-end">
+				<div class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-surface/70 py-2.5 pr-2.5 pl-3.5 sm:hidden">
+					<div class="min-w-0">
+						<h1 class="m-0 truncate text-sm leading-tight font-semibold text-ink">7-Day Free Demo List</h1>
+						<p class="m-0 mt-0.5 text-xs text-muted">
+							<span class="font-semibold tabular-nums text-brand">{total}</span> registrations
+						</p>
+					</div>
 					<button
 						type="button"
 						onclick={downloadCsv}
 						disabled={items.length === 0}
-						class="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-surface transition hover:bg-brand/90 disabled:opacity-50"
+						class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-semibold text-surface shadow-sm transition hover:bg-brand/90 disabled:opacity-50"
 					>
 						<svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
 							<polyline points="7 10 12 15 17 10" />
 							<line x1="12" y1="15" x2="12" y2="3" />
 						</svg>
-						<span>Download CSV</span>
-					</button>
-					<button
-						type="button"
-						onclick={() => void loadRegistrations()}
-						disabled={loading}
-						class="inline-flex items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface disabled:opacity-60"
-					>
-						{loading ? 'Refreshing...' : 'Refresh'}
-					</button>
-					<a
-						href="/"
-						class="inline-flex items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink no-underline transition hover:bg-surface"
-					>
-						Home
-					</a>
-					<button
-						type="button"
-						onclick={handleLogout}
-						class="inline-flex items-center justify-center rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-					>
-						Logout
+						<span>CSV</span>
 					</button>
 				</div>
 			</header>
