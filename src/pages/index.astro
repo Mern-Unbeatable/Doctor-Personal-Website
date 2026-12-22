@@ -212,7 +212,7 @@ const DEMO_HIGHLIGHTS = [
 				</div>
 			</section>
 
-			<!-- Dashboard Preview Section (3 Image Slots) -->
+			<!-- Dashboard Preview Section (3-Column Grid + Full-Screen Lightbox on Click) -->
 			<section id="dashboard-preview" class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<p class="text-xs font-semibold tracking-widest text-brand uppercase">Inside DocCloser</p>
@@ -220,35 +220,32 @@ const DEMO_HIGHLIGHTS = [
 						One Clean Dashboard for Your Entire Practice
 					</h2>
 					<p class="mt-3 text-base text-muted">
-						Designed so doctors and compounders can manage appointments, patients, consultations, and website updates effortlessly.
+						Designed so doctors, compounders, and patients each get a dedicated, clutter-free workspace. Click any preview to view full screen.
 					</p>
 				</div>
 
 				<div class="mt-12 grid gap-6 lg:grid-cols-3">
 					{
 						DASHBOARD_PREVIEWS.map((item) => (
-							<article class="flex flex-col overflow-hidden rounded-3xl border border-card-border/40 bg-white/80 shadow-sm">
-								<div class="relative aspect-16/10 w-full overflow-hidden border-b border-line bg-mist-light/50">
+							<article class="flex flex-col overflow-hidden rounded-3xl border border-card-border/40 bg-white/85 shadow-sm transition hover:border-brand/40">
+								<button
+									type="button"
+									data-preview-src={item.src}
+									data-preview-title={item.title}
+									class="group relative block w-full overflow-hidden border-b border-line p-0 text-left"
+									aria-label={`Open ${item.title} in full screen`}
+								>
 									<img
 										src={item.src}
 										alt={item.alt}
 										loading="lazy"
 										decoding="async"
-										onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-										class="h-full w-full object-cover object-top"
+										class="block h-auto w-full transition duration-300 group-hover:scale-[1.02]"
 									/>
-									<div
-										style="display: none;"
-										class="h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-brand"
-									>
-										<span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold">
-											Dashboard Screenshot Slot
-										</span>
-										<p class="m-0 text-xs text-muted">
-											Add image at <code class="rounded bg-white/80 px-1.5 py-0.5 text-ink">{item.src}</code>
-										</p>
-									</div>
-								</div>
+									<span class="pointer-events-none absolute right-3 bottom-3 rounded-full bg-ink/75 px-3 py-1 text-xs font-medium text-white opacity-90 backdrop-blur-xs transition group-hover:bg-brand">
+										View Full ↗
+									</span>
+								</button>
 								<div class="flex flex-1 flex-col p-6">
 									<span class="text-xs font-semibold tracking-wide text-brand uppercase">{item.badge}</span>
 									<h3 class="mt-2 font-display text-xl font-semibold text-ink">{item.title}</h3>
@@ -259,6 +256,26 @@ const DEMO_HIGHLIGHTS = [
 					}
 				</div>
 			</section>
+
+			<!-- Full-screen Lightbox for Dashboard Screenshots -->
+			<dialog
+				id="dashboard-lightbox"
+				class="m-auto max-h-[94dvh] max-w-[96vw] overflow-hidden rounded-2xl border border-white/20 bg-ink/95 p-0 text-white shadow-2xl backdrop:bg-ink/80 backdrop:backdrop-blur-xs"
+			>
+				<div class="flex items-center justify-between gap-4 border-b border-white/15 px-5 py-3">
+					<p id="lightbox-title" class="m-0 text-sm font-semibold text-white"></p>
+					<button
+						type="button"
+						id="lightbox-close"
+						class="rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-white/25"
+					>
+						Close ✕
+					</button>
+				</div>
+				<div class="max-h-[85dvh] overflow-auto p-3 sm:p-5">
+					<img id="lightbox-img" src="" alt="" class="mx-auto block h-auto max-w-full rounded-xl" />
+				</div>
+			</dialog>
 
 			<!-- Key Benefits for Doctors (12 Points) -->
 			<section id="benefits" class="border-y border-line bg-white/45">
@@ -403,6 +420,27 @@ const DEMO_HIGHLIGHTS = [
 					},
 					{ passive: true },
 				);
+
+				const dialog = document.getElementById('dashboard-lightbox');
+				const img = document.getElementById('lightbox-img');
+				const title = document.getElementById('lightbox-title');
+				const closeBtn = document.getElementById('lightbox-close');
+				if (dialog && img && title && closeBtn) {
+					document.querySelectorAll('[data-preview-src]').forEach((trigger) => {
+						trigger.addEventListener('click', () => {
+							const src = trigger.getAttribute('data-preview-src') || '';
+							const label = trigger.getAttribute('data-preview-title') || '';
+							img.setAttribute('src', src);
+							img.setAttribute('alt', label);
+							title.textContent = label;
+							dialog.showModal();
+						});
+					});
+					closeBtn.addEventListener('click', () => dialog.close());
+					dialog.addEventListener('click', (e) => {
+						if (e.target === dialog) dialog.close();
+					});
+				}
 			})();
 		</script>
 	</body>
