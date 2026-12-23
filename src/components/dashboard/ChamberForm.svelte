@@ -261,9 +261,9 @@
 			</div>
 
 			<div data-bn-panel hidden={tab !== 'bn'} class="flex flex-col gap-6" lang="bn">
-				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">The Bangla name is needed (the website shows it on the Bangla pages). The Bangla address is optional: without it the English address is shown.</p>
+				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">Bangla is optional. If left blank, visitors on the Bangla pages will see the English name and address.</p>
 				<label class="flex flex-col gap-2">
-					<span class={LABEL}>চেম্বারের নাম *</span>
+					<span class={LABEL}>চেম্বারের নাম (ঐচ্ছিক)</span>
 					<span class={HINT} lang="en">English: {form.nameEn || '-'}</span>
 					<input data-chamber-name-bn bind:value={form.nameBn} autocomplete="off" aria-invalid={errors.nameBn ? 'true' : undefined} class={FIELD} />
 					{#if errors.nameBn}<span data-chamber-field-error="nameBn" role="alert" lang="en" class="text-sm font-medium text-ink">{errors.nameBn}</span>{/if}

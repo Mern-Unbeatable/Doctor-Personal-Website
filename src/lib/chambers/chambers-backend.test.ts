@@ -78,8 +78,11 @@ describe('the chamber form', () => {
 		expect(emptyChamberForm()).toMatchObject({ days: [false, true, true, true, true, true, false], opensAt: '10:00', closesAt: '17:00', chargeType: 'none' });
 	});
 
-	test('the name is needed in both languages, the address and fee too, and at least one open day', () => {
-		expect(Object.keys(validateChamberForm(emptyChamberForm())).sort()).toEqual(['addressEn', 'fee', 'nameBn', 'nameEn']);
+	test('the English name, the address and fee are needed (Bangla is optional), and at least one open day', () => {
+		expect(Object.keys(validateChamberForm(emptyChamberForm())).sort()).toEqual(['addressEn', 'fee', 'nameEn']);
+		const englishOnly = { ...emptyChamberForm(), nameEn: 'United Hospital', addressEn: 'Gulshan 2, Dhaka', fee: '৳800' };
+		expect(validateChamberForm(englishOnly)).toEqual({});
+		expect(bodyFromForm(englishOnly).name).toEqual({ en: 'United Hospital', bn: 'United Hospital' });
 		const noDays = { ...emptyChamberForm(), nameEn: 'a', nameBn: 'b', addressEn: 'c', fee: '৳800', days: Array(7).fill(false) };
 		expect(Object.keys(validateChamberForm(noDays))).toEqual(['days']);
 		expect(Object.keys(validateChamberForm({ ...noDays, days: [true, ...Array(6).fill(false)], opensAt: '17:00', closesAt: '10:00' }))).toEqual(['closesAt']);

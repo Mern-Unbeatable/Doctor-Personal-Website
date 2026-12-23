@@ -37,7 +37,6 @@
 
 **Backend data-তে ঠিক করতে হবে (code নয়, dashboard থেকে):**
 
-- FAQ-তে "How do I book an appointment?" প্রশ্ন ২ বার আছে।
 - Chamber list-এ `Popular Clinic11` test entry।
 
 **Product হিসেবে আরও professional করতে API suggestion:**

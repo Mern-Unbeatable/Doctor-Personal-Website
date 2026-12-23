@@ -19,9 +19,10 @@ describe('the FAQ form', () => {
 		expect(emptyFaqForm()).toEqual({ questionEn: '', questionBn: '', answerEn: '', answerBn: '' });
 	});
 
-	test('all four texts are needed, and each missing one says which', () => {
-		expect(Object.keys(validateFaqForm(emptyFaqForm())).sort()).toEqual(['answerBn', 'answerEn', 'questionBn', 'questionEn']);
-		expect(validateFaqForm({ ...emptyFaqForm(), questionEn: 'a', questionBn: 'b', answerEn: 'c', answerBn: '  ' })).toEqual({ answerBn: 'Please write the answer in Bangla.' });
+	test('only the English question and answer are needed; Bangla is optional', () => {
+		expect(Object.keys(validateFaqForm(emptyFaqForm())).sort()).toEqual(['answerEn', 'questionEn']);
+		expect(validateFaqForm({ ...emptyFaqForm(), questionEn: 'a', answerEn: '  ' })).toEqual({ answerEn: 'Please write the answer in English.' });
+		expect(validateFaqForm({ questionEn: 'a', questionBn: '', answerEn: 'c', answerBn: '' })).toEqual({});
 		expect(validateFaqForm({ questionEn: 'a', questionBn: 'b', answerEn: 'c', answerBn: 'd' })).toEqual({});
 	});
 

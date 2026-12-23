@@ -59,11 +59,10 @@ export function formFromChamber(record: ChamberRecord): ChamberForm {
 	};
 }
 
-/** What is wrong with the form, by field. The name is needed in both languages: the backend refuses a chamber with no Bangla name. */
+/** What is wrong with the form, by field. Bangla name & address are optional (fall back to English). */
 export function validateChamberForm(form: ChamberForm): ChamberFormErrors {
 	const errors: ChamberFormErrors = {};
 	if (!form.nameEn.trim()) errors.nameEn = 'Please write the chamber name in English.';
-	if (!form.nameBn.trim()) errors.nameBn = 'Please write the chamber name in Bangla.';
 	if (!form.addressEn.trim()) errors.addressEn = 'Please write the address.';
 	if (!/\d/.test(form.fee)) errors.fee = 'Enter the fee, for example ৳800.';
 	const hospital = chargeProblems(form.chargeType, form.hospitalCharge);
@@ -77,8 +76,9 @@ export function validateChamberForm(form: ChamberForm): ChamberFormErrors {
 
 /** What is sent to the backend to add a chamber. */
 export function bodyFromForm(form: ChamberForm): ChamberBody {
+	const nameEn = form.nameEn.trim();
 	return {
-		name: { en: form.nameEn.trim(), bn: form.nameBn.trim() },
+		name: { en: nameEn, bn: form.nameBn.trim() || nameEn },
 		address: { en: form.addressEn.trim(), bn: form.addressBn.trim() },
 		offlineFeeText: feeNumber(form.fee),
 		openDays: dayNames(form.days.flatMap((on, index) => (on ? [index] : []))),
