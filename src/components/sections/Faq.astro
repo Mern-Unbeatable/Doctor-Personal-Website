@@ -82,7 +82,7 @@ const FAQ_ITEMS = Astro.props.items ?? (await getFaqItems(locale, { homeOnly: tr
 									</span>
 								</summary>
 
-								<RichText value={item.answer} class="m-0 px-6 pb-5.5 font-body text-base font-normal leading-snug text-surface/90 xs:pr-16 xs:pl-8 xs:text-lg" />
+								<RichText value={item.answer} class="m-0 px-6 pb-5.5 font-body text-base font-normal leading-snug whitespace-pre-line text-surface/90 xs:pr-16 xs:pl-8 xs:text-lg" />
 							</details>
 						</li>
 					))

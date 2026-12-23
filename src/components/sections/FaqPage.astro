@@ -87,7 +87,7 @@ const FAQ_PAGE_ITEMS = Astro.props.items ?? (await getFaqItems(locale));
 
 						<RichText
 							value={item.answer}
-							class="m-0 pb-4 pl-5 pr-12 font-body text-[0.9375rem] font-normal leading-relaxed text-white/90 xs:pb-5 xs:pl-6 xs:pr-14 xs:text-[1rem] md:pl-7"
+							class="m-0 pb-4 pl-5 pr-12 font-body text-[0.9375rem] font-normal leading-relaxed whitespace-pre-line text-white/90 xs:pb-5 xs:pl-6 xs:pr-14 xs:text-[1rem] md:pl-7"
 						/>
 					</details>
 				</li>
