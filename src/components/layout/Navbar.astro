@@ -54,10 +54,10 @@ function isActiveNav(href: string) {
 			<a
 				href={localePath('/', locale)}
 				data-navbar-brand
-				class="shrink-0 font-display text-lg font-semibold tracking-tight text-ink no-underline transition-colors hover:text-brand xs:text-xl laptop:text-[1.375rem]"
+				class="inline-flex shrink-0 items-center font-display text-lg font-semibold tracking-tight text-ink no-underline transition-colors hover:text-brand xs:text-xl laptop:text-[1.375rem]"
 				data-astro-prefetch
 			>
-				{SITE_BRAND}
+				<img src="/assets/Logo.png" alt={SITE_BRAND} class="h-8 w-auto xs:h-9 sm:h-10" />
 			</a>
 
 			<nav class="hidden items-center gap-2 md:flex laptop:gap-3 min-[1200px]:gap-5" aria-label={ui.nav.primary}>
