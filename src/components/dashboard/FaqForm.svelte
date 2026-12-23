@@ -102,15 +102,15 @@
 				</label>
 			</div>
 			<div data-bn-panel hidden={tab !== 'bn'} class="flex flex-col gap-6" lang="bn">
-				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">The website shows the question and the answer in the visitor's language, so the Bangla text is needed too.</p>
+				<p data-bangla-note class="m-0 rounded-xl bg-mist px-4 py-3 font-body text-sm text-brand" lang="en">Bangla is optional. If left blank, visitors on the Bangla site will see the English text.</p>
 				<label class="flex flex-col gap-2">
-					<span class={LABEL}>প্রশ্ন *</span>
+					<span class={LABEL}>প্রশ্ন (ঐচ্ছিক)</span>
 					<span class="font-body text-xs text-muted" lang="en">English: {form.questionEn || '-'}</span>
 					<input data-faq-question-bn bind:value={form.questionBn} autocomplete="off" aria-invalid={errors.questionBn ? 'true' : undefined} class={FIELD} />
 					{#if errors.questionBn}<span data-faq-error="questionBn" role="alert" lang="en" class="text-sm font-medium text-ink">{errors.questionBn}</span>{/if}
 				</label>
 				<label class="flex flex-col gap-2">
-					<span class={LABEL}>উত্তর *</span>
+					<span class={LABEL}>উত্তর (ঐচ্ছিক)</span>
 					<textarea data-faq-answer-bn bind:value={form.answerBn} rows="6" aria-invalid={errors.answerBn ? 'true' : undefined} class="{FIELD} resize-y"></textarea>
 					{#if errors.answerBn}<span data-faq-error="answerBn" role="alert" lang="en" class="text-sm font-medium text-ink">{errors.answerBn}</span>{/if}
 				</label>

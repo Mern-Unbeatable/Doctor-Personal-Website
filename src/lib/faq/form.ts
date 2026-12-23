@@ -19,13 +19,11 @@ export const formFromFaq = (record: FaqRecord): FaqForm => ({
 	answerBn: record.answer.bn ?? '',
 });
 
-/** Every one of the four texts is needed: the website shows the question in the visitor's language. */
+/** Only the English question and answer are required; Bangla is optional and falls back to English on /bn. */
 export function validateFaqForm(form: FaqForm): FaqFormErrors {
 	const errors: FaqFormErrors = {};
 	if (!form.questionEn.trim()) errors.questionEn = 'Please write the question in English.';
-	if (!form.questionBn.trim()) errors.questionBn = 'Please write the question in Bangla.';
 	if (!form.answerEn.trim()) errors.answerEn = 'Please write the answer in English.';
-	if (!form.answerBn.trim()) errors.answerBn = 'Please write the answer in Bangla.';
 	return errors;
 }
 
