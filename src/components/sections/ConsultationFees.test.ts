@@ -3,20 +3,23 @@ import { loadRenderers } from 'astro:container';
 import { getContainerRenderer as getSvelteRenderer } from '@astrojs/svelte/container-renderer';
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
+	FEES_CHAMBER_LABEL,
 	FEES_HEADING,
 	FEES_LAYOUT,
+	FEES_NO_CHAMBERS,
 	FEES_SUBTITLE,
 	splitPrice,
 } from '../../lib/fees/content';
-import { ALL_FEE_PLANS, FEE_PLANS, ONLINE_FEE_PLANS } from '../../lib/fees/sample';
+import { ALL_FEE_PLANS, FEE_PLANS, ONLINE_FEE_PLANS, SAMPLE_CHAMBERS, SQUARE_PLAN } from '../../lib/fees/sample';
 import ConsultationFees from './ConsultationFees.astro';
 
 let html = '';
+let container: AstroContainer;
 
 beforeAll(async () => {
 	const renderers = await loadRenderers([getSvelteRenderer()]);
-	const container = await AstroContainer.create({ renderers });
-	html = await container.renderToString(ConsultationFees, { props: { items: ALL_FEE_PLANS } });
+	container = await AstroContainer.create({ renderers });
+	html = await container.renderToString(ConsultationFees, { props: { items: [SQUARE_PLAN, ...ALL_FEE_PLANS], chambers: SAMPLE_CHAMBERS } });
 });
 
 /** Returns the opening tag of the first element carrying the given attribute. */
@@ -26,22 +29,30 @@ function openingTag(source: string, attribute: string): string {
 	return match[0];
 }
 
-/** One chunk of markup per plan card; fails if the cards are missing. */
-function cardChunks(source: string): string[] {
-	const chunks = source.split('data-fee-card').slice(1);
-	// the offline cards come first, then the online ones (hidden until Online is chosen)
-	expect(chunks, 'cards must render').toHaveLength(FEE_PLANS.length + ONLINE_FEE_PLANS.length);
-	return chunks.slice(0, FEE_PLANS.length);
+/** The markup of one tab panel. */
+function panel(source: string, category: 'online' | 'offline'): string {
+	const start = source.search(new RegExp(`<[a-z]+[^>]*data-package-panel="${category}"`));
+	expect(start, `${category} panel must render`).toBeGreaterThanOrEqual(0);
+	const rest = source.slice(start);
+	const next = rest.slice(1).search(/<[a-z]+[^>]*data-package-panel=/);
+	return next < 0 ? rest : rest.slice(0, next + 1);
 }
 
-/** Opening <li> tag of every plan card, in order. */
-function cardTags(source: string): string[] {
-	const tags = source.match(/<li[^>]*data-fee-card[^>]*>/g) ?? [];
-	expect(tags, 'cards must render').toHaveLength(FEE_PLANS.length + ONLINE_FEE_PLANS.length);
-	return tags.slice(0, FEE_PLANS.length);
+/** One chunk of markup per online package card. */
+function onlineChunks(source: string): string[] {
+	const chunks = panel(source, 'online').split('data-fee-card').slice(1);
+	expect(chunks, 'online cards must render').toHaveLength(ONLINE_FEE_PLANS.length);
+	return chunks;
 }
 
-const featuredIndex = FEE_PLANS.findIndex((plan) => plan.featured);
+/** One chunk of markup per chamber card on the Offline side. */
+function chamberChunks(source: string): string[] {
+	const chunks = panel(source, 'offline').split('data-fee-card').slice(1);
+	expect(chunks, 'chamber cards must render').toHaveLength(SAMPLE_CHAMBERS.length);
+	return chunks;
+}
+
+const featuredIndex = ONLINE_FEE_PLANS.findIndex((plan) => plan.featured);
 
 describe('ConsultationFees: header', () => {
 	test('is a labelled section with the Figma heading and subtitle', () => {
@@ -56,95 +67,102 @@ describe('ConsultationFees: header', () => {
 	});
 });
 
-describe('ConsultationFees: no separate Offline / Online fee cards', () => {
-	test('the two fee cards above the packages are gone: the packages carry the prices', () => {
-		expect(html).not.toContain('data-consultation-fee');
-		expect(html).not.toContain('data-consultation-chamber');
-		expect(html).not.toContain('data-consultation-amount');
-		expect(html).not.toContain('Offline Consultation');
-		expect(html).not.toContain('Online Video Consultation');
-		expect(html).not.toContain('In person at the chamber');
+describe('ConsultationFees: Online | Offline toggle', () => {
+	test('Online comes first and is the open tab; Offline is second and starts hidden', () => {
+		expect(html.indexOf('data-package-tab="online"')).toBeLessThan(html.indexOf('data-package-tab="offline"'));
+		expect(openingTag(html, 'data-package-tab="online"')).toContain('aria-selected="true"');
+		expect(openingTag(html, 'data-package-panel="online"')).not.toMatch(/\shidden/);
+		expect(openingTag(html, 'data-package-panel="offline"')).toMatch(/\shidden/);
 	});
 
-	test('the Offline | Online toggle sits right under the subtitle, with no extra Packages heading', () => {
+	test('sits right under the subtitle, with no extra Packages heading', () => {
 		expect(html).not.toMatch(/<h3[^>]*>\s*Packages\s*<\/h3>/);
 		const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
 		expect(header).toContain('mb-8');
-		expect(header).not.toContain('laptop:mb-20');
-		expect(html).toContain('data-package-tab="offline"');
-		expect(html).toContain('data-package-tab="online"');
 	});
 });
 
-describe('ConsultationFees: cards', () => {
-	test('renders one card per plan with its name', () => {
-		cardChunks(html).forEach((chunk, index) => {
-			expect(chunk).toContain(FEE_PLANS[index]!.name);
+describe('ConsultationFees: online cards', () => {
+	test('one card per online package, with its name and features', () => {
+		onlineChunks(html).forEach((chunk, index) => {
+			expect(chunk).toContain(ONLINE_FEE_PLANS[index]!.name);
+			for (const feature of ONLINE_FEE_PLANS[index]!.features) expect(chunk).toContain(feature.replaceAll('&', '&amp;'));
 		});
 	});
 
-	test('all cards share the same top edge: the featured card is not lifted', () => {
-		for (const tag of cardTags(html)) {
-			expect(tag).not.toMatch(/translate-y/);
-		}
+	test('the offline packages are not shown as cards of their own', () => {
+		for (const plan of FEE_PLANS) expect(html).not.toMatch(new RegExp(`>\\s*${plan.name}\\s*<`));
 	});
 
 	test('featured card is the filled slate one; the others have a teal outline', () => {
-		cardTags(html).forEach((tag, index) => {
-			if (index === featuredIndex) {
-				expect(tag).toContain('bg-feature');
-			} else {
-				expect(tag).toContain('border-brand-soft');
-				expect(tag).not.toContain('bg-feature');
-			}
+		onlineChunks(html).forEach((chunk, index) => {
+			const tag = `<li data-fee-card${chunk.slice(0, chunk.indexOf('>') + 1)}`;
+			expect(tag).not.toMatch(/translate-y/);
+			if (index === featuredIndex) expect(tag).toContain('bg-feature');
+			else expect(tag).toContain('border-brand-soft');
 		});
 	});
-});
 
-describe('ConsultationFees: price', () => {
 	test('currency symbol is a separate, smaller element from the amount', () => {
-		cardChunks(html).forEach((chunk, index) => {
-			const { currency, amount } = splitPrice(FEE_PLANS[index]!.price);
+		onlineChunks(html).forEach((chunk, index) => {
+			const { currency, amount } = splitPrice(ONLINE_FEE_PLANS[index]!.price);
 			expect(chunk).toMatch(new RegExp(`data-fee-currency[^>]*>\\s*\\${currency}\\s*<`));
 			expect(chunk).toMatch(new RegExp(`data-fee-amount[^>]*>\\s*${amount}\\s*<`));
-			expect(chunk).toContain('data-fee-period');
-		});
-	});
-});
-
-describe('ConsultationFees: included list', () => {
-	test('uses outlined cross icons, not "+" text characters', () => {
-		for (const chunk of cardChunks(html)) {
 			expect(chunk.match(/data-fee-icon/g)).toHaveLength(4);
-			expect(chunk).not.toMatch(/>\s*\+\s*</);
-		}
+		});
 	});
 
-	test('lists every feature of the plan', () => {
-		cardChunks(html).forEach((chunk, index) => {
-			for (const feature of FEE_PLANS[index]!.features) {
-				expect(chunk).toContain(feature.replaceAll('&', '&amp;'));
-			}
+	test('the button opens booking with Online and that package chosen', () => {
+		onlineChunks(html).forEach((chunk, index) => {
+			const plan = ONLINE_FEE_PLANS[index]!;
+			const cta = openingTag(chunk, 'data-fee-cta');
+			expect(cta).toContain(`href="${plan.cta.href}?type=online&amp;plan=${plan.id}"`);
+			expect(cta).toContain('w-full');
+			expect(openingTag(chunk, 'data-arrow-badge')).toContain('size-15.5');
 		});
 	});
 });
 
-describe('ConsultationFees: Get Started button', () => {
-	test('is a full-width outlined button linking to booking', () => {
-		cardChunks(html).forEach((chunk, index) => {
-			const cta = openingTag(chunk, 'data-fee-cta');
-			expect(cta).toContain(`href="${FEE_PLANS[index]!.cta.href}?type=${FEE_PLANS[index]!.category ?? 'offline'}&amp;plan=${FEE_PLANS[index]!.id}"`);
-			expect(cta).toContain('rounded-xl');
-			expect(cta).toMatch(/\bborder\b/);
-			expect(cta).toContain('w-full');
+describe('ConsultationFees: Offline side, one card per chamber', () => {
+	test('a chamber list picks the card; the first chamber shows, the others wait hidden', () => {
+		const offline = panel(html, 'offline');
+		expect(offline).toContain(FEES_CHAMBER_LABEL);
+		for (const chamber of SAMPLE_CHAMBERS) expect(offline).toContain(`<option value="${chamber.id}">${chamber.name}</option>`);
+		chamberChunks(html).forEach((chunk, index) => {
+			const tag = chunk.slice(0, chunk.indexOf('>'));
+			expect(tag).toContain(`data-fee-chamber="${SAMPLE_CHAMBERS[index]!.id}"`);
+			if (index === 0) expect(tag).not.toMatch(/\shidden/);
+			else expect(tag).toMatch(/\shidden/);
 		});
 	});
 
-	test('ends with a large dark arrow badge', () => {
-		for (const chunk of cardChunks(html)) {
-			const badge = openingTag(chunk, 'data-arrow-badge');
-			expect(badge).toContain('bg-brand');
-			expect(badge).toContain('size-15.5');
-		}
+	test('the card shows the chamber’s name, address, hours and own fee', () => {
+		chamberChunks(html).forEach((chunk, index) => {
+			const chamber = SAMPLE_CHAMBERS[index]!;
+			const { amount } = splitPrice(chamber.offlineFee);
+			expect(chunk).toContain(chamber.name);
+			expect(chunk).toContain(chamber.address);
+			expect(chunk).toContain('data-fee-schedule');
+			expect(chunk).toMatch(new RegExp(`data-fee-amount[^>]*>\\s*${amount}\\s*<`));
+		});
+	});
+
+	test('each chamber lists what its own plan includes; the plan’s price is never shown', () => {
+		const [square, united] = chamberChunks(html);
+		for (const feature of SQUARE_PLAN.features) expect(square).toContain(feature.replaceAll('&', '&amp;'));
+		expect(square).not.toMatch(new RegExp(`data-fee-amount[^>]*>\\s*${splitPrice(SQUARE_PLAN.price).amount}\\s*<`));
+		expect(united).not.toContain('data-fee-icon');
+	});
+
+	test('the button opens the booking form with that chamber chosen', () => {
+		chamberChunks(html).forEach((chunk, index) => {
+			expect(openingTag(chunk, 'data-fee-cta')).toContain(`href="/book-appointment?chamber=${SAMPLE_CHAMBERS[index]!.id}#contact-info"`);
+		});
+	});
+
+	test('with no chambers the Offline side says so instead of showing an empty card', async () => {
+		const empty = await container.renderToString(ConsultationFees, { props: { items: ALL_FEE_PLANS, chambers: [] } });
+		expect(panel(empty, 'offline')).toContain(FEES_NO_CHAMBERS);
+		expect(panel(empty, 'offline')).not.toContain('data-fee-card');
 	});
 });

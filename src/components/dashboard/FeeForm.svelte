@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
-	import { FEE_KEY, createFee, getFee, queryKeys, updateFee } from '../../lib/api/api';
+	import { FEE_KEY, createFee, getFee, listChambers, listFees, queryKeys, updateFee } from '../../lib/api/api';
+	import { chamberOfPlan } from '../../lib/fees/chamber-link';
 	import { setBackendUrl, type FeeRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { bodyFromForm, changesFromForm, emptyFeeForm, feeListFilter, feeListHref, feeProblemText, formFromFee, validateFeeForm, type FeeForm, type FeeFormErrors } from '../../lib/fees/form';
+	import { bodyFromForm, changesFromForm, emptyFeeForm, feeListFilter, feeListHref, feeProblemText, formFromFee, validateFeeForm, withChamber, type FeeForm, type FeeFormErrors } from '../../lib/fees/form';
 
 	/** Add or change a consultation fee plan. It is kept by the backend, in both languages. */
 	interface Props {
@@ -34,11 +35,54 @@
 	});
 
 	let tab = $state<'en' | 'bn'>('en');
-	let form = $state<FeeForm>(emptyFeeForm());
+	let form = $state<FeeForm>(emptyFeeForm(feeListFilter(window.location.search) === 'OFFLINE' ? 'offline' : 'online'));
 	let errors = $state<FeeFormErrors>({});
 	let loaded = $state<FeeRecord | null>(null);
 
 	const existing = createQuery(() => ({ queryKey: queryKeys.fee(id ?? 'new'), queryFn: () => getFee(id!), enabled: id !== null, staleTime: 0 }), client);
+
+	// An Offline plan belongs to one chamber: its name and fee come from the chamber, and each chamber has one plan.
+	const allFees = createQuery(() => ({ queryKey: queryKeys.fees(), queryFn: listFees, staleTime: 60_000 }), client);
+	const chambers = createQuery(() => ({ queryKey: queryKeys.chambers(), queryFn: listChambers, staleTime: 60_000 }), client);
+	const chamberList = $derived([...(chambers.data?.items ?? [])].sort((a, b) => a.sortOrder - b.sortOrder).map((chamber) => ({ ...chamber, nameEn: chamber.name.en })));
+	const chamberOf = (record: FeeRecord) => chamberOfPlan({ chamberId: record.chamberId, nameEn: record.name.en }, chamberList);
+	const takenChambers = $derived(
+		new Set((allFees.data?.items ?? []).filter((item) => item.type === 'OFFLINE' && item.id !== id).map((item) => chamberOf(item)?.id ?? '')),
+	);
+	const chosenChamber = $derived(chamberList.find((chamber) => chamber.id === form.chamberId));
+
+	// A saved Offline plan finds its chamber once the chambers have arrived.
+	$effect(() => {
+		if (!loaded || loaded.type !== 'OFFLINE' || form.chamberId || chamberList.length === 0) return;
+		const chamber = chamberOf(loaded);
+		if (chamber) untrack(() => (form.chamberId = chamber.id));
+	});
+
+	// "No plan yet for: Square Hospital" on the list opens this form with that chamber already chosen.
+	const askedChamber = new URLSearchParams(window.location.search).get('chamber') ?? '';
+	let askedChamberUsed = false;
+	$effect(() => {
+		if (id || askedChamberUsed || !askedChamber || chamberList.length === 0) return;
+		askedChamberUsed = true;
+		untrack(() => {
+			form = { ...form, type: 'offline' };
+			if (!takenChambers.has(askedChamber)) chooseChamber(askedChamber);
+		});
+	});
+
+	function chooseChamber(chamberId: string) {
+		const chamber = chamberList.find((item) => item.id === chamberId);
+		form = chamber ? withChamber(form, chamber) : { ...form, chamberId: '', nameEn: '', nameBn: '', price: '' };
+		errors = {};
+	}
+
+	// The chamber's name and fee are not a choice of their own: switching the type clears them.
+	function chooseType(type: 'offline' | 'online') {
+		if (type === form.type) return;
+		const fromChamber = form.chamberId !== '';
+		form = { ...form, type, chamberId: '', ...(fromChamber || type === 'offline' ? { nameEn: '', nameBn: '', price: '' } : {}) };
+		errors = {};
+	}
 
 	// The saved plan arrives from the backend: the form takes it once.
 	$effect(() => {
@@ -65,6 +109,8 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		if (save.isPending || (id && !loaded)) return;
+		// The chamber's latest name and fee go in, even if it was changed while this form was open.
+		if (form.type === 'offline' && chosenChamber) form = withChamber(form, chosenChamber);
 		errors = validateFeeForm(form);
 		if (Object.keys(errors).length > 0) {
 			// Show the tab that holds the first problem.
@@ -100,23 +146,42 @@
 	<form data-fee-form onsubmit={submit} novalidate class="flex flex-col gap-6">
 		<div class="flex flex-col gap-6 rounded-3xl border border-card-border/40 bg-surface/80 p-6 xs:p-8">
 			<div data-en-panel hidden={tab !== 'en'} class="flex flex-col gap-6">
-				<label data-field data-key="name" class="flex flex-col gap-2">
-					<span class={LABEL}>Plan name *</span>
-					<input data-input data-fee-name bind:value={form.nameEn} autocomplete="off" aria-invalid={errors.nameEn ? 'true' : undefined} class={FIELD} />
-					{#if errors.nameEn}<span data-error data-fee-field-error="nameEn" role="alert" class="text-sm font-medium text-ink">{errors.nameEn}</span>{/if}
-				</label>
 				<label data-field data-key="category" class="flex flex-col gap-2">
 					<span class={LABEL}>Type *</span>
-					<select data-input data-fee-type bind:value={form.type} class={FIELD}>
-						<option value="offline">Offline (at the chamber)</option>
+					<select data-input data-fee-type value={form.type} onchange={(event) => chooseType(event.currentTarget.value === 'offline' ? 'offline' : 'online')} class={FIELD}>
 						<option value="online">Online (video)</option>
+						<option value="offline">Offline (at the chamber)</option>
 					</select>
+				</label>
+				{#if form.type === 'offline'}
+					<label data-field data-key="chamber" class="flex flex-col gap-2">
+						<span class={LABEL}>Chamber *</span>
+						<select data-input data-fee-chamber value={form.chamberId} onchange={(event) => chooseChamber(event.currentTarget.value)} disabled={chambers.isPending} aria-invalid={errors.chamber ? 'true' : undefined} class={FIELD}>
+							<option value="">{chambers.isPending ? 'Loading the chambers...' : 'Choose a chamber'}</option>
+							{#each chamberList as chamber (chamber.id)}
+								<option value={chamber.id} disabled={takenChambers.has(chamber.id)}>{chamber.name.en} (৳{chamber.offlineFeeText}){takenChambers.has(chamber.id) ? ', already has a plan' : ''}</option>
+							{/each}
+						</select>
+						{#if chambers.isError}
+							<span role="alert" class="text-sm font-medium text-ink">{feeProblemText(isApiError(chambers.error) && !chambers.error.isNetworkError ? chambers.error.status : 0, isApiError(chambers.error) ? chambers.error.message : '')}</span>
+						{:else if !chambers.isPending && chamberList.length === 0}
+							<span class={HINT}>No chambers yet. <a href="/dashboard/chambers/new" class="text-brand">Add a chamber</a> first.</span>
+						{:else}
+							<span class={HINT}>The plan name, fee, address and hours come from this chamber. Change them on the <a href="/dashboard/chambers" class="text-brand">Chambers</a> page.</span>
+						{/if}
+						{#if errors.chamber}<span data-error data-fee-field-error="chamber" role="alert" class="text-sm font-medium text-ink">{errors.chamber}</span>{/if}
+					</label>
+				{/if}
+				<label data-field data-key="name" class="flex flex-col gap-2">
+					<span class={LABEL}>Plan name *</span>
+					<input data-input data-fee-name bind:value={form.nameEn} readonly={form.type === 'offline'} placeholder={form.type === 'offline' ? 'Filled in from the chamber' : ''} autocomplete="off" aria-invalid={errors.nameEn ? 'true' : undefined} class={[FIELD, form.type === 'offline' && 'cursor-not-allowed bg-mist/40']} />
+					{#if errors.nameEn && form.type !== 'offline'}<span data-error data-fee-field-error="nameEn" role="alert" class="text-sm font-medium text-ink">{errors.nameEn}</span>{/if}
 				</label>
 				<label data-field data-key="price" class="flex flex-col gap-2">
 					<span class={LABEL}>Price *</span>
-					<input data-input data-fee-price bind:value={form.price} inputmode="decimal" placeholder="800" autocomplete="off" aria-invalid={errors.price ? 'true' : undefined} class={FIELD} />
-					<span class={HINT}>In taka, for example 800. The website adds the ৳ sign.</span>
-					{#if errors.price}<span data-error data-fee-field-error="price" role="alert" class="text-sm font-medium text-ink">{errors.price}</span>{/if}
+					<input data-input data-fee-price bind:value={form.price} readonly={form.type === 'offline'} inputmode="decimal" placeholder={form.type === 'offline' ? 'Filled in from the chamber' : '800'} autocomplete="off" aria-invalid={errors.price ? 'true' : undefined} class={[FIELD, form.type === 'offline' && 'cursor-not-allowed bg-mist/40']} />
+					{#if form.type !== 'offline'}<span class={HINT}>In taka, for example 800. The website adds the ৳ sign.</span>{/if}
+					{#if errors.price && form.type !== 'offline'}<span data-error data-fee-field-error="price" role="alert" class="text-sm font-medium text-ink">{errors.price}</span>{/if}
 				</label>
 				<label data-field data-key="description" class="flex flex-col gap-2">
 					<span class={LABEL}>Short description</span>
@@ -152,7 +217,7 @@
 				<label class="flex flex-col gap-2">
 					<span class={LABEL}>প্যাকেজের নাম</span>
 					<span class={HINT} lang="en">English: {form.nameEn || '-'}</span>
-					<input data-fee-name-bn bind:value={form.nameBn} autocomplete="off" class={FIELD} />
+					<input data-fee-name-bn bind:value={form.nameBn} readonly={form.type === 'offline'} autocomplete="off" class={[FIELD, form.type === 'offline' && 'cursor-not-allowed bg-mist/40']} />
 				</label>
 				<label class="flex flex-col gap-2">
 					<span class={LABEL}>সংক্ষিপ্ত বিবরণ</span>

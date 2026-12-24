@@ -3,10 +3,11 @@
 	import { untrack } from 'svelte';
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
 	import { fade, fly } from 'svelte/transition';
-	import { FEE_KEY, deleteFee, listFees, queryKeys } from '../../lib/api/api';
+	import { FEE_KEY, deleteFee, listChambers, listFees, queryKeys } from '../../lib/api/api';
 	import { setBackendUrl, type FeeRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
+	import { chamberOfPlan } from '../../lib/fees/chamber-link';
 	import { feeEditorHref, feeListFilter, feeListHref, feeProblemText, type FeeListFilter } from '../../lib/fees/form';
 
 	/** The consultation fees. They are kept by the backend: this list reads them there (all of them, with the doctor token) and the bin deletes there. */
@@ -45,6 +46,13 @@
 	const fees = createQuery(() => ({ queryKey: queryKeys.fees(), queryFn: listFees }), client);
 	const all = $derived(fees.data?.items ?? []);
 	const shown = $derived(all.filter((item) => (filter === "all" || item.type === filter) && `${item.name.en} ${item.name.bn} ${item.priceText} ${item.type}`.toLowerCase().includes(search.trim().toLowerCase())));
+
+	// Each Offline plan belongs to one chamber, whose fee is the plan's price on the website.
+	const chambers = createQuery(() => ({ queryKey: queryKeys.chambers(), queryFn: listChambers, staleTime: 60_000 }), client);
+	const chamberList = $derived([...(chambers.data?.items ?? [])].sort((a, b) => a.sortOrder - b.sortOrder).map((chamber) => ({ ...chamber, nameEn: chamber.name.en })));
+	const chamberOf = (record: FeeRecord) => chamberOfPlan({ chamberId: record.chamberId, nameEn: record.name.en }, chamberList);
+	const offlinePlans = $derived(all.filter((item) => item.type === 'OFFLINE'));
+	const chambersWithoutPlan = $derived(chambers.isSuccess ? chamberList.filter((chamber) => !offlinePlans.some((plan) => chamberOf(plan)?.id === chamber.id)) : []);
 
 	const remove = createMutation(() => ({ mutationFn: (record: FeeRecord) => deleteFee(record.id) }), client);
 	const toast = (message: string, kind: 'success' | 'error', detail?: string) => window.dispatchEvent(new CustomEvent('dashboard:toast', { detail: { message, kind, detail } }));
@@ -86,11 +94,19 @@
 		<div class="flex flex-wrap items-center gap-3">
 			<input type="search" data-fee-search bind:value={search} placeholder="Search fees" aria-label="Search fees" class="w-full max-w-xs rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20" />
 			<div role="group" aria-label="Show" class="inline-flex rounded-xl bg-surface p-1 shadow-[0_1px_2px_rgb(20_20_20/0.05)]">
-				{#each [["all", "All"], ["OFFLINE", "Offline"], ["ONLINE", "Online"]] as [value, label] (value)}
+				{#each [["all", "All"], ["ONLINE", "Online"], ["OFFLINE", "Offline"]] as [value, label] (value)}
 					<button type="button" data-fee-filter={value} aria-pressed={filter === value} onclick={() => chooseFilter(value as FeeListFilter)} class={["cursor-pointer rounded-lg border-0 px-3.5 py-1.5 text-sm transition", filter === value ? "bg-brand font-medium text-surface" : "bg-transparent text-ink hover:bg-mist/60"]}>{label}</button>
 				{/each}
 			</div>
 		</div>
+
+		{#if filter === 'OFFLINE' && can.create && chambersWithoutPlan.length > 0}
+			<p data-chambers-without-plan class="m-0 rounded-xl bg-mist px-4 py-3 text-sm text-ink">
+				No plan yet for:
+				{#each chambersWithoutPlan as chamber, index (chamber.id)}{index > 0 ? ', ' : ' '}<a href={`/dashboard/fees/new?filter=OFFLINE&chamber=${encodeURIComponent(chamber.id)}`} class="font-medium text-brand">{chamber.name.en}</a>{/each}.
+				Their cards on the website show the fee only, without "What's included".
+			</p>
+		{/if}
 
 		<div class="relative tbl:overflow-x-auto">
 			<table role="table" class="block w-full tbl:table tbl:border-collapse tbl:text-left tbl:text-sm">
@@ -109,9 +125,10 @@
 								<span data-record-title class="wrap-break-word font-display text-lg font-semibold leading-snug text-ink tbl:font-body tbl:text-sm tbl:leading-normal">{item.name.en}</span>
 								{#if item.hasBangla && (item.name.bn.trim() || item.includedItems.some((x) => x.bn.trim()))}<span data-bangla-badge lang="bn" title="This plan has a Bangla version" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-brand">বাংলা</span>{/if}
 								{#if !item.showOnWebsite}<span data-fee-hidden title="Only you see this plan" class="ml-2 inline-block rounded-full bg-mist px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-muted">Hidden</span>{/if}
+								{#if item.type === 'OFFLINE' && chambers.isSuccess && !chamberOf(item)}<span data-fee-no-chamber title="No chamber has this plan's name. Edit the plan and choose its chamber again." class="ml-2 inline-block rounded-full bg-red-50 px-2 py-0.5 align-middle text-[0.7rem] font-medium leading-tight text-red-700">No chamber</span>{/if}
 							</td>
 							<td role="cell" data-label="Type" class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:block tbl:before:content-none {CELL}"><span class="min-w-0 text-ink">{item.type === "ONLINE" ? "Online" : "Offline"}</span></td>
-							<td role="cell" data-label="Price" data-fee-price class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:block tbl:before:content-none {CELL}"><span class="min-w-0 text-ink">৳{item.priceText} {item.perLabel.en}</span></td>
+							<td role="cell" data-label="Price" data-fee-price class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:block tbl:before:content-none {CELL}"><span class="min-w-0 text-ink">৳{(item.type === 'OFFLINE' && chamberOf(item)?.offlineFeeText) || item.priceText} {item.perLabel.en}</span></td>
 							<td role="cell" data-label="What is included" class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:block tbl:before:content-none {CELL}"><span class="line-clamp-3 min-w-0 wrap-break-word text-ink">{clip(item.includedItems.map((x) => x.en).join(", "))}</span></td>
 							<td role="cell" data-label="Highlight" data-fee-highlight class="order-2 col-span-2 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 text-sm before:text-muted before:content-[attr(data-label)] tbl:block tbl:before:content-none {CELL}"><span class="min-w-0 text-ink">{#if item.highlighted}<span class="inline-block rounded-full bg-feature px-2.5 py-0.5 text-xs font-medium text-surface">Featured</span>{:else}-{/if}</span></td>
 							<td role="cell" class="order-3 col-span-2 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 tbl:mt-0 tbl:table-cell tbl:whitespace-nowrap tbl:border-t-0 tbl:border-b tbl:border-line/60 tbl:px-3 tbl:py-3 tbl:text-right tbl:align-middle">

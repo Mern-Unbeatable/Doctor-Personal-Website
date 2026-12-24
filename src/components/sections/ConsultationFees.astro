@@ -1,27 +1,35 @@
 ---
 import { getLocale } from '../../lib/i18n/locale';
 import { content } from '../../lib/i18n/use';
-import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import * as feesBase from '../../lib/fees/content';
 import { feesBn } from '../../lib/i18n/bn/pages';
 import { SECTION_HEADING, SITE_CONTAINER } from '../../lib/ui/classes';
 import { getFeePlans } from '../../lib/fees/backend';
+import { getChambers } from '../../lib/chambers/backend';
+import { offlineCards } from '../../lib/fees/offline';
 import { getUi } from '../../lib/i18n/ui';
-import { PACKAGE_CATEGORIES, plansByCategory, type FeePlan, type PackageCategory } from '../../lib/fees/content';
+import { FEES_TOGGLE_ORDER, plansByCategory, type FeePlan, type PackageCategory } from '../../lib/fees/content';
+import type { Chamber } from '../../lib/chambers/content';
 import PackageToggle from '../ui/PackageToggle.svelte';
+import FeeCard from './FeeCard.astro';
 interface Props {
-	/** Given only by tests; the page reads the plans from the backend. */
+	/** Given only by tests; the page reads the plans and the chambers from the backend. */
 	items?: readonly FeePlan[];
+	chambers?: readonly Chamber[];
 }
-const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, splitPrice } = content(Astro, feesBase, feesBn);
+const { FEES_HEADING, FEES_LAYOUT, FEES_SUBTITLE, FEES_CHAMBER_LABEL, FEES_NO_CHAMBERS } = content(Astro, feesBase, feesBn);
 const locale = getLocale(Astro);
-const ALL_PLANS = Astro.props.items ?? (await getFeePlans(locale));
+const [ALL_PLANS, CHAMBERS] = await Promise.all([Astro.props.items ?? getFeePlans(locale), Astro.props.chambers ?? getChambers(locale)]);
+const ONLINE_PLANS = plansByCategory(ALL_PLANS, 'online');
+const OFFLINE_CARDS = offlineCards(CHAMBERS, ALL_PLANS, locale);
 const ui = getUi(Astro);
 const text = ui.sections;
 const PANEL_ID_PREFIX = 'fees-panel-';
-/** The button on a package leads to the booking page with that kind of consultation (Offline or Online) already chosen. */
-const bookingHref = (href: string, category: PackageCategory, planId: string) => (href.replace(/^\/bn(?=\/)/, '') === '/book-appointment' ? `${href}?type=${category}&plan=${encodeURIComponent(planId)}` : href);
+const INITIAL = FEES_TOGGLE_ORDER[0] as PackageCategory;
+/** The button on an online package leads to the booking page with Online and that package already chosen. */
+const bookingHref = (href: string, planId: string) => (href.replace(/^\/bn(?=\/)/, '') === '/book-appointment' ? `${href}?type=online&plan=${encodeURIComponent(planId)}` : href);
 const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
+const CHAMBER_SELECT_ID = 'fees-chamber';
 ---
 
 <section
@@ -52,144 +60,98 @@ const panelId = (category: PackageCategory) => `${PANEL_ID_PREFIX}${category}`;
 				label={text.packages.label}
 				labels={{ offline: text.packages.offline, online: text.packages.online }}
 				panelIdPrefix={PANEL_ID_PREFIX}
+				initial={INITIAL}
+				order={FEES_TOGGLE_ORDER}
 			/>
 		</div>
 
-		{
-			PACKAGE_CATEGORIES.map((category) => (
-				<ul
-					id={panelId(category)}
-					role="tabpanel"
-					aria-labelledby={`package-tab-${category}`}
-					data-package-panel={category}
-					hidden={category !== 'offline'}
-					class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:col-span-2 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:w-[calc((100%-1.5rem)/2)] md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:justify-self-center laptop:grid-cols-3 laptop:gap-6.5"
-				>
+		<ul
+			id={panelId('online')}
+			role="tabpanel"
+			aria-labelledby="package-tab-online"
+			data-package-panel="online"
+			hidden={INITIAL !== 'online'}
+			class="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 md:gap-6 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:col-span-2 md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:w-[calc((100%-1.5rem)/2)] md:max-[1019.9px]:[&>li:last-child:nth-child(odd)]:justify-self-center laptop:grid-cols-3 laptop:gap-6.5"
+		>
 			{
-				plansByCategory(ALL_PLANS, category).map((plan) => {
-					const { currency, amount } = splitPrice(plan.price);
-					return (
-						<li
-							data-fee-card
-							class:list={[
-								'flex flex-col rounded-[1.75rem] p-6 xs:rounded-4xl xs:p-7 laptop:rounded-[2.375rem] laptop:p-7.5',
-								plan.featured
-									? 'bg-feature text-surface shadow-[0_18px_40px_rgb(20_20_20/0.18)]'
-									: 'border border-brand-soft bg-surface text-ink',
-							]}
-						>
-							<div>
-								<h3
-									class:list={[
-										'm-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]',
-										plan.featured ? 'text-white' : 'text-ink',
-									]}
-								>
-									{plan.name}
-								</h3>
-								{plan.description ? <p data-fee-description class:list={['mt-2 mb-0 font-body text-base leading-snug', plan.featured ? 'text-surface/90' : 'text-muted']}>{plan.description}</p> : null}
-								{plan.duration ? <p data-fee-duration class:list={['mt-2 mb-0 font-body text-sm', plan.featured ? 'text-surface/80' : 'text-muted']}>{plan.duration}</p> : null}
-							</div>
-
-							<p class="mt-5 mb-0 flex items-baseline gap-1">
-								<span
-									data-fee-currency
-									class:list={[
-										'font-display text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-none',
-										plan.featured ? 'text-white' : 'text-ink',
-									]}
-								>
-									{currency}
-								</span>
-								<span
-									data-fee-amount
-									class:list={[
-										'font-display text-[clamp(2.75rem,4.2vw,4rem)] font-semibold leading-none tracking-[-0.04em]',
-										plan.featured ? 'text-surface' : 'text-ink',
-									]}
-								>
-									{amount}
-								</span>
-								<span
-									data-fee-period
-									class:list={[
-										'ml-1 font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal',
-										plan.featured ? 'text-surface/80' : 'text-muted',
-									]}
-								>
-									{plan.period}
-								</span>
-							</p>
-
-							<p
-								class:list={[
-									'mt-8 mb-5 font-body text-[clamp(1.25rem,1.6vw,1.5rem)] font-normal leading-snug',
-									plan.featured ? 'text-surface' : 'text-ink',
-								]}
-							>
-								{plan.includesLabel}
-							</p>
-
-							<ul class="m-0 flex flex-1 list-none flex-col gap-3.5 p-0">
-								{plan.features.map((feature) => (
-									<li class="flex items-center gap-4">
-										<svg
-											data-fee-icon
-											class:list={[
-												'size-5.5 shrink-0',
-												plan.featured ? 'text-surface/90' : 'text-muted',
-											]}
-											viewBox="0 0 24 24"
-											fill="none"
-											aria-hidden="true"
-											focusable="false"
-										>
-											<path
-												d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"
-												stroke="currentColor"
-												stroke-width="1.5"
-												stroke-linejoin="round"
-											/>
-										</svg>
-										<span
-											class:list={[
-												'font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-snug',
-												plan.featured ? 'text-surface' : 'text-muted',
-											]}
-										>
-											{feature}
-										</span>
-									</li>
-								))}
-							</ul>
-
-							<a
-								data-fee-cta
-								href={bookingHref(plan.cta.href, category, plan.id)}
-								class:list={[
-									'group mt-8 inline-flex w-full items-center justify-between gap-3 rounded-xl border p-1.5 pl-5 no-underline transition xs:pl-6',
-									plan.featured
-										? 'border-white/80 bg-transparent text-surface hover:bg-white/10'
-										: 'border-brand-soft bg-transparent text-ink hover:bg-white/50',
-								]}
-							>
-								<span class="font-body text-[clamp(1.125rem,1.5vw,1.375rem)] font-normal leading-normal">
-									{plan.cta.label}
-								</span>
-								<span
-									data-arrow-badge
-									class="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition group-hover:bg-feature xs:size-14 laptop:size-15.5"
-									aria-hidden="true"
-								>
-									<ArrowUpRight class="size-7 laptop:size-8 [&_path]:stroke-[1.5]" />
-								</span>
-							</a>
-						</li>
-					);
-				})
+				ONLINE_PLANS.map((plan) => (
+					<FeeCard
+						name={plan.name}
+						description={plan.description}
+						duration={plan.duration}
+						price={plan.price}
+						period={plan.period}
+						featured={plan.featured}
+						includesLabel={plan.includesLabel}
+						features={plan.features}
+						cta={{ label: plan.cta.label, href: bookingHref(plan.cta.href, plan.id) }}
+					/>
+				))
 			}
-				</ul>
-			))
-		}
+		</ul>
+
+		<div
+			id={panelId('offline')}
+			role="tabpanel"
+			aria-labelledby="package-tab-offline"
+			data-package-panel="offline"
+			hidden={INITIAL !== 'offline'}
+			class="mx-auto flex w-full max-w-md flex-col gap-5"
+		>
+			{
+				OFFLINE_CARDS.length === 0 ? (
+					<p data-fees-no-chambers class="m-0 text-center font-body text-base text-muted">{FEES_NO_CHAMBERS}</p>
+				) : (
+					<>
+						{OFFLINE_CARDS.length > 1 ? (
+							<label for={CHAMBER_SELECT_ID} class="flex flex-col gap-2">
+								<span class="font-body text-sm font-medium text-ink">{FEES_CHAMBER_LABEL}</span>
+								<select
+									id={CHAMBER_SELECT_ID}
+									data-fee-chamber-select
+									class="w-full cursor-pointer rounded-xl border border-brand-soft bg-surface px-4 py-3 font-body text-base text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+								>
+									{OFFLINE_CARDS.map((card) => (
+										<option value={card.chamberId}>{card.name}</option>
+									))}
+								</select>
+							</label>
+						) : null}
+						<ul data-fee-chamber-cards class="m-0 grid list-none grid-cols-1 p-0" aria-live="polite">
+							{OFFLINE_CARDS.map((card, index) => (
+								<FeeCard
+									name={card.name}
+									address={card.address}
+									schedule={`${card.days} · ${card.hours}`}
+									description={card.description}
+									duration={card.duration}
+									price={card.price}
+									period={card.period}
+									featured={card.featured}
+									includesLabel={card.includesLabel}
+									features={card.features}
+									cta={card.cta}
+									chamberId={card.chamberId}
+									hidden={index !== 0}
+								/>
+							))}
+						</ul>
+					</>
+				)
+			}
+		</div>
 	</div>
 </section>
+
+<script>
+	// Show the card of the chamber picked in the list. Every card is in the page already, so nothing is fetched.
+	for (const select of document.querySelectorAll<HTMLSelectElement>('[data-fee-chamber-select]')) {
+		const panel = select.closest('[data-package-panel]');
+		const show = () => {
+			for (const card of panel?.querySelectorAll<HTMLElement>('[data-fee-chamber]') ?? []) card.hidden = card.dataset.feeChamber !== select.value;
+		};
+		select.addEventListener('change', show);
+		// The browser may keep the earlier choice when the visitor comes back to the page.
+		show();
+	}
+</script>

@@ -34,6 +34,7 @@ export function toChamber(record: ChamberRecord, locale: Locale): Chamber {
 	return {
 		id: record.id,
 		name: pick(record.name, locale),
+		nameEn: pick(record.name, 'en'),
 		address: pick(record.address, locale),
 		offlineFee: feeText(record.offlineFeeText),
 		schedule: { days: dayNumbers(record.openDays), from: record.opensAt, to: record.closesAt, slotMinutes: SLOT_MINUTES },

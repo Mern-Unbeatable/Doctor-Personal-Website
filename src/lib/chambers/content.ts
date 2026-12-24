@@ -23,6 +23,8 @@ export interface ChamberPhoto {
 export interface Chamber {
 	id: string;
 	name: string;
+	/** The English name in any language: an Offline fee plan is matched to its chamber by it. */
+	nameEn?: string;
 	address: string;
 	/** Shown on the chamber card. Optional: a chamber without one simply has no picture. */
 	image?: ChamberPhoto;

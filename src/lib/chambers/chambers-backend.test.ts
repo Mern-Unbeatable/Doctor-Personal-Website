@@ -39,7 +39,7 @@ describe('conversions', () => {
 
 describe('a backend chamber on the website', () => {
 	test('has the language, the fee with the sign, the days as numbers and the hours', () => {
-		expect(toChamber(record, 'en')).toEqual({ id: 'popular-clinic', name: 'Popular Clinic', address: '120 Market Street, San Francisco, CA', offlineFee: '৳800', schedule: { days: [1, 2, 3, 4, 5], from: '11:00', to: '19:00', slotMinutes: 10 } });
+		expect(toChamber(record, 'en')).toEqual({ id: 'popular-clinic', name: 'Popular Clinic', nameEn: 'Popular Clinic', address: '120 Market Street, San Francisco, CA', offlineFee: '৳800', schedule: { days: [1, 2, 3, 4, 5], from: '11:00', to: '19:00', slotMinutes: 10 } });
 		expect(toChamber(record, 'bn').name).toBe('পপুলার ক্লিনিক');
 	});
 

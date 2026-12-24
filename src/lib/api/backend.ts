@@ -234,6 +234,8 @@ export interface FeeRecord {
 	sortOrder: number;
 	createdAt: string;
 	updatedAt: string;
+	/** The chamber of an OFFLINE plan. Not sent by the backend yet: until it is, the plan's English name is the chamber's. */
+	chamberId?: string | null;
 }
 
 export interface FeeList {

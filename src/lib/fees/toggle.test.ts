@@ -19,6 +19,14 @@ describe('nextCategory (keys on the Offline | Online toggle)', () => {
 		expect(nextCategory('offline', 'End')).toBe('online');
 	});
 
+	test('follows the order it is given (Online first on the pricing section)', () => {
+		const onlineFirst = ['online', 'offline'] as const;
+		expect(nextCategory('online', 'ArrowRight', onlineFirst)).toBe('offline');
+		expect(nextCategory('offline', 'ArrowLeft', onlineFirst)).toBe('online');
+		expect(nextCategory('offline', 'Home', onlineFirst)).toBe('online');
+		expect(nextCategory('online', 'End', onlineFirst)).toBe('offline');
+	});
+
 	test('other keys do nothing', () => {
 		expect(nextCategory('offline', 'a')).toBeNull();
 		expect(nextCategory('offline', 'Enter')).toBeNull();

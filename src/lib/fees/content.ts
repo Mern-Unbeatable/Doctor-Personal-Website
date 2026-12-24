@@ -4,6 +4,14 @@ export const FEES_HEADING = 'Consultation Fees';
 
 export const FEES_SUBTITLE = 'Simple and transparent pricing for quality medical care.';
 
+/** Above the Offline card: the visitor picks the chamber whose fee is shown. */
+export const FEES_CHAMBER_LABEL = 'Choose a chamber';
+
+export const FEES_NO_CHAMBERS = 'Chamber visits will be listed here soon.';
+
+/** The pricing section's toggle: online packages first, then the chamber visits. */
+export const FEES_TOGGLE_ORDER = ['online', 'offline'] as const;
+
 /** Offline packages are for the chamber (in person); online packages are for video consultations. */
 export const PACKAGE_CATEGORIES = ['offline', 'online'] as const;
 export type PackageCategory = (typeof PACKAGE_CATEGORIES)[number];
@@ -25,6 +33,9 @@ export type FeePlan = {
 	includesLabel: string;
 	features: readonly string[];
 	cta: { label: string; href: string };
+	/** Offline plans only: which chamber the plan is for (see ./chamber-link.ts). */
+	chamberId?: string;
+	nameEn?: string;
 };
 
 

@@ -1,0 +1,95 @@
+---
+import ArrowUpRight from '../ui/ArrowUpRight.svelte';
+import { splitPrice } from '../../lib/fees/content';
+
+/** One pricing card of the Consultation Fees section: an online package, or one chamber's in-person consultation. */
+interface Props {
+	name: string;
+	description?: string | undefined;
+	duration?: string | undefined;
+	/** Only on a chamber card. */
+	address?: string | undefined;
+	/** Only on a chamber card: "Sun to Wed · 5:00 PM - 9:00 PM". */
+	schedule?: string | undefined;
+	price: string;
+	period: string;
+	featured: boolean;
+	includesLabel: string;
+	features: readonly string[];
+	cta: { label: string; href: string };
+	/** The chamber this card is for (Offline side). */
+	chamberId?: string | undefined;
+	hidden?: boolean;
+}
+
+const { name, description, duration, address, schedule, price, period, featured, includesLabel, features, cta, chamberId, hidden = false } = Astro.props;
+const { currency, amount } = splitPrice(price);
+const SMALL = ['mt-2 mb-0 font-body text-sm', featured ? 'text-surface/80' : 'text-muted'];
+---
+
+<li
+	data-fee-card
+	data-fee-chamber={chamberId}
+	hidden={hidden}
+	class:list={[
+		'flex flex-col rounded-[1.75rem] p-6 xs:rounded-4xl xs:p-7 laptop:rounded-[2.375rem] laptop:p-7.5',
+		featured ? 'bg-feature text-surface shadow-[0_18px_40px_rgb(20_20_20/0.18)]' : 'border border-brand-soft bg-surface text-ink',
+	]}
+>
+	<div>
+		<h3 class:list={['m-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]', featured ? 'text-white' : 'text-ink']}>
+			{name}
+		</h3>
+		{address ? <p data-fee-address class:list={SMALL}>{address}</p> : null}
+		{schedule ? <p data-fee-schedule class:list={SMALL}>{schedule}</p> : null}
+		{description ? <p data-fee-description class:list={['mt-2 mb-0 font-body text-base leading-snug', featured ? 'text-surface/90' : 'text-muted']}>{description}</p> : null}
+		{duration ? <p data-fee-duration class:list={SMALL}>{duration}</p> : null}
+	</div>
+
+	<p class="mt-5 mb-0 flex items-baseline gap-1">
+		<span data-fee-currency class:list={['font-display text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-none', featured ? 'text-white' : 'text-ink']}>
+			{currency}
+		</span>
+		<span data-fee-amount class:list={['font-display text-[clamp(2.75rem,4.2vw,4rem)] font-semibold leading-none tracking-[-0.04em]', featured ? 'text-surface' : 'text-ink']}>
+			{amount}
+		</span>
+		<span data-fee-period class:list={['ml-1 font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal', featured ? 'text-surface/80' : 'text-muted']}>
+			{period}
+		</span>
+	</p>
+
+	{features.length > 0 ? (
+		<p class:list={['mt-8 mb-5 font-body text-[clamp(1.25rem,1.6vw,1.5rem)] font-normal leading-snug', featured ? 'text-surface' : 'text-ink']}>
+			{includesLabel}
+		</p>
+	) : null}
+
+	<ul class:list={['m-0 flex flex-1 list-none flex-col gap-3.5 p-0', features.length === 0 && 'mt-8']}>
+		{features.map((feature) => (
+			<li class="flex items-center gap-4">
+				<svg data-fee-icon class:list={['size-5.5 shrink-0', featured ? 'text-surface/90' : 'text-muted']} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+					<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+				</svg>
+				<span class:list={['font-body text-[clamp(1rem,1.3vw,1.25rem)] font-normal leading-snug', featured ? 'text-surface' : 'text-muted']}>
+					{feature}
+				</span>
+			</li>
+		))}
+	</ul>
+
+	<a
+		data-fee-cta
+		href={cta.href}
+		class:list={[
+			'group mt-8 inline-flex w-full items-center justify-between gap-3 rounded-xl border p-1.5 pl-5 no-underline transition xs:pl-6',
+			featured ? 'border-white/80 bg-transparent text-surface hover:bg-white/10' : 'border-brand-soft bg-transparent text-ink hover:bg-white/50',
+		]}
+	>
+		<span class="font-body text-[clamp(1.125rem,1.5vw,1.375rem)] font-normal leading-normal">
+			{cta.label}
+		</span>
+		<span data-arrow-badge class="inline-flex size-12 shrink-0 items-center justify-center rounded-lg bg-brand text-white transition group-hover:bg-feature xs:size-14 laptop:size-15.5" aria-hidden="true">
+			<ArrowUpRight class="size-7 laptop:size-8 [&_path]:stroke-[1.5]" />
+		</span>
+	</a>
+</li>

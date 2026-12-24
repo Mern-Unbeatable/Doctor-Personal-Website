@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { FeeRecord } from '../api/backend';
 import { priceLabel, toFeePlan } from './convert';
-import { bodyFromForm, changesFromForm, emptyFeeForm, feeEditorHref, feeListFilter, feeListHref, formFromFee, priceOf, validateFeeForm } from './form';
+import { bodyFromForm, changesFromForm, emptyFeeForm, feeEditorHref, feeListFilter, feeListHref, formFromFee, priceOf, validateFeeForm, withChamber } from './form';
 
 const record: FeeRecord = {
 	id: 'f1',
@@ -36,6 +36,7 @@ describe('toFeePlan', () => {
 			includesLabel: "What's included:",
 			features: ['Advice', 'Prescription'],
 			cta: { label: 'Book Appointment', href: '/book-appointment' },
+			nameEn: 'Basic Consultation',
 		});
 	});
 
@@ -68,10 +69,19 @@ describe('toFeePlan', () => {
 
 describe('the fee form', () => {
 	test('needs the English name, a numeric price and one included item', () => {
-		expect(Object.keys(validateFeeForm(emptyFeeForm())).sort()).toEqual(['itemsEn', 'nameEn', 'price']);
-		expect(validateFeeForm({ ...emptyFeeForm(), nameEn: 'A', price: 'abc', itemsEn: 'x' }).price).toBeTruthy();
-		expect(validateFeeForm({ ...emptyFeeForm(), nameEn: 'A', price: '৳ ৮০০', itemsEn: 'x' })).toEqual({});
-		expect(validateFeeForm({ ...emptyFeeForm(), nameEn: 'A', price: '5', itemsEn: 'x', itemsBn: 'a\nb' }).itemsBn).toBeTruthy();
+		expect(Object.keys(validateFeeForm(emptyFeeForm('online'))).sort()).toEqual(['itemsEn', 'nameEn', 'price']);
+		expect(validateFeeForm({ ...emptyFeeForm('online'), nameEn: 'A', price: 'abc', itemsEn: 'x' }).price).toBeTruthy();
+		expect(validateFeeForm({ ...emptyFeeForm('online'), nameEn: 'A', price: '৳ ৮০০', itemsEn: 'x' })).toEqual({});
+		expect(validateFeeForm({ ...emptyFeeForm('online'), nameEn: 'A', price: '5', itemsEn: 'x', itemsBn: 'a\nb' }).itemsBn).toBeTruthy();
+	});
+
+	test('an Offline plan needs its chamber, whose name and fee fill the plan', () => {
+		expect(validateFeeForm({ ...emptyFeeForm('offline'), itemsEn: 'x' }).chamber).toBeTruthy();
+		const form = withChamber({ ...emptyFeeForm('offline'), itemsEn: 'Check-up' }, { id: 'square', name: { en: 'Square Hospital', bn: 'স্কয়ার হাসপাতাল' }, offlineFeeText: '2000' });
+		expect(form).toMatchObject({ chamberId: 'square', nameEn: 'Square Hospital', nameBn: 'স্কয়ার হাসপাতাল', price: '2000' });
+		expect(validateFeeForm(form)).toEqual({});
+		expect(bodyFromForm(form)).toMatchObject({ name: { en: 'Square Hospital', bn: 'স্কয়ার হাসপাতাল' }, type: 'OFFLINE', priceText: '2000' });
+		expect(bodyFromForm(form)).not.toHaveProperty('chamberId');
 	});
 
 	test('the price is kept as digits', () => {

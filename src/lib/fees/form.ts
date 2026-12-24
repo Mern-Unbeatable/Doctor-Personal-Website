@@ -1,4 +1,4 @@
-import type { Bilingual, FeeBody, FeeChanges, FeeRecord, FeeType } from '../api/backend';
+import type { Bilingual, ChamberRecord, FeeBody, FeeChanges, FeeRecord, FeeType } from '../api/backend';
 import { DEFAULTS } from './convert';
 
 /** The fee form in the dashboard. The Bangla parts are optional: the backend keeps them empty and the Bangla pages then show the English. */
@@ -19,11 +19,23 @@ export interface FeeForm {
 	itemsBn: string;
 	buttonEn: string;
 	buttonBn: string;
+	/** Offline only: the chamber the plan is for. Its name and fee fill the plan's name and price. */
+	chamberId: string;
 }
 
-export type FeeFormErrors = Partial<Record<'nameEn' | 'price' | 'itemsEn' | 'itemsBn', string>>;
+export type FeeFormErrors = Partial<Record<'chamber' | 'nameEn' | 'price' | 'itemsEn' | 'itemsBn', string>>;
+
+/** The chosen chamber's name and fee go into the plan, so they are never typed twice. */
+export const withChamber = (form: FeeForm, chamber: Pick<ChamberRecord, 'id' | 'name' | 'offlineFeeText'>): FeeForm => ({
+	...form,
+	chamberId: chamber.id,
+	nameEn: chamber.name.en?.trim() ?? '',
+	nameBn: chamber.name.bn?.trim() ?? '',
+	price: chamber.offlineFeeText,
+});
 
 export const emptyFeeForm = (type: 'offline' | 'online' = 'offline'): FeeForm => ({
+	chamberId: '',
 	nameEn: '',
 	nameBn: '',
 	type,
@@ -43,6 +55,7 @@ export const emptyFeeForm = (type: 'offline' | 'online' = 'offline'): FeeForm =>
 export const typeOf = (form: Pick<FeeForm, 'type'>): FeeType => (form.type === 'online' ? 'ONLINE' : 'OFFLINE');
 
 export const formFromFee = (record: FeeRecord): FeeForm => ({
+	chamberId: record.chamberId ?? '',
 	nameEn: record.name.en ?? '',
 	nameBn: record.name.bn ?? '',
 	type: record.type === 'ONLINE' ? 'online' : 'offline',
@@ -74,6 +87,7 @@ const lines = (text: string): string[] => text.split(/\r?\n/).map((line) => line
 /** What is wrong with the form, by field. */
 export function validateFeeForm(form: FeeForm): FeeFormErrors {
 	const errors: FeeFormErrors = {};
+	if (form.type === 'offline' && !form.chamberId) errors.chamber = 'Please choose the chamber this plan is for.';
 	if (!form.nameEn.trim()) errors.nameEn = 'Please write the plan name in English.';
 	if (!form.price.trim()) errors.price = 'Please write the price.';
 	else if (!priceOf(form.price)) errors.price = 'The price is a number in taka, for example 800.';

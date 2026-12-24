@@ -1,3 +1,4 @@
+import type { Chamber } from '../chambers/content';
 import type { FeePlan } from './content';
 
 /** Sample plans for the tests only: the real ones are kept by the backend (see ./backend.ts). */
@@ -107,3 +108,14 @@ export const ONLINE_FEE_PLANS: readonly FeePlan[] = [
 
 /** Every built-in package: offline first, then online. */
 export const ALL_FEE_PLANS: readonly FeePlan[] = [...FEE_PLANS, ...ONLINE_FEE_PLANS];
+
+const SAMPLE_SCHEDULE = { days: [0, 1, 2, 3], from: '17:00', to: '21:00', slotMinutes: 10 };
+
+/** The Offline plan of the first sample chamber: the dashboard gives it the chamber's English name. */
+export const SQUARE_PLAN: FeePlan = { ...FEE_PLANS[0]!, id: 'square-plan', name: 'Square Hospital', nameEn: 'Square Hospital' };
+
+/** Chambers for the Offline side of the pricing section: each has its own fee. */
+export const SAMPLE_CHAMBERS: readonly Chamber[] = [
+	{ id: 'square', name: 'Square Hospital', address: 'Panthapath, Dhaka', offlineFee: '৳2000', schedule: SAMPLE_SCHEDULE },
+	{ id: 'united', name: 'United Hospital', address: 'Gulshan, Dhaka', offlineFee: '৳2500', schedule: { ...SAMPLE_SCHEDULE, days: [5, 6] } },
+];

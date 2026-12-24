@@ -100,6 +100,8 @@ export const servicesBn: Loose<typeof Services> = {
 export const feesBn: Loose<typeof Fees> = {
 	FEES_HEADING: 'পরামর্শ ফি',
 	FEES_SUBTITLE: 'মানসম্মত চিকিৎসাসেবার জন্য সহজ ও স্বচ্ছ ফি।',
+	FEES_CHAMBER_LABEL: 'চেম্বার বেছে নিন',
+	FEES_NO_CHAMBERS: 'চেম্বারের তথ্য শিগগিরই এখানে দেওয়া হবে।',
 };
 
 export const reviewsBn: Loose<typeof Reviews> = {

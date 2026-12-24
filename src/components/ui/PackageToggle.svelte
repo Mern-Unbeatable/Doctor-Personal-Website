@@ -9,9 +9,11 @@
 		/** The package lists on the page that this toggle shows and hides: [data-package-panel="<category>"], with the id <prefix><category>. A plain string, because props of an island cannot be functions. */
 		panelIdPrefix: string;
 		initial?: PackageCategory;
+		/** The order of the options, left to right. */
+		order?: readonly PackageCategory[];
 	}
 
-	let { label, labels, panelIdPrefix, initial = 'offline' }: Props = $props();
+	let { label, labels, panelIdPrefix, initial = 'offline', order = PACKAGE_CATEGORIES }: Props = $props();
 
 	let active = $state<PackageCategory>(initial);
 	let root: HTMLElement | undefined = $state();
@@ -30,11 +32,11 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
-		const target = nextCategory(active, event.key);
+		const target = nextCategory(active, event.key, order);
 		if (!target) return;
 		event.preventDefault();
 		select(target);
-		buttons[PACKAGE_CATEGORIES.indexOf(target)]?.focus();
+		buttons[order.indexOf(target)]?.focus();
 	}
 </script>
 
@@ -47,7 +49,7 @@
 	onkeydown={onKeydown}
 	class="mx-auto flex w-fit max-w-full items-center gap-1 rounded-full border border-brand-soft bg-mist/60 p-1"
 >
-	{#each PACKAGE_CATEGORIES as category, index (category)}
+	{#each order as category, index (category)}
 		<button
 			bind:this={buttons[index]}
 			type="button"
