@@ -21,7 +21,7 @@ export const CONTACT_HOURS = {
 
 export const CONTACT_LOCATION = {
 	title: 'Location',
-	lines: ['California, US'] as const,
+	lines: ['Dhaka, Bangladesh'] as const,
 } as const;
 
 export const CONTACT_SUPPORT = {
@@ -102,7 +102,7 @@ export const CONTACT_PAGE_CARDS: readonly ContactPageCard[] = [
 	{
 		id: 'location',
 		label: 'Where did you find me?',
-		value: 'California, US',
+		value: 'Dhaka, Bangladesh',
 		icon: 'location',
 	},
 ] as const;

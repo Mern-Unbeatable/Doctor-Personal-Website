@@ -27,7 +27,7 @@ export const WEBSITE_SETTINGS_RECORD: SettingsRecord = {
 	doctorId: 'doctor-1',
 	clinicEmail: 'hello@drkamrul.com',
 	clinicPhone: '+6232 1151 2211',
-	addresses: [{ id: 'a1', line: { en: 'California, US', bn: 'ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র' }, sortOrder: 0 }],
+	addresses: [{ id: 'a1', line: { en: 'Dhaka, Bangladesh', bn: 'ঢাকা, বাংলাদেশ' }, sortOrder: 0 }],
 	openingHours: [
 		{ id: 'h1', daysLabel: { en: 'Monday-Friday', bn: 'সোম-শুক্রবার' }, hoursLabel: { en: '11AM-7PM', bn: 'সকাল ১১টা-সন্ধ্যা ৭টা' }, sortOrder: 0 },
 		{ id: 'h2', daysLabel: { en: 'Sunday', bn: 'রবিবার' }, hoursLabel: { en: '11AM-2PM', bn: 'সকাল ১১টা-দুপুর ২টা' }, sortOrder: 1 },

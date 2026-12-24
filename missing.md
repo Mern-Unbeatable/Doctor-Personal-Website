@@ -1,6 +1,6 @@
 # Missing
 
-যা এখনো backend-এ বাকি আছে।
+শুধু বাকি থাকা backend কাজ ও product হিসেবে ভবিষ্যতে যোগ করার API suggestion।
 
 ## Backend-এর জন্য বাকি কাজের list (Sidebar name সহ)
 
@@ -17,116 +17,70 @@
 11. **[Services]** `GET /api/services` list-এ প্রতিটা service-এর included items-এর সংখ্যা (যেমন `includedCount`) নেই, তাই list page প্রতিটা service আলাদা করে আনে (N+1 request)।
 12. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
 13. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
-14. **[Fees]** Fee API-তে `chamberId` নেই (POST, PATCH, GET)। Offline plan কোন chamber-এর, সেটা এখন plan-এর নাম chamber-এর ইংরেজি নামের সাথে মিলিয়ে বোঝা হয়। তাই Chambers-এ নাম বদলালে plan-এর পাশে "No chamber" দেখায়, আর plan edit করে chamber আবার বেছে নিতে হয়। Backend OFFLINE plan-এ `chamberId` রাখলে (আর প্রতি chamber-এ ১টা plan-এর বেশি না দিলে) website নিজে থেকেই সেটা ব্যবহার করবে, frontend-এ আর কিছু বদলাতে হবে না।
-15. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের ৪টা optional field যোগ করতে হবে। Frontend-এ integration করা হয়ে গেছে; backend এগুলো পাঠালেই website নিজে থেকে দেখাবে, frontend-এ আর কাজ লাগবে না।
-    - `doctorName`: `{ "en": "Dr. Alif", "bn": "ডা. আলিফ" }` (nullable) — page `<title>` ও `og:site_name`-এ নিজে থেকে বসবে।
+14. **[Fees]** Fee API-তে `chamberId` নেই (POST, PATCH, GET)। Backend OFFLINE plan-এ `chamberId` রাখলে (আর প্রতি chamber-এ ১টা plan-এর বেশি না দিলে) website নিজে থেকেই সেটা ব্যবহার করবে, frontend-এ আর কিছু বদলাতে হবে না।
+15. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের ৪টা optional field যোগ করতে হবে (frontend আগে থেকেই ready; backend পাঠালেই website নিজে থেকে দেখাবে):
+    - `doctorName`: `{ "en": "Dr. Alif", "bn": "ডা. আলিফ" }` (nullable)
     - `degrees`: `{ "en": "MBBS, FCPS (Medicine)", "bn": "এমবিবিএস, এফসিপিএস (মেডিসিন)" }` (nullable)
     - `specialty`: `{ "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" }` (nullable)
-    - `bmdcRegNo`: `"A-54321"` (`string | null`) — About page-এর Education & Credentials অংশে `BMDC Reg. No: A-54321` (BN: `বিএমডিসি রেজি. নং: A-54321`) badge হিসেবে নিজে থেকে দেখাবে।
+    - `bmdcRegNo`: `"A-54321"` (`string | null`)
 
-## Page-wise End-to-End Test Report
+## Product হিসেবে আরও professional করতে API suggestion (Page-wise)
 
-প্রতিটা page test করার পর ফলাফল এখানে যোগ হবে। প্রতিটা page-এর অংশ একই ভাবে লেখা: API থেকে কী আসে, কী static, আর product হিসেবে কী API দিলে আরও professional হয়।
+### Home
+1. **Hero API** (`GET / PATCH /api/site/hero`): নাম, ডিগ্রি, specialty, stats ("10+ years", "5000+ patients"), hero ছবি (EN/BN)।
+   - **Dashboard:** নতুন "Home → Hero" section (অথবা Settings-এর ভেতর) থেকে ডাক্তার নিজে বদলাতে পারবে।
+   - **Landing Page (`/` ও `/bn`):** Hero section সরাসরি API থেকে দেখাবে।
+2. **About intro API** (`GET / PATCH /api/site/about-intro`): Home-এর ছোট intro লেখা ও ছবি (EN/BN)।
+   - **Dashboard:** Dashboard → About page-এর উপরে "Home Intro" অংশ।
+   - **Landing Page (`/` ও `/bn`):** Home-এর About intro section।
+3. **Callback request API** (`POST /api/callback-requests`, `GET / PATCH /api/callback-requests`): Get in Touch-এর phone নম্বর জমা হবে ও notification যাবে।
+   - **Dashboard:** নতুন "Callback Requests" list (Pending / Called status)।
+   - **Landing Page (`/` ও সব page):** Get in Touch phone strip।
+4. **Booking confirmation** (SMS / email): booking হলে রোগী serial ও সময়সহ SMS/email পাবে, ডাক্তার পাবে notification।
+   - **Dashboard:** Dashboard → Appointments-এ booking এলেই auto notification।
+   - **Landing Page (`/` ও `/contact` ও `/book-appointment`):** Booking form submit।
+5. **Review moderation** (`isPublished` field): ডাক্তার approve করলে তবেই review দেখাবে, আর average rating ("4.9 ★, 120 reviews") দেখানো যাবে।
+   - **Dashboard → Reviews (`/dashboard/reviews`):** Approve / Hide toggle।
+   - **Landing Page (`/` ও `/about`):** শুধু approved review ও average rating badge।
+6. **Site settings: logo ও SEO**: প্রতিটা ডাক্তার নিজের logo ও Google SEO title/description বদলাতে পারবে।
+   - **Dashboard → Settings (`/dashboard/settings`):** Logo upload ও SEO title/description field।
+   - **Landing Page (সব page):** Navbar/Footer logo ও `<title>` / `<meta description>`।
+7. **Chamber-এ follow-up fee** (`followUpFeeText`, `followUpValidDays`): ৭–১৪ দিনের মধ্যে follow-up / রিপোর্ট দেখানোর কম ফি।
+   - **Dashboard → Chambers (`/dashboard/chambers`):** New/Edit Chamber form-এ Follow-up fee ও Valid days field।
+   - **Landing Page (`/` ও `/book-appointment`):** Offline fee card-এ follow-up fee ও booking-এ New / Follow-up option।
 
-### Home (`/` ও `/bn`)
+### About
+1. **Google Physician structured data (JSON-LD)**: Backend item 15-এর `doctorName`, `degrees`, `specialty` পেলে frontend-এ `Physician` schema যোগ করা যাবে।
+   - **Dashboard → Settings (`/dashboard/settings`):** Doctor Name, Degrees, Specialty, BMDC Reg. No।
+   - **Landing Page (`/about` ও `/bn/about`):** `<head>`-এ `Physician` JSON-LD ও Education-এ BMDC badge।
 
-**API থেকে আসে (test-এ ঠিকমতো কাজ করেছে):**
+### Blog
+1. **Category / Tag ও Search** (`GET /api/blog?category=&q=`):
+   - **সহজ ভাষায়:** রোগী নির্দিষ্ট বিষয় (যেমন "ডায়াবেটিস") বেছে বা search করে সরাসরি article খুঁজে পাবে।
+   - **Backend:** প্রতিটা post-এ `category` (`{ en, bn } | null`) বা `tags` (`string[]`), আর `GET /api/blog?category=&q=`।
+   - **Dashboard → Blog:** New/Edit form-এ Category ও Tags field; list table-এ Category column ও search/filter।
+   - **Landing Page → Blog:** Category filter chip, search box ও card/detail-এ category badge।
+2. **Draft / Published status** (`isPublished`, `publishedAt`):
+   - **সহজ ভাষায়:** ডাক্তার অর্ধেক লেখা Draft হিসেবে save করে পরে publish করতে পারবে; রোগী শুধু Published post দেখবে।
+   - **Backend:** `isPublished` (`boolean`, default `true`), `publishedAt` (`string | null`)। Public GET শুধু Published দেবে; doctor token-এ সব।
+   - **Dashboard → Blog:** Form-এ Published/Draft toggle; list-এ status badge ও filter tab।
+   - **Landing Page → Blog:** Draft slug-এ `404`, আর card/detail-এ `publishedAt` তারিখ।
 
-- Why Choose Me, Areas of Expertise, My Services, Consultation Fees, Chambers ও Contact Info, Case Study, FAQ, Patient Review, Read Articles, Footer-এর social link।
-- Booking form: chamber list, দিনের free slot (`GET /api/booking/slots`) আর booking জমা (`POST /api/appointments`), সব backend থেকে।
-- Consultation Fees (নতুন flow, E2E pass):
-  - Online tab বাঁদিকে ও default, ৩টা ONLINE card (`GET /api/fees`)।
-  - Offline tab-এ chamber dropdown, আর প্রতি chamber-এর ১টা card: নাম, ঠিকানা, দিন ও সময়, দাম `GET /api/chambers`-এর `offlineFeeText` থেকে।
-  - Description, duration আর "What's included" আসে ওই chamber-এর নিজের Offline fee plan থেকে; plan না থাকলে card-এ শুধু দাম ও সময় দেখায়।
-  - Dashboard → Fees → New fee plan-এ Type = Offline দিলে Chamber dropdown আসে, chamber বাছলে plan-এর নাম ও দাম নিজে থেকে বসে (বদলানো যায় না)।
-  - Book Appointment চাপলে booking form-এ ওই chamber আগে থেকে বাছা থাকে।
-  - Hospital charge public-এ দেখানো হয় না (এটা ডাক্তারের আয় থেকে কাটা অংশ, রোগীর বাড়তি খরচ না)।
+### Services
+1. **Service-এ Booking CTA ও Duration / Starting fee** (`estimatedDuration`, `startingFeeText`):
+   - **সহজ ভাষায়:** রোগী service পড়েই আনুমানিক সময় ও শুরুর ফি জেনে সরাসরি appointment নিতে পারবে।
+   - **Backend (`GET / POST / PATCH /api/services`):** optional `estimatedDuration` ও `startingFeeText`।
+   - **Dashboard → Services:** New/Edit form-এ Duration ও Starting fee field।
+   - **Landing Page → Services (`/services/[slug]`):** ওই তথ্য ও সরাসরি "Book Appointment" button।
 
-**Static (code-এ লেখা):**
-
-- Hero (Dr. Alif-এর নাম, ডিগ্রি, stats, ছবি) আর About intro: dashboard থেকে বদলানো যায় না।
-
-**Industry standard:** আগের যাচাইয়ে confirm করা হয়েছে।
-
-**Product হিসেবে আরও professional করতে API suggestion:**
-
-1. **Hero API** (`GET/PATCH /api/site/hero`): নাম, ডিগ্রি, specialty, stats (যেমন "10+ years", "5000+ patients"), hero ছবি, EN ও BN দুটোই। প্রতিটা ডাক্তার নিজের hero নিজে বদলাতে পারবে; এখন প্রতিটা নতুন ডাক্তারের জন্য developer লাগবে।
-2. **About intro API** (`GET/PATCH /api/site/about-intro`): Home-এর ছোট intro লেখা আর ছবি, EN ও BN।
-3. **Callback request API** (`POST /api/callback-requests` + dashboard list): Get in Touch-এ দেওয়া phone নম্বর dashboard-এ জমা হবে, নতুন request এলে notification যাবে। এটা ডাক্তারের কাছে সরাসরি নতুন রোগী আনে, তাই বিক্রির সময় এটা বড় feature।
-4. **Booking confirmation** (backend থেকে SMS / email): booking জমা হলে রোগী serial নম্বর আর সময়সহ SMS বা email পাবে, ডাক্তার পাবে notification।
-5. **Review moderation** (`isPublished` field): রোগীর review ডাক্তার approve করলে তবেই website-এ দেখাবে, আর average rating (যেমন "4.9 ★, 120 reviews") home-এ দেখানো যাবে।
-6. **Site settings: logo ও SEO** (logo, SEO title ও description): প্রতিটা ডাক্তারের website-এ নিজের logo আর Google-এ দেখানোর লেখা dashboard থেকে বদলানো যাবে। (Doctor-এর নাম, degrees, specialty আগেই Backend item 15-এ আছে, তাই এখানে বাদ দেওয়া হয়েছে।)
-7. **Chamber-এ follow-up fee** (`followUpFeeText`, `followUpValidDays`): বাংলাদেশে প্রায় সব chamber-এ "রিপোর্ট দেখানো / ৭–১৪ দিনের মধ্যে আবার দেখানো" কম দামে হয়। Chamber card-এ "Follow-up ৳1000 (14 দিনের মধ্যে)" দেখানো যাবে, booking-এ রোগী New / Follow-up বেছে নিতে পারবে।
-
-### About (`/about` ও `/bn/about`)
-
-**API থেকে আসে (E2E: 37/37 pass):**
-
-- পুরো page-এর লেখা ও ছবি `GET /api/about` থেকে আসে: Hero, Education & Credentials, Areas of Expertise, Why Choose Me, Treatment Approach, "Where I See Patients"-এর লেখা আর online card। API-র ৪১টা লেখা আর ৭টা ছবির সবকটাই page-এ দেখায় (EN ও BN দুটোই)।
-- Chamber list `GET /api/chambers` থেকে আসে (৪টা), Patient Review `GET /api/reviews` থেকে আসে (৭টা)। Hospital charge public page-এ দেখায় না।
-- SEO: প্রতিটা page-এ ১টা `<h1>`, title, meta description, canonical, hreflang (EN/BN) আর Open Graph আছে, আর সব ছবিতে `alt` আছে।
-- `GET /api/settings`-এ `doctorName`, `degrees`, `specialty`, `bmdcRegNo` (Backend item 15) এলে title ও Education-এর BMDC badge নিজে থেকে দেখাবে।
-
-**Static (code-এ লেখা):**
-
-- Fallback page title ও meta description (`About | Dr. Alif`, BN: `পরিচিতি | ডা. আলিফ`)।
-
-**Industry standard:** ছোট ঘাটতি আছে (নিচে suggestion 1)।
-
-**Product হিসেবে আরও professional করতে API suggestion:**
-
-1. **Google-এর জন্য Physician structured data**: About-এ এখন JSON-LD নেই। Backend item 15-এর `doctorName`, `degrees`, `specialty` পেলে frontend-এ `Physician` schema যোগ করা যাবে (Google-এ rating ও ঠিকানাসহ দেখায়)।
-
-### Blog (`/blog`, `/bn/blog` ও `/blog/[slug]`)
-
-**API থেকে আসে (E2E: 80/80 pass):**
-
-- Blog list `GET /api/blog` থেকে আসে (৩টা post), প্রতিটা post-এর detail ও সব text section `GET /api/blog/:slug` থেকে আসে। ভুল slug দিলে সঠিকভাবে `404` দেখায়।
-- Health Videos অংশ `GET /api/health-videos` থেকে আসে (৩টা YouTube video card, নতুন tab-এ খোলে)।
-- SEO: list ও সব detail page-এ ১টা `<h1>`, title, meta description, canonical, hreflang (EN/BN), Open Graph ও সব ছবিতে `alt` আছে।
-**Static (code-এ লেখা):**
-
-- List page-এর heading ("Blog" / "ব্লগ"), video section heading ও fallback meta title/description।
-
-**Industry standard:** ঠিক আছে।
-
-**Product হিসেবে আরও professional করতে API suggestion:**
-
-1. **Category / Tag ও Search**
-   - **সহজ ভাষায়:** এখন blog-এর সব post একটা লম্বা list-এ আসে, রোগী নির্দিষ্ট বিষয় খুঁজে পায় না। Category হলো post-এর মূল বিষয় (যেমন "ডায়াবেটিস"), আর Tag হলো ছোট কীওয়ার্ড (যেমন "ইনসুলিন", "খাবার")। Search মানে রোগী বক্সে লিখে সরাসরি post খুঁজতে পারবে। এগুলো থাকলে রোগী নিজে সঠিক article পাবে, আর ডাক্তারের কাছে একই প্রশ্ন বারবার আসবে না।
-   - **Backend (`GET /api/blog`, `POST / PATCH /api/blog`):** প্রতিটা post-এ `category` (`{ en: string, bn: string } | null`, যেমন `"Diabetes"` / `"ডায়াবেটিস"`) বা `tags` (`string[]`) যোগ করতে হবে, আর `GET /api/blog?category=&q=` query parameter দিয়ে filter ও search support দিতে হবে।
-   - **Dashboard → Blog (`/dashboard/blog`):**
-     - New / Edit Blog form-এ **Category (EN/BN)** dropdown বা input আর **Tags** field যোগ হবে।
-     - Blog list table-এ Category column ও filter/search bar যোগ হবে।
-   - **Landing Page → Blog (`/blog`, `/bn/blog`, `/blog/[slug]`):**
-     - `/blog` grid-এর উপরে category filter chip ("All", "Diabetes", "Blood Pressure", ...) ও search box থাকবে।
-     - প্রতিটা blog card ও `/blog/[slug]` detail page-এর header-এ category badge দেখাবে।
-2. **Draft / Published status**
-   - **সহজ ভাষায়:** এখন blog post সরাসরি website-এ চলে যায়, ডাক্তার অর্ধেক লেখা থাকলেও তা রোগী দেখে ফেলতে পারে। Draft মানে post লেখা চলছে কিন্তু কেউ দেখতে পাবে না। Published হলে তবেই website-এ দেখাবে। এতে ডাক্তার নিরাপদে আগে লিখে রাখতে ও পরে নির্দিষ্ট দিনে publish করতে পারবে।
-   - **Backend (`GET /api/blog`, `POST / PATCH /api/blog`):** প্রতিটা post-এ `isPublished` (`boolean`, default `true`) ও `publishedAt` (`string | null`, ISO date) field যোগ করতে হবে। Public `GET /api/blog` (token ছাড়া) শুধু `isPublished: true` post দেবে; doctor token সহ দিলে Draft + Published সব দেবে।
-   - **Dashboard → Blog (`/dashboard/blog`):**
-     - New / Edit Blog form-এ **Status** toggle (`Published` / `Draft`) যোগ হবে (ডাক্তার লেখা অসম্পূর্ণ অবস্থায় Draft হিসেবে save করে পরে publish করতে পারবে)।
-     - Blog list table-এ `Published` / `Draft` status badge ও filter tab (`All`, `Published`, `Draft`) যোগ হবে।
-   - **Landing Page → Blog (`/blog`, `/bn/blog`, `/blog/[slug]`):**
-     - শুধু Published post দেখাবে; Draft post-এর slug-এ কেউ গেলে `404` দেখাবে, আর card ও detail page-এ `publishedAt` তারিখ দেখাবে।
-
-### Services (`/services`, `/bn/services` ও `/services/[slug]`)
-
-**API থেকে আসে (E2E: 73/73 pass):**
-
-- Service list `GET /api/services` থেকে আসে (৩টা service), আর প্রতিটা service-এর detail ও ৭টা করে included item `GET /api/services/:slug` থেকে আসে। ভুল slug দিলে সঠিকভাবে `404` দেখায়।
-- SEO: list ও সব detail page-এ ১টা `<h1>`, title, meta description, canonical, hreflang (EN/BN), Open Graph ও সব ছবিতে `alt` আছে।
-
-**Static (code-এ লেখা):**
-
-- List page-এর intro heading/text ও fallback meta title/description।
-
-**Industry standard:** ঠিক আছে।
-
-**Product হিসেবে আরও professional করতে API suggestion:**
-
-1. **Service-এ সরাসরি Booking CTA ও Fee link** (`feeId` বা `estimatedDuration` / `startingFeeText`):
-   - **সহজ ভাষায়:** রোগী কোনো service পড়ে সরাসরি ওই service-এর জন্য appointment নিতে চায়। Service-এর সাথে আনুমানিক সময় বা শুরুর ফি থাকলে রোগী আগে থেকেই ধারণা পাবে।
-   - **Backend (`GET /api/services`, `POST / PATCH /api/services`):** প্রতিটা service-এ optional `estimatedDuration` (যেমন `"20 min"`) বা `startingFeeText` (যেমন `"৳800"`) যোগ করা।
-   - **Dashboard → Services (`/dashboard/services`):** New / Edit Service form-এ optional Duration / Starting fee field।
-   - **Landing Page → Services (`/services/[slug]`):** Detail page-এ ওই তথ্য আর সরাসরি "Book Appointment" button।
+### Contact
+1. **Direct Contact / Inquiry Message API** (`POST /api/contact-messages` + dashboard list):
+   - **সহজ ভাষায়:** appointment না নিয়েও রোগী সাধারণ প্রশ্ন পাঠাতে পারবে, যা ডাক্তারের dashboard-এ জমা হবে।
+   - **Backend:** `POST /api/contact-messages` (public) ও `GET / PATCH /api/contact-messages` (doctor token: read/replied)।
+   - **Dashboard:** নতুন "Inquiries / Contact Messages" list।
+   - **Landing Page → Contact:** সাধারণ প্রশ্ন পাঠানোর আলাদা tab/form।
+2. **Chamber-এ Google Map link** (`mapUrl`):
+   - **সহজ ভাষায়:** "Get Directions" চাপলেই সরাসরি Google Maps-এ চেম্বারের লোকেশন খুলবে।
+   - **Backend (`GET / POST / PATCH /api/chambers`):** optional `mapUrl` (`string | null`)।
+   - **Dashboard → Chambers:** New/Edit form-এ "Google Maps link" field।
+   - **Landing Page → Contact & About:** Chamber card-এ "Get Directions" link।

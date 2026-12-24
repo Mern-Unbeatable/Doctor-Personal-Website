@@ -304,7 +304,7 @@ export const UI_EN: Ui = {
 		},
 		contact: {
 			title: 'Contact Me | Dr. Alif',
-			description: 'Reach Dr. Alif by phone, email, or visit - California-based Internal Medicine care.',
+			description: 'Reach Dr. Alif by phone, email, or visit - Internal Medicine specialist care.',
 		},
 		book: {
 			title: 'Schedule a check-up | Dr. Alif',
@@ -478,7 +478,7 @@ export const UI_BN: Ui = {
 		},
 		contact: {
 			title: 'যোগাযোগ | ডা. আলিফ',
-			description: 'ফোন বা ইমেইলে ডা. আলিফের সঙ্গে যোগাযোগ করুন। ক্যালিফোর্নিয়াভিত্তিক ইন্টারনাল মেডিসিন সেবা।',
+			description: 'ফোন বা ইমেইলে ডা. আলিফের সঙ্গে যোগাযোগ করুন। ইন্টারনাল মেডিসিন বিশেষজ্ঞের সেবা।',
 		},
 		book: {
 			title: 'স্বাস্থ্য পরীক্ষার সময় নিন | ডা. আলিফ',

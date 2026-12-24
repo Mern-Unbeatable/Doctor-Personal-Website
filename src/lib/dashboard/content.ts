@@ -3,8 +3,8 @@
  * every export is shaped so a database query can replace it without touching the components.
  */
 
-/** The clinic is California-based; dates and greetings follow this zone, not the server's. */
-export const CLINIC_TIME_ZONE = 'America/Los_Angeles';
+/** Clinic dates and greetings follow Bangladesh Standard Time, not the server's zone. */
+export const CLINIC_TIME_ZONE = 'Asia/Dhaka';
 
 export const DASHBOARD_DOCTOR = {
 	name: 'Dr. Alif',

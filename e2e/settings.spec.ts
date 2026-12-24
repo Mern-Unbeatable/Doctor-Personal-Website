@@ -41,9 +41,9 @@ test.describe('the settings on the website', () => {
 	test('the contact page shows the email, phone and address, in English and in Bangla', async ({ page }) => {
 		await page.goto('/contact');
 		await expect(page.getByText('hello@drkamrul.com').first()).toBeVisible();
-		await expect(page.getByText('California, US').first()).toBeVisible();
+		await expect(page.getByText('Dhaka, Bangladesh').first()).toBeVisible();
 		await page.goto('/bn/contact');
-		await expect(page.getByText('ক্যালিফোর্নিয়া, যুক্তরাষ্ট্র').first()).toBeVisible();
+		await expect(page.getByText('ঢাকা, বাংলাদেশ').first()).toBeVisible();
 	});
 
 	test('the booking form shows the price of all three online plans, and the online card the days and hours from the settings', async ({ page }) => {
@@ -69,7 +69,7 @@ test.describe('the settings in the dashboard', () => {
 		await open(page);
 		await expect(page.locator('[data-settings-email]')).toHaveValue('hello@drkamrul.com');
 		await expect(page.locator('[data-settings-phone]')).toHaveValue('+6232 1151 2211');
-		await expect(page.locator('[data-settings-address]')).toHaveValue('California, US');
+		await expect(page.locator('[data-settings-address]')).toHaveValue('Dhaka, Bangladesh');
 		await expect(page.locator('[data-settings-part="hours"]')).toHaveCount(0);
 		await part(page, 'hours');
 		await expect(page.locator('[data-settings-hours-row]')).toHaveCount(2);
@@ -107,13 +107,13 @@ test.describe('the settings in the dashboard', () => {
 
 	test('the Bangla address is saved beside the English line and shows on the Bangla contact page', async ({ page, request }) => {
 		await open(page);
-		await page.locator('[data-settings-address]').fill('California, US\nSecond line');
+		await page.locator('[data-settings-address]').fill('Dhaka, Bangladesh\nSecond line');
 		await page.locator('[data-language-tab="bn"]').click();
 		await page.locator('[data-settings-address-bn]').fill('ক্যালিফোর্নিয়া (পরীক্ষা)\nদ্বিতীয় লাইন');
 		await page.click('[data-settings-save]');
 		await saved(page);
 		expect((await stored(request))?.addresses.map((a) => a.line)).toEqual([
-			{ en: 'California, US', bn: 'ক্যালিফোর্নিয়া (পরীক্ষা)' },
+			{ en: 'Dhaka, Bangladesh', bn: 'ক্যালিফোর্নিয়া (পরীক্ষা)' },
 			{ en: 'Second line', bn: 'দ্বিতীয় লাইন' },
 		]);
 		await page.goto('/bn/contact');

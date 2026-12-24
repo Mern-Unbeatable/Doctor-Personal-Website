@@ -52,7 +52,7 @@ describe('contact page content', () => {
 		}
 		expect(CONTACT_PAGE_CARDS[0]?.value).toBe('+6232 1151 2211');
 		expect(CONTACT_PAGE_CARDS[1]?.value).toBe('hello@drkamrul.com');
-		expect(CONTACT_PAGE_CARDS[2]?.value).toBe('California, US');
+		expect(CONTACT_PAGE_CARDS[2]?.value).toBe('Dhaka, Bangladesh');
 	});
 
 	test('exposes layout ids for hero and cards', () => {

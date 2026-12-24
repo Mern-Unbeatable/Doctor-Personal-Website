@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Appointment, Patient } from '../store/collections';
 import { buildOverview } from './overview';
 
-const NOW = new Date('2026-11-09T18:00:00Z'); // Mon Nov 9, 10:00 in Los Angeles
+const NOW = new Date('2026-11-09T04:00:00Z'); // Mon Nov 9, 10:00 in Dhaka
 
 const appointment = (over: Partial<Appointment> & { id: string }): Appointment => ({
 	patient: 'Test Patient',
