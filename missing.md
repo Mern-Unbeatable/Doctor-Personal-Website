@@ -12,7 +12,7 @@
 6. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
 7. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
 8. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
-9. **[Services / Expertise / Blog / Health Videos]** বাংলা content backend-এ খালি (Services ৩টা, Expertise ৩টা, Blog ৩টা, Health Videos ৩টা), তাই `/bn`-এ ইংরেজি দেখায়।
+9. **[Services / Expertise / Blog / Health Videos]** বাংলা title ও content backend-এ খালি (Services ৩টা, Expertise ৩টা, Blog post ৩টা, Health Videos ৩টা), তাই `/bn`-এ ইংরেজি দেখায়।
 10. **[Home Page: Get in Touch]** Phone strip-এর জন্য কোনো endpoint নেই।
 11. **[Services]** `GET /api/services` list-এ প্রতিটা service-এর included items-এর সংখ্যা (যেমন `includedCount`) নেই, তাই list page প্রতিটা service আলাদা করে আনে (N+1 request)।
 12. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
