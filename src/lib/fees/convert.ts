@@ -20,10 +20,23 @@ export const priceLabel = (priceText: string): string => {
 	return /^\d/.test(text) ? `৳${text}` : text;
 };
 
+const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
+const toLatin = (text: string): string => text.replace(/[০-৯]/g, (digit) => String(BANGLA_DIGITS.indexOf(digit)));
+const toBangla = (text: string): string => text.replace(/\d/g, (digit) => BANGLA_DIGITS[Number(digit)]!);
+
+/** "10" -> "10 minutes" (or "১০ মিনিট" on /bn). Full text like "30 minutes" is kept as written. */
+export const durationLabel = (text: string, locale: Locale): string => {
+	const trimmed = text.trim();
+	if (!trimmed) return '';
+	const digits = toLatin(trimmed);
+	if (!/^\d+$/.test(digits)) return trimmed;
+	return locale === 'bn' ? `${toBangla(digits)} মিনিট` : `${digits} ${Number(digits) === 1 ? 'minute' : 'minutes'}`;
+};
+
 /** A backend fee as the pricing cards and the booking page use it (the language chosen). */
 export function toFeePlan(record: FeeRecord, locale: Locale): FeePlan {
 	const description = pick(record.shortDescription, locale);
-	const duration = pick(record.duration, locale);
+	const duration = durationLabel(pick(record.duration, locale), locale);
 	return {
 		id: record.id,
 		category: record.type === 'ONLINE' ? 'online' : 'offline',

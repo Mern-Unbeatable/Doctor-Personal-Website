@@ -1,4 +1,5 @@
 ---
+import { Clock, MapPin, Timer } from '@lucide/svelte';
 import ArrowUpRight from '../ui/ArrowUpRight.svelte';
 import { splitPrice } from '../../lib/fees/content';
 
@@ -24,7 +25,7 @@ interface Props {
 
 const { name, description, duration, address, schedule, price, period, featured, includesLabel, features, cta, chamberId, hidden = false } = Astro.props;
 const { currency, amount } = splitPrice(price);
-const SMALL = ['mt-2 mb-0 font-body text-sm', featured ? 'text-surface/80' : 'text-muted'];
+const hasChamberMeta = Boolean(address || schedule);
 ---
 
 <li
@@ -37,16 +38,54 @@ const SMALL = ['mt-2 mb-0 font-body text-sm', featured ? 'text-surface/80' : 'te
 	]}
 >
 	<div>
-		<h3 class:list={['m-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]', featured ? 'text-white' : 'text-ink']}>
-			{name}
-		</h3>
-		{address ? <p data-fee-address class:list={SMALL}>{address}</p> : null}
-		{schedule ? <p data-fee-schedule class:list={SMALL}>{schedule}</p> : null}
-		{description ? <p data-fee-description class:list={['mt-2 mb-0 font-body text-base leading-snug', featured ? 'text-surface/90' : 'text-muted']}>{description}</p> : null}
-		{duration ? <p data-fee-duration class:list={SMALL}>{duration}</p> : null}
+		<div class="flex flex-wrap items-start justify-between gap-2.5">
+			<h3 class:list={['m-0 font-display text-[clamp(1.25rem,1.7vw,1.625rem)] font-bold leading-snug tracking-[-0.02em]', featured ? 'text-white' : 'text-ink']}>
+				{name}
+			</h3>
+			{duration ? (
+				<span
+					data-fee-duration
+					class:list={[
+						'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 font-body text-xs font-medium leading-none',
+						featured ? 'bg-white/15 text-surface' : 'bg-mist text-brand',
+					]}
+				>
+					<Timer class="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+					{duration}
+				</span>
+			) : null}
+		</div>
+
+		{description ? (
+			<p data-fee-description class:list={['mt-2 mb-0 font-body text-[0.95rem] leading-snug', featured ? 'text-surface/90' : 'text-muted']}>
+				{description}
+			</p>
+		) : null}
+
+		{hasChamberMeta ? (
+			<div
+				class:list={[
+					'mt-4 flex flex-col gap-2 rounded-2xl px-3.5 py-3 font-body text-sm leading-snug',
+					featured ? 'bg-white/10 text-surface/90' : 'border border-brand-soft/40 bg-mist-light/40 text-ink/85',
+				]}
+			>
+				{address ? (
+					<p data-fee-address class="m-0 flex items-start gap-2.5">
+						<MapPin class:list={['mt-0.5 size-4 shrink-0', featured ? 'text-surface/80' : 'text-brand']} strokeWidth={1.8} aria-hidden="true" />
+						<span>{address}</span>
+					</p>
+				) : null}
+				{schedule ? (
+					<p data-fee-schedule class="m-0 flex items-start gap-2.5">
+						<Clock class:list={['mt-0.5 size-4 shrink-0', featured ? 'text-surface/80' : 'text-brand']} strokeWidth={1.8} aria-hidden="true" />
+						<span>{schedule}</span>
+					</p>
+				) : null}
+			</div>
+		) : null}
 	</div>
 
-	<p class="mt-5 mb-0 flex items-baseline gap-1">
+	<p class="mt-6 mb-0 flex items-baseline gap-1">
 		<span data-fee-currency class:list={['font-display text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-none', featured ? 'text-white' : 'text-ink']}>
 			{currency}
 		</span>

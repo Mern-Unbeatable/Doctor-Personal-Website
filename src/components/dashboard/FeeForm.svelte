@@ -188,8 +188,9 @@
 					<input data-input data-fee-description bind:value={form.descriptionEn} placeholder="One line under the plan name (optional)" autocomplete="off" class={FIELD} />
 				</label>
 				<label data-field data-key="duration" class="flex flex-col gap-2">
-					<span class={LABEL}>Duration</span>
-					<input data-input data-fee-duration bind:value={form.durationEn} placeholder="For example 30 minutes (optional)" autocomplete="off" class={FIELD} />
+					<span class={LABEL}>Duration (minutes)</span>
+					<input data-input data-fee-duration bind:value={form.durationEn} placeholder="10" autocomplete="off" class={FIELD} />
+					<span class={HINT}>Type a number like 10, 15, or 20 — the card automatically shows "10 minutes".</span>
 				</label>
 				<label data-field data-key="features" class="flex flex-col gap-2">
 					<span class={LABEL}>What is included (the + list on the card) *</span>

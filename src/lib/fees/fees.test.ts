@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { FeeRecord } from '../api/backend';
-import { priceLabel, toFeePlan } from './convert';
+import { durationLabel, priceLabel, toFeePlan } from './convert';
 import { bodyFromForm, changesFromForm, emptyFeeForm, feeEditorHref, feeListFilter, feeListHref, formFromFee, priceOf, validateFeeForm, withChamber } from './form';
 
 const record: FeeRecord = {
@@ -82,6 +82,15 @@ describe('the fee form', () => {
 		expect(validateFeeForm(form)).toEqual({});
 		expect(bodyFromForm(form)).toMatchObject({ name: { en: 'Square Hospital', bn: 'স্কয়ার হাসপাতাল' }, type: 'OFFLINE', priceText: '2000' });
 		expect(bodyFromForm(form)).not.toHaveProperty('chamberId');
+	});
+
+	test('a plain number in duration becomes "10 minutes" (or Bangla "১০ মিনিট"); full text stays as written', () => {
+		expect(durationLabel('10', 'en')).toBe('10 minutes');
+		expect(durationLabel('1', 'en')).toBe('1 minute');
+		expect(durationLabel('15', 'bn')).toBe('১৫ মিনিট');
+		expect(durationLabel('২০', 'en')).toBe('20 minutes');
+		expect(durationLabel('30 minutes per patient', 'en')).toBe('30 minutes per patient');
+		expect(durationLabel('', 'en')).toBe('');
 	});
 
 	test('the price is kept as digits', () => {

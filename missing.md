@@ -33,7 +33,6 @@
 
 **Backend data-তে ঠিক করতে হবে (code নয়, dashboard থেকে):**
 
-- ৪টা chamber-এর কোনোটার Offline plan নেই। Fees → Offline tab-এ "No plan yet for: ..." লেখায় chamber-এর নামে click করে প্রতিটার plan যোগ করুন।
 - ৩টা Online plan-এর Short description-এ "In-person consultation" লেখা, এটা বদলে "Online video consultation" করুন।
 - FAQ "What are the consultation fees?"-এর উত্তরে পুরোনো Offline দাম (৳600/৳800/৳1,000) লেখা, যা এখন chamber-এর দামের (৳1500–৳2500) সাথে মেলে না। উত্তরটা নতুন করে লিখুন।
 
