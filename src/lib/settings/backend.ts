@@ -5,7 +5,7 @@ import type { WeeklySchedule } from '../chambers/content';
 import { getFeePlans } from '../fees/backend';
 import type { Locale } from '../i18n/locale';
 import { getSocials, type SocialLinks } from '../store/collections';
-import { onlineFeeText, socialsFromApi, toClinicView, toOnlineSchedule, type ClinicView } from './convert';
+import { onlineFeeText, socialsFromApi, toClinicView, toDoctorProfile, toOnlineSchedule, type ClinicView, type DoctorProfile } from './convert';
 
 /**
  * Server-only. The clinic settings come from the separate backend (GET /api/settings, no token), read on the server so the
@@ -30,6 +30,11 @@ export async function getClinic(locale: Locale = 'en'): Promise<ClinicView & Soc
 /** The hours the online video consultation can be booked. */
 export async function getOnlineSchedule(): Promise<WeeklySchedule> {
 	return toOnlineSchedule(await fetchSettingsRecord());
+}
+
+/** The doctor's public profile (name, degrees, specialty, BMDC reg. no.) from GET /api/settings. */
+export async function getDoctorProfile(locale: Locale = 'en'): Promise<DoctorProfile> {
+	return toDoctorProfile(await fetchSettingsRecord(), locale);
 }
 
 /** The online fee text and the hours, for the booking form and the chamber cards. */

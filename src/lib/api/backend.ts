@@ -280,6 +280,11 @@ export interface SettingsRecord {
 	onlineClosesAt: string;
 	appointmentTimings: { id: string; daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual; sortOrder: number }[];
 	socialLinks: { id: string; placement: string; network: string; label: Bilingual; url: string; sortOrder: number }[];
+	/** Optional doctor profile fields (shown across the site when provided by the backend). */
+	doctorName?: Bilingual | null;
+	degrees?: Bilingual | null;
+	specialty?: Bilingual | null;
+	bmdcRegNo?: string | null;
 	hasBangla: boolean;
 	updatedAt: string;
 }
@@ -296,6 +301,10 @@ export interface SettingsChanges {
 	appointmentTimings?: { daysLabel: Bilingual; placeLabel: Bilingual; timingLabel: Bilingual }[];
 	/** Replaces the whole list. `placement` is `CONTACT` or `FOOTER`. `network` is `X`, `FACEBOOK`, `INSTAGRAM`, `YOUTUBE` or `LINKEDIN`. */
 	socialLinks?: { placement: string; network: string; label: Bilingual; url: string; sortOrder?: number }[];
+	doctorName?: Bilingual | null;
+	degrees?: Bilingual | null;
+	specialty?: Bilingual | null;
+	bmdcRegNo?: string | null;
 }
 
 // ---- Services ---------------------------------------------------------------------------------------------------------

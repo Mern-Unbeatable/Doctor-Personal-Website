@@ -68,6 +68,23 @@ export function socialsToApi(links: SocialLinks): NonNullable<SettingsChanges['s
 	return [...links.contactSocials.map((item) => row(item, 'CONTACT')), ...links.footerSocials.map((item) => row(item, 'FOOTER'))];
 }
 
+/** The doctor's public profile fields from GET /api/settings, in the visitor's language. */
+export interface DoctorProfile {
+	name: string;
+	degrees: string;
+	specialty: string;
+	bmdcRegNo: string;
+}
+
+export function toDoctorProfile(record: SettingsRecord | null, locale: Locale): DoctorProfile {
+	return {
+		name: record?.doctorName ? pick(record.doctorName, locale) : '',
+		degrees: record?.degrees ? pick(record.degrees, locale) : '',
+		specialty: record?.specialty ? pick(record.specialty, locale) : '',
+		bmdcRegNo: record?.bmdcRegNo?.trim() ?? '',
+	};
+}
+
 /** The fee shown for the online video consultation: the price of every online plan the website shows ("৳600 / ৳800 / ৳1000"). */
 export function onlineFeeText(plans: readonly FeePlan[]): string {
 	const prices = plans.filter((plan) => plan.category === 'online' && plan.active !== false).map((plan) => plan.price);

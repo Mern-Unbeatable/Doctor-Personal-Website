@@ -7,6 +7,7 @@ import GetInTouch from '../components/layout/GetInTouch.astro';
 import FloatingActions from '../components/layout/FloatingActions.astro';
 import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../lib/i18n/locale';
 import { uiFor } from '../lib/i18n/ui';
+import { getDoctorProfile } from '../lib/settings/backend';
 
 interface Props {
 	title?: string;
@@ -40,7 +41,10 @@ const {
 
 const locale = getLocale(Astro);
 const ui = uiFor(locale);
-const pageTitle = title ?? ui.pages.home.title;
+const doctorProfile = await getDoctorProfile(locale);
+const siteName = doctorProfile.name || ui.siteName;
+const rawTitle = title ?? ui.pages.home.title;
+const pageTitle = doctorProfile.name && ui.siteName !== doctorProfile.name ? rawTitle.replaceAll(ui.siteName, doctorProfile.name) : rawTitle;
 const pageDescription = description ?? ui.pages.home.description;
 /** The page's English address (/about), whichever language it is shown in. */
 const basePath = Astro.locals.pathname ?? splitLocale(Astro.url.pathname).path;
@@ -49,7 +53,6 @@ const siteOrigin = Astro.site ?? Astro.url.origin;
 const canonical = new URL(localePath(basePath, locale), siteOrigin).href;
 const alternates = [...LOCALES.map((code) => ({ code, href: new URL(alternatePath(basePath, code), siteOrigin).href })), { code: 'x-default', href: new URL(basePath, siteOrigin).href }];
 const ogImageUrl = new URL(ogImage, siteOrigin).href;
-const siteName = ui.siteName;
 ---
 
 <!doctype html>
