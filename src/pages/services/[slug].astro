@@ -1,10 +1,11 @@
 ---
 import { plainText } from '../../lib/rich-text/text';
 import { getUi } from '../../lib/i18n/ui';
-import { getLocale } from '../../lib/i18n/locale';
+import { getLocale, localePath } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import ServiceDetail from '../../components/sections/ServiceDetail.astro';
 import { getServiceBySlug, hasBanglaBody } from '../../lib/services-page/backend';
+import { serviceJsonLd } from '../../lib/services-page/seo';
 
 export const prerender = false;
 
@@ -14,12 +15,17 @@ const locale = getLocale(Astro);
 const found = await getServiceBySlug(Astro.params.slug ?? '', locale);
 if (!found) return Astro.rewrite('/404');
 const { service, record } = found;
+const description = plainText(service.paragraphs[0]);
+const url = new URL(localePath(`/services/${service.slug}`, locale), Astro.site ?? Astro.url.origin).href;
+const jsonLd = serviceJsonLd({ service, record, locale, url, description, providerName: ui.siteName });
 ---
 
 <Layout
 	title={`${service.title} | ${ui.siteName}`}
-	description={plainText(service.paragraphs[0])}
+	description={description}
 	navbarPlacement="overlay"
+	ogImage={record.imageUrl?.trim() || undefined}
+	jsonLd={jsonLd}
 >
 	<ServiceDetail service={service} untranslated={locale === 'bn' && !hasBanglaBody(record)} />
 </Layout>

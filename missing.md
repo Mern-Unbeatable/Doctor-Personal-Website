@@ -109,3 +109,24 @@
      - Blog list table-এ `Published` / `Draft` status badge ও filter tab (`All`, `Published`, `Draft`) যোগ হবে।
    - **Landing Page → Blog (`/blog`, `/bn/blog`, `/blog/[slug]`):**
      - শুধু Published post দেখাবে; Draft post-এর slug-এ কেউ গেলে `404` দেখাবে, আর card ও detail page-এ `publishedAt` তারিখ দেখাবে।
+
+### Services (`/services`, `/bn/services` ও `/services/[slug]`)
+
+**API থেকে আসে (E2E: 73/73 pass):**
+
+- Service list `GET /api/services` থেকে আসে (৩টা service), আর প্রতিটা service-এর detail ও ৭টা করে included item `GET /api/services/:slug` থেকে আসে। ভুল slug দিলে সঠিকভাবে `404` দেখায়।
+- SEO: list ও সব detail page-এ ১টা `<h1>`, title, meta description, canonical, hreflang (EN/BN), Open Graph ও সব ছবিতে `alt` আছে।
+
+**Static (code-এ লেখা):**
+
+- List page-এর intro heading/text ও fallback meta title/description।
+
+**Industry standard:** ঠিক আছে।
+
+**Product হিসেবে আরও professional করতে API suggestion:**
+
+1. **Service-এ সরাসরি Booking CTA ও Fee link** (`feeId` বা `estimatedDuration` / `startingFeeText`):
+   - **সহজ ভাষায়:** রোগী কোনো service পড়ে সরাসরি ওই service-এর জন্য appointment নিতে চায়। Service-এর সাথে আনুমানিক সময় বা শুরুর ফি থাকলে রোগী আগে থেকেই ধারণা পাবে।
+   - **Backend (`GET /api/services`, `POST / PATCH /api/services`):** প্রতিটা service-এ optional `estimatedDuration` (যেমন `"20 min"`) বা `startingFeeText` (যেমন `"৳800"`) যোগ করা।
+   - **Dashboard → Services (`/dashboard/services`):** New / Edit Service form-এ optional Duration / Starting fee field।
+   - **Landing Page → Services (`/services/[slug]`):** Detail page-এ ওই তথ্য আর সরাসরি "Book Appointment" button।
