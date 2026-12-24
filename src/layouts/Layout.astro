@@ -8,6 +8,7 @@ import FloatingActions from '../components/layout/FloatingActions.astro';
 import { alternatePath, getLocale, LOCALE_INFO, LOCALES, localePath, splitLocale } from '../lib/i18n/locale';
 import { uiFor } from '../lib/i18n/ui';
 import { getDoctorProfile } from '../lib/settings/backend';
+import { jsonLdText } from '../lib/blog/seo';
 
 interface Props {
 	title?: string;
@@ -19,6 +20,10 @@ interface Props {
 	withFooter?: boolean;
 	withBackToTop?: boolean;
 	ogImage?: string;
+	/** `article` for a blog post; every other page is a `website`. */
+	ogType?: 'website' | 'article';
+	/** Structured data for search engines, written as `<script type="application/ld+json">`. */
+	jsonLd?: Record<string, unknown>;
 	/** Preload LCP image (homepage hero portrait). */
 	preloadImage?: string;
 	/** Keep the page out of search results (sign-in pages). */
@@ -35,6 +40,8 @@ const {
 	withFooter = true,
 	withBackToTop = true,
 	ogImage = '/assets/dr.webp',
+	ogType = 'website',
+	jsonLd,
 	preloadImage,
 	noindex = false,
 } = Astro.props;
@@ -69,7 +76,7 @@ const ogImageUrl = new URL(ogImage, siteOrigin).href;
 		{preloadImage ? (
 			<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
 		) : null}
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
 		<meta property="og:site_name" content={siteName} />
 		<meta property="og:locale" content={LOCALE_INFO[locale].ogLocale} />
 		<meta property="og:title" content={pageTitle} />
@@ -81,6 +88,7 @@ const ogImageUrl = new URL(ogImage, siteOrigin).href;
 		<meta name="twitter:description" content={pageDescription} />
 		<meta name="twitter:image" content={ogImageUrl} />
 		<title>{pageTitle}</title>
+		{jsonLd ? <script type="application/ld+json" is:inline set:html={jsonLdText(jsonLd)} /> : null}
 		<ClientRouter />
 	</head>
 	<body class="m-0 min-h-dvh bg-surface font-body text-[1.0625rem] leading-relaxed text-ink">

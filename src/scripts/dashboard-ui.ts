@@ -966,7 +966,7 @@ function initForm(form: HTMLFormElement): void {
 			copySharedFields(form, banglaPanel, shown === 'en');
 		}
 		const bangla = banglaPanel ? readScope(banglaPanel) : undefined;
-		const english = bangla ? fillFromBangla(readScope(form), bangla) : readScope(form);
+		const english = bangla ? (fillFromBangla(readScope(form), bangla) as Record<string, unknown>) : readScope(form);
 		let result = await saveCollection(newCollection || Boolean(editedCollection), editedCollection ? decodeURIComponent(editedCollection) : null, english);
 		if (!result) result = await api(method, form.dataset.action!, english);
 		const newId = result.ok ? (result.data as { id?: unknown }).id : undefined;

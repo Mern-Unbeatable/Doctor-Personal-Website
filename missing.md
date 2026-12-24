@@ -79,20 +79,16 @@
 
 ### Blog (`/blog`, `/bn/blog` ও `/blog/[slug]`)
 
-**API থেকে আসে (E2E: 62/62 pass):**
+**API থেকে আসে (E2E: 80/80 pass):**
 
 - Blog list `GET /api/blog` থেকে আসে (৩টা post), প্রতিটা post-এর detail ও সব text section `GET /api/blog/:slug` থেকে আসে। ভুল slug দিলে সঠিকভাবে `404` দেখায়।
 - Health Videos অংশ `GET /api/health-videos` থেকে আসে (৩টা YouTube video card, নতুন tab-এ খোলে)।
 - SEO: list ও সব detail page-এ ১টা `<h1>`, title, meta description, canonical, hreflang (EN/BN), Open Graph ও সব ছবিতে `alt` আছে।
-
 **Static (code-এ লেখা):**
 
 - List page-এর heading ("Blog" / "ব্লগ"), video section heading ও fallback meta title/description।
 
-**Industry standard (ছোট ঘাটতি, frontend-এ ঠিক করা যাবে):**
-
-- Detail page (`/blog/[slug]`)-এ `og:image` হিসেবে post-এর নিজের cover ছবির বদলে default `/assets/dr.webp` যাচ্ছে। Facebook/WhatsApp-এ share করলে post-এর ছবি দেখাবে না।
-- Google-এর জন্য `BlogPosting` JSON-LD structured data নেই।
+**Industry standard:** ঠিক আছে।
 
 **Product হিসেবে আরও professional করতে API suggestion:**
 

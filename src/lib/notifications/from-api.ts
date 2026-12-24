@@ -16,7 +16,7 @@ function inLanguage(value: unknown, language: NotificationLanguage): string | un
 }
 
 function field(record: NotificationRecord, key: string): unknown {
-	const direct = (record as Record<string, unknown>)[key];
+	const direct = (record as unknown as Record<string, unknown>)[key];
 	if (direct !== undefined && direct !== null) return direct;
 	return record.data && typeof record.data === 'object' ? record.data[key] : undefined;
 }

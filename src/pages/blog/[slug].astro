@@ -1,10 +1,11 @@
 ---
 import { plainText } from '../../lib/rich-text/text';
 import { getUi } from '../../lib/i18n/ui';
-import { getLocale } from '../../lib/i18n/locale';
+import { getLocale, localePath } from '../../lib/i18n/locale';
 import Layout from '../../layouts/Layout.astro';
 import BlogDetail from '../../components/sections/BlogDetail.astro';
 import { getBlogPostBySlug, hasBanglaBody } from '../../lib/blog/backend';
+import { blogPostingJsonLd } from '../../lib/blog/seo';
 
 export const prerender = false;
 
@@ -14,12 +15,18 @@ const locale = getLocale(Astro);
 const found = await getBlogPostBySlug(Astro.params.slug ?? '', locale);
 if (!found) return Astro.rewrite('/404');
 const { post, record } = found;
+const description = plainText(post.intro);
+const url = new URL(localePath(`/blog/${post.slug}`, locale), Astro.site ?? Astro.url.origin).href;
+const jsonLd = blogPostingJsonLd({ post, record, locale, url, description, authorName: ui.siteName });
 ---
 
 <Layout
 	title={`${post.titleLead} ${post.titleRest} | ${ui.siteName}`}
-	description={plainText(post.intro)}
+	description={description}
 	navbarPlacement="overlay"
+	ogImage={record.imageUrl?.trim() || undefined}
+	ogType="article"
+	jsonLd={jsonLd}
 >
 	<BlogDetail post={post} untranslated={locale === 'bn' && !hasBanglaBody(record)} />
 </Layout>
