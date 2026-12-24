@@ -31,10 +31,6 @@
 - Booking form: chamber list, দিনের free slot (`GET /api/booking/slots`) আর booking জমা (`POST /api/appointments`), সব backend থেকে।
 - **Consultation Fees (নতুন flow, E2E pass):** Online tab বাঁদিকে ও default, ৩টা ONLINE card (`GET /api/fees`)। Offline tab-এ chamber dropdown, আর প্রতি chamber-এর ১টা card: নাম, ঠিকানা, দিন ও সময়, দাম `GET /api/chambers`-এর `offlineFeeText` থেকে। Description, duration আর "What's included" আসে ওই chamber-এর নিজের Offline fee plan থেকে; plan না থাকলে card-এ শুধু দাম ও সময় দেখায়। Dashboard → Fees → New fee plan-এ Type = Offline দিলে Chamber dropdown আসে, chamber বাছলে plan-এর নাম ও দাম নিজে থেকে বসে (বদলানো যায় না)। Book Appointment চাপলে booking form-এ ওই chamber আগে থেকে বাছা থাকে। Hospital charge public-এ দেখানো হয় না (এটা ডাক্তারের আয় থেকে কাটা অংশ, রোগীর বাড়তি খরচ না)।
 
-**Backend data-তে ঠিক করতে হবে (code নয়, dashboard থেকে):**
-
-- FAQ "What are the consultation fees?"-এর উত্তরে পুরোনো Offline দাম (৳600/৳800/৳1,000) লেখা, যা এখন chamber-এর দামের (৳1500–৳2500) সাথে মেলে না। উত্তরটা নতুন করে লিখুন।
-
 **Static (code-এ লেখা):**
 
 - **Hero** (Dr. Alif-এর নাম, ডিগ্রি, stats, ছবি) আর **About intro**: dashboard থেকে বদলানো যায় না।
