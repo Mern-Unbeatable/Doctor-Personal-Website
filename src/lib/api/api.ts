@@ -42,7 +42,8 @@ export const queryKeys = {
 	appointments: (query?: { page?: number; limit?: number; status?: string; search?: string }) =>
 		query ? (['backend', 'appointments', 'list', query.page ?? 1, query.limit ?? 10, query.status ?? '', query.search ?? ''] as const) : (['backend', 'appointments', 'list'] as const),
 	appointment: (id: string) => ['backend', 'appointments', 'one', id] as const,
-	patients: () => ['backend', 'patients', 'list'] as const,
+	patients: (query?: { page?: number; limit?: number; consultationType?: 'OFFLINE' | 'ONLINE' | ''; search?: string }) =>
+		query ? (['backend', 'patients', 'list', query.page ?? 1, query.limit ?? 10, query.consultationType ?? '', query.search ?? ''] as const) : (['backend', 'patients', 'list'] as const),
 	patient: (id: string) => ['backend', 'patients', 'one', id] as const,
 	patientDocuments: (id: string) => ['backend', 'documents', id] as const,
 	services: () => ['backend', 'services', 'list'] as const,
@@ -553,16 +554,24 @@ export const deleteAppointment = async (id: string): Promise<void> => {
 
 // ---- Patients (the separate backend) ---------------------------------------------------------------------------------
 
-/** The patient list. Patient Care sends the Offline/Online card and the search box; other lists ask for every page. */
-export async function listPatients(query: { consultationType?: 'OFFLINE' | 'ONLINE'; search?: string; limit?: number } = {}): Promise<PatientList> {
+export interface PatientQuery {
+	page?: number;
+	limit?: number;
+	consultationType?: 'OFFLINE' | 'ONLINE';
+	search?: string;
+}
+
+/** The patient list. When page or limit is passed, returns that server page; otherwise fetches all pages for Care/other callers. */
+export async function listPatients(query: PatientQuery = {}): Promise<PatientList> {
 	const params = (page: number, limit: number) => ({
 		page,
 		limit,
 		...(query.consultationType ? { consultationType: query.consultationType } : {}),
-		...(query.search ? { search: query.search } : {}),
+		...(query.search?.trim() ? { search: query.search.trim() } : {}),
 	});
-	const first = (await backend.get<PatientList>(PATHS.backend.patients, { params: params(1, query.limit ?? FAQ_PAGE_SIZE) })).data;
-	if (query.limit) return first;
+	const requestedPage = query.page ?? 1;
+	const first = (await backend.get<PatientList>(PATHS.backend.patients, { params: params(requestedPage, query.limit ?? FAQ_PAGE_SIZE) })).data;
+	if (query.limit !== undefined || query.page !== undefined) return first;
 	const items = [...(first.items ?? [])];
 	const total = typeof first.total === 'number' ? first.total : items.length;
 	const limit = first.limit || FAQ_PAGE_SIZE;

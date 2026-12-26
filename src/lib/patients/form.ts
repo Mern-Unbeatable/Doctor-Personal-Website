@@ -1,16 +1,16 @@
 import type { PatientBody, PatientChanges, PatientRecord } from '../api/backend';
 import { apiGender, apiLastVisit, apiVisit, formGender, formVisit, type PatientGender, type PatientVisit } from './convert';
 
-/** The patient form. The same boxes the dashboard already had. */
+/** The patient form. Numeric inputs in Svelte bind as number | null at runtime, so we coerce safely. */
 export interface PatientForm {
 	fullName: string;
-	age: string;
+	age: string | number | null;
 	gender: PatientGender;
 	phone: string;
 	email: string;
 	condition: string;
 	visitType: PatientVisit;
-	visits: string;
+	visits: string | number | null;
 	lastVisit: string;
 	notes: string;
 }
@@ -18,6 +18,7 @@ export interface PatientForm {
 export type PatientFormErrors = Partial<Record<'fullName' | 'age' | 'email' | 'visits' | 'lastVisit', string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const textOf = (value: unknown): string => (value === null || value === undefined ? '' : String(value).trim());
 
 export const emptyPatientForm = (): PatientForm => ({
 	fullName: '',
@@ -47,38 +48,47 @@ export function formFromPatient(record: PatientRecord): PatientForm {
 	};
 }
 
-export function validatePatientForm(form: PatientForm): PatientFormErrors {
+export function validatePatientForm(form: PatientForm, options: { requireAge?: boolean } = {}): PatientFormErrors {
+	const { requireAge = true } = options;
 	const errors: PatientFormErrors = {};
-	if (!form.fullName.trim()) errors.fullName = 'Full name is required.';
-	if (!form.age.trim()) errors.age = 'Age is required.';
-	else {
-		const age = Number(form.age);
+	if (!textOf(form.fullName)) errors.fullName = 'Full name is required.';
+	const ageText = textOf(form.age);
+	if (!ageText) {
+		if (requireAge) errors.age = 'Age is required.';
+	} else {
+		const age = Number(ageText);
 		if (!Number.isFinite(age)) errors.age = 'Age must be a number.';
 		else if (age < 0 || age > 120) errors.age = 'Age must be between 0 and 120.';
 	}
-	if (form.visits.trim()) {
-		const visits = Number(form.visits);
+	const visitsText = textOf(form.visits);
+	if (visitsText) {
+		const visits = Number(visitsText);
 		if (!Number.isFinite(visits) || !Number.isInteger(visits)) errors.visits = 'Number of visits must be a whole number.';
 		else if (visits < 0 || visits > 999) errors.visits = 'Number of visits must be between 0 and 999.';
 	}
-	if (form.email.trim() && !EMAIL.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
-	if (form.lastVisit.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(form.lastVisit)) errors.lastVisit = 'Please choose a valid date.';
+	const emailText = textOf(form.email);
+	if (emailText && !EMAIL.test(emailText)) errors.email = 'Please enter a valid email address.';
+	const lastVisitText = textOf(form.lastVisit);
+	if (lastVisitText && !/^\d{4}-\d{2}-\d{2}$/.test(lastVisitText)) errors.lastVisit = 'Please choose a valid date.';
 	return errors;
 }
 
 export function bodyFromForm(form: PatientForm): PatientBody {
+	const ageText = textOf(form.age);
+	const visitsText = textOf(form.visits);
+	const lastVisitText = textOf(form.lastVisit);
 	const body: PatientBody = {
-		fullName: form.fullName.trim(),
-		age: Number(form.age),
+		fullName: textOf(form.fullName),
 		gender: apiGender(form.gender),
-		phone: form.phone.trim(),
-		email: form.email.trim(),
-		mainCondition: form.condition.trim(),
+		phone: textOf(form.phone),
+		email: textOf(form.email),
+		mainCondition: textOf(form.condition),
 		consultationType: apiVisit(form.visitType),
-		visitCount: form.visits.trim() ? Number(form.visits) : 0,
-		notes: form.notes.trim(),
+		visitCount: visitsText ? Number(visitsText) : 0,
+		notes: textOf(form.notes),
 	};
-	if (form.lastVisit.trim()) body.lastVisit = apiLastVisit(form.lastVisit);
+	if (ageText) body.age = Number(ageText);
+	if (lastVisitText) body.lastVisit = apiLastVisit(lastVisitText);
 	return body;
 }
 
@@ -87,19 +97,21 @@ export function changesFromForm(record: PatientRecord, form: PatientForm): Patie
 	const next = bodyFromForm(form);
 	const changes: PatientChanges = {};
 	if (next.fullName !== (record.fullName ?? '')) changes.fullName = next.fullName;
-	if (next.age !== (typeof record.age === 'number' ? record.age : undefined)) changes.age = next.age;
+	const hadAge = typeof record.age === 'number' ? record.age : undefined;
+	if (next.age !== undefined && next.age !== hadAge) changes.age = next.age;
 	if (next.gender !== (record.gender ?? '').toUpperCase()) changes.gender = next.gender;
 	if (next.phone !== (record.phone ?? '')) changes.phone = next.phone;
 	if ((next.email ?? '') !== (record.email ?? '')) changes.email = next.email;
 	if ((next.mainCondition ?? '') !== (record.mainCondition ?? '')) changes.mainCondition = next.mainCondition;
 	if (next.consultationType !== (record.consultationType ?? '').toUpperCase()) changes.consultationType = next.consultationType;
 	if (next.visitCount !== (record.visitCount ?? 0)) changes.visitCount = next.visitCount;
-	if ((form.lastVisit || '') !== (record.lastVisit ?? '')) changes.lastVisit = next.lastVisit ?? '';
+	if (textOf(form.lastVisit) !== (record.lastVisit ?? '')) changes.lastVisit = next.lastVisit ?? '';
 	if ((next.notes ?? '') !== (record.notes ?? '')) changes.notes = next.notes;
 	return changes;
 }
 
-export function patientProblemText(status: number): string {
+export function patientProblemText(status: number, detail = ''): string {
+	if (status === 400) return detail.trim() || 'Please check the patient details and try again.';
 	if (status === 401) return 'Your sign-in has ended. Please sign in again.';
 	if (status === 403) return 'You do not have permission to change patients.';
 	if (status === 404) return 'That patient no longer exists.';

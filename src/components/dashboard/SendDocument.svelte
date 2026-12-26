@@ -123,12 +123,9 @@
 				reset();
 				return;
 			} catch (caught) {
-				const missing = isApiError(caught) && (caught.status === 0 || caught.status === 404);
-				if (!missing) {
-					sending = false;
-					error = isApiError(caught) && caught.message ? caught.message : 'The document was not sent.';
-					return;
-				}
+				sending = false;
+				error = isApiError(caught) && caught.message ? caught.message : 'The document could not be sent. Please try again.';
+				return;
 			}
 		}
 		const dataUrl = await readAsDataUrl(file);

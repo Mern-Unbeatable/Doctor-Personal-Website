@@ -38,21 +38,25 @@
 13. **[Appointments]** `GET /api/appointments`-এ `date` (`YYYY-MM-DD`) ও `chamberId` (`<id>` বা `online`) query filter backend এখন ignore করে (`status` ও `search` কাজ করে)। এগুলো যোগ করলে Dashboard-এর "Confirmed today" chip থেকে আজকের confirmed list খোলা যাবে ও চেম্বারভিত্তিক তালিকা filter করা যাবে।
 14. **[Appointments]** `PATCH /api/appointments/:id`-এ `chamberId: null` পাঠিয়ে offline chamber থেকে Online video-তে বদলানোর support backend-এ নিশ্চিত করতে হবে।
 
+### Patients
+15. **[Patients]** `GET /api/appointments`-এ `patientId` query filter (অথবা `GET /api/patients/:id/appointments`) backend এখন ignore করে। এটা যোগ করলে Patient পেজে রোগীর আগের সব appointment/visit history দেখানো যাবে।
+16. **[Patients]** `GET /api/patients` response-এ `counts` (`{ all, offline, online }`) নেই (শুধু `total` আসে)। Appointments-এর মতো `counts` দিলে ১ request-এ filter dropdown-এ Offline/Online সংখ্যা দেখানো যাবে।
+
 ### Patient Care
-15. **[Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
+17. **[Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
 
 ### Collections
-16. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
+18. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
 
 ### Messages
-17. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
-18. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
+19. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
+20. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
 
 ### Finance
-19. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
+21. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
 
 ### Patient Dashboard
-20. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
+22. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
 
 ## Product হিসেবে আরও professional করতে API suggestion (Page-wise)
 
@@ -116,6 +120,12 @@
    - **Backend (`GET / POST / PATCH /api/chambers`):** optional `mapUrl` (`string | null`)।
    - **Dashboard → Chambers:** New/Edit form-এ "Google Maps link" field।
    - **Landing Page → Contact & About:** Chamber card-এ "Get Directions" link।
+
+### Patients
+1. **Clinical Profile fields** (`bloodGroup`, `allergies`, `emergencyContact`):
+   - **সহজ ভাষায়:** রোগীর রক্তের গ্রুপ, কোনো ওষুধে অ্যালার্জি, এবং জরুরি যোগাযোগের নম্বর সংরক্ষণ করলে প্রেসক্রিপশন লেখার সময় ঝুঁকি কমে।
+   - **Backend (`GET / POST / PATCH /api/patients`):** optional `bloodGroup`, `allergies`, `emergencyContact` (`string | null`)।
+   - **Dashboard → Patients:** New/Edit patient form ও Patient PDF export-এ দেখানো যাবে।
 
 ### সব page (Home, About, Blog, Services, Contact)
 1. **Page-এর heading, ছবি ও button-এর লেখা** (`GET / PATCH /api/site/copy`): section heading (যেমন "Contact Info", "Blog", "Services"), section-এর ছবি, আর button লেখা (যেমন "Book Appointment", "Read More") EN/BN।
