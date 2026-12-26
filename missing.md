@@ -4,33 +4,49 @@
 
 ## Backend-এর জন্য বাকি কাজের list (Sidebar name সহ)
 
-1. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
-2. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
-3. **[Messages / Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
-4. **[Dashboard]** `GET /api/dashboard`-এ `date` আর `range` একসাথে দিলে `range` বাদ যায় (optional)।
-5. **[Appointments]** ভুল time দিলে `POST /api/appointments` 400 দেয়, কিন্তু response body খালি। কারণসহ error message দিলে ভালো হয়।
-6. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
-7. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
-8. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
-9. **[Services / Expertise / Blog / Health Videos]** বাংলা title ও content backend-এ খালি (Services ৩টা, Expertise ৩টা, Blog post ৩টা, Health Videos ৩টা), তাই `/bn`-এ ইংরেজি দেখায়।
-10. **[Home Page: Get in Touch]** Phone strip-এর জন্য কোনো endpoint নেই।
-11. **[Services]** `GET /api/services` list-এ প্রতিটা service-এর included items-এর সংখ্যা (যেমন `includedCount`) নেই, তাই list page প্রতিটা service আলাদা করে আনে (N+1 request)।
-12. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
-13. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
-14. **[Fees]** Fee API-তে `chamberId` নেই (POST, PATCH, GET)। Backend OFFLINE plan-এ `chamberId` রাখলে (আর প্রতি chamber-এ ১টা plan-এর বেশি না দিলে) website নিজে থেকেই সেটা ব্যবহার করবে, frontend-এ আর কিছু বদলাতে হবে না।
-15. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের ৪টা optional field যোগ করতে হবে (frontend আগে থেকেই ready; backend পাঠালেই website নিজে থেকে দেখাবে):
-    - `doctorName`: `{ "en": "Dr. Alif", "bn": "ডা. আলিফ" }` (nullable)
-    - `degrees`: `{ "en": "MBBS, FCPS (Medicine)", "bn": "এমবিবিএস, এফসিপিএস (মেডিসিন)" }` (nullable)
-    - `specialty`: `{ "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" }` (nullable)
-    - `bmdcRegNo`: `"A-54321"` (`string | null`)
+### Home
+1. **[Home Page: Get in Touch]** Phone strip-এর জন্য কোনো endpoint নেই।
+2. **[Fees]** Fee API-তে `chamberId` নেই (POST, PATCH, GET)। Backend OFFLINE plan-এ `chamberId` রাখলে (আর প্রতি chamber-এ ১টা plan-এর বেশি না দিলে) website নিজে থেকেই সেটা ব্যবহার করবে, frontend-এ আর কিছু বদলাতে হবে না।
+
+### About
+3. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের ৪টা optional field যোগ করতে হবে (frontend আগে থেকেই ready; backend পাঠালেই website নিজে থেকে দেখাবে):
+   - `doctorName`: `{ "en": "Dr. Alif", "bn": "ডা. আলিফ" }` (nullable)
+   - `degrees`: `{ "en": "MBBS, FCPS (Medicine)", "bn": "এমবিবিএস, এফসিপিএস (মেডিসিন)" }` (nullable)
+   - `specialty`: `{ "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" }` (nullable)
+   - `bmdcRegNo`: `"A-54321"` (`string | null`)
+4. **[Chambers]** Ibn Sina chamber-এর ঠিকানার বাংলা backend-এ খালি, তাই `/bn/about` ও `/bn/contact`-এ ইংরেজি দেখায়।
+
+### Blog
+5. **[Blog / Health Videos]** বাংলা title ও content backend-এ খালি (Blog post ৩টা, Health Videos ৩টা), তাই `/bn/blog`-এ ইংরেজি দেখায়।
+
+### Services
+6. **[Services]** বাংলা title ও content backend-এ খালি (৩টার ৩টাই), তাই `/bn/services`-এ ইংরেজি দেখায়।
+7. **[Services]** `GET /api/services` list-এ প্রতিটা service-এর included items-এর সংখ্যা (যেমন `includedCount`) নেই, তাই list page প্রতিটা service আলাদা করে আনে (N+1 request)।
+
+### Expertise
+8. **[Expertise]** বাংলা title ও content backend-এ খালি (৩টার ৩টাই), তাই `/bn`-এ ইংরেজি দেখায়।
+9. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
+
+### Dashboard ও অন্যান্য
+10. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
+11. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
+12. **[Messages / Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
+13. **[Dashboard]** `GET /api/dashboard`-এ `date` আর `range` একসাথে দিলে `range` বাদ যায় (optional)।
+14. **[Appointments]** ভুল time দিলে `POST /api/appointments` 400 দেয়, কিন্তু response body খালি। কারণসহ error message দিলে ভালো হয়।
+15. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
+16. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
+17. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
+18. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
 
 ## Product হিসেবে আরও professional করতে API suggestion (Page-wise)
 
 ### Home
-1. **Hero API** (`GET / PATCH /api/site/hero`): নাম, ডিগ্রি, specialty, stats ("10+ years", "5000+ patients"), hero ছবি (EN/BN)।
-   - **Dashboard:** নতুন "Home → Hero" section (অথবা Settings-এর ভেতর) থেকে ডাক্তার নিজে বদলাতে পারবে।
+1. **Hero API** (`GET / PATCH /api/site/hero`): শুধু Home-এর একদম উপরের অংশ। নাম, ডিগ্রি, specialty, stats ("10+ years", "5000+ patients"), hero ছবি (EN/BN)।
+   - **সহজ ভাষায়:** এটা About intro বা button-এর লেখা না। Home খুললে রোগী প্রথমে যে নাম ও ছবি দেখে, সেটাই। এখন code-এ লেখা, তাই সরানো যায় না।
+   - **Dashboard:** নতুন "Home → Hero" section (অথবা Settings-এর ভেতর)।
    - **Landing Page (`/` ও `/bn`):** Hero section সরাসরি API থেকে দেখাবে।
-2. **About intro API** (`GET / PATCH /api/site/about-intro`): Home-এর ছোট intro লেখা ও ছবি (EN/BN)।
+2. **About intro API** (`GET / PATCH /api/site/about-intro`): শুধু Home-এর Hero-র নিচের ছোট পরিচিতি। intro লেখা ও ছবি (EN/BN)।
+   - **সহজ ভাষায়:** এটা Hero না, আর `/about` page-ও না। Home-এ "About" শিরোনামের নিচে যে ছোট লেখা আছে, সেটা। এখন code-এ লেখা।
    - **Dashboard:** Dashboard → About page-এর উপরে "Home Intro" অংশ।
    - **Landing Page (`/` ও `/bn`):** Home-এর About intro section।
 3. **Callback request API** (`POST /api/callback-requests`, `GET / PATCH /api/callback-requests`): Get in Touch-এর phone নম্বর জমা হবে ও notification যাবে।
@@ -50,7 +66,7 @@
    - **Landing Page (`/` ও `/book-appointment`):** Offline fee card-এ follow-up fee ও booking-এ New / Follow-up option।
 
 ### About
-1. **Google Physician structured data (JSON-LD)**: Backend item 15-এর `doctorName`, `degrees`, `specialty` পেলে frontend-এ `Physician` schema যোগ করা যাবে।
+1. **Google Physician structured data (JSON-LD)**: Backend item 3-এর `doctorName`, `degrees`, `specialty` পেলে frontend-এ `Physician` schema যোগ করা যাবে।
    - **Dashboard → Settings (`/dashboard/settings`):** Doctor Name, Degrees, Specialty, BMDC Reg. No।
    - **Landing Page (`/about` ও `/bn/about`):** `<head>`-এ `Physician` JSON-LD ও Education-এ BMDC badge।
 
@@ -84,3 +100,9 @@
    - **Backend (`GET / POST / PATCH /api/chambers`):** optional `mapUrl` (`string | null`)।
    - **Dashboard → Chambers:** New/Edit form-এ "Google Maps link" field।
    - **Landing Page → Contact & About:** Chamber card-এ "Get Directions" link।
+
+### সব page (Home, About, Blog, Services, Contact)
+1. **Page-এর heading, ছবি ও button-এর লেখা** (`GET / PATCH /api/site/copy`): section heading (যেমন "Contact Info", "Blog", "Services"), section-এর ছবি, আর button লেখা (যেমন "Book Appointment", "Read More") EN/BN।
+   - **সহজ ভাষায়:** এটা Hero বা About intro না। এগুলো page-এর শিরোনাম ও button, clinic data না। Product হিসেবে ডাক্তার নিজের ভাষায় বদলাতে চাইলে এই API লাগবে। খালি থাকলে এখনকার design লেখাই থাকবে।
+   - **Dashboard:** নতুন "Site Text" বা Settings-এর ভেতর page অনুযায়ী heading, image ও button field (EN/BN)।
+   - **Landing Page (Home, About, Blog, Services, Contact ও `/bn`):** heading, ছবি ও button API থেকে দেখাবে।

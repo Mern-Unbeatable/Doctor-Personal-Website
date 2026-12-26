@@ -13,21 +13,21 @@ export const CONTACT_IMAGE = {
 
 export const CONTACT_HOURS = {
 	title: 'Work Hours',
-	entries: [
-		{ days: 'Monday-Friday', hours: '11AM-7PM' },
-		{ days: 'Sunday', hours: '11AM-2PM' },
-	] as const,
+	/** Hours come from the chambers API. Nothing is kept here. */
+	entries: [] as readonly { days: string; hours: string }[],
 } as const;
 
 export const CONTACT_LOCATION = {
 	title: 'Location',
-	lines: ['Dhaka, Bangladesh'] as const,
+	/** The address comes from the chambers or settings API. */
+	lines: [] as readonly string[],
 } as const;
 
 export const CONTACT_SUPPORT = {
 	title: 'Support',
-	email: { label: 'Email:', value: 'hello@drkamrul.com', href: 'mailto:hello@drkamrul.com' },
-	phone: { label: 'Phone:', value: '+6232 1151 2211', href: 'tel:+623211512211' },
+	/** Email and phone come from GET /api/settings. */
+	email: { label: 'Email:', value: '', href: '' },
+	phone: { label: 'Phone:', value: '', href: '' },
 } as const;
 
 export const CONTACT_SOCIALS = [
@@ -88,21 +88,21 @@ export const CONTACT_PAGE_CARDS: readonly ContactPageCard[] = [
 	{
 		id: 'phone',
 		label: "Reach out - I'm here to help",
-		value: '+6232 1151 2211',
-		href: 'tel:+623211512211',
+		value: '',
+		href: '',
 		icon: 'phone',
 	},
 	{
 		id: 'email',
 		label: 'Feel free to reach out by email',
-		value: 'hello@drkamrul.com',
-		href: 'mailto:hello@drkamrul.com',
+		value: '',
+		href: '',
 		icon: 'email',
 	},
 	{
 		id: 'location',
 		label: 'Where did you find me?',
-		value: 'Dhaka, Bangladesh',
+		value: '',
 		icon: 'location',
 	},
 ] as const;

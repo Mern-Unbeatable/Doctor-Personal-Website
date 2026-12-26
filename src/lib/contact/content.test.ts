@@ -19,10 +19,7 @@ describe('contact content', () => {
 	});
 
 	test('defines clinic details, services, and socials', () => {
-		expect(CONTACT_HOURS.entries).toEqual([
-			{ days: 'Monday-Friday', hours: '11AM-7PM' },
-			{ days: 'Sunday', hours: '11AM-2PM' },
-		]);
+		expect(CONTACT_HOURS.entries).toEqual([]);
 		expect(CONTACT_SERVICE_OPTIONS.length).toBeGreaterThan(3);
 		expect(CONTACT_SOCIALS.map((s) => s.id)).toEqual(['x', 'facebook', 'instagram', 'youtube']);
 		expect(CONTACT_FORM.submitLabel).toBe('Book Appointment');
@@ -48,11 +45,8 @@ describe('contact page content', () => {
 	test('cards use Figma copy without em dashes', () => {
 		for (const card of CONTACT_PAGE_CARDS) {
 			expect(card.label).not.toMatch(/\u2014/);
-			expect(card.value.length).toBeGreaterThan(0);
+			expect(card.value).toBe('');
 		}
-		expect(CONTACT_PAGE_CARDS[0]?.value).toBe('+6232 1151 2211');
-		expect(CONTACT_PAGE_CARDS[1]?.value).toBe('hello@drkamrul.com');
-		expect(CONTACT_PAGE_CARDS[2]?.value).toBe('Dhaka, Bangladesh');
 	});
 
 	test('exposes layout ids for hero and cards', () => {

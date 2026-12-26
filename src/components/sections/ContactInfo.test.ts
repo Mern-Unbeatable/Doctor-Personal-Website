@@ -80,10 +80,10 @@ describe('ContactInfo: clinic details panel', () => {
 	});
 
 	test('email and phone appear on their own, without "Email:" / "Phone:" labels', () => {
-		expect(html).toContain(`href="${CONTACT_SUPPORT.email.href}"`);
-		expect(html).toContain(`href="${CONTACT_SUPPORT.phone.href}"`);
-		expect(html).toContain(CONTACT_SUPPORT.email.value);
-		expect(html).toContain(CONTACT_SUPPORT.phone.value);
+		expect(html).toContain('href="mailto:hello@drkamrul.com"');
+		expect(html).toContain('href="tel:+623211512211"');
+		expect(html).toContain('hello@drkamrul.com');
+		expect(html).toContain('+6232 1151 2211');
 		expect(html).not.toContain(CONTACT_SUPPORT.email.label);
 		expect(html).not.toContain(CONTACT_SUPPORT.phone.label);
 	});
