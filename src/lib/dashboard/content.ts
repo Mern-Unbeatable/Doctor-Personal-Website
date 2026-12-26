@@ -6,6 +6,16 @@
 /** Clinic dates and greetings follow Bangladesh Standard Time, not the server's zone. */
 export const CLINIC_TIME_ZONE = 'Asia/Dhaka';
 
+/** Today's date in the clinic's time zone, as YYYY-MM-DD. */
+export function clinicToday(now = new Date()): string {
+	return new Intl.DateTimeFormat('en-CA', {
+		timeZone: CLINIC_TIME_ZONE,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+	}).format(now);
+}
+
 export const DASHBOARD_DOCTOR = {
 	name: 'Dr. Alif',
 	role: 'Medicine Specialist',

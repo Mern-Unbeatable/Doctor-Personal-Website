@@ -9,6 +9,7 @@
 	import { getQueryClient } from '../../lib/api/query-client';
 	import { clockToApiTime, formStatus, statusLabel } from '../../lib/appointments/convert';
 	import { appointmentProblemText } from '../../lib/appointments/form';
+	import { appointmentListHref, appointmentStatusFilter } from '../../lib/appointments/list-filter';
 	import type { AppointmentStatus } from '../../lib/appointments/convert';
 
 	/** The appointments. They are kept by the backend: this list reads them there and the bin deletes there. */
@@ -41,8 +42,14 @@
 	] as const;
 
 	let search = $state('');
-	let status = $state('');
+	let status = $state<'' | AppointmentStatus>(appointmentStatusFilter(window.location.search));
 	let deleting = $state<AppointmentRecord | null>(null);
+
+	function chooseStatus(next: string) {
+		status = appointmentStatusFilter(next ? `?status=${next}` : '');
+		const href = appointmentListHref(status);
+		if (`${window.location.pathname}${window.location.search}` !== href) history.replaceState(history.state, '', href);
+	}
 
 	const appointments = createQuery(() => ({ queryKey: queryKeys.appointments(), queryFn: listAppointments }), client);
 	const all = $derived(appointments.data?.items ?? []);
@@ -93,7 +100,7 @@
 	{:else}
 		<div class="flex flex-wrap items-center gap-3">
 			<input type="search" bind:value={search} placeholder="Search appointments" aria-label="Search appointments" class="w-full max-w-xs rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20" />
-			<select bind:value={status} aria-label="Status" class="rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+			<select value={status} onchange={(event) => chooseStatus(event.currentTarget.value)} aria-label="Status" class="rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
 				{#each FILTERS as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
 			</select>
 		</div>

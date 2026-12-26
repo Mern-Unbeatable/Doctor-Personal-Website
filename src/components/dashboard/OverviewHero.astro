@@ -17,7 +17,7 @@ const hour = Number(
 const greeting = getGreeting(hour % 24);
 
 const chips = [
-	{ label: 'Pending requests', count: pendingTotal, badge: 'to confirm', href: '/dashboard/appointments' },
+	{ label: 'Pending requests', count: pendingTotal, badge: 'to confirm', href: '/dashboard/appointments?status=pending' },
 	{ label: 'Confirmed today', count: confirmedToday, badge: 'today', href: '/dashboard/appointments' },
 ];
 ---

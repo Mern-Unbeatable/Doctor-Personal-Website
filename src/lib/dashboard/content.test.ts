@@ -5,8 +5,16 @@ import {
 	DASHBOARD_NAV,
 	DASHBOARD_DAY_FILTERS,
 	buildMonth,
+	clinicToday,
 	getGreeting,
 } from './content';
+
+describe('clinicToday', () => {
+	test('uses the clinic day in Bangladesh, even when UTC is still the day before', () => {
+		expect(clinicToday(new Date('2026-12-25T20:30:00Z'))).toBe('2026-12-26');
+		expect(clinicToday(new Date('2026-12-26T04:00:00Z'))).toBe('2026-12-26');
+	});
+});
 
 describe('getGreeting', () => {
 	test('follows the hour of the day', () => {

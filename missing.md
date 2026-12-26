@@ -9,11 +9,13 @@
 2. **[Fees]** Fee API-তে `chamberId` নেই (POST, PATCH, GET)। Backend OFFLINE plan-এ `chamberId` রাখলে (আর প্রতি chamber-এ ১টা plan-এর বেশি না দিলে) website নিজে থেকেই সেটা ব্যবহার করবে, frontend-এ আর কিছু বদলাতে হবে না।
 
 ### About
-3. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের ৪টা optional field যোগ করতে হবে (frontend আগে থেকেই ready; backend পাঠালেই website নিজে থেকে দেখাবে):
+3. **[Settings: Doctor Profile & BMDC]** `GET /api/settings` (public) ও `POST / PUT /api/settings` (doctor token)-এ নিচের optional field যোগ করতে হবে। নাম, ডিগ্রি, specialty ও BMDC-এর frontend আগে থেকেই ready। খালি থাকলে public page-এ এখনকার লেখাই থাকবে।
    - `doctorName`: `{ "en": "Dr. Alif", "bn": "ডা. আলিফ" }` (nullable)
    - `degrees`: `{ "en": "MBBS, FCPS (Medicine)", "bn": "এমবিবিএস, এফসিপিএস (মেডিসিন)" }` (nullable)
    - `specialty`: `{ "en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ" }` (nullable)
    - `bmdcRegNo`: `"A-54321"` (`string | null`)
+   - `doctorPhotoUrl`: ছবির URL (`string | null`)। Dashboard greeting, sidebar, login ও settings-এর ছবি এখান থেকে আসবে।
+   - `doctorPhotoAlt`: `{ "en": "...", "bn": "..." }` (nullable)
 4. **[Chambers]** Ibn Sina chamber-এর ঠিকানার বাংলা backend-এ খালি, তাই `/bn/about` ও `/bn/contact`-এ ইংরেজি দেখায়।
 
 ### Blog
@@ -27,16 +29,29 @@
 8. **[Expertise]** বাংলা title ও content backend-এ খালি (৩টার ৩টাই), তাই `/bn`-এ ইংরেজি দেখায়।
 9. **[Expertise]** `GET /api/expertise` list-এ প্রতিটা expertise-এর section-এর সংখ্যা (যেমন `sectionCount`) নেই, তাই list page প্রতিটা expertise আলাদা করে আনে (N+1 request)।
 
-### Dashboard ও অন্যান্য
-10. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
-11. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
-12. **[Messages / Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
-13. **[Dashboard]** `GET /api/dashboard`-এ `date` আর `range` একসাথে দিলে `range` বাদ যায় (optional)।
-14. **[Appointments]** ভুল time দিলে `POST /api/appointments` 400 দেয়, কিন্তু response body খালি। কারণসহ error message দিলে ভালো হয়।
-15. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
-16. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
-17. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
-18. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
+### Dashboard
+10. **[Dashboard]** `GET /api/dashboard`-এ `date` আর `range` একসাথে দিলে `range` বাদ যায় (optional)।
+11. **[Dashboard]** `GET /api/dashboard` ও `GET /api/auth/profile`-এ `photoUrl` এখন `null`, `photoAlt`ও খালি। ছবি না আসা পর্যন্ত greeting, sidebar ও login-এর local ছবিই থাকবে। Settings-এর public ছবির জন্য উপরের item 3 (`doctorPhotoUrl`, `doctorPhotoAlt`)।
+
+### Appointments
+12. **[Appointments]** ভুল time দিলে `POST /api/appointments` 400 দেয়, কিন্তু response body খালি। কারণসহ error message দিলে ভালো হয়।
+13. **[Appointments]** `chamberId` ছাড়া `GET /api/appointments/slots` যে slot দেয়, সেগুলো online-এর নিজের সময়সূচি থেকে আসে কিনা confirm করতে হবে।
+
+### Patient Care
+14. **[Patient Care]** Chat history-র জন্য backend-এ document entry API দরকার, যাতে `localStorage` copy লাগে না।
+
+### Collections
+15. **[Collections]** `GET /api/collections` response-এ `recordedBy` field নেই, তাই compounder নিজের recorded collection filter করতে পারে না।
+
+### Messages
+16. **[Messages]** Call end, decline বা cancel করার API নেই। Call শেষ হলে chat-এ entry যাওয়ার ব্যবস্থাও নেই। Message-এ `call` field আছে, কিন্তু সবসময় `null` আসে।
+17. **[Messages]** Doctor ও patient দুই দিকেই `GET /api/messages` response-এ `unreadCount` সবসময় `null` আসে (বা নেই), তাই chat list-এ unread সংখ্যা বা Messages menu-তে unread badge দেখানো যায় না।
+
+### Finance
+18. **[Finance]** হাতে আয় যোগ করার (income entry) API নেই, তাই "All income entries" আর "Add income" বন্ধ রাখা আছে।
+
+### Patient Dashboard
+19. **[Patient Dashboard: Profile]** Profile photo upload করার কোনো API নেই। `PATCH /api/auth/profile` শুধু `photoUrl` (একটা URL) নেয়, ফাইল নেয় না। তাই photo এখন browser-এর `localStorage`-এ থাকে। Multipart দিয়ে photo file upload করার ব্যবস্থা দরকার।
 
 ## Product হিসেবে আরও professional করতে API suggestion (Page-wise)
 

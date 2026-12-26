@@ -17,6 +17,13 @@ function withSecurityHeaders(response: Response): Response {
 	return response;
 }
 
+/** Login redirects and refused admin calls are private too: they must not be cached or indexed. */
+function withPrivateHeaders(response: Response): Response {
+	withSecurityHeaders(response);
+	for (const [name, value] of Object.entries(PRIVATE_HEADERS)) response.headers.set(name, value);
+	return response;
+}
+
 function isPrivate(pathname: string): boolean {
 	return PRIVATE_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
@@ -58,32 +65,32 @@ const route = defineMiddleware(async (context, next) => {
 	if (user) context.locals.user = user;
 
 	if (!user && pathname.startsWith('/api/admin')) {
-		return new Response(JSON.stringify({ error: 'Please sign in again.' }), {
-			status: 401,
-			headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-		});
+		return withPrivateHeaders(
+			new Response(JSON.stringify({ error: 'Please sign in again.' }), {
+				status: 401,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
 	}
 	if (pathname.startsWith('/dashboard') && !user) {
-		return context.redirect('/login', 303);
+		return withPrivateHeaders(context.redirect('/login', 303));
 	}
 
 	if (user?.role === 'compounder') {
 		if (pathname.startsWith('/api/admin') && !mayUseAdminApi(user.permissions, context.request.method, pathname)) {
-			return new Response(JSON.stringify({ error: 'You do not have access to this.' }), {
-				status: 403,
-				headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-			});
+			return withPrivateHeaders(
+				new Response(JSON.stringify({ error: 'You do not have access to this.' }), {
+					status: 403,
+					headers: { 'Content-Type': 'application/json' },
+				}),
+			);
 		}
 		if (pathname.startsWith('/dashboard') && !mayOpenDashboardPath(user.permissions, pathname)) {
-			const restricted = withSecurityHeaders(await next('/dashboard/restricted'));
-			for (const [name, value] of Object.entries(PRIVATE_HEADERS)) restricted.headers.set(name, value);
-			return restricted;
+			return withPrivateHeaders(await next('/dashboard/restricted'));
 		}
 	}
 
-	const response = withSecurityHeaders(await next());
-	for (const [name, value] of Object.entries(PRIVATE_HEADERS)) response.headers.set(name, value);
-	return response;
+	return withPrivateHeaders(await next());
 });
 
 /** The pages anyone can open get smaller copies of their photos for a small screen (see lib/site/responsive-images.ts). */

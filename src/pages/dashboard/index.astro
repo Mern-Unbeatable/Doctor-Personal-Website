@@ -3,6 +3,8 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import OverviewHero from '../../components/dashboard/OverviewHero.astro';
 import PatientPanel from '../../components/dashboard/PatientPanel.astro';
 import SidePanel from '../../components/dashboard/SidePanel.astro';
+import { formatDate } from '../../lib/dashboard/admin-config';
+import { clinicToday } from '../../lib/dashboard/content';
 import type { OverviewData } from '../../lib/dashboard/overview';
 import { loadDoctorOverview } from '../../lib/dashboard/server';
 import { SITE_BRAND } from '../../lib/site/nav';
@@ -25,7 +27,9 @@ const EMPTY_OVERVIEW: OverviewData = {
 const user = Astro.locals.user;
 const cookie = Astro.request.headers.get('cookie');
 const rawDate = Astro.url.searchParams.get('date') ?? '';
-const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+const askedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+// Today stays the normal overview, with Today, Tomorrow and This week. Another day shows that day's visits.
+const selectedDate = askedDate && askedDate !== clinicToday() ? askedDate : undefined;
 const sees = (area: 'appointments' | 'patients') => user?.role !== 'compounder' || can(user.permissions, area, 'view');
 const live = sees('appointments') ? await loadDoctorOverview(cookie, selectedDate) : null;
 const overview: OverviewData = live
@@ -46,7 +50,15 @@ const overview: OverviewData = live
 				pendingTotal={overview.pendingTotal}
 				confirmedToday={overview.confirmedToday}
 			/>
-			<PatientPanel rows={overview.list} consultation={overview.consultation} />
+			{
+				selectedDate ? (
+					<p data-viewing-day class="m-0 text-sm text-muted">
+						The totals above are for today. The visits below are for {formatDate(selectedDate)}.{' '}
+						<a href="/dashboard" class="font-medium text-brand no-underline transition hover:text-feature">Back to today</a>
+					</p>
+				) : null
+			}
+			<PatientPanel rows={overview.list} consultation={overview.consultation} selectedDate={selectedDate} />
 		</div>
 		<SidePanel markedDays={overview.markedDays} upcoming={overview.upcoming} dailyRead={overview.dailyRead} selectedDate={selectedDate} />
 	</div>
