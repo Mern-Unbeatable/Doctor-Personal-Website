@@ -5,7 +5,8 @@
 	import { setBackendUrl, type AppointmentRecord } from '../../lib/api/backend';
 	import { isApiError } from '../../lib/api/client';
 	import { getQueryClient } from '../../lib/api/query-client';
-	import { appointmentProblemText, bodyFromForm, changesFromForm, emptyAppointmentForm, formFromAppointment, validateAppointmentForm, type AppointmentForm, type AppointmentFormErrors } from '../../lib/appointments/form';
+	import { clockToApiTime } from '../../lib/appointments/convert';
+	import { KEEP_SERVICE_ID, appointmentProblemText, bodyFromForm, changesFromForm, emptyAppointmentForm, formFromAppointment, validateAppointmentForm, type AppointmentForm, type AppointmentFormErrors } from '../../lib/appointments/form';
 
 	/** Add or change an appointment, using the fields the dashboard already shows. */
 	interface Props {
@@ -47,7 +48,7 @@
 	const ownTime = $derived(loaded && (loaded.chamberId || 'online') === form.chamberId && loaded.appointmentDate === form.date ? (loaded.appointmentTime ?? '') : '');
 	const timeChoices = $derived.by(() => {
 		const choices = (slots.data?.slots ?? []).filter((slot) => slot.time && (slot.available !== false || slot.time === ownTime)).map((slot) => ({ time: slot.time, label: slot.timeText || slot.time }));
-		if (ownTime && !choices.some((choice) => choice.time === ownTime)) choices.unshift({ time: ownTime, label: ownTime });
+		if (ownTime && !choices.some((choice) => choice.time === ownTime)) choices.unshift({ time: ownTime, label: loaded?.appointmentTimeText || clockToApiTime(ownTime) });
 		return choices;
 	});
 	const timeHint = $derived(
@@ -114,23 +115,27 @@
 	<form data-appointment-form onsubmit={submit} novalidate class="flex flex-col gap-6">
 		<div class="flex flex-col gap-6 rounded-3xl border border-card-border/40 bg-surface/80 p-6 xs:p-8">
 			<label class="flex flex-col gap-2"><span class={LABEL}>Patient name *</span><input bind:value={form.patient} class={FIELD} />{#if errors.patient}<span role="alert" class="text-sm font-medium text-ink">{errors.patient}</span>{/if}</label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>Phone</span><input bind:value={form.phone} placeholder="+1 415 555 0142" class={FIELD} /></label>
-			<label class="flex flex-col gap-2"><span class={LABEL}>Email</span><input type="email" bind:value={form.email} class={FIELD} /></label>
+			<label class="flex flex-col gap-2"><span class={LABEL}>Phone</span><input type="tel" bind:value={form.phone} placeholder="+880 1712-345678" class={FIELD} /></label>
+			<label class="flex flex-col gap-2"><span class={LABEL}>Email</span><input type="email" bind:value={form.email} class={FIELD} />{#if errors.email}<span role="alert" class="text-sm font-medium text-ink">{errors.email}</span>{/if}</label>
 			<label class="flex flex-col gap-2">
 				<span class={LABEL}>Service *</span>
 				<select bind:value={form.serviceId} class={FIELD}>
 					<option value="">Choose a service</option>
-					{#if loaded && !services.data?.items.some((item) => item.id === loaded?.serviceId)}<option value={loaded.serviceId}>{loaded.serviceLabel}</option>{/if}
+					{#if loaded && !loaded.serviceId && loaded.serviceLabel}
+						<option value={KEEP_SERVICE_ID}>{loaded.serviceLabel}</option>
+					{:else if loaded && loaded.serviceId && !services.data?.items.some((item) => item.id === loaded?.serviceId)}
+						<option value={loaded.serviceId}>{loaded.serviceLabel}</option>
+					{/if}
 					{#each services.data?.items ?? [] as item (item.id)}<option value={item.id}>{item.name.en || item.name.bn}</option>{/each}
 				</select>
 				{#if errors.service}<span role="alert" class="text-sm font-medium text-ink">{errors.service}</span>{/if}
 			</label>
 			<label class="flex flex-col gap-2"><span class={LABEL}>Date *</span><input type="date" bind:value={form.date} class={FIELD} />{#if errors.date}<span role="alert" class="text-sm font-medium text-ink">{errors.date}</span>{/if}</label>
 			<label class="flex flex-col gap-2">
-				<span class={LABEL}>Chamber</span>
+				<span class={LABEL}>Chamber *</span>
 				<select bind:value={form.chamberId} class={FIELD}>
-					<option value="">No chamber yet</option>
-					{#if loaded && loaded.chamberId && !chambers.data?.items.some((item) => item.id === loaded?.chamberId)}<option value={loaded.chamberId}>{loaded.chamberName.en || loaded.chamberName.bn}</option>{/if}
+					<option value="">Choose a chamber or online</option>
+					{#if loaded && loaded.chamberId && !chambers.data?.items.some((item) => item.id === loaded?.chamberId)}<option value={loaded.chamberId}>{loaded.chamberName?.en || loaded.chamberName?.bn}</option>{/if}
 					{#each chambers.data?.items ?? [] as item (item.id)}<option value={item.id}>{item.name.en || item.name.bn}</option>{/each}
 					<option value="online">Online video</option>
 				</select>
@@ -138,7 +143,7 @@
 				{#if errors.chamber}<span role="alert" class="text-sm font-medium text-ink">{errors.chamber}</span>{/if}
 			</label>
 			<label class="flex flex-col gap-2">
-				<span class={LABEL}>Time</span>
+				<span class={LABEL}>Time *</span>
 				<select bind:value={form.time} disabled={timeChoices.length === 0} class={FIELD}>
 					<option value="">Choose a time</option>
 					{#each timeChoices as choice (choice.time)}<option value={choice.time}>{choice.label}</option>{/each}

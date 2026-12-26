@@ -39,7 +39,8 @@ export const queryKeys = {
 	blogPost: (id: string) => ['backend', 'blog', 'one', id] as const,
 	caseStudies: () => ['backend', 'case-studies', 'list'] as const,
 	caseStudy: (id: string) => ['backend', 'case-studies', 'one', id] as const,
-	appointments: () => ['backend', 'appointments', 'list'] as const,
+	appointments: (query?: { page?: number; limit?: number; status?: string; search?: string }) =>
+		query ? (['backend', 'appointments', 'list', query.page ?? 1, query.limit ?? 10, query.status ?? '', query.search ?? ''] as const) : (['backend', 'appointments', 'list'] as const),
 	appointment: (id: string) => ['backend', 'appointments', 'one', id] as const,
 	patients: () => ['backend', 'patients', 'list'] as const,
 	patient: (id: string) => ['backend', 'patients', 'one', id] as const,
@@ -510,8 +511,24 @@ export const deleteCaseStudy = async (id: string): Promise<void> => {
 
 // ---- Appointments (the separate backend) -----------------------------------------------------------------------------
 
-/** Every appointment, newest pages first. The list is filtered here, so no status is sent. */
-export async function listAppointments(): Promise<AppointmentList> {
+export interface AppointmentQuery {
+	page?: number;
+	limit?: number;
+	status?: string;
+	search?: string;
+}
+
+/** One page of appointments from the backend, filtered by status and search on the server. */
+export async function listAppointments(query?: AppointmentQuery): Promise<AppointmentList> {
+	if (query) {
+		const params: Record<string, string | number> = {
+			page: query.page ?? 1,
+			limit: query.limit ?? 10,
+		};
+		if (query.status) params.status = query.status.trim().toUpperCase();
+		if (query.search?.trim()) params.search = query.search.trim();
+		return (await backend.get<AppointmentList>(PATHS.backend.appointments, { params })).data;
+	}
 	const first = (await backend.get<AppointmentList>(PATHS.backend.appointments, { params: { page: 1, limit: FAQ_PAGE_SIZE } })).data;
 	const items = [...(first.items ?? [])];
 	const total = typeof first.total === 'number' ? first.total : items.length;
