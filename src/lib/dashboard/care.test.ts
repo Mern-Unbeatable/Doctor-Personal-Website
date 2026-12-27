@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { visitTypeOf } from '../store/collections';
 import { isSampleDocument, sampleFileUrl } from '../portal/sample-file';
-import { careListQuery, documentsOf, inGroup, initialsOf, samePhone, searchPatients, type CarePatient } from './care';
+import { careListQuery, documentsOf, filterDocuments, inGroup, initialsOf, samePhone, searchPatients, type CarePatient } from './care';
 
 const patient = (id: string, name: string, visitType: 'offline' | 'online', extra: Partial<CarePatient> = {}): CarePatient => ({
 	id,
@@ -93,5 +93,18 @@ describe('a patient\'s own documents', () => {
 		];
 		expect(documentsOf(docs, '+880 1680 092067').map((doc) => doc.id)).toEqual(['a', 'c']);
 		expect(documentsOf(docs, '+1 628 555 0119')).toEqual([]);
+	});
+
+	test('filters loaded documents by search words and kind without extra API calls', () => {
+		const docs = [
+			{ id: '1', name: 'CBC Blood Report', fileName: 'cbc.pdf', type: 'report' as const, patient: 'Stacy Mitchell' },
+			{ id: '2', name: 'Prescription Nov', fileName: 'rx.pdf', type: 'prescription' as const, patient: 'talhaaa' },
+			{ id: '3', name: 'Chest X-ray', fileName: 'xray.jpg', type: 'image' as const, patient: 'talhaaa' },
+		];
+		expect(filterDocuments(docs, '', '').map((d) => d.id)).toEqual(['1', '2', '3']);
+		expect(filterDocuments(docs, '', 'prescription').map((d) => d.id)).toEqual(['2']);
+		expect(filterDocuments(docs, 'talhaaa xray', '').map((d) => d.id)).toEqual(['3']);
+		expect(filterDocuments(docs, 'blood', 'report').map((d) => d.id)).toEqual(['1']);
+		expect(filterDocuments(docs, 'blood', 'prescription')).toEqual([]);
 	});
 });

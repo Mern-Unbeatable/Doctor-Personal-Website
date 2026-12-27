@@ -8,6 +8,7 @@
 	import ConfirmModal from '../ui/ConfirmModal.svelte';
 	import { isSampleDocument, sampleFileUrl } from '../../lib/portal/sample-file';
 	import type { DocumentChanges } from '../../lib/portal/store';
+	import { filterDocuments, type DocumentKindFilter } from '../../lib/dashboard/care';
 	import { isApiError } from '../../lib/api/client';
 	import { showToast } from '../../lib/ui/toast';
 
@@ -20,8 +21,19 @@
 		mode: 'patient' | 'doctor';
 		/** The document shown in the preview box, if any. */
 		previewId?: string | null;
+		/** True while the document list is loading from the backend. */
+		loading?: boolean;
+		/** Shown with a retry button when loading documents fails. */
+		loadError?: string;
+		onRetry?: () => void;
+		/** True while the previewed document's binary is being lazy-loaded on demand. */
+		previewLoading?: boolean;
+		/** Shows instant search and kind filter controls above the document list. */
+		filterable?: boolean;
+		/** Optional target for a direct "Send document" button in the list header. */
+		sendTarget?: { id: string; name: string; phone: string } | null;
 		onUpload?: (doc: PatientDocument, file: File) => void | Promise<void | string>;
-		/** Only the patient can delete. */
+		/** Only the patient or an authorized doctor/staff member can delete. */
 		onDelete?: (id: string) => void;
 		/** Only the patient can change a document: its name, its kind, or the file itself. */
 		onUpdate?: (id: string, changes: DocumentChanges) => void;
@@ -32,7 +44,25 @@
 		onShowAll?: () => void;
 	}
 
-	let { text, documents, patient = '', mode, previewId = null, onUpload, onDelete, onUpdate, onPreview, onDownload, onShowAll }: Props = $props();
+	let {
+		text,
+		documents,
+		patient = '',
+		mode,
+		previewId = null,
+		loading = false,
+		loadError = '',
+		onRetry,
+		previewLoading = false,
+		filterable = false,
+		sendTarget = null,
+		onUpload,
+		onDelete,
+		onUpdate,
+		onPreview,
+		onDownload,
+		onShowAll,
+	}: Props = $props();
 
 	const FIELD =
 		'w-full rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2.5 font-body text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20';
@@ -92,7 +122,11 @@
 		}
 	});
 
+	let docSearch = $state('');
+	let docKind = $state<DocumentKindFilter>('');
+
 	const sorted = $derived(sortNewest(documents).map(withUrl));
+	const displayed = $derived(filterable ? filterDocuments(sorted, docSearch, docKind) : sorted);
 	const deletingDoc = $derived(sorted.find((doc) => doc.id === deletingId));
 	const previewed = $derived(sorted.find((doc) => doc.id === previewId));
 	const dateFormat = $derived(portalDateFormat(text['portal.dateLocale']));
@@ -332,14 +366,59 @@
 	<section class="flex min-w-0 flex-col gap-3" aria-label={text['doc.list.title']}>
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<h2 class="m-0 font-display text-lg font-semibold text-ink">{text['doc.list.title']}</h2>
-			{#if onShowAll}
-				<button type="button" data-care-show-all onclick={onShowAll} class={BUTTON}>Show all documents</button>
-			{/if}
+			<div class="flex flex-wrap items-center gap-2">
+				{#if sendTarget}
+					<button
+						type="button"
+						data-send-document
+						data-id={sendTarget.id}
+						data-name={sendTarget.name}
+						data-phone={sendTarget.phone}
+						class={PRIMARY_SMALL}
+					>Send document</button>
+				{/if}
+				{#if onShowAll}
+					<button type="button" data-care-show-all onclick={onShowAll} class={BUTTON}>Show all documents</button>
+				{/if}
+			</div>
 		</div>
+		{#if filterable && sorted.length > 0}
+			<div class="flex flex-wrap items-center gap-3">
+				<input
+					type="search"
+					data-doc-search
+					bind:value={docSearch}
+					placeholder="Search documents"
+					aria-label="Search documents"
+					class="w-full max-w-xs rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2 font-body text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20"
+				/>
+				<select
+					data-doc-filter
+					bind:value={docKind}
+					aria-label="Document type"
+					class="rounded-[0.625rem] border border-card-border/60 bg-surface px-3.5 py-2 font-body text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+				>
+					<option value="">All types</option>
+					{#each DOCUMENT_TYPES as option (option)}
+						<option value={option}>{text[`doc.type.${option}`]}</option>
+					{/each}
+				</select>
+			</div>
+		{/if}
 		{#if updated}<p data-doc-updated role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.update.done']}</p>{/if}
 		{#if deleted}<p data-doc-deleted role="status" class="m-0 font-body text-sm font-medium text-brand">{text['doc.deleted']}</p>{/if}
+		{#if loading && sorted.length === 0}
+			<ul class="m-0 grid list-none gap-3 p-0" aria-hidden="true" data-doc-loading>
+				{#each [0, 1] as placeholder (placeholder)}<li class="h-20 animate-pulse rounded-2xl border border-card-border/40 bg-mist-light/40"></li>{/each}
+			</ul>
+		{:else if loadError && sorted.length === 0}
+			<div role="alert" data-doc-load-error class="flex flex-col items-start gap-3 rounded-2xl border border-card-border/40 bg-surface/70 p-5">
+				<p class="m-0 font-body text-sm font-medium text-ink">{loadError}</p>
+				{#if onRetry}<button type="button" onclick={onRetry} class={BUTTON}>Try again</button>{/if}
+			</div>
+		{:else}
 		<ul class="m-0 grid list-none gap-3 p-0">
-			{#each sorted as doc (doc.id)}
+			{#each displayed as doc (doc.id)}
 				<li data-document-row data-id={doc.id} data-recent={doc.id === lastViewed ? "" : undefined} class={["grid min-w-0 gap-3 rounded-2xl border p-4 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center", doc.id === lastViewed ? "border-brand/70 bg-mist ring-2 ring-brand/25 [&_.text-muted]:text-ink" : "border-card-border/40 bg-surface/70"]}>
 					<div class="flex min-w-0 flex-col gap-1">
 						<span class="wrap-break-word font-display text-base font-semibold text-ink">{doc.name}</span>
@@ -397,9 +476,12 @@
 					{/if}
 				</li>
 			{:else}
-				<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">{text['doc.list.empty']}</li>
+				<li class="rounded-2xl border border-card-border/40 p-6 text-center font-body text-sm text-muted">
+					{sorted.length > 0 ? 'No documents match.' : text['doc.list.empty']}
+				</li>
 			{/each}
 		</ul>
+		{/if}
 	</section>
 
 	<ConfirmModal
@@ -433,7 +515,9 @@
 				</div>
 			</div>
 			<div class="flex min-h-0 flex-1 items-start justify-center overflow-auto">
-				{#if canPreview(previewed) && previewed.mime.startsWith('image/')}
+				{#if previewLoading && !previewed.dataUrl}
+					<p data-doc-preview-loading class="m-auto p-6 font-body text-sm text-surface">Loading preview...</p>
+				{:else if canPreview(previewed) && previewed.mime.startsWith('image/')}
 					<img src={previewed.dataUrl} alt={previewed.name} style={`width: ${zoom}%`} class="m-auto max-w-none object-contain" />
 				{:else if canPreview(previewed)}
 					{#key zoom}

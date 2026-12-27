@@ -1,3 +1,4 @@
+import type { DocumentType, PatientDocument } from '../portal/documents';
 import type { VisitType } from '../store/collections';
 
 /** One patient as the Patient Care page lists them. */
@@ -11,9 +12,12 @@ export interface CarePatient {
 	/** YYYY-MM-DD or empty. */
 	lastVisit: string;
 	visitType: VisitType;
+	/** True when this patient has a portal login account and can receive documents or chat. */
+	hasAccount?: boolean;
 }
 
 export type CareFilter = 'all' | VisitType;
+export type DocumentKindFilter = '' | DocumentType;
 
 /** The All / Offline / Online cards and the search box, as the patient list query. */
 export function careListQuery(filter: CareFilter, search: string): { consultationType?: 'OFFLINE' | 'ONLINE'; search?: string } {
@@ -32,6 +36,21 @@ export function searchPatients(patients: readonly CarePatient[], query: string):
 	const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 	return patients.filter((patient) => {
 		const hay = `${patient.name} ${patient.phone} ${patient.condition}`.toLowerCase();
+		return words.every((word) => hay.includes(word));
+	});
+}
+
+/** Client-side filter for the loaded documents list (0 extra API calls). */
+export function filterDocuments<T extends Pick<PatientDocument, 'name' | 'fileName' | 'type' | 'patient'>>(
+	documents: readonly T[],
+	query: string,
+	kind: DocumentKindFilter,
+): T[] {
+	const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+	return documents.filter((doc) => {
+		if (kind && doc.type !== kind) return false;
+		if (words.length === 0) return true;
+		const hay = `${doc.name} ${doc.fileName} ${doc.patient}`.toLowerCase();
 		return words.every((word) => hay.includes(word));
 	});
 }

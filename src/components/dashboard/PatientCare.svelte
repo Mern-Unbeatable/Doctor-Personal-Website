@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import DocumentsPanel from '../portal/DocumentsPanel.svelte';
 	import PatientList from './PatientList.svelte';
 	import { deletePatientDocument, listPatientDocuments, listPatients, readPatientDocumentDownload, readPatientDocumentFile } from '../../lib/api/api';
@@ -8,34 +8,39 @@
 	import { careListQuery, type CareFilter, type CarePatient } from '../../lib/dashboard/care';
 	import { toCarePatient } from '../../lib/patients/convert';
 	import { toCareDocument } from '../../lib/patients/documents';
+	import { isPortalPatient } from '../../lib/portal/patient';
 	import type { PatientDocument } from '../../lib/portal/documents';
 	import { PORTAL_EN } from '../../lib/portal/text';
 
 	/**
 	 * The doctor's and the compounder's view of their patients: the offline and online lists, and the documents patients
-	 * upload (with a preview and a download). A click on a patient's card shows only that patient's documents. It reads
-	 * the same sample data as the patient dashboard, which lives in this browser (see lib/portal/store.ts). Chats and
-	 * calls are on the Messages page, and new-document notifications have their own page in the menu.
+	 * upload (with on-demand lazy preview and download). A click on a patient's card shows only that patient's documents.
 	 */
 	interface Props {
 		patients: readonly CarePatient[];
 		/** The name of a patient opens the record. */
 		canOpen: boolean;
+		/** Whether this signed-in person may delete documents. */
+		canDeleteDocument?: boolean;
+		/** Whether this signed-in person may send documents from Patient Care. */
+		canSendDocument?: boolean;
 		/** Set, the document list, view and download come from the documents API. */
 		backendUrl?: string;
 	}
 
-	let { patients, canOpen, backendUrl = '' }: Props = $props();
-	if (backendUrl) setBackendUrl(backendUrl);
+	let { patients, canOpen, canDeleteDocument = true, canSendDocument = false, backendUrl = '' }: Props = $props();
+	if (backendUrl) setBackendUrl(untrack(() => backendUrl));
 
+	const initialPatients = untrack(() => [...patients]);
 	let filter = $state<CareFilter>('all');
 	let query = $state('');
-	let listed = $state<CarePatient[]>([...patients]);
+	let listed = $state<CarePatient[]>(initialPatients);
 	let counts = $state({
-		all: patients.length,
-		offline: patients.filter((patient) => patient.visitType === 'offline').length,
-		online: patients.filter((patient) => patient.visitType === 'online').length,
+		all: initialPatients.length,
+		offline: initialPatients.filter((patient) => patient.visitType === 'offline').length,
+		online: initialPatients.filter((patient) => patient.visitType === 'online').length,
 	});
+	let hasQueriedPatients = false;
 
 	const OPEN_DOCUMENT_PARAM = 'doc';
 
@@ -50,15 +55,22 @@
 		listed = [...patients];
 	});
 
+	// Avoid a redundant GET /api/patients on initial mount when SSR already loaded the list.
 	$effect(() => {
 		if (!backendUrl) return;
 		const asked = careListQuery(filter, query);
+		const isDefault = filter === 'all' && query.trim() === '';
+		if (isDefault && !hasQueriedPatients && initialPatients.length > 0) return;
+		hasQueriedPatients = true;
 		let cancelled = false;
 		const timer = window.setTimeout(() => {
 			void listPatients(asked)
 				.then((list) => {
 					if (cancelled) return;
-					listed = (list.items ?? []).map(toCarePatient);
+					listed = (list.items ?? []).map((record) => ({
+						...toCarePatient(record),
+						hasAccount: Boolean(record.userId) || isPortalPatient(record.phone ?? ''),
+					}));
 					if (selectedId && !listed.some((patient) => patient.id === selectedId)) selectedId = null;
 				})
 				.catch(() => undefined);
@@ -69,8 +81,9 @@
 		};
 	});
 
+	// SSR already gives exact totals when the clinic has fewer than 50 patients; only hit count endpoints if SSR hit a page cap or came back empty.
 	$effect(() => {
-		if (!backendUrl) return;
+		if (!backendUrl || (initialPatients.length > 0 && initialPatients.length < 50)) return;
 		let cancelled = false;
 		void Promise.all([listPatients({ limit: 1 }), listPatients({ consultationType: 'OFFLINE', limit: 1 }), listPatients({ consultationType: 'ONLINE', limit: 1 })])
 			.then(([all, offline, online]) => {
@@ -83,9 +96,17 @@
 	});
 
 	const selected = $derived(listed.find((patient) => patient.id === selectedId));
+	const sendTarget = $derived(
+		canSendDocument && selected?.hasAccount ? { id: selected.id, name: selected.name, phone: selected.phone } : null,
+	);
+
 	let remote = $state<PatientDocument[]>([]);
-	let held: string[] = [];
-	/** Bumped when a document is sent, so the list reads the API again. */
+	let docsLoading = $state(Boolean(untrack(() => backendUrl)));
+	let docsError = $state('');
+	let previewLoading = $state(false);
+	/** Cached object URLs for documents the user actually opened via View (lazy-loaded on demand). */
+	const blobCache = new Map<string, string>();
+	/** Bumped when a document is sent or retried, so the list reads the API again. */
 	let documentsTick = $state(0);
 
 	$effect(() => {
@@ -94,57 +115,96 @@
 		return () => window.removeEventListener('patient-documents-changed', onDocuments);
 	});
 
+	// Fetch only document metadata (0 binary /file downloads until the doctor clicks View).
 	$effect(() => {
 		if (!backendUrl) return;
 		void documentsTick;
 		const targets = selected ? [selected] : [...listed];
+		if (targets.length === 0) {
+			remote = [];
+			docsLoading = false;
+			docsError = '';
+			return;
+		}
 		let cancelled = false;
-		const created: string[] = [];
+		docsLoading = true;
+		docsError = '';
 		void (async () => {
 			const groups = await Promise.all(
 				targets.map(async (patient) => {
 					try {
 						const items = await listPatientDocuments(patient.id);
-						return items.map((item) => toCareDocument(item, patient.name, patient.phone));
+						return items.map((item) => {
+							const doc = toCareDocument(item, patient.name, patient.phone);
+							const cached = blobCache.get(doc.id);
+							return cached ? { ...doc, dataUrl: cached } : doc;
+						});
 					} catch {
 						return null;
 					}
 				}),
 			);
 			if (cancelled) return;
+			docsLoading = false;
 			const loaded = groups.filter((group): group is PatientDocument[] => group !== null);
-			if (loaded.length === 0 && groups.length > 0) return;
-			remote = loaded.flat();
-			for (const doc of remote) {
-				if (cancelled || doc.dataUrl) continue;
-				let blob: Blob | null = null;
-				try {
-					blob = await readPatientDocumentFile(doc.id);
-				} catch {
-					try {
-						blob = await readPatientDocumentDownload(doc.id);
-					} catch {
-						blob = null;
-					}
-				}
-				if (!blob || cancelled) continue;
-				const url = URL.createObjectURL(blob);
-				created.push(url);
-				remote = remote.map((item) => (item.id === doc.id ? { ...item, dataUrl: url } : item));
-			}
-			if (cancelled) {
-				created.forEach((url) => URL.revokeObjectURL(url));
+			if (loaded.length === 0 && groups.length > 0) {
+				docsError = 'Could not load documents right now.';
 				return;
 			}
-			held.forEach((url) => URL.revokeObjectURL(url));
-			held = created;
+			remote = loaded.flat();
 		})();
 		return () => {
 			cancelled = true;
 		};
 	});
 
-	onDestroy(() => held.forEach((url) => URL.revokeObjectURL(url)));
+	// Lazy-load the binary file ONLY for the single document currently opened in Preview (and cache it).
+	$effect(() => {
+		if (!backendUrl || !previewId) {
+			previewLoading = false;
+			return;
+		}
+		const targetId = previewId;
+		const current = remote.find((item) => item.id === targetId);
+		if (!current || current.dataUrl) {
+			previewLoading = false;
+			return;
+		}
+		const cached = blobCache.get(targetId);
+		if (cached) {
+			remote = remote.map((item) => (item.id === targetId ? { ...item, dataUrl: cached } : item));
+			previewLoading = false;
+			return;
+		}
+		let cancelled = false;
+		previewLoading = true;
+		void (async () => {
+			let blob: Blob | null = null;
+			try {
+				blob = await readPatientDocumentFile(targetId);
+			} catch {
+				try {
+					blob = await readPatientDocumentDownload(targetId);
+				} catch {
+					blob = null;
+				}
+			}
+			if (cancelled) return;
+			previewLoading = false;
+			if (!blob) return;
+			const url = URL.createObjectURL(blob);
+			blobCache.set(targetId, url);
+			remote = remote.map((item) => (item.id === targetId ? { ...item, dataUrl: url } : item));
+		})();
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	onDestroy(() => {
+		for (const url of blobCache.values()) URL.revokeObjectURL(url);
+		blobCache.clear();
+	});
 
 	const documents = $derived(remote);
 	const text = $derived(
@@ -172,6 +232,11 @@
 
 	async function removeDocument(id: string) {
 		await deletePatientDocument(id);
+		const cached = blobCache.get(id);
+		if (cached) {
+			URL.revokeObjectURL(cached);
+			blobCache.delete(id);
+		}
 		remote = remote.filter((doc) => doc.id !== id);
 	}
 
@@ -194,10 +259,25 @@
 		filtered={Boolean(backendUrl)}
 		counts={backendUrl ? counts : undefined}
 		onFilter={backendUrl ? (next) => (filter = next) : undefined}
-		onSearch={backendUrl ? (text) => (query = text) : undefined}
+		onSearch={backendUrl ? (value) => (query = value) : undefined}
 	/>
 
 	<div bind:this={documentsArea} data-care-documents data-for={selectedId ?? 'everyone'} class="flex min-w-0 scroll-mt-6 flex-col gap-5">
-		<DocumentsPanel {text} {documents} mode="doctor" {previewId} onPreview={(id) => (previewId = id)} onDownload={backendUrl ? downloadDocument : undefined} onDelete={backendUrl ? removeDocument : undefined} onShowAll={selected ? () => select(null) : undefined} />
+		<DocumentsPanel
+			{text}
+			{documents}
+			mode="doctor"
+			{previewId}
+			loading={docsLoading}
+			loadError={docsError}
+			onRetry={() => (documentsTick += 1)}
+			{previewLoading}
+			filterable
+			{sendTarget}
+			onPreview={(id) => (previewId = id)}
+			onDownload={backendUrl ? downloadDocument : undefined}
+			onDelete={backendUrl && canDeleteDocument ? removeDocument : undefined}
+			onShowAll={selected ? () => select(null) : undefined}
+		/>
 	</div>
 </div>

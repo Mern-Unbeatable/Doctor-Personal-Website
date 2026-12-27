@@ -2,11 +2,14 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import PatientCare from '../../components/dashboard/PatientCare.svelte';
 import PageHeader from '../../components/dashboard/PageHeader.astro';
+import SendDocument from '../../components/dashboard/SendDocument.svelte';
 import { formGender, formVisit } from '../../lib/patients/convert';
 import { loadPatientRecords } from '../../lib/patients/server';
+import { isPortalPatient } from '../../lib/portal/patient';
 import { editingEnabled } from '../../lib/store/server';
 import { SITE_BRAND } from '../../lib/site/nav';
 import { mayUseAdminApi } from '../../lib/staff/dashboard-access';
+import { can } from '../../lib/staff/permissions';
 import { browserBackendUrl } from '../../lib/auth/backend-server';
 
 export const prerender = false;
@@ -15,6 +18,8 @@ const user = Astro.locals.user;
 const isCompounder = user?.role === 'compounder';
 // A patient's name opens their record only for someone who may change it.
 const canOpen = editingEnabled() && (!isCompounder || mayUseAdminApi(user.permissions, 'PUT', '/api/admin/patients/record'));
+const canDeleteDocument = !isCompounder || can(user.permissions, 'documents', 'delete');
+const canSendDocument = !isCompounder;
 
 const remote = (await loadPatientRecords(Astro.request.headers.get('cookie'))) ?? [];
 const patients = remote.map((patient) => ({
@@ -26,10 +31,12 @@ const patients = remote.map((patient) => ({
 	condition: patient.mainCondition ?? '',
 	lastVisit: patient.lastVisit ?? '',
 	visitType: formVisit(patient.consultationType),
+	hasAccount: Boolean(patient.userId) || isPortalPatient(patient.phone ?? ''),
 }));
 ---
 
 <DashboardLayout title={`Patient Care | ${SITE_BRAND}`}>
 	<PageHeader title="Patient Care" description="Your offline and online patients, and the documents they upload." />
-	<PatientCare client:only="svelte" {patients} {canOpen} backendUrl={browserBackendUrl()} />
+	<PatientCare client:only="svelte" {patients} {canOpen} {canDeleteDocument} {canSendDocument} backendUrl={browserBackendUrl()} />
+	{canSendDocument ? <SendDocument client:only="svelte" backendUrl={browserBackendUrl()} /> : null}
 </DashboardLayout>
